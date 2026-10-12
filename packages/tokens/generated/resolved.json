@@ -2603,6 +2603,33 @@
           }
         },
         {
+          "name": "size.dialog.sm",
+          "type": "dimension",
+          "source": "zero/shared",
+          "value": {
+            "value": 384,
+            "unit": "px"
+          }
+        },
+        {
+          "name": "size.dialog.md",
+          "type": "dimension",
+          "source": "zero/shared",
+          "value": {
+            "value": 512,
+            "unit": "px"
+          }
+        },
+        {
+          "name": "size.dialog.lg",
+          "type": "dimension",
+          "source": "zero/shared",
+          "value": {
+            "value": 704,
+            "unit": "px"
+          }
+        },
+        {
           "name": "radius.none",
           "type": "dimension",
           "source": "zero/shared",

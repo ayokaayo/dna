@@ -1,0 +1,26 @@
+/*
+ * The one stylesheet apps import. Tokens set the values; Tailwind is used
+ * only inside DNA to turn token names into utilities, with its own defaults
+ * removed, so nothing here can produce a value that is not a token.
+ */
+@layer theme, base, components, utilities;
+@import "../../tokens/generated/tokens.css" layer(theme);
+@import "../../tokens/generated/theme.css" layer(theme);
+@import "tailwindcss/utilities.css" layer(utilities) source(none);
+@source "./";
+
+@layer base {
+  *, *::before, *::after { box-sizing: border-box; }
+  [data-dna-root], body {
+    margin: 0;
+    background: var(--dna-color-bg-canvas);
+    color: var(--dna-color-fg-default);
+    font-family: var(--dna-text-body-md-font-family);
+    font-size: var(--dna-text-body-md-font-size);
+    line-height: var(--dna-text-body-md-line-height);
+  }
+  h1, h2, h3, h4, p { margin: 0; }
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after { transition-duration: 0ms !important; animation-duration: 0ms !important; }
+  }
+}

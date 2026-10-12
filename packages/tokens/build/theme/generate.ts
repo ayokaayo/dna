@@ -211,6 +211,8 @@ export function generateTheme(input: ThemeParamsInput): GeneratedTheme {
     $type: "dimension",
     control: { sm: u(7), md: u(9), lg: u(11) },
     icon: { sm: { $value: px(type.baseSize * 0.875) }, md: { $value: px(type.baseSize) }, lg: { $value: px(type.baseSize * 1.25) } },
+    // Widths of modal panels, in body-text ems so they scale with the type.
+    dialog: { sm: { $value: px(type.baseSize * 24) }, md: { $value: px(type.baseSize * 32) }, lg: { $value: px(type.baseSize * 44) } },
   }
 
   // Shape

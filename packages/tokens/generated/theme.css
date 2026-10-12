@@ -85,6 +85,9 @@
   --spacing-icon-sm: var(--dna-size-icon-sm);
   --spacing-icon-md: var(--dna-size-icon-md);
   --spacing-icon-lg: var(--dna-size-icon-lg);
+  --spacing-dialog-sm: var(--dna-size-dialog-sm);
+  --spacing-dialog-md: var(--dna-size-dialog-md);
+  --spacing-dialog-lg: var(--dna-size-dialog-lg);
   --radius-none: var(--dna-radius-none);
   --radius-sm: var(--dna-radius-sm);
   --radius-md: var(--dna-radius-md);

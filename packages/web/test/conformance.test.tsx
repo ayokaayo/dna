@@ -1,0 +1,159 @@
+/**
+ * Web conformance suite. Every example in every contract is rendered and
+ * checked against what the contract promises: it renders, it passes axe, and
+ * it exposes the declared role with an accessible name when one is required.
+ * The native renderer will run the same cases against React Native.
+ */
+import { catalog, type Contract, type ExampleNode } from "@dna/contracts"
+import { cleanup, render, screen, waitFor } from "@testing-library/react"
+import userEvent from "@testing-library/user-event"
+import axe from "axe-core"
+import { readFileSync } from "node:fs"
+import { join } from "node:path"
+import { afterEach, describe, expect, it, vi } from "vitest"
+import { Button, Dialog, DialogTrigger, TextField, components, renderSpec } from "../src/index.ts"
+
+afterEach(cleanup)
+
+/** Rules that need a real layout engine or a whole page; contrast is guaranteed by the token generator instead. */
+const AXE_OPTIONS: axe.RunOptions = {
+  runOnly: { type: "tag", values: ["wcag2a", "wcag2aa", "wcag21a", "wcag21aa"] },
+  rules: { "color-contrast": { enabled: false }, region: { enabled: false } },
+}
+
+const css = readFileSync(join(__dirname, "../dist/styles.css"), "utf8")
+const escapeClass = (c: string) => c.replace(/[^a-zA-Z0-9_-]/g, (ch) => `\\${ch}`)
+
+/** Every class a component renders must exist in the built stylesheet; a typo or a non-token utility otherwise fails silently. */
+function missingClasses(): string[] {
+  const used = new Set([...document.body.querySelectorAll("[class]")].flatMap((el) => [...el.classList]))
+  return [...used].filter((c) => !css.includes(`.${escapeClass(c)}`))
+}
+
+async function axeViolations(): Promise<string[]> {
+  const result = await axe.run(document.body, AXE_OPTIONS)
+  return result.violations.map((v) => `${v.id}: ${v.nodes.map((n) => n.html).join(", ")}`)
+}
+
+/** A Dialog only renders when open, so its examples run inside an open DialogTrigger. */
+function caseNode(name: string, ex: { props: unknown; slots?: ExampleNode["slots"] }): ExampleNode {
+  const node: ExampleNode = { type: name, props: ex.props as Record<string, unknown>, ...(ex.slots && { slots: ex.slots }) }
+  if (name !== "Dialog") return node
+  return { type: "DialogTrigger", props: { defaultOpen: true }, slots: { default: [{ type: "Button", props: { label: "Open" } }, node] } }
+}
+
+describe("stylesheet", () => {
+  it("references no undefined variables, so no utility can fall back to a non-token value", () => {
+    const defined = new Set([...css.matchAll(/(--[\w-]+)\s*:/g)].map((m) => m[1]))
+    const used = new Set([...css.matchAll(/var\((--[\w-]+)/g)].map((m) => m[1]!))
+    const undefinedVars = [...used].filter((v) => !defined.has(v) && !v.startsWith("--tw-"))
+    expect(undefinedVars).toEqual([])
+  })
+})
+
+describe("every catalog entry has a web component", () => {
+  it.each(Object.keys(catalog))("%s", (name) => {
+    expect(components[name as keyof typeof components]).toBeTypeOf("function")
+  })
+})
+
+for (const [name, contract] of Object.entries(catalog) as Array<[string, Contract]>) {
+  describe(`${name} conformance`, () => {
+    for (const ex of contract.examples) {
+      it(`example "${ex.name}" renders, passes axe and meets its a11y contract`, async () => {
+        render(<>{renderSpec(caseNode(name, ex))}</>)
+        // DialogTrigger renders no element of its own; its Button is its visible part.
+        const root = name === "DialogTrigger" ? "Button" : name
+        expect(document.querySelector(`[data-dna="${root}"]`), "renders its root").not.toBeNull()
+        expect(await axeViolations()).toEqual([])
+        expect(missingClasses(), "classes missing from dist/styles.css").toEqual([])
+
+        const { role, accessibleName } = contract.a11y
+        const exampleProps = ex.props as Record<string, unknown>
+        const labelled = accessibleName === "required" || (accessibleName === "optional" && exampleProps.label)
+        if (role && labelled) {
+          const expected = String(exampleProps.label ?? exampleProps.title)
+          // Password inputs have no ARIA role, so they are found by their label instead.
+          const el = exampleProps.type === "password" ? screen.getByLabelText(expected) : screen.getByRole(role, { name: expected })
+          expect(el).toBeTruthy()
+        }
+      })
+    }
+  })
+}
+
+describe("contracts are enforced at runtime", () => {
+  it("rejects props the contract forbids", () => {
+    vi.spyOn(console, "error").mockImplementation(() => {})
+    expect(() => render(<Button label="Settings" hideLabel />)).toThrow(/hideLabel requires an icon/)
+    expect(() => render(<Button label="" />)).toThrow(/label/)
+  })
+})
+
+describe("behaviour", () => {
+  it("Button calls onPress, and not when disabled", async () => {
+    const user = userEvent.setup()
+    const onPress = vi.fn()
+    render(<Button label="Save" onPress={onPress} />)
+    await user.click(screen.getByRole("button", { name: "Save" }))
+    expect(onPress).toHaveBeenCalledOnce()
+    cleanup()
+    const blocked = vi.fn()
+    render(<Button label="Save" isDisabled onPress={blocked} />)
+    await user.click(screen.getByRole("button", { name: "Save" }))
+    expect(blocked).not.toHaveBeenCalled()
+  })
+
+  it("TextField reports changes and links its error message", async () => {
+    const user = userEvent.setup()
+    const onChange = vi.fn()
+    render(<TextField label="Password" errorMessage="At least 12 characters" onChange={onChange} />)
+    const input = screen.getByRole("textbox", { name: "Password" })
+    expect(input.getAttribute("aria-invalid")).toBe("true")
+    expect(input.getAttribute("aria-describedby")).toBeTruthy()
+    await user.type(input, "abc")
+    expect(onChange).toHaveBeenLastCalledWith("abc")
+  })
+
+  it("DialogTrigger opens, Escape closes, and focus returns to the button", async () => {
+    const user = userEvent.setup()
+    render(
+      <DialogTrigger>
+        <Button label="Open settings" />
+        <Dialog title="Settings" />
+      </DialogTrigger>,
+    )
+    const trigger = screen.getByRole("button", { name: "Open settings" })
+    await user.click(trigger)
+    expect(screen.getByRole("dialog", { name: "Settings" })).toBeTruthy()
+    await user.keyboard("{Escape}")
+    expect(screen.queryByRole("dialog")).toBeNull()
+    await waitFor(() => expect(document.activeElement).toBe(trigger))
+  })
+
+  it("an action button runs its handler and closes the dialog", async () => {
+    const user = userEvent.setup()
+    const onDelete = vi.fn()
+    render(
+      <DialogTrigger defaultOpen>
+        <Button label="Delete file" />
+        <Dialog title="Delete file?" actions={<Button label="Delete" variant="danger" onPress={onDelete} />} />
+      </DialogTrigger>,
+    )
+    await user.click(screen.getByRole("button", { name: "Delete" }))
+    expect(onDelete).toHaveBeenCalledOnce()
+    expect(screen.queryByRole("dialog")).toBeNull()
+  })
+
+  it("a non-dismissable dialog ignores Escape", async () => {
+    const user = userEvent.setup()
+    render(
+      <DialogTrigger defaultOpen>
+        <Button label="Open" />
+        <Dialog title="Accept terms" isDismissable={false} />
+      </DialogTrigger>,
+    )
+    await user.keyboard("{Escape}")
+    expect(screen.getByRole("dialog", { name: "Accept terms" })).toBeTruthy()
+  })
+})
