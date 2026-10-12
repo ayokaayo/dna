@@ -21,12 +21,12 @@ export function Switch(props: SwitchProps) {
           <>
             {/* Track: two thumbs wide. The thumb travels exactly one icon-lg. */}
             <span
-              className="check-control switch-track motion-colors inline-flex items-center shrink-0 h-icon-lg w-[calc(var(--dna-size-icon-lg)*2)] p-3xs rounded-sm"
+              className="check-control switch-track motion-colors inline-flex items-center shrink-0 h-icon-lg w-[calc(var(--dna-size-icon-lg)*2)] p-3xs rounded-full"
               {...stateAttrs({ ...s, isInvalid: false })}
               data-checked={s.isSelected ? "" : undefined}
             >
               <span
-                className={`motion-slide size-icon-sm rounded-sm bg-current ${s.isSelected ? "ms-[var(--dna-size-icon-lg)]" : "ms-none"}`}
+                className={`motion-slide size-icon-sm rounded-full bg-current ${s.isSelected ? "ms-[var(--dna-size-icon-lg)]" : "ms-none"}`}
               />
             </span>
             {p.label}

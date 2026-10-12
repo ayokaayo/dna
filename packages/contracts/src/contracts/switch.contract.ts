@@ -9,7 +9,7 @@ export const SwitchContract = defineContract({
   since: "0.2.0",
   platforms: ["web", "native"],
   intent: {
-    purpose: "A labelled on/off setting that takes effect the moment it is flipped, with no save step.",
+    purpose: "A labelled on/off setting that takes effect the moment it is flipped, with no save step. Always a pill, a deliberate round exception like Avatar and Radio.",
     useWhen: ["turning a feature or notification on or off", "settings pages that apply immediately"],
     avoidWhen: [
       { case: "a choice applied when a form is submitted", use: "dna.checkbox" },

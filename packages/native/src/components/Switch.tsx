@@ -47,13 +47,14 @@ export function Switch(props: SwitchProps) {
                   height: lg,
                   padding: tokens.space["3xs"],
                   borderWidth: 1,
-                  borderRadius: tokens.radius.sm,
+                  // Always a pill: the deliberate round exception for switches, like Avatar and Radio.
+                  borderRadius: lg / 2,
                   flexDirection: "row",
                   alignItems: "center",
                   ...track,
                 }}
               >
-                <View style={{ width: thumb, height: thumb, borderRadius: tokens.radius.sm, marginStart: on ? lg : 0, backgroundColor: knob }} />
+                <View style={{ width: thumb, height: thumb, borderRadius: thumb / 2, marginStart: on ? lg : 0, backgroundColor: knob }} />
               </View>
               <Text style={{ ...t("label.md"), color: p.isDisabled ? color.fg.disabled : color.fg.default }}>{p.label}</Text>
             </>
