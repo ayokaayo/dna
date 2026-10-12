@@ -10,7 +10,7 @@ export const AvatarContract = defineContract({
   since: "0.2.0",
   platforms: ["web", "native"],
   intent: {
-    purpose: "A person or team shown as a picture, or as their initials when there is no picture or it fails to load. Sized like controls so it lines up with buttons and fields.",
+    purpose: "A person or team shown as a picture, or as their initials when there is no picture or it fails to load. Always round, the deliberate exception to square corners, and sized like controls so it lines up with buttons and fields.",
     useWhen: ["authors, assignees and members", "the signed-in account"],
     avoidWhen: [
       { case: "an object or file type rather than a person", use: "dna.icon" },

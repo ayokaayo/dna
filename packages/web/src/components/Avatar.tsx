@@ -6,7 +6,7 @@ import { tv } from "../lib/tv.ts"
 export type AvatarProps = InputPropsOf<typeof AvatarContract>
 
 const avatar = tv({
-  base: "inline-flex shrink-0 items-center justify-center overflow-hidden rounded-md bg-bg-neutral text-fg-muted font-text select-none",
+  base: "inline-flex shrink-0 items-center justify-center overflow-hidden rounded-full bg-bg-neutral text-fg-muted font-text select-none",
   variants: {
     size: {
       sm: "size-control-sm text-label-sm",

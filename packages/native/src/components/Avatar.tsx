@@ -20,7 +20,8 @@ export function Avatar(props: AvatarProps) {
       style={{
         width: size,
         height: size,
-        borderRadius: tokens.radius.md,
+        // Always round: people stand apart from square controls, and faces crop better in a circle.
+        borderRadius: size / 2,
         overflow: "hidden",
         alignItems: "center",
         justifyContent: "center",
