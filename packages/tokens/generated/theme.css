@@ -29,9 +29,9 @@
   --breakpoint-medium: var(--dna-breakpoint-medium);
   --breakpoint-expanded: var(--dna-breakpoint-expanded);
   --breakpoint-large: var(--dna-breakpoint-large);
-  --font-sans: var(--dna-font-family-sans);
-  --font-serif: var(--dna-font-family-serif);
-  --font-mono: var(--dna-font-family-mono);
+  --font-text: var(--dna-font-family-text);
+  --font-heading: var(--dna-font-family-heading);
+  --font-code: var(--dna-font-family-code);
   --text-body-sm: var(--dna-text-body-sm-font-size);
   --text-body-sm--line-height: var(--dna-text-body-sm-line-height);
   --text-body-sm--font-weight: var(--dna-text-body-sm-font-weight);

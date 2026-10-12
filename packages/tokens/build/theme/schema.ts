@@ -26,9 +26,9 @@ export const ThemeParams = z
       .strict(),
     type: z
       .object({
-        sans: z.array(z.string()).min(1),
-        serif: z.array(z.string()).min(1),
-        mono: z.array(z.string()).min(1),
+        text: z.array(z.string()).min(1).describe("Font stack for body text and labels"),
+        heading: z.array(z.string()).min(1).describe("Font stack for headings and display text"),
+        code: z.array(z.string()).min(1).describe("Font stack for code; should be monospaced"),
         baseSize: z.number().min(12).max(20).describe("Body text size in px"),
         ratio: z.number().min(1.05).max(1.6).describe("Each step of the type scale is this much larger"),
         weights: z

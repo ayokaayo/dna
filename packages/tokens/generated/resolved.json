@@ -5,7 +5,7 @@
     "zero": {
       "params": {
         "name": "zero",
-        "description": "Theme zero: a deliberately plain reference theme for testing structure. Greyscale, square corners, IBM Plex type, 4 px unit. Not a visual direction.",
+        "description": "Theme zero: a deliberately plain reference theme for testing structure. Greyscale with status colours, square corners, IBM Plex Mono, 4 px unit. Not a visual direction.",
         "color": {
           "neutralHue": 0,
           "neutralChroma": 0,
@@ -18,21 +18,21 @@
           "minContrast": 4.5
         },
         "type": {
-          "sans": [
-            "IBM Plex Sans",
-            "system-ui",
-            "-apple-system",
-            "Segoe UI",
-            "Roboto",
-            "sans-serif"
+          "text": [
+            "IBM Plex Mono",
+            "ui-monospace",
+            "SFMono-Regular",
+            "Menlo",
+            "monospace"
           ],
-          "serif": [
-            "IBM Plex Serif",
-            "Georgia",
-            "Times New Roman",
-            "serif"
+          "heading": [
+            "IBM Plex Mono",
+            "ui-monospace",
+            "SFMono-Regular",
+            "Menlo",
+            "monospace"
           ],
-          "mono": [
+          "code": [
             "IBM Plex Mono",
             "ui-monospace",
             "SFMono-Regular",
@@ -1539,31 +1539,31 @@
           }
         },
         {
-          "name": "font.family.sans",
+          "name": "font.family.text",
           "type": "fontFamily",
           "source": "zero/shared",
           "value": [
-            "IBM Plex Sans",
-            "system-ui",
-            "-apple-system",
-            "Segoe UI",
-            "Roboto",
-            "sans-serif"
+            "IBM Plex Mono",
+            "ui-monospace",
+            "SFMono-Regular",
+            "Menlo",
+            "monospace"
           ]
         },
         {
-          "name": "font.family.serif",
+          "name": "font.family.heading",
           "type": "fontFamily",
           "source": "zero/shared",
           "value": [
-            "IBM Plex Serif",
-            "Georgia",
-            "Times New Roman",
-            "serif"
+            "IBM Plex Mono",
+            "ui-monospace",
+            "SFMono-Regular",
+            "Menlo",
+            "monospace"
           ]
         },
         {
-          "name": "font.family.mono",
+          "name": "font.family.code",
           "type": "fontFamily",
           "source": "zero/shared",
           "value": [
@@ -1685,12 +1685,11 @@
           "source": "zero/shared",
           "value": {
             "fontFamily": [
-              "IBM Plex Sans",
-              "system-ui",
-              "-apple-system",
-              "Segoe UI",
-              "Roboto",
-              "sans-serif"
+              "IBM Plex Mono",
+              "ui-monospace",
+              "SFMono-Regular",
+              "Menlo",
+              "monospace"
             ],
             "fontSize": {
               "value": 13,
@@ -1710,12 +1709,11 @@
           "source": "zero/shared",
           "value": {
             "fontFamily": [
-              "IBM Plex Sans",
-              "system-ui",
-              "-apple-system",
-              "Segoe UI",
-              "Roboto",
-              "sans-serif"
+              "IBM Plex Mono",
+              "ui-monospace",
+              "SFMono-Regular",
+              "Menlo",
+              "monospace"
             ],
             "fontSize": {
               "value": 16,
@@ -1735,12 +1733,11 @@
           "source": "zero/shared",
           "value": {
             "fontFamily": [
-              "IBM Plex Sans",
-              "system-ui",
-              "-apple-system",
-              "Segoe UI",
-              "Roboto",
-              "sans-serif"
+              "IBM Plex Mono",
+              "ui-monospace",
+              "SFMono-Regular",
+              "Menlo",
+              "monospace"
             ],
             "fontSize": {
               "value": 11,
@@ -1760,12 +1757,11 @@
           "source": "zero/shared",
           "value": {
             "fontFamily": [
-              "IBM Plex Sans",
-              "system-ui",
-              "-apple-system",
-              "Segoe UI",
-              "Roboto",
-              "sans-serif"
+              "IBM Plex Mono",
+              "ui-monospace",
+              "SFMono-Regular",
+              "Menlo",
+              "monospace"
             ],
             "fontSize": {
               "value": 13,
@@ -1785,12 +1781,11 @@
           "source": "zero/shared",
           "value": {
             "fontFamily": [
-              "IBM Plex Sans",
-              "system-ui",
-              "-apple-system",
-              "Segoe UI",
-              "Roboto",
-              "sans-serif"
+              "IBM Plex Mono",
+              "ui-monospace",
+              "SFMono-Regular",
+              "Menlo",
+              "monospace"
             ],
             "fontSize": {
               "value": 19,
@@ -1810,12 +1805,11 @@
           "source": "zero/shared",
           "value": {
             "fontFamily": [
-              "IBM Plex Sans",
-              "system-ui",
-              "-apple-system",
-              "Segoe UI",
-              "Roboto",
-              "sans-serif"
+              "IBM Plex Mono",
+              "ui-monospace",
+              "SFMono-Regular",
+              "Menlo",
+              "monospace"
             ],
             "fontSize": {
               "value": 23,
@@ -1835,12 +1829,11 @@
           "source": "zero/shared",
           "value": {
             "fontFamily": [
-              "IBM Plex Sans",
-              "system-ui",
-              "-apple-system",
-              "Segoe UI",
-              "Roboto",
-              "sans-serif"
+              "IBM Plex Mono",
+              "ui-monospace",
+              "SFMono-Regular",
+              "Menlo",
+              "monospace"
             ],
             "fontSize": {
               "value": 28,
@@ -1860,12 +1853,11 @@
           "source": "zero/shared",
           "value": {
             "fontFamily": [
-              "IBM Plex Sans",
-              "system-ui",
-              "-apple-system",
-              "Segoe UI",
-              "Roboto",
-              "sans-serif"
+              "IBM Plex Mono",
+              "ui-monospace",
+              "SFMono-Regular",
+              "Menlo",
+              "monospace"
             ],
             "fontSize": {
               "value": 40,

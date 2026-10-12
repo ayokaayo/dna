@@ -108,12 +108,12 @@ export function generateTheme(input: ThemeParamsInput): GeneratedTheme {
   const t = (n: number) => px(type.baseSize * type.ratio ** n)
   const sizes = { xs: t(-2), sm: t(-1), md: t(0), lg: t(1), xl: t(2), "2xl": t(3), "3xl": t(5) }
   const font = {
-    family: { $type: "fontFamily", sans: { $value: type.sans }, serif: { $value: type.serif }, mono: { $value: type.mono } },
+    family: { $type: "fontFamily", text: { $value: type.text }, heading: { $value: type.heading }, code: { $value: type.code } },
     size: { $type: "dimension", ...Object.fromEntries(Object.entries(sizes).map(([k, v]) => [k, { $value: v }])) },
     weight: { $type: "fontWeight", ...Object.fromEntries(Object.entries(type.weights).map(([k, v]) => [k, { $value: v }])) },
     "line-height": { $type: "number", tight: { $value: 1.2 }, snug: { $value: 1.35 }, normal: { $value: 1.5 } },
   }
-  const style = (size: string, weight: string, lh: string, family = "sans") => ({
+  const style = (size: string, weight: string, lh: string, family = "text") => ({
     $value: {
       fontFamily: `{font.family.${family}}`,
       fontSize: `{font.size.${size}}`,
@@ -126,9 +126,9 @@ export function generateTheme(input: ThemeParamsInput): GeneratedTheme {
     $type: "typography",
     body: { sm: style("sm", "regular", "normal"), md: style("md", "regular", "normal") },
     label: { sm: style("xs", "medium", "snug"), md: style("sm", "medium", "snug") },
-    heading: { sm: style("lg", "semibold", "snug"), md: style("xl", "semibold", "tight"), lg: style("2xl", "bold", "tight") },
-    display: { md: style("3xl", "bold", "tight") },
-    code: { md: style("sm", "regular", "normal", "mono") },
+    heading: { sm: style("lg", "semibold", "snug", "heading"), md: style("xl", "semibold", "tight", "heading"), lg: style("2xl", "bold", "tight", "heading") },
+    display: { md: style("3xl", "bold", "tight", "heading") },
+    code: { md: style("sm", "regular", "normal", "code") },
   }
 
   // Space and control sizes: multiples of the base unit, scaled by density

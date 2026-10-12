@@ -13,7 +13,7 @@ type Params = {
   name: string
   description?: string
   color: Record<string, number>
-  type: { sans: string[]; serif: string[]; mono: string[]; baseSize: number; ratio: number; weights: Record<string, number> }
+  type: { text: string[]; heading: string[]; code: string[]; baseSize: number; ratio: number; weights: Record<string, number> }
   space: Record<string, number>
   shape: Record<string, number>
   motion: Record<string, number>
@@ -27,7 +27,7 @@ const ZERO: Params = {
   overrides: {},
 }
 
-const STORE = "dna-playground-params-v2"
+const STORE = "dna-playground-params-v3"
 const clone = <T>(x: T): T => JSON.parse(JSON.stringify(x)) as T
 
 function load(): Params {
@@ -116,23 +116,22 @@ const SLIDERS: Array<{ title: string; items: Slider[] }> = [
   },
 ]
 
-/** Theme zero uses IBM Plex. The others are there to compare against, not proposals. */
+/** Theme zero uses IBM Plex Mono everywhere. The others are there to compare against, not proposals. */
 type FontOption = { label: string; stack: string[]; google?: string }
-const SANS: FontOption[] = [
-  { label: "IBM Plex Sans (theme zero)", stack: ZERO.type.sans, google: "IBM+Plex+Sans:wght@100..700" },
+const PLEX_MONO: FontOption = { label: "IBM Plex Mono (theme zero)", stack: ZERO.type.code, google: "IBM+Plex+Mono:wght@100;200;300;400;500;600;700" }
+const FONTS: FontOption[] = [
+  PLEX_MONO,
+  { label: "IBM Plex Sans", stack: ["IBM Plex Sans", "system-ui", "sans-serif"], google: "IBM+Plex+Sans:wght@100..700" },
+  { label: "IBM Plex Serif", stack: ["IBM Plex Serif", "Georgia", "serif"], google: "IBM+Plex+Serif:wght@100;200;300;400;500;600;700" },
   { label: "System UI", stack: ["system-ui", "-apple-system", "Segoe UI", "Roboto", "sans-serif"] },
+  { label: "System mono", stack: ["ui-monospace", "SFMono-Regular", "Menlo", "monospace"] },
   { label: "Noto Sans", stack: ["Noto Sans", "system-ui", "sans-serif"], google: "Noto+Sans:wght@100..900" },
   { label: "Inter", stack: ["Inter", "system-ui", "sans-serif"], google: "Inter:wght@100..900" },
 ]
-const SERIF: FontOption[] = [
-  { label: "IBM Plex Serif (theme zero)", stack: ZERO.type.serif, google: "IBM+Plex+Serif:wght@100;200;300;400;500;600;700" },
-  { label: "System serif", stack: ["Georgia", "Times New Roman", "serif"] },
-  { label: "Noto Serif", stack: ["Noto Serif", "Georgia", "serif"], google: "Noto+Serif:wght@100..900" },
-]
-const MONO: FontOption[] = [
-  { label: "IBM Plex Mono (theme zero)", stack: ZERO.type.mono, google: "IBM+Plex+Mono:wght@100;200;300;400;500;600;700" },
+const CODE_FONTS: FontOption[] = [
+  PLEX_MONO,
   { label: "System mono", stack: ["ui-monospace", "SFMono-Regular", "Menlo", "monospace"] },
-  { label: "Noto Sans Mono", stack: ["Noto Sans Mono", "ui-monospace", "monospace"], google: "Noto+Sans+Mono:wght@100..900" },
+  { label: "JetBrains Mono", stack: ["JetBrains Mono", "ui-monospace", "monospace"], google: "JetBrains+Mono:wght@100..800" },
 ]
 
 const loadedFonts = new Set<string>()
@@ -188,13 +187,13 @@ function buildControls(): void {
       })
       fs.append(row)
     }
-    if (section.title === "Type") fs.prepend(fontPicker("sans", "Sans", SANS), fontPicker("serif", "Serif", SERIF), fontPicker("mono", "Mono", MONO))
+    if (section.title === "Type") fs.prepend(fontPicker("text", "Text font", FONTS), fontPicker("heading", "Heading font", FONTS), fontPicker("code", "Code font", CODE_FONTS))
     host.append(fs)
   }
   host.append(overridesEditor())
 }
 
-function fontPicker(key: "sans" | "serif" | "mono", label: string, options: FontOption[]): HTMLElement {
+function fontPicker(key: "text" | "heading" | "code", label: string, options: FontOption[]): HTMLElement {
   const row = document.createElement("div")
   row.className = "ctl"
   const id = `c-${key}`
@@ -202,7 +201,7 @@ function fontPicker(key: "sans" | "serif" | "mono", label: string, options: Font
     <div class="ctl-head"><label for="${id}">${label}</label></div>
     <select id="${id}">${options.map((o, i) => `<option value="${i}">${o.label}</option>`).join("")}<option value="custom">Custom stack…</option></select>
     <input type="text" class="custom" spellcheck="false" placeholder="Family, fallback, generic" hidden>
-    <p class="hint">${key === "serif" ? "No text style uses serif yet; the specimen below shows it." : ""}</p>`
+    `
   const select = $<HTMLSelectElement>("select", row)
   const custom = $<HTMLInputElement>("input", row)
   const current = params.type[key].join("|")

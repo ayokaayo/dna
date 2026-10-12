@@ -53,56 +53,56 @@ export const nativeThemes = {
     },
     "text": {
       "body.sm": {
-        "fontFamily": "IBM Plex Sans",
+        "fontFamily": "IBM Plex Mono",
         "fontSize": 13,
         "fontWeight": "400",
         "lineHeight": 20,
         "letterSpacing": 0
       },
       "body.md": {
-        "fontFamily": "IBM Plex Sans",
+        "fontFamily": "IBM Plex Mono",
         "fontSize": 16,
         "fontWeight": "400",
         "lineHeight": 24,
         "letterSpacing": 0
       },
       "label.sm": {
-        "fontFamily": "IBM Plex Sans",
+        "fontFamily": "IBM Plex Mono",
         "fontSize": 11,
         "fontWeight": "500",
         "lineHeight": 15,
         "letterSpacing": 0
       },
       "label.md": {
-        "fontFamily": "IBM Plex Sans",
+        "fontFamily": "IBM Plex Mono",
         "fontSize": 13,
         "fontWeight": "500",
         "lineHeight": 18,
         "letterSpacing": 0
       },
       "heading.sm": {
-        "fontFamily": "IBM Plex Sans",
+        "fontFamily": "IBM Plex Mono",
         "fontSize": 19,
         "fontWeight": "600",
         "lineHeight": 26,
         "letterSpacing": 0
       },
       "heading.md": {
-        "fontFamily": "IBM Plex Sans",
+        "fontFamily": "IBM Plex Mono",
         "fontSize": 23,
         "fontWeight": "600",
         "lineHeight": 28,
         "letterSpacing": 0
       },
       "heading.lg": {
-        "fontFamily": "IBM Plex Sans",
+        "fontFamily": "IBM Plex Mono",
         "fontSize": 28,
         "fontWeight": "700",
         "lineHeight": 34,
         "letterSpacing": 0
       },
       "display.md": {
-        "fontFamily": "IBM Plex Sans",
+        "fontFamily": "IBM Plex Mono",
         "fontSize": 40,
         "fontWeight": "700",
         "lineHeight": 48,
