@@ -20,6 +20,9 @@ function findByContract(role: string, name: string) {
       return screen.getByRole("button", { name })
     case "img":
       return screen.getByRole("img", { name })
+    case "link":
+      // External links add "opens in your browser" after the label.
+      return screen.getByRole("link", { name: new RegExp(`^${name.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}(, opens in your browser)?$`) })
     case "textbox":
       return screen.getByLabelText(name)
     case "dialog":

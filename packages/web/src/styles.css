@@ -15,7 +15,7 @@
  * it at once. Components opt in by class; nothing else animates.
  */
 @utility motion-colors {
-  transition-property: color, background-color, border-color, outline-color, box-shadow;
+  transition-property: color, background-color, border-color, outline-color, box-shadow, text-decoration-color;
   transition-duration: var(--dna-duration-fast);
   transition-timing-function: var(--dna-easing-standard);
 }
@@ -89,6 +89,25 @@
     border-color: var(--dna-color-border-focus);
     box-shadow: inset 0 0 0 1px var(--dna-color-border-focus);
   }
+}
+
+/*
+ * Links. The label is always underlined, so a link never relies on colour.
+ * The underline is a quiet grey at rest and takes the text colour on hover
+ * and press. Focus is one outline around the whole link, never a second line.
+ */
+@utility link {
+  outline: none;
+  /* The anchor's own underline would sit under the icons too; only the label carries one. */
+  text-decoration-line: none;
+  & > [data-link-label] {
+    text-decoration-line: underline;
+    text-decoration-thickness: 1px;
+    text-underline-offset: 0.25em;
+    text-decoration-color: var(--dna-color-border-control);
+  }
+  &[data-hovered] > [data-link-label], &[data-pressed] > [data-link-label] { text-decoration-color: currentColor; }
+  &[data-focus-visible] { outline: 2px solid var(--dna-color-border-focus); outline-offset: 2px; }
 }
 
 @layer base {

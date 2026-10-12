@@ -76,7 +76,9 @@ for (const [name, contract] of Object.entries(catalog) as Array<[string, Contrac
           // Password inputs have no ARIA role, so they are found by their label instead.
           // Search inputs take searchbox, the ARIA subclass of textbox.
           const actual = role === "textbox" && exampleProps.type === "search" ? "searchbox" : role
-          const el = exampleProps.type === "password" ? screen.getByLabelText(expected) : screen.getByRole(actual, { name: expected })
+          // External links add "(opens in a new tab)" to their name.
+          const name = exampleProps.external ? `${expected} (opens in a new tab)` : expected
+          const el = exampleProps.type === "password" ? screen.getByLabelText(expected) : screen.getByRole(actual, { name })
           expect(el).toBeTruthy()
         }
       })
