@@ -31,6 +31,15 @@ export const nativeThemes = {
       "md": 16,
       "lg": 20
     },
+    "dialogSize": {
+      "sm": 384,
+      "md": 512,
+      "lg": 704
+    },
+    "shadow": {
+      "raised": "0px 1px 1px 0px rgba(0, 0, 0, 0.03), 0px 1px 2px 0px rgba(0, 0, 0, 0.05)",
+      "overlay": "0px 4px 12px 0px rgba(0, 0, 0, 0.08), 0px 1px 3px 0px rgba(0, 0, 0, 0.04)"
+    },
     "layer": {
       "base": 0,
       "raised": 10,

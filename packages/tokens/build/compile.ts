@@ -13,7 +13,7 @@ import { dirname, join } from "node:path"
 import { fileURLToPath } from "node:url"
 import { flatten, resolveAll, type FlatToken, type ResolvedToken } from "./dtcg.ts"
 import { generateTheme, type GeneratedTheme } from "./theme/generate.ts"
-import { colorNative, cssVar, modeDecls, sharedDecls, type Color, type Dim } from "./css.ts"
+import { colorNative, cssVar, modeDecls, sharedDecls, type Color, type Dim, type Shadow } from "./css.ts"
 
 const root = join(dirname(fileURLToPath(import.meta.url)), "..")
 const out = join(root, "generated")
@@ -185,6 +185,14 @@ function nativeTheme(t: CompiledTheme) {
     radius: pick("radius.", px),
     controlSize: pick("size.control.", px),
     iconSize: pick("size.icon.", px),
+    dialogSize: pick("size.dialog.", px),
+    // React Native 0.76+ takes CSS box-shadow strings.
+    shadow: pick("shadow.", (x) =>
+      ([] as Shadow[])
+        .concat(x.value as Shadow)
+        .map((l) => `${l.offsetX.value}px ${l.offsetY.value}px ${l.blur.value}px ${l.spread.value}px ${colorNative(l.color)}`)
+        .join(", "),
+    ),
     layer: pick("layer.", (x) => x.value),
     duration: pick("duration.", (x) => (x.value as Dim).value),
     breakpoint: pick("breakpoint.", px),

@@ -1,6 +1,6 @@
 import { TextFieldContract, type InputPropsOf } from "@dna/contracts"
 import { FieldError, Input, Label, Text as AriaText, TextField as AriaTextField } from "react-aria-components"
-import { defined, useContractProps } from "../lib/contract.ts"
+import { defined, parseProps } from "../lib/contract.ts"
 
 export type TextFieldProps = InputPropsOf<typeof TextFieldContract> & { onChange?: (value: string) => void }
 
@@ -12,7 +12,7 @@ const input = [
 ].join(" ")
 
 export function TextField(props: TextFieldProps) {
-  const p = useContractProps(TextFieldContract, props)
+  const p = parseProps(TextFieldContract, props)
   const isInvalid = p.errorMessage !== undefined
   return (
     <AriaTextField

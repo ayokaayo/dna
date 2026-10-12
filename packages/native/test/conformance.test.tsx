@@ -1,0 +1,131 @@
+/**
+ * Native conformance suite: the same contract examples as @dna/web's suite,
+ * checked against React Native's accessibility model. Web roles map to their
+ * native equivalents; a dialog is found by its heading, since React Native has
+ * no dialog role.
+ */
+import { catalog, type Contract, type ExampleNode } from "@dna/contracts"
+import { fireEvent, render, screen } from "@testing-library/react-native"
+import { Button, Dialog, DialogTrigger, TextField, components, renderSpec } from "../src/index.ts"
+
+function caseNode(name: string, ex: { props: unknown; slots?: ExampleNode["slots"] }): ExampleNode {
+  const node: ExampleNode = { type: name, props: ex.props as Record<string, unknown>, ...(ex.slots && { slots: ex.slots }) }
+  if (name !== "Dialog") return node
+  return { type: "DialogTrigger", props: { defaultOpen: true }, slots: { default: [{ type: "Button", props: { label: "Open" } }, node] } }
+}
+
+function findByContract(role: string, name: string) {
+  switch (role) {
+    case "button":
+      return screen.getByRole("button", { name })
+    case "img":
+      return screen.getByRole("img", { name })
+    case "textbox":
+      return screen.getByLabelText(name)
+    case "dialog":
+      return screen.getByRole("heading", { name })
+    default:
+      throw new Error(`No native mapping for role "${role}"`)
+  }
+}
+
+describe("every catalog entry has a native component", () => {
+  it.each(Object.keys(catalog))("%s", (name) => {
+    expect(typeof components[name as keyof typeof components]).toBe("function")
+  })
+})
+
+for (const [name, contract] of Object.entries(catalog) as Array<[string, Contract]>) {
+  describe(`${name} conformance`, () => {
+    for (const ex of contract.examples) {
+      it(`example "${ex.name}" renders and meets its a11y contract`, async () => {
+        await render(<>{renderSpec(caseNode(name, ex))}</>)
+        const root = name === "DialogTrigger" ? "Button" : name
+        expect(screen.getAllByTestId(`dna:${root}`, { includeHiddenElements: true }).length).toBeGreaterThan(0)
+
+        const { role, accessibleName } = contract.a11y
+        const exampleProps = ex.props as Record<string, unknown>
+        const labelled = accessibleName === "required" || (accessibleName === "optional" && exampleProps.label)
+        if (role && labelled) expect(findByContract(role, String(exampleProps.label ?? exampleProps.title))).toBeTruthy()
+        if (role === "img" && !labelled) expect(screen.queryByRole("img")).toBeNull()
+      })
+    }
+  })
+}
+
+describe("contracts are enforced at runtime", () => {
+  it("rejects props the contract forbids, exactly like the web", async () => {
+    jest.spyOn(console, "error").mockImplementation(() => {})
+    await expect(render(<Button label="Settings" hideLabel />)).rejects.toThrow(/hideLabel requires an icon/)
+    await expect(render(<Button label="" />)).rejects.toThrow(/label/)
+  })
+})
+
+describe("behaviour", () => {
+  it("Button calls onPress, and not when disabled", async () => {
+    const onPress = jest.fn()
+    await render(<Button label="Save" onPress={onPress} />)
+    await fireEvent.press(screen.getByRole("button", { name: "Save" }))
+    expect(onPress).toHaveBeenCalledTimes(1)
+    const blocked = jest.fn()
+    await render(<Button label="Submit" isDisabled onPress={blocked} />)
+    await fireEvent.press(screen.getByRole("button", { name: "Submit" }))
+    expect(blocked).not.toHaveBeenCalled()
+  })
+
+  it("TextField reports changes and announces its error", async () => {
+    const onChange = jest.fn()
+    await render(<TextField label="Password" type="password" errorMessage="At least 12 characters" onChange={onChange} />)
+    await fireEvent.changeText(screen.getByLabelText("Password"), "abc")
+    expect(onChange).toHaveBeenLastCalledWith("abc")
+    expect(screen.getByRole("alert")).toHaveTextContent("At least 12 characters")
+  })
+
+  it("DialogTrigger opens the dialog and the back gesture closes it", async () => {
+    await render(
+      <DialogTrigger>
+        <Button label="Open settings" />
+        <Dialog title="Settings" />
+      </DialogTrigger>,
+    )
+    expect(screen.queryByRole("heading", { name: "Settings" })).toBeNull()
+    await fireEvent.press(screen.getByRole("button", { name: "Open settings" }))
+    expect(screen.getByRole("heading", { name: "Settings" })).toBeTruthy()
+    await fireEvent(screen.getByTestId("dna:DialogModal"), "requestClose")
+    expect(screen.queryByRole("heading", { name: "Settings" })).toBeNull()
+  })
+
+  it("an action button runs its handler and closes the dialog", async () => {
+    const onDelete = jest.fn()
+    await render(
+      <DialogTrigger defaultOpen>
+        <Button label="Delete file" />
+        <Dialog title="Delete file?" actions={<Button label="Delete" variant="danger" onPress={onDelete} />} />
+      </DialogTrigger>,
+    )
+    await fireEvent.press(screen.getByRole("button", { name: "Delete" }))
+    expect(onDelete).toHaveBeenCalledTimes(1)
+    expect(screen.queryByRole("heading", { name: "Delete file?" })).toBeNull()
+  })
+
+  it("a non-dismissable dialog ignores the back gesture", async () => {
+    await render(
+      <DialogTrigger defaultOpen>
+        <Button label="Open" />
+        <Dialog title="Accept terms" isDismissable={false} />
+      </DialogTrigger>,
+    )
+    await fireEvent(screen.getByTestId("dna:DialogModal"), "requestClose")
+    expect(screen.getByRole("heading", { name: "Accept terms" })).toBeTruthy()
+  })
+})
+
+describe("screen specs", () => {
+  it("renders the example account settings screen from the same JSON as the web", async () => {
+    const spec = require("../../../examples/screens/account-settings.json")
+    await render(<>{renderSpec(spec.root)}</>)
+    expect(screen.getByRole("heading", { name: "Account settings" })).toBeTruthy()
+    expect(screen.getByLabelText("Email")).toBeTruthy()
+    expect(screen.getByRole("button", { name: "Save changes" })).toBeTruthy()
+  })
+})

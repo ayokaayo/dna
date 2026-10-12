@@ -1,0 +1,37 @@
+/**
+ * Renders a DNA screen spec (JSON) with the native components: the same
+ * input @dna/web's renderSpec takes, so one spec shows on both platforms.
+ */
+import { catalog, type ExampleNode } from "@dna/contracts"
+import { createElement, type ComponentType, type ReactNode } from "react"
+import { Button } from "./components/Button.tsx"
+import { Dialog } from "./components/Dialog.tsx"
+import { DialogTrigger } from "./components/DialogTrigger.tsx"
+import { Grid } from "./components/Grid.tsx"
+import { Icon } from "./components/Icon.tsx"
+import { Stack } from "./components/Stack.tsx"
+import { Surface } from "./components/Surface.tsx"
+import { Text } from "./components/Text.tsx"
+import { TextField } from "./components/TextField.tsx"
+
+export type CatalogName = keyof typeof catalog
+
+/** Every catalog entry must have a native component; the Record type enforces it. */
+export const components: Record<CatalogName, ComponentType<never>> = {
+  Stack, Grid, Surface, Text, Icon, Button, TextField, Dialog, DialogTrigger,
+}
+
+export type SpecNode = ExampleNode
+
+function renderSlot(value: SpecNode[] | string): ReactNode {
+  return typeof value === "string" ? value : value.map((n, i) => renderSpec(n, i))
+}
+
+export function renderSpec(node: SpecNode, key?: number): ReactNode {
+  if (!(node.type in components)) throw new Error(`Unknown component "${node.type}" in spec`)
+  const { default: children, ...named } = node.slots ?? {}
+  const slotProps = Object.fromEntries(Object.entries(named).map(([k, v]) => [k, renderSlot(v)]))
+  const props = { ...node.props, ...slotProps, key }
+  const Component = components[node.type as CatalogName] as ComponentType<Record<string, unknown>>
+  return children === undefined ? createElement(Component, props) : createElement(Component, props, renderSlot(children))
+}

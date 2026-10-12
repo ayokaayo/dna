@@ -3,7 +3,7 @@ import {
   ArrowSquareOut, CaretDown, CaretLeft, CaretRight, Check, DotsThree, File, Folder, Gear, House, Info, List,
   MagnifyingGlass, Minus, PencilSimple, Plus, Trash, User, Warning, X, type Icon as PhosphorIcon,
 } from "@phosphor-icons/react"
-import { useContractProps } from "../lib/contract.ts"
+import { parseProps } from "../lib/contract.ts"
 import { fgColor } from "../lib/text.ts"
 
 export type IconProps = InputPropsOf<typeof IconContract>
@@ -19,7 +19,7 @@ export const ICONS: Record<IconNameValue, PhosphorIcon> = {
 const size = { sm: "size-icon-sm", md: "size-icon-md", lg: "size-icon-lg" } as const
 
 export function Icon(props: IconProps) {
-  const p = useContractProps(IconContract, props)
+  const p = parseProps(IconContract, props)
   const Glyph = ICONS[p.name]
   const a11y = p.label ? { role: "img", "aria-label": p.label } : { "aria-hidden": true }
   return (

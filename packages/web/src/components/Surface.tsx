@@ -1,7 +1,7 @@
 import { SurfaceContract, type InputPropsOf } from "@dna/contracts"
 import type { ReactNode } from "react"
 import { tv } from "../lib/tv.ts"
-import { useContractProps } from "../lib/contract.ts"
+import { parseProps } from "../lib/contract.ts"
 import { padding } from "../lib/space.ts"
 
 export type SurfaceProps = InputPropsOf<typeof SurfaceContract> & { children?: ReactNode }
@@ -17,7 +17,7 @@ const surface = tv({
 })
 
 export function Surface(props: SurfaceProps) {
-  const p = useContractProps(SurfaceContract, props)
+  const p = parseProps(SurfaceContract, props)
   return (
     <div className={`${surface(p)} ${padding[p.padding]}`} data-dna="Surface">
       {props.children}

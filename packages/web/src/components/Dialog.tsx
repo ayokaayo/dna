@@ -3,7 +3,7 @@ import type { ReactNode } from "react"
 import { DialogActionContext } from "../lib/dialog-context.ts"
 import { Dialog as AriaDialog, Heading, Modal, ModalOverlay } from "react-aria-components"
 import { tv } from "../lib/tv.ts"
-import { useContractProps } from "../lib/contract.ts"
+import { parseProps } from "../lib/contract.ts"
 
 export type DialogProps = InputPropsOf<typeof DialogContract> & {
   children?: ReactNode
@@ -20,7 +20,7 @@ const panel = tv({
 })
 
 export function Dialog(props: DialogProps) {
-  const p = useContractProps(DialogContract, props)
+  const p = parseProps(DialogContract, props)
   return (
     <ModalOverlay
       className="fixed inset-none z-(--dna-layer-modal) grid place-items-center p-lg bg-overlay-scrim"

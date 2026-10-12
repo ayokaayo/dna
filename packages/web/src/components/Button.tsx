@@ -3,7 +3,7 @@ import { use } from "react"
 import { Button as AriaButton } from "react-aria-components"
 import { DialogActionContext } from "../lib/dialog-context.ts"
 import { tv } from "../lib/tv.ts"
-import { defined, useContractProps } from "../lib/contract.ts"
+import { defined, parseProps } from "../lib/contract.ts"
 import { ICONS } from "./Icon.tsx"
 
 export type ButtonProps = InputPropsOf<typeof ButtonContract> & { onPress?: () => void }
@@ -34,7 +34,7 @@ export const button = tv({
 })
 
 export function Button(props: ButtonProps) {
-  const p = useContractProps(ButtonContract, props)
+  const p = parseProps(ButtonContract, props)
   const Glyph = p.icon ? ICONS[p.icon] : null
   const closeDialog = use(DialogActionContext)
   return (

@@ -6,7 +6,8 @@
 import { catalog, type Contract, type ExampleNode } from "@dna/contracts"
 import { StrictMode, useState } from "react"
 import { createRoot } from "react-dom/client"
-import { Button, Dialog, DialogTrigger, Stack, Surface, Text, TextField, renderSpec } from "../src/index.ts"
+import accountSettings from "../../../examples/screens/account-settings.json"
+import { Button, Stack, Surface, Text, renderSpec } from "../src/index.ts"
 
 function exampleNode(name: string, ex: Contract["examples"][number]): ExampleNode {
   const node: ExampleNode = { type: name, props: ex.props as Record<string, unknown>, ...(ex.slots && { slots: ex.slots }) }
@@ -48,23 +49,12 @@ function Composed() {
     <Surface border padding="lg" radius="md" shadow="raised" background="raised">
       <Stack gap="lg">
         <Stack gap="2xs">
-          <Text style="heading.md" level={2}>Composed: account settings</Text>
-          <Text style="body.sm" color="muted">A small screen built only from the nine components.</Text>
+          <Text style="heading.md" level={2}>Composed: a screen spec</Text>
+          <Text style="body.sm" color="muted">
+            Rendered from examples/screens/account-settings.json, the same JSON that dna validate checks and the native renderer draws.
+          </Text>
         </Stack>
-        <TextField label="Display name" defaultValue="Ana Costa" description="Shown on your profile" />
-        <TextField label="Email" type="email" defaultValue="ana@northwind.io" isRequired />
-        <Stack direction="row" gap="sm" justify="end" wrap>
-          <DialogTrigger>
-            <Button label="Delete account" variant="ghost" icon="trash" />
-            <Dialog
-              title="Delete account?"
-              description="Your files are removed after 30 days. This cannot be undone."
-              size="sm"
-              actions={[<Button key="c" label="Cancel" />, <Button key="d" label="Delete" variant="danger" />]}
-            />
-          </DialogTrigger>
-          <Button label="Save changes" variant="primary" />
-        </Stack>
+        {renderSpec(accountSettings.root as ExampleNode)}
       </Stack>
     </Surface>
   )

@@ -1,0 +1,50 @@
+{
+  "version": 1,
+  "title": "Account settings",
+  "root": {
+    "type": "Surface",
+    "props": { "padding": "lg", "border": true },
+    "slots": {
+      "default": [
+        {
+          "type": "Stack",
+          "props": { "gap": "lg" },
+          "slots": {
+            "default": [
+              { "type": "Text", "props": { "style": "heading.md", "level": 1 }, "slots": { "default": "Account settings" } },
+              { "type": "TextField", "props": { "label": "Display name", "defaultValue": "Ana Costa", "description": "Shown on your profile" } },
+              { "type": "TextField", "props": { "label": "Email", "type": "email", "defaultValue": "ana@northwind.io", "isRequired": true } },
+              {
+                "type": "Stack",
+                "props": { "direction": "row", "gap": "sm", "justify": "end", "wrap": true },
+                "slots": {
+                  "default": [
+                    {
+                      "type": "DialogTrigger",
+                      "slots": {
+                        "default": [
+                          { "type": "Button", "props": { "label": "Delete account", "variant": "ghost", "icon": "trash" } },
+                          {
+                            "type": "Dialog",
+                            "props": { "title": "Delete account?", "description": "Your files are removed after 30 days.", "size": "sm" },
+                            "slots": {
+                              "actions": [
+                                { "type": "Button", "props": { "label": "Cancel" } },
+                                { "type": "Button", "props": { "label": "Delete", "variant": "danger" } }
+                              ]
+                            }
+                          }
+                        ]
+                      }
+                    },
+                    { "type": "Button", "props": { "label": "Save changes", "variant": "primary" } }
+                  ]
+                }
+              }
+            ]
+          }
+        }
+      ]
+    }
+  }
+}

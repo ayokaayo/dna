@@ -139,3 +139,15 @@ export function defineContract<P extends z.ZodObject>(input: ContractInput<P>): 
   }
   return Object.freeze({ ...input, kind: "dna.contract" as const })
 }
+
+/**
+ * Validates a component's props against its contract and applies the
+ * contract's defaults. Every renderer calls this, so web and native accept and
+ * reject exactly the same props. Keys the schema does not know (children,
+ * event handlers) are dropped from the result; renderers read those directly.
+ */
+export function parseProps<P extends z.ZodObject>(contract: Contract<P>, props: unknown): z.output<P> {
+  const result = contract.props.safeParse(props)
+  if (!result.success) throw new Error(`<${contract.name}> ${z.prettifyError(result.error)}`)
+  return result.data
+}

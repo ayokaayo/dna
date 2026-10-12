@@ -1,6 +1,6 @@
 import { GridContract, type InputPropsOf } from "@dna/contracts"
 import type { ReactNode } from "react"
-import { useContractProps } from "../lib/contract.ts"
+import { parseProps } from "../lib/contract.ts"
 import { gap, padding } from "../lib/space.ts"
 
 export type GridProps = InputPropsOf<typeof GridContract> & { children?: ReactNode }
@@ -11,7 +11,7 @@ const columns: Record<number, string> = {
 }
 
 export function Grid(props: GridProps) {
-  const p = useContractProps(GridContract, props)
+  const p = parseProps(GridContract, props)
   return (
     <div className={`grid min-w-none ${columns[p.columns]} ${gap[p.gap]} ${padding[p.padding]}`} data-dna="Grid">
       {props.children}

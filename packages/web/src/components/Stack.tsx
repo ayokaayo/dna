@@ -1,7 +1,7 @@
 import { StackContract, type InputPropsOf } from "@dna/contracts"
 import type { ReactNode } from "react"
 import { tv } from "../lib/tv.ts"
-import { useContractProps } from "../lib/contract.ts"
+import { parseProps } from "../lib/contract.ts"
 import { gap, padding } from "../lib/space.ts"
 
 export type StackProps = InputPropsOf<typeof StackContract> & { children?: ReactNode }
@@ -18,7 +18,7 @@ const stack = tv({
 })
 
 export function Stack(props: StackProps) {
-  const p = useContractProps(StackContract, props)
+  const p = parseProps(StackContract, props)
   return (
     <div className={`${stack(p)} ${gap[p.gap]} ${padding[p.padding]}`} data-dna="Stack">
       {props.children}

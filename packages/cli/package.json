@@ -1,0 +1,19 @@
+{
+  "name": "@dna/cli",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "The dna command: validates screen specs against the catalog.",
+  "bin": {
+    "dna": "./src/bin.ts"
+  },
+  "scripts": {
+    "typecheck": "tsc -p tsconfig.json"
+  },
+  "dependencies": {
+    "@dna/contracts": "workspace:*"
+  },
+  "devDependencies": {
+    "@types/node": "24.19.2"
+  }
+}

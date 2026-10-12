@@ -157,3 +157,13 @@ describe("behaviour", () => {
     expect(screen.getByRole("dialog", { name: "Accept terms" })).toBeTruthy()
   })
 })
+
+describe("screen specs", () => {
+  it("renders the example account settings screen from JSON", async () => {
+    const spec = JSON.parse(readFileSync(join(__dirname, "../../../examples/screens/account-settings.json"), "utf8"))
+    render(<>{renderSpec(spec.root)}</>)
+    expect(screen.getByRole("heading", { name: "Account settings", level: 1 })).toBeTruthy()
+    expect(screen.getByRole("textbox", { name: "Email" })).toBeTruthy()
+    expect(await axeViolations()).toEqual([])
+  })
+})

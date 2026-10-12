@@ -1,0 +1,68 @@
+import { describe, expect, it } from "vitest"
+import { catalog, validateScreen, type Contract, type ExampleNode } from "../src/index.ts"
+
+const screen = (root: ExampleNode) => ({ version: 1, root })
+
+describe("validateScreen", () => {
+  it("accepts every contract example as a screen", () => {
+    for (const [name, contract] of Object.entries(catalog) as Array<[string, Contract]>) {
+      for (const ex of contract.examples) {
+        const node = { type: name, props: ex.props as Record<string, unknown>, ...(ex.slots && { slots: ex.slots }) }
+        expect(validateScreen(screen(node)), `${name} / ${ex.name}`).toEqual([])
+      }
+    }
+  })
+
+  it("reports unknown components, bad props and unknown props with paths", () => {
+    const issues = validateScreen(
+      screen({
+        type: "Stack",
+        slots: {
+          default: [
+            { type: "Card" },
+            { type: "Button", props: { label: "Go", variant: "blue", colour: "red" } },
+          ],
+        },
+      }),
+    )
+    expect(issues.map((i) => i.path)).toEqual([
+      "$.root.slots.default[0].type",
+      "$.root.slots.default[1].props.variant",
+      "$.root.slots.default[1].props.colour",
+    ])
+  })
+
+  it("enforces slot types, limits and composition rules", () => {
+    const issues = validateScreen(
+      screen({
+        type: "Dialog",
+        props: { title: "Delete?" },
+        slots: {
+          actions: [
+            { type: "Button", props: { label: "Yes", variant: "primary" } },
+            { type: "Button", props: { label: "Sure", variant: "primary" } },
+            { type: "Text", slots: { default: "hi" } },
+            { type: "Button", props: { label: "No" } },
+          ],
+        },
+      }),
+    )
+    const messages = issues.map((i) => `${i.path}: ${i.message}`).join("\n")
+    expect(messages).toMatch(/actions: takes at most 3/)
+    expect(messages).toMatch(/actions\[2\]\.type: .*accepts Button, not Text/)
+    expect(messages).toMatch(/at most one primary action \(found 2\)/)
+  })
+
+  it("checks text slots and sequences", () => {
+    expect(validateScreen(screen({ type: "Text", slots: { default: [{ type: "Text", slots: { default: "x" } }] } }))[0]!.message).toMatch(/takes text/)
+    const seq = validateScreen(
+      screen({ type: "DialogTrigger", slots: { default: [{ type: "Dialog", props: { title: "A" } }, { type: "Button", props: { label: "B" } }] } }),
+    )
+    expect(seq.some((i) => /expected Button, Dialog/.test(i.message))).toBe(true)
+  })
+
+  it("rejects malformed specs", () => {
+    expect(validateScreen(null)).toHaveLength(1)
+    expect(validateScreen({ version: 2 }).map((i) => i.path)).toEqual(["$.version", "$.root"])
+  })
+})

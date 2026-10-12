@@ -1,7 +1,7 @@
 import { DialogTriggerContract, type InputPropsOf } from "@dna/contracts"
 import type { ReactNode } from "react"
 import { DialogTrigger as AriaDialogTrigger } from "react-aria-components"
-import { useContractProps } from "../lib/contract.ts"
+import { parseProps } from "../lib/contract.ts"
 
 export type DialogTriggerProps = InputPropsOf<typeof DialogTriggerContract> & {
   /** Exactly a Button, then a Dialog. */
@@ -9,6 +9,6 @@ export type DialogTriggerProps = InputPropsOf<typeof DialogTriggerContract> & {
 }
 
 export function DialogTrigger(props: DialogTriggerProps) {
-  const p = useContractProps(DialogTriggerContract, props)
+  const p = parseProps(DialogTriggerContract, props)
   return <AriaDialogTrigger defaultOpen={p.defaultOpen}>{props.children}</AriaDialogTrigger>
 }
