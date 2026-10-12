@@ -1,5 +1,5 @@
 /**
- * CSS emission for resolved tokens. Pure, so the build and the playground
+ * CSS emission for resolved tokens. Pure, so the build and the gallery Themes tab
  * produce identical CSS from the same theme.
  */
 import type { ResolvedToken } from "./dtcg.ts"
@@ -73,3 +73,26 @@ export function sharedDecls(tokens: ResolvedToken[], indent: string): string[] {
 export const modeDecls = (tokens: ResolvedToken[], indent: string) =>
   tokens.map((t) => `${indent}${cssVar(t.name)}: ${t.aliasOf ? `var(${cssVar(t.aliasOf)})` : cssValue(t)};`)
 
+
+/**
+ * One theme's CSS: shared and light tokens on its scope, dark tokens when dark mode is set or the OS asks for it.
+ * The scope can sit on the root element or on any element inside it. The default theme also owns :root.
+ */
+export function themeBlock(
+  name: string,
+  shared: ResolvedToken[],
+  modes: Record<"light" | "dark", ResolvedToken[]>,
+  isDefault = false,
+): string[] {
+  const lines: string[] = []
+  const scope = `[data-dna-theme="${name}"]`
+  const base = isDefault ? `:root, ${scope}` : scope
+  const dark = [`${scope}[data-theme="dark"]`, `[data-theme="dark"] ${scope}`]
+  if (isDefault) dark.unshift(`:root[data-theme="dark"]`)
+  lines.push(`${base} {`, ...sharedDecls(shared, "  "), "  color-scheme: light;", ...modeDecls(modes.light, "  "), "}")
+  lines.push(`${dark.join(",\n")} {`, "  color-scheme: dark;", ...modeDecls(modes.dark, "  "), "}")
+  const auto = [`:root${scope}:not([data-theme])`, `:root:not([data-theme]) ${scope}:not([data-theme])`]
+  if (isDefault) auto.unshift(`:root:not([data-theme])`)
+  lines.push("@media (prefers-color-scheme: dark) {", `  ${auto.join(",\n  ")} {`, "    color-scheme: dark;", ...modeDecls(modes.dark, "    "), "  }", "}")
+  return lines
+}

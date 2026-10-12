@@ -2,10 +2,10 @@
  * Theme generator: theme parameters in, DTCG token trees out.
  *
  * Pure and browser-safe. The build writes its output to generated/dtcg and
- * compiles it; the playground runs the same function live.
+ * compiles it; the gallery Themes tab runs the same function live.
  */
 import { contrast, fromHex, toHex, toSrgb, type Oklch, type Srgb } from "./color.ts"
-import { ROLES, type Min, type Mode, type Ref, type RoleRule, type Scale } from "./roles.ts"
+import { ROLE_PATCHES, ROLES, type Min, type Mode, type Ref, type RoleRule, type Scale } from "./roles.ts"
 import { PALETTE, ThemeParams, type PaletteHue, type ThemeParamsInput } from "./schema.ts"
 
 export const NEUTRAL_STEPS = [0, 50, 100, 200, 300, 400, 450, 500, 600, 700, 800, 900, 950] as const
@@ -150,9 +150,11 @@ export function generateTheme(input: ThemeParamsInput): GeneratedTheme {
   }
 
   // Roles name scales by job; this maps each job to the token scale that carries it.
+  // A neutral accent (chosen, or no master colour to draw from) runs on the grey scale.
+  const neutralAccent = color.accent === "neutral" || !master
   const tokenScale: Record<Scale, string> = {
     neutral: "neutral",
-    accent: "brand",
+    accent: neutralAccent ? "neutral" : "brand",
     danger: color.status.danger,
     warning: color.status.warning,
     success: color.status.success,
@@ -229,6 +231,14 @@ export function generateTheme(input: ThemeParamsInput): GeneratedTheme {
     color: { colorSpace: "srgb", components: [0, 0, 0], alpha: round(a * shape.depth, 3), hex: "#000000" },
     offsetX: px(0), offsetY: px(y * shape.depth), blur: px(blur * shape.depth), spread: px(0),
   })
+  // Stroke widths: one for every control edge and border, one for focus, which thickens the same stroke.
+  const border = {
+    $type: "dimension",
+    width: {
+      default: { $value: px(shape.stroke), $description: "Control edges and borders" },
+      focus: { $value: px(shape.stroke + 1), $description: "The same stroke while focused" },
+    },
+  }
   const shadow = {
     $type: "shadow",
     raised: { $value: [layer(1, 2, 0.06), layer(1, 3, 0.1)] },
@@ -268,7 +278,7 @@ export function generateTheme(input: ThemeParamsInput): GeneratedTheme {
     $type: "dimension",
     overlay: { $value: { value: 8, unit: "px" }, $description: "Backdrop blur behind dialogs and modals" },
   }
-  const shared: Tree = { color: colorTree, font, text, space: spaceTree, size, radius, shadow, duration, easing, motion: motionTree, blur }
+  const shared: Tree = { color: colorTree, font, text, space: spaceTree, size, radius, border, shadow, duration, easing, motion: motionTree, blur }
 
   // Semantic roles per mode
   const checks: ContrastCheck[] = []
@@ -281,9 +291,15 @@ export function generateTheme(input: ThemeParamsInput): GeneratedTheme {
       return toSrgb(scales[ref[0]].get(ref[1])!)
     }
     const minOf = (m: Min) => (m === "text" ? color.minContrast : 3)
-    const stepsOf = (s: Scale) => (s === "neutral" ? NEUTRAL_STEPS : CHROMATIC_STEPS) as readonly number[]
+    const stepsOf = (s: Scale) => (tokenScale[s] === "neutral" ? NEUTRAL_STEPS : CHROMATIC_STEPS) as readonly number[]
+    const rules: Record<string, RoleRule> = {
+      ...ROLES[mode],
+      ...(neutralAccent && ROLE_PATCHES.neutralAccent[mode]),
+      ...(color.text === "soft" && ROLE_PATCHES.softText[mode]),
+      ...(color.strokes === "strong" && ROLE_PATCHES.strongStrokes[mode]),
+    } as Record<string, RoleRule>
 
-    for (const [role, rule] of Object.entries(ROLES[mode]) as Array<[string, RoleRule]>) {
+    for (const [role, rule] of Object.entries(rules) as Array<[string, RoleRule]>) {
       if ("alpha" in rule) {
         resolved.set(role, "alpha")
         continue

@@ -88,7 +88,7 @@ export function Button(props: ButtonProps) {
             justifyContent: "center",
             gap: tokens.space.xs,
             borderRadius: tokens.radius.md,
-            borderWidth: 1,
+            borderWidth: tokens.borderWidth.default,
             borderColor: state.edge,
             backgroundColor: state.bg,
           }

@@ -46,7 +46,7 @@ export function Switch(props: SwitchProps) {
                   width: lg * 2,
                   height: lg,
                   padding: tokens.space["3xs"],
-                  borderWidth: 1,
+                  borderWidth: tokens.borderWidth.default,
                   // Always a pill: the deliberate round exception for switches, like Avatar and Radio.
                   borderRadius: lg / 2,
                   flexDirection: "row",

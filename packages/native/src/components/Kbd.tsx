@@ -26,7 +26,7 @@ export function Kbd(props: KbdProps) {
             alignItems: "center",
             justifyContent: "center",
             borderRadius: tokens.radius.sm,
-            borderWidth: 1,
+            borderWidth: tokens.borderWidth.default,
             borderColor: color.border.default,
             backgroundColor: color.bg.sunken,
           }}

@@ -33,6 +33,15 @@ export const ThemeParams = z
           .default({ danger: "red", warning: "orange", success: "green", info: "blue" })
           .describe("Which palette colour carries each status"),
         minContrast: z.number().min(3).max(7).default(4.5).describe("WCAG ratio every text role must meet"),
+        accent: z
+          .enum(["brand", "neutral"])
+          .default("brand")
+          .describe("What primary buttons, links and focus use: the master colour, or grey that reaches near-black on focus. Without a master colour both are grey"),
+        text: z.enum(["crisp", "soft"]).default("crisp").describe("Body text colour: near-black (crisp) or one step softer"),
+        strokes: z
+          .enum(["minimum", "strong"])
+          .default("minimum")
+          .describe("Control strokes: the lightest grey that keeps 3:1, or a darker, more drawn look"),
       })
       .strict(),
     type: z
@@ -58,6 +67,7 @@ export const ThemeParams = z
       .object({
         radius: z.number().min(0).max(24).describe("Medium radius in px; other steps scale from it"),
         depth: z.number().min(0).max(1).describe("Shadow strength; 0 is flat"),
+        stroke: z.number().int().min(1).max(3).default(1).describe("Stroke width in px for control edges and borders; focus adds 1"),
       })
       .strict(),
     motion: z

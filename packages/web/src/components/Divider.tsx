@@ -7,8 +7,8 @@ export type DividerProps = InputPropsOf<typeof DividerContract>
 const divider = tv({
   base: "shrink-0 border-0",
   variants: {
-    // A filled 1px box rather than a border, so it never adds to a neighbour's stroke.
-    orientation: { horizontal: "h-px w-full", vertical: "w-px self-stretch" },
+    // A filled box at the stroke width rather than a border, so it never adds to a neighbour's stroke.
+    orientation: { horizontal: "h-(--dna-border-width-default) w-full", vertical: "w-(--dna-border-width-default) self-stretch" },
     emphasis: { subtle: "bg-border-default", strong: "bg-border-strong" },
   },
 })

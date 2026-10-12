@@ -9,13 +9,13 @@
     "./native": "./generated/native.ts",
     "./tokens.css": "./generated/tokens.css",
     "./theme.css": "./generated/theme.css",
-    "./resolved.json": "./generated/resolved.json"
+    "./resolved.json": "./generated/resolved.json",
+    "./studio": "./build/studio.ts"
   },
   "scripts": {
     "build": "tsx build/compile.ts",
     "test": "vitest run",
-    "typecheck": "tsc -p tsconfig.json",
-    "playground": "tsx playground/build.ts"
+    "typecheck": "tsc -p tsconfig.json"
   },
   "devDependencies": {
     "esbuild": "0.28.2",

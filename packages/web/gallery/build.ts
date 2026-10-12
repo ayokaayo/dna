@@ -4,6 +4,7 @@ import { mkdirSync, readFileSync, writeFileSync } from "node:fs"
 import { dirname, join } from "node:path"
 import { fileURLToPath } from "node:url"
 import { foundationsCss } from "./foundations.tsx"
+import { themesCss } from "./themes.tsx"
 
 const here = dirname(fileURLToPath(import.meta.url))
 const result = await build({
@@ -25,6 +26,8 @@ const html = `<title>DNA Components</title>
 <style>${css}
 body { background: var(--dna-color-bg-canvas); }
 ${foundationsCss}
+${themesCss}
+.theme-pick { inline-size: 12rem; max-inline-size: 100%; }
 .st-grid { display: grid; grid-template-columns: 6rem repeat(5, minmax(0, 1fr)); gap: var(--dna-space-sm); align-items: end; overflow-x: auto; padding-block: var(--dna-space-xs); }
 .msg-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(14rem, 1fr)); gap: var(--dna-space-lg); }
 .dna-gallery { max-width: 880px; margin: 0 auto; padding-inline: 16px; padding-block: 24px 64px; }

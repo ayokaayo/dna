@@ -52,7 +52,7 @@ export function TextField(props: TextFieldProps) {
           // Focus thickens the one stroke to 2px; padding shrinks by the same 1px so nothing moves.
           paddingHorizontal: tokens.space.sm - (focused ? 1 : 0),
           borderRadius: tokens.radius.md,
-          borderWidth: focused ? 2 : 1,
+          borderWidth: focused ? tokens.borderWidth.focus : tokens.borderWidth.default,
           borderColor: p.isDisabled
             ? color.border.default
             : isInvalid

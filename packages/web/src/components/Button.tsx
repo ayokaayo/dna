@@ -13,7 +13,7 @@ export type ButtonProps = InputPropsOf<typeof ButtonContract> & { onPress?: () =
 export const button = tv({
   base: [
     "motion-press inline-flex items-center justify-center gap-xs shrink-0 cursor-default select-none",
-    "font-text text-label-md rounded-md border border-solid",
+    "font-text text-label-md rounded-md stroke",
     // Disabled looks the same for every variant: hierarchy means nothing on a control you cannot use.
     "data-disabled:bg-bg-neutral data-disabled:border-transparent data-disabled:text-fg-disabled data-disabled:shadow-none",
   ],

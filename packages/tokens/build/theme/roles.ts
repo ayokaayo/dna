@@ -122,3 +122,37 @@ export const ROLES: Record<Mode, Record<string, RoleRule>> = {
     "overlay.scrim": { alpha: 0.4 },
   },
 }
+
+/**
+ * Role changes behind the macro choices in ThemeParams.color. Each replaces a role from ROLES in place,
+ * so order (and therefore what a rule may refer to) is unchanged.
+ */
+export const ROLE_PATCHES = {
+  /** Accent on the grey scale: mid-grey at rest, each state a step darker, near-black on focus. */
+  neutralAccent: {
+    light: {
+      "bg.accent": { ref: ["accent", 600], carriesText: true },
+      "border.focus": { ref: ["accent", 900], against: "bg.surface", min: "ui" },
+      "border.accent": { ref: ["accent", 600], against: "bg.surface", min: "ui" },
+    },
+    dark: {
+      "bg.accent": { ref: ["accent", 300], carriesText: true },
+      "border.focus": { ref: ["accent", 100], against: "bg.surface", min: "ui" },
+      "border.accent": { ref: ["accent", 300], against: "bg.surface", min: "ui" },
+    },
+  },
+  softText: {
+    light: { "fg.default": { ref: ["neutral", 800], against: "bg.canvas", min: "text" } },
+    dark: { "fg.default": { ref: ["neutral", 200], against: "bg.raised", min: "text" } },
+  },
+  strongStrokes: {
+    light: {
+      "border.control": { ref: ["neutral", 600], against: "bg.surface", min: "ui" },
+      "border.control-hover": { ref: ["neutral", 800], against: "bg.surface", min: "ui" },
+    },
+    dark: {
+      "border.control": { ref: ["neutral", 400], against: "bg.surface", min: "ui" },
+      "border.control-hover": { ref: ["neutral", 200], against: "bg.surface", min: "ui" },
+    },
+  },
+} satisfies Record<string, Record<Mode, Record<string, RoleRule>>>

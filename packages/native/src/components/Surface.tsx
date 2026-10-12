@@ -16,7 +16,7 @@ export function Surface(props: SurfaceProps) {
         backgroundColor: color.bg[p.background],
         padding: tokens.space[p.padding],
         borderRadius: tokens.radius[p.radius],
-        borderWidth: p.border ? 1 : 0,
+        borderWidth: p.border ? tokens.borderWidth.default : 0,
         borderColor: color.border.default,
         ...(p.shadow && { boxShadow: tokens.shadow[p.shadow] }),
         minWidth: 0,

@@ -1,7 +1,7 @@
 /**
  * Colour maths for the theme generator: OKLCH to sRGB with gamut mapping,
  * and WCAG 2 contrast. Pure functions, no Node APIs, so the same code runs in
- * the build and in the browser playground.
+ * the build and in the gallery Themes tab.
  */
 
 export interface Oklch {

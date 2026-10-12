@@ -12,7 +12,7 @@ const surface = tv({
   variants: {
     background: { canvas: "bg-bg-canvas", surface: "bg-bg-surface", raised: "bg-bg-raised", sunken: "bg-bg-sunken" },
     radius: { none: "rounded-none", sm: "rounded-sm", md: "rounded-md", lg: "rounded-lg", xl: "rounded-xl", full: "rounded-full" },
-    border: { true: "border border-border-default" },
+    border: { true: "stroke border-border-default" },
     shadow: { raised: "shadow-raised", overlay: "shadow-overlay" },
   },
 })

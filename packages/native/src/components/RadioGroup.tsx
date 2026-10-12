@@ -55,7 +55,7 @@ export function RadioGroup(props: RadioGroupProps) {
                         width: ring,
                         height: ring,
                         borderRadius: ring / 2,
-                        borderWidth: 1,
+                        borderWidth: tokens.borderWidth.default,
                         alignItems: "center",
                         justifyContent: "center",
                         ...(disabled

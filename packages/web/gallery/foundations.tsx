@@ -13,14 +13,14 @@ type Dim = { value: number; unit: string }
 type Typo = { fontFamily: string[]; fontSize: Dim; fontWeight: number; lineHeight: number; letterSpacing: Dim }
 interface Token { name: string; type: string; value: unknown; aliasOf?: string }
 interface Contrast { mode: string; role: string; against: string; ratio: number; min: number }
-interface ThemeFile {
+export interface ThemeFile {
   params: { name: string; description: string }
   shared: Token[]
   modes: Record<"light" | "dark", Token[]>
   contrast: Contrast[]
 }
 
-const themes = (resolved as unknown as { themes: Record<string, ThemeFile> }).themes
+export const themes = (resolved as unknown as { themes: Record<string, ThemeFile> }).themes
 
 const v = (name: string) => `var(--dna-${name.replaceAll(".", "-")})`
 const dim = (d: Dim) => `${d.value}${d.unit}`
@@ -185,7 +185,7 @@ function Color({ t, mode }: { t: ThemeFile; mode: "light" | "dark" }) {
 function Measures({ t }: { t: ThemeFile }) {
   const by = (prefix: string) => t.shared.filter((x) => x.name.startsWith(prefix))
   return (
-    <Section id="space" title="Space, size and shape" intro="Spacing steps, fixed sizes for controls and icons, corner radius and elevation.">
+    <Section id="space" title="Space, size and shape" intro="Spacing steps, fixed sizes for controls and icons, stroke widths, corner radius and elevation.">
       <Sub title="Space">
         {by("space.").map((s) => (
           <Row key={s.name} name={s.name} value={dim(s.value as Dim)}>
@@ -201,6 +201,13 @@ function Measures({ t }: { t: ThemeFile }) {
         ))}
         {by("size.dialog.").map((s) => (
           <Row key={s.name} name={s.name} value={`max width ${dim(s.value as Dim)}`} />
+        ))}
+      </Sub>
+      <Sub title="Strokes">
+        {by("border.width.").map((s) => (
+          <Row key={s.name} name={s.name} value={dim(s.value as Dim)}>
+            <span className="fd-box fd-box-lg fd-stroke" style={{ borderWidth: v(s.name) }} />
+          </Row>
         ))}
       </Sub>
       <Sub title="Radius">
@@ -289,8 +296,7 @@ function Icons() {
   )
 }
 
-export function Foundations({ theme, mode }: { theme: string; mode: "light" | "dark" }) {
-  const t = themes[theme]!
+export function Foundations({ t, mode }: { t: ThemeFile; mode: "light" | "dark" }) {
   return (
     <Stack gap="xl">
       <Type t={t} />
@@ -319,6 +325,7 @@ export const foundationsCss = `
 .fd-chip { display: block; height: var(--dna-size-control-sm); }
 .fd-bar { display: block; height: var(--dna-space-sm); min-width: 1px; background: var(--dna-color-bg-accent); }
 .fd-box { display: block; background: var(--dna-color-bg-neutral); outline: 1px solid var(--dna-color-border-strong); }
+.fd-stroke { background: var(--dna-color-bg-surface); outline: none; border-style: solid; border-color: var(--dna-color-border-control); }
 .fd-box-lg { width: var(--dna-size-control-lg); height: var(--dna-size-control-lg); }
 .fd-raised { background: var(--dna-color-bg-raised); outline: none; }
 .fd-track { display: block; position: relative; height: var(--dna-size-icon-sm); max-width: 16rem; background: var(--dna-color-bg-sunken); }

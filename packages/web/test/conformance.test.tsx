@@ -397,8 +397,14 @@ describe("overlay preset", () => {
     const overlay = screen.getByRole("dialog").closest(".backdrop-blur-overlay")
     expect(overlay, "overlay carries the blur preset").not.toBeNull()
     expect(overlay!.className).toContain("bg-overlay-scrim")
-    expect(css).toMatch(/--blur-overlay:\s*var\(--dna-blur-overlay\)/)
+    expect(css).toMatch(/blur\(var\(--dna-blur-overlay\)\)/)
     expect(missingClasses()).toEqual([])
+  })
+})
+
+describe("scoped themes", () => {
+  it("utilities read DNA variables directly, so a theme scoped to an element restyles everything inside it", () => {
+    expect(css.match(/var\(--(color|radius|font|spacing|shadow|text|ease|blur)-[a-z0-9-]+\)/g) ?? []).toEqual([])
   })
 })
 
@@ -406,7 +412,8 @@ describe("strokes", () => {
   it("a stroked control has one edge in every state: no outer outline, focus thickens the stroke inward", () => {
     const block = css.slice(css.indexOf(".stroke-control {"), css.indexOf(".stroke-control {") + 1500)
     expect(block).toMatch(/outline:\s*none/)
-    expect(block).toMatch(/inset 0 0 0 1px var\(--dna-color-border-focus\)/)
+    expect(block).toMatch(/inset 0 0 0 var\(--dna-stroke-focus-extra\) var\(--dna-color-border-focus\)/)
+    expect(block).toMatch(/border-width:\s*var\(--dna-border-width-default\)/)
     expect(block).not.toMatch(/outline-offset/)
   })
 

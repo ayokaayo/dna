@@ -49,7 +49,7 @@ export function Checkbox(props: CheckboxProps) {
               style={{
                 width: box,
                 height: box,
-                borderWidth: 1,
+                borderWidth: tokens.borderWidth.default,
                 borderRadius: tokens.radius.sm,
                 alignItems: "center",
                 justifyContent: "center",

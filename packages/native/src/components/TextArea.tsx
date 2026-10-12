@@ -59,7 +59,7 @@ export function TextArea(props: TextAreaProps) {
           paddingHorizontal: tokens.space.sm - inset,
           paddingVertical: tokens.space.xs - inset,
           borderRadius: tokens.radius.md,
-          borderWidth: focused ? 2 : 1,
+          borderWidth: focused ? tokens.borderWidth.focus : tokens.borderWidth.default,
           borderColor: p.isDisabled
             ? color.border.default
             : isInvalid

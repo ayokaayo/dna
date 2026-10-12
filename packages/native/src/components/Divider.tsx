@@ -6,7 +6,7 @@ export type DividerProps = InputPropsOf<typeof DividerContract>
 
 export function Divider(props: DividerProps) {
   const p = parseProps(DividerContract, props)
-  const { color } = useTheme()
+  const { tokens, color } = useTheme()
   const horizontal = p.orientation === "horizontal"
   return (
     <View
@@ -17,7 +17,7 @@ export function Divider(props: DividerProps) {
       style={{
         flexShrink: 0,
         backgroundColor: color.border[p.emphasis === "strong" ? "strong" : "default"],
-        ...(horizontal ? { height: 1, alignSelf: "stretch" } : { width: 1, alignSelf: "stretch" }),
+        ...(horizontal ? { height: tokens.borderWidth.default, alignSelf: "stretch" } : { width: tokens.borderWidth.default, alignSelf: "stretch" }),
       }}
     />
   )

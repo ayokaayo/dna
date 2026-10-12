@@ -47,7 +47,7 @@ export function Select(props: SelectProps) {
           height: tokens.controlSize[p.size],
           paddingHorizontal: tokens.space.sm,
           borderRadius: tokens.radius.md,
-          borderWidth: 1,
+          borderWidth: tokens.borderWidth.default,
           borderColor: p.isDisabled
             ? color.border.default
             : isInvalid

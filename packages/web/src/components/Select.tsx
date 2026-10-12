@@ -69,7 +69,7 @@ export function Select(props: SelectProps) {
       <FieldFoot message={p.message} description={p.description} />
       <Popover
         offset={4}
-        className="motion-pop min-w-(--trigger-width) bg-bg-raised border border-solid border-border-default shadow-overlay py-2xs outline-none"
+        className="motion-pop min-w-(--trigger-width) bg-bg-raised stroke border-border-default shadow-overlay py-2xs outline-none"
       >
         <ListBox className="outline-none max-h-dialog-sm overflow-auto">
           {p.options.map((o) => (

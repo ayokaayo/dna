@@ -53,10 +53,13 @@ describe("theme generator", () => {
           harmony: next(),
           vividness: next() * 1.5,
           minContrast: 4.5,
+          accent: next() < 0.5 ? "brand" : "neutral",
+          text: next() < 0.5 ? "crisp" : "soft",
+          strokes: next() < 0.5 ? "minimum" : "strong",
         },
         type: { ...zero.type, baseSize: 13 + Math.round(next() * 5), ratio: 1.1 + next() * 0.3 },
         space: { base: 2 + Math.round(next() * 6), density: 0.8 + next() * 0.5 },
-        shape: { radius: Math.round(next() * 16), depth: next() },
+        shape: { radius: Math.round(next() * 16), depth: next(), stroke: 1 + Math.floor(next() * 3) },
         motion: { speed: next() * 2 },
       })
       for (const c of theme.contrast) expect(c.ratio, `${theme.name} ${c.mode} ${c.role}`).toBeGreaterThanOrEqual(c.min)
@@ -107,6 +110,40 @@ describe("theme generator", () => {
   })
 })
 
+describe("macro controls", () => {
+  const role = (theme: ReturnType<typeof generateTheme>, mode: "light" | "dark", path: string) =>
+    path.split(".").reduce<unknown>((n, k) => (n as Record<string, unknown>)[k], theme.modes[mode].color) as { $value: string }
+  const brand = { ...zero, color: { ...zero.color, master: "#2f6fde" } }
+
+  it("puts the accent on the master colour or on grey, and stays grey without a master", () => {
+    expect(role(generateTheme({ ...brand, color: { ...brand.color, accent: "brand" } }), "light", "bg.accent").$value).toMatch(/^\{color\.brand\./)
+    expect(role(generateTheme({ ...brand, color: { ...brand.color, accent: "neutral" } }), "light", "bg.accent").$value).toBe("{color.neutral.600}")
+    expect(role(generateTheme({ ...zero, color: { ...zero.color, master: null, accent: "brand" } }), "light", "bg.accent").$value).toMatch(/^\{color\.neutral\./)
+  })
+
+  it("reaches near-black on focus with a grey accent, as theme zero does", () => {
+    const theme = generateTheme(zero)
+    expect(role(theme, "light", "bg.accent-focus").$value).toBe("{color.neutral.900}")
+    expect(role(theme, "dark", "bg.accent-focus").$value).toBe("{color.neutral.50}")
+  })
+
+  it("softens text and darkens strokes on request", () => {
+    const crisp = generateTheme({ ...zero, color: { ...zero.color, text: "crisp", strokes: "minimum" } })
+    const soft = generateTheme({ ...zero, color: { ...zero.color, text: "soft", strokes: "strong" } })
+    expect(role(crisp, "light", "fg.default").$value).toBe("{color.neutral.900}")
+    expect(role(soft, "light", "fg.default").$value).toBe("{color.neutral.800}")
+    expect(role(crisp, "light", "border.control").$value).toBe("{color.neutral.450}")
+    expect(role(soft, "light", "border.control").$value).toBe("{color.neutral.600}")
+  })
+
+  it("sets the stroke width and thickens it by one for focus", () => {
+    const w = (n: 1 | 2 | 3) => (generateTheme({ ...zero, shape: { ...zero.shape, stroke: n } }).shared.border as Record<string, Record<string, { $value: { value: number } }>>).width!
+    expect(w(1).default!.$value.value).toBe(1)
+    expect(w(3).default!.$value.value).toBe(3)
+    expect(w(3).focus!.$value.value).toBe(4)
+  })
+})
+
 describe("master colour", () => {
   const sage = "#9caf88"
   const step = (theme: ReturnType<typeof generateTheme>, scale: string, n: number) =>
@@ -148,6 +185,6 @@ describe("generated CSS", () => {
     expect(css.slice(first - 8, first)).toContain(":root, ")
   })
   it("lets a scoped theme on the root element follow the OS dark setting", () => {
-    expect(css).toMatch(/:root\[data-dna-theme="quiet"\]:not\(\[data-theme\]\)/)
+    expect(css).toMatch(/:root\[data-dna-theme="zero"\]:not\(\[data-theme\]\)/)
   })
 })

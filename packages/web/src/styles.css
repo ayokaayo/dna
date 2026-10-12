@@ -60,25 +60,34 @@
 }
 
 /*
+ * Plain borders (panels, menus, keycaps) at the theme's stroke width. Use this, never Tailwind's border,
+ * which is a fixed 1px.
+ */
+@utility stroke {
+  border-style: solid;
+  border-width: var(--dna-border-width-default);
+}
+
+/*
  * Strokes. One utility owns a stroked control's edge in every state, in a fixed
  * order, so states never fight: idle, hover, pressed, focus, invalid, disabled.
- * Focus thickens the same stroke to 2px with an inset shadow (no outer ring,
+ * Focus thickens the same stroke by 1px (border.width.focus) with an inset shadow (no outer ring,
  * no layout shift), so a stroked control never shows two lines.
  * Unstroked controls (solid and boxless buttons) use focus-edge, which does the same to their edge.
  */
 @utility stroke-control {
   outline: none;
-  border-width: 1px;
+  border-width: var(--dna-border-width-default);
   border-style: solid;
   border-color: var(--dna-color-border-control);
   &[data-hovered] { border-color: var(--dna-color-border-control-hover); }
   &[data-pressed] { border-color: var(--dna-color-border-control-hover); }
   &[data-focus-visible], &[data-focus-within] {
     border-color: var(--dna-color-border-focus);
-    box-shadow: inset 0 0 0 1px var(--dna-color-border-focus);
+    box-shadow: inset 0 0 0 var(--dna-stroke-focus-extra) var(--dna-color-border-focus);
   }
   &[data-invalid] { border-color: var(--dna-color-border-danger); }
-  &[data-invalid][data-focus-within] { box-shadow: inset 0 0 0 1px var(--dna-color-border-danger); }
+  &[data-invalid][data-focus-within] { box-shadow: inset 0 0 0 var(--dna-stroke-focus-extra) var(--dna-color-border-danger); }
   &[data-disabled] { border-color: var(--dna-color-border-default); box-shadow: none; }
 }
 
@@ -91,7 +100,7 @@
  */
 @utility check-control {
   outline: none;
-  border-width: 1px;
+  border-width: var(--dna-border-width-default);
   border-style: solid;
   border-color: var(--dna-color-border-control);
   background-color: var(--dna-color-bg-surface);
@@ -99,13 +108,13 @@
   &[data-hovered], &[data-pressed] { border-color: var(--dna-color-border-control-hover); }
   &[data-focus-visible] {
     border-color: var(--dna-color-border-focus);
-    box-shadow: inset 0 0 0 1px var(--dna-color-border-focus);
+    box-shadow: inset 0 0 0 var(--dna-stroke-focus-extra) var(--dna-color-border-focus);
   }
   &[data-invalid] { border-color: var(--dna-color-border-danger); }
   /* Checked is always the darkest fill (bg.accent-focus): a small mark needs the most contrast. It does not change on
      hover or press; keyboard focus adds one outline around the box, since a dark edge on a dark fill would not show. */
   &[data-checked] { background-color: var(--dna-color-bg-accent-focus); border-color: var(--dna-color-bg-accent-focus); box-shadow: none; }
-  &[data-checked][data-focus-visible] { outline: 2px solid var(--dna-color-border-focus); outline-offset: 1px; }
+  &[data-checked][data-focus-visible] { outline: var(--dna-border-width-focus) solid var(--dna-color-border-focus); outline-offset: 1px; }
   /* Checkboxes and switches mean yes/on, so their checked fill is success green. Radios keep the darkest accent. */
   &[data-checked][data-tone="success"]:not([data-disabled]) {
     background-color: var(--dna-color-bg-success);
@@ -148,7 +157,7 @@
   outline: none;
   &[data-focus-visible] {
     border-color: var(--dna-color-border-focus);
-    box-shadow: inset 0 0 0 1px var(--dna-color-border-focus);
+    box-shadow: inset 0 0 0 var(--dna-stroke-focus-extra) var(--dna-color-border-focus);
   }
 }
 
@@ -168,10 +177,12 @@
     text-decoration-color: var(--dna-color-border-control);
   }
   &[data-hovered] > [data-link-label], &[data-pressed] > [data-link-label] { text-decoration-color: currentColor; }
-  &[data-focus-visible] { outline: 2px solid var(--dna-color-border-focus); outline-offset: 2px; }
+  &[data-focus-visible] { outline: var(--dna-border-width-focus) solid var(--dna-color-border-focus); outline-offset: 2px; }
 }
 
 @layer base {
+  /* How much focus thickens a stroke: border.width.focus minus the resting width, drawn inward. */
+  :root, [data-dna-theme] { --dna-stroke-focus-extra: calc(var(--dna-border-width-focus) - var(--dna-border-width-default)); }
   *, *::before, *::after { box-sizing: border-box; }
   [data-dna-root], body {
     margin: 0;

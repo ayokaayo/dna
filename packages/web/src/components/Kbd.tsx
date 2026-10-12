@@ -12,7 +12,7 @@ export function Kbd(props: KbdProps) {
         <kbd
           key={i}
           aria-hidden
-          className="inline-flex items-center justify-center h-icon-lg min-w-icon-lg px-3xs rounded-sm border border-solid border-border-default bg-bg-sunken"
+          className="inline-flex items-center justify-center h-icon-lg min-w-icon-lg px-3xs rounded-sm stroke border-border-default bg-bg-sunken"
         >
           {keyGlyph(key)}
         </kbd>

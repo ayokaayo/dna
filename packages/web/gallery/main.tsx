@@ -4,12 +4,13 @@
  * snapshots are taken from.
  */
 import { catalog, type Contract, type ExampleNode } from "@dna/contracts"
-import { defaultTheme, themeTokens, type ThemeName } from "@dna/tokens"
-import { Fragment, StrictMode, useEffect, useRef, useState, type ReactNode } from "react"
+import { Fragment, StrictMode, useEffect, useMemo, useRef, useState, type ReactNode } from "react"
 import { createRoot } from "react-dom/client"
 import accountSettings from "../../../examples/screens/account-settings.json"
 import { Button, Checkbox, Link, RadioGroup, Select, Switch, Stack, Surface, Text, TextArea, TextField, renderSpec } from "../src/index.ts"
-import { Foundations } from "./foundations.tsx"
+import { Foundations, themes as builtThemes, type ThemeFile } from "./foundations.tsx"
+import { localStore, openThemeStore, type SavedTheme, type ThemeStore } from "./theme-store.ts"
+import { Themes, ZERO, tryCompile, useFonts, withDefaults, type Params } from "./themes.tsx"
 
 function exampleNode(name: string, ex: Contract["examples"][number]): ExampleNode {
   const node: ExampleNode = { type: name, props: ex.props as Record<string, unknown>, ...(ex.slots && { slots: ex.slots }) }
@@ -210,17 +211,54 @@ function Composed() {
   )
 }
 
-type Page = "foundations" | "components"
-const pageFromHash = (): Page => (location.hash === "#components" ? "components" : "foundations")
+type Page = "foundations" | "components" | "themes"
+const PAGES: Page[] = ["foundations", "components", "themes"]
+const pageFromHash = (): Page => PAGES.find((p) => location.hash === `#${p}`) ?? "foundations"
+const INTRO: Record<Page, string> = {
+  foundations: "The atoms: every token components are built from.",
+  components: "Every example from every contract, rendered by @dna/web.",
+  themes: "Macro controls that restyle everything at once. Save a theme, then use it across the gallery.",
+}
 
 function Gallery() {
   const [dark, setDark] = useState(() => document.documentElement.dataset.theme === "dark")
   const [page, setPage] = useState<Page>(pageFromHash)
-  const [theme, setTheme] = useState<ThemeName>(defaultTheme)
-  const pick = (next: ThemeName) => {
-    document.documentElement.dataset.dnaTheme = next
-    setTheme(next)
-  }
+  const [store, setStore] = useState<ThemeStore>(localStore)
+  const [saved, setSaved] = useState<SavedTheme[]>([])
+  const [active, setActive] = useState("zero")
+  const [draft, setDraftState] = useState<Params>(() => structuredClone(ZERO))
+  const [revision, setRevision] = useState(0)
+
+  // Saved themes: this browser first, then the shared store once the viewer's runtime answers.
+  useEffect(() => {
+    let alive = true
+    void openThemeStore().then((s) => alive && s.kind === "shared" && setStore(s))
+    return () => {
+      alive = false
+    }
+  }, [])
+  useEffect(() => store.subscribe(setSaved), [store])
+
+  // The theme in use across the gallery: zero from the build, or a saved theme compiled live.
+  const activeTheme = active === "zero" ? undefined : saved.find((t) => t.name === active)
+  const activeLive = useMemo(() => {
+    if (!activeTheme) return null
+    const r = tryCompile(withDefaults(activeTheme.params), "active")
+    return r.ok ? r.live : null
+  }, [activeTheme])
+  useEffect(() => {
+    if (active !== "zero" && !activeTheme && saved.length > 0) setActive("zero")
+  }, [active, activeTheme, saved])
+  useEffect(() => {
+    if (activeLive) document.documentElement.dataset.dnaTheme = "active"
+    else delete document.documentElement.dataset.dnaTheme
+  }, [activeLive])
+  const activeParams = activeTheme ? withDefaults(activeTheme.params) : ZERO
+  useFonts([...activeParams.type.text.slice(0, 1), ...activeParams.type.heading.slice(0, 1)])
+  const foundation: ThemeFile = activeLive
+    ? { params: { name: active, description: activeParams.description ?? "" }, shared: activeLive.shared as ThemeFile["shared"], modes: activeLive.modes as ThemeFile["modes"], contrast: activeLive.generated.contrast }
+    : builtThemes.zero!
+
   const toggle = () => {
     document.documentElement.dataset.theme = dark ? "light" : "dark"
     setDark(!dark)
@@ -229,35 +267,39 @@ function Gallery() {
     setPage(next)
     history.replaceState(null, "", `#${next}`)
   }
+  const load = (p: Params) => {
+    setDraftState(p)
+    setRevision((r) => r + 1)
+  }
   return (
     <div className="dna-gallery">
       <Stack gap="xl">
         <Stack direction="row" justify="between" align="center" gap="md" wrap>
           <Stack gap="2xs">
             <Text style="heading.lg" level={1}>DNA</Text>
-            <Text style="body.sm" color="muted">
-              {page === "foundations"
-                ? `Theme ${theme}. The atoms: every token components are built from.`
-                : `Theme ${theme}. Every example from every contract, rendered by @dna/web.`}
-            </Text>
+            <Text style="body.sm" color="muted">{`Theme ${active}. ${INTRO[page]}`}</Text>
           </Stack>
           <Button label={dark ? "Light mode" : "Dark mode"} iconStart={dark ? "eye" : "eye-off"} onPress={toggle} />
         </Stack>
-        <Stack direction="row" justify="between" gap="md" wrap>
-          <Stack direction="row" gap="xs">
+        <Stack direction="row" justify="between" gap="md" wrap align="end">
+          <Stack direction="row" gap="xs" wrap>
             <Button label="Foundations" variant={page === "foundations" ? "primary" : "secondary"} onPress={() => go("foundations")} />
             <Button label="Components" variant={page === "components" ? "primary" : "secondary"} onPress={() => go("components")} />
+            <Button label="Themes" variant={page === "themes" ? "primary" : "secondary"} onPress={() => go("themes")} />
           </Stack>
-          <Stack direction="row" gap="xs" align="center">
-            <Text style="label.md" color="muted">Theme</Text>
-            {themeTokens.map((name) => (
-              <Button key={name} label={name} variant={theme === name ? "primary" : "secondary"} onPress={() => pick(name)} />
-            ))}
-          </Stack>
+          <div className="theme-pick">
+            <Select
+              key={`${active}|${saved.map((t) => t.name).join(",")}`}
+              label="Theme in use"
+              size="sm"
+              options={[{ value: "zero", label: "zero" }, ...saved.map((t) => ({ value: t.name, label: t.name }))]}
+              defaultValue={activeTheme ? active : "zero"}
+              onChange={setActive}
+            />
+          </div>
         </Stack>
-        {page === "foundations" ? (
-          <Foundations theme={theme} mode={dark ? "dark" : "light"} />
-        ) : (
+        {page === "foundations" && <Foundations t={foundation} mode={dark ? "dark" : "light"} />}
+        {page === "components" && (
           <>
             <States />
             <Messages />
@@ -267,7 +309,20 @@ function Gallery() {
             ))}
           </>
         )}
+        {page === "themes" && (
+          <Themes
+            store={store}
+            saved={saved}
+            active={active}
+            onApply={setActive}
+            draft={draft}
+            setDraft={(f) => setDraftState(f)}
+            revision={revision}
+            load={load}
+          />
+        )}
       </Stack>
+      {activeLive && <style>{activeLive.css}</style>}
     </div>
   )
 }
