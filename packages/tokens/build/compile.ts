@@ -206,6 +206,7 @@ function nativeTheme(t: CompiledTheme) {
       pressScale: num("motion.press.scale"),
       enterScale: num("motion.enter.scale"),
       enterOffset: (t.shared.find((x) => x.name === "motion.enter.offset")!.value as Dim).value,
+      spinPeriod: (t.shared.find((x) => x.name === "motion.spin.period")!.value as Dim).value,
     },
     breakpoint: pick("breakpoint.", px),
     text: pick("text.", (x) => {

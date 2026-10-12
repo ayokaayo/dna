@@ -12,7 +12,7 @@ export const ButtonContract = defineContract({
   intent: {
     purpose: "Triggers an action in place.",
     useWhen: ["submitting a form", "confirming or cancelling", "opening a dialog", "icon-only toolbar actions"],
-    avoidWhen: [{ case: "navigating to another page or URL", use: "a link (not yet in DNA)" }],
+    avoidWhen: [{ case: "navigating to another page or URL", use: "dna.link" }],
   },
   props: z.object({
     label: z.string().min(1).max(40).describe("Visible label, and the accessible name when hideLabel is set"),
@@ -24,6 +24,10 @@ export const ButtonContract = defineContract({
     ...IconProps,
     hideLabel: z.boolean().default(false).describe("Icon-only button showing iconStart; label becomes the accessible name"),
     isDisabled: z.boolean().default(false),
+    isPending: z
+      .boolean()
+      .default(false)
+      .describe("The action is running: a spinner takes the start icon's place (or appears before the label), the button keeps its colours and focus, and presses are ignored"),
     type: z.enum(["button", "submit", "reset"]).default("button"),
   })
     .refine((p) => !p.hideLabel || p.iconStart !== undefined, {
@@ -48,5 +52,6 @@ export const ButtonContract = defineContract({
     { name: "Trailing icon", props: { label: "Open", iconEnd: "external-link" } },
     { name: "Icon only", props: { label: "Settings", iconStart: "settings", hideLabel: true } },
     { name: "Disabled", props: { label: "Submit", isDisabled: true } },
+    { name: "Pending", props: { label: "Saving", variant: "primary", isPending: true } },
   ],
 })

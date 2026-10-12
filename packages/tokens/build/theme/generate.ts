@@ -258,6 +258,9 @@ export function generateTheme(input: ThemeParamsInput): GeneratedTheme {
         $description: "How far an overlay slides up as it appears",
       },
     },
+    spin: {
+      period: { $type: "duration", ...ms(800), $description: "One full turn of a spinner. Speed 0 stops it" },
+    },
   }
 
   // The overlay preset: every modal surface sits on a blurred, lightly dimmed backdrop (dim is the overlay.scrim role).

@@ -80,7 +80,8 @@ export const nativeThemes = {
     "motion": {
       "pressScale": 0.97,
       "enterScale": 0.96,
-      "enterOffset": 8
+      "enterOffset": 8,
+      "spinPeriod": 800
     },
     "breakpoint": {
       "compact": 0,
@@ -328,7 +329,8 @@ export const nativeThemes = {
     "motion": {
       "pressScale": 0.97,
       "enterScale": 0.96,
-      "enterOffset": 8
+      "enterOffset": 8,
+      "spinPeriod": 800
     },
     "breakpoint": {
       "compact": 0,
@@ -576,7 +578,8 @@ export const nativeThemes = {
     "motion": {
       "pressScale": 0.97,
       "enterScale": 0.96,
-      "enterOffset": 8
+      "enterOffset": 8,
+      "spinPeriod": 800
     },
     "breakpoint": {
       "compact": 0,

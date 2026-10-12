@@ -70,3 +70,31 @@ export function useEnter(visible: boolean) {
         ],
   }
 }
+
+/**
+ * Spinner motion: one turn per motion.spin.period, forever. With reduced motion
+ * it pulses its opacity in place instead, so it still shows that work is going on.
+ */
+export function useSpin() {
+  const { tokens } = useTheme()
+  const reduced = useReducedMotion()
+  const progress = useRef(new Animated.Value(0)).current
+  useEffect(() => {
+    const period: number = tokens.motion.spinPeriod
+    if (period === 0) return
+    progress.setValue(0)
+    const loop = Animated.loop(
+      reduced
+        ? Animated.sequence([
+            Animated.timing(progress, { toValue: 1, duration: period, easing: curve(tokens.easing.standard), useNativeDriver: true }),
+            Animated.timing(progress, { toValue: 0, duration: period, easing: curve(tokens.easing.standard), useNativeDriver: true }),
+          ])
+        : Animated.timing(progress, { toValue: 1, duration: period, easing: Easing.linear, useNativeDriver: true }),
+    )
+    loop.start()
+    return () => loop.stop()
+  }, [reduced, progress, tokens])
+  return reduced
+    ? { opacity: progress.interpolate({ inputRange: [0, 1], outputRange: [1, 0.4] }) }
+    : { transform: [{ rotate: progress.interpolate({ inputRange: [0, 1], outputRange: ["0deg", "360deg"] }) }] }
+}

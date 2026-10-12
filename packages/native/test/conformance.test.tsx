@@ -20,6 +20,8 @@ function findByContract(role: string, name: string) {
       return screen.getByRole("button", { name })
     case "img":
       return screen.getByRole("img", { name })
+    case "progressbar":
+      return screen.getByRole("progressbar", { name })
     case "link":
       // External links add "opens in your browser" after the label.
       return screen.getByRole("link", { name: new RegExp(`^${name.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}(, opens in your browser)?$`) })
@@ -47,7 +49,8 @@ for (const [name, contract] of Object.entries(catalog) as Array<[string, Contrac
         expect(screen.getAllByTestId(`dna:${root}`, { includeHiddenElements: true }).length).toBeGreaterThan(0)
 
         const { role, accessibleName } = contract.a11y
-        const exampleProps = ex.props as Record<string, unknown>
+        // Parsed, so defaults such as a Spinner's "Loading" label count.
+        const exampleProps = contract.props.parse(ex.props) as Record<string, unknown>
         const labelled = accessibleName === "required" || (accessibleName === "optional" && exampleProps.label)
         if (role && labelled) expect(findByContract(role, String(exampleProps.label ?? exampleProps.title))).toBeTruthy()
         if (role === "img" && !labelled) expect(screen.queryByRole("img")).toBeNull()
@@ -65,6 +68,17 @@ describe("Divider", () => {
     expect(down?.props.style.width).toBe(1)
     expect(decorative?.props.role).toBeUndefined()
     expect(decorative?.props.accessibilityElementsHidden).toBe(true)
+  })
+})
+
+describe("pending buttons", () => {
+  it("are busy and ignore presses", async () => {
+    const onPress = jest.fn()
+    await render(<Button label="Saving" isPending onPress={onPress} />)
+    const button = screen.getByRole("button", { name: "Saving" })
+    expect(button.props.accessibilityState.busy).toBe(true)
+    fireEvent.press(button)
+    expect(onPress).not.toHaveBeenCalled()
   })
 })
 

@@ -196,6 +196,7 @@
   --dna-motion-press-scale: 0.97;
   --dna-motion-enter-scale: 0.96;
   --dna-motion-enter-offset: 8px;
+  --dna-motion-spin-period: 800ms;
   --dna-blur-overlay: 8px;
   color-scheme: light;
   --dna-color-bg-canvas: var(--dna-color-neutral-50);
@@ -514,6 +515,7 @@
   --dna-motion-press-scale: 0.97;
   --dna-motion-enter-scale: 0.96;
   --dna-motion-enter-offset: 8px;
+  --dna-motion-spin-period: 800ms;
   --dna-blur-overlay: 8px;
   color-scheme: light;
   --dna-color-bg-canvas: var(--dna-color-neutral-50);
@@ -830,6 +832,7 @@
   --dna-motion-press-scale: 0.97;
   --dna-motion-enter-scale: 0.96;
   --dna-motion-enter-offset: 8px;
+  --dna-motion-spin-period: 800ms;
   --dna-blur-overlay: 8px;
   color-scheme: light;
   --dna-color-bg-canvas: var(--dna-color-neutral-50);

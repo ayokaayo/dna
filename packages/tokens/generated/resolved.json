@@ -3030,6 +3030,16 @@
           }
         },
         {
+          "name": "motion.spin.period",
+          "type": "duration",
+          "source": "quiet/shared",
+          "description": "One full turn of a spinner. Speed 0 stops it",
+          "value": {
+            "value": 800,
+            "unit": "ms"
+          }
+        },
+        {
           "name": "blur.overlay",
           "type": "dimension",
           "source": "quiet/shared",
@@ -7171,6 +7181,16 @@
           }
         },
         {
+          "name": "motion.spin.period",
+          "type": "duration",
+          "source": "quieter/shared",
+          "description": "One full turn of a spinner. Speed 0 stops it",
+          "value": {
+            "value": 800,
+            "unit": "ms"
+          }
+        },
+        {
           "name": "blur.overlay",
           "type": "dimension",
           "source": "quieter/shared",
@@ -11292,6 +11312,16 @@
           "value": {
             "value": 8,
             "unit": "px"
+          }
+        },
+        {
+          "name": "motion.spin.period",
+          "type": "duration",
+          "source": "zero/shared",
+          "description": "One full turn of a spinner. Speed 0 stops it",
+          "value": {
+            "value": 800,
+            "unit": "ms"
           }
         },
         {

@@ -6,6 +6,7 @@ import { DialogActionContext } from "../lib/dialog-context.ts"
 import { tv } from "../lib/tv.ts"
 import { defined, parseProps } from "../lib/contract.ts"
 import { ICONS } from "./Icon.tsx"
+import { SpinnerGlyph } from "./Spinner.tsx"
 
 export type ButtonProps = InputPropsOf<typeof ButtonContract> & { onPress?: () => void }
 
@@ -56,6 +57,7 @@ export function Button(props: ButtonProps) {
     <AriaButton
       className={button({ variant: p.variant, size: p.size, iconOnly: p.hideLabel })}
       isDisabled={p.isDisabled}
+      isPending={p.isPending}
       type={p.type}
       onPress={() => {
         props.onPress?.()
@@ -64,7 +66,7 @@ export function Button(props: ButtonProps) {
       {...defined({ "aria-label": p.hideLabel ? p.label : undefined })}
       data-dna="Button"
     >
-      {Start && <Start aria-hidden className={glyph} size="1em" />}
+      {p.isPending ? <SpinnerGlyph className={glyph} /> : Start && <Start aria-hidden className={glyph} size="1em" />}
       {!p.hideLabel && p.label}
       {End && <End aria-hidden className={glyph} size="1em" />}
     </AriaButton>

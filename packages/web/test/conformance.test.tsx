@@ -69,7 +69,8 @@ for (const [name, contract] of Object.entries(catalog) as Array<[string, Contrac
         expect(missingClasses(), "classes missing from dist/styles.css").toEqual([])
 
         const { role, accessibleName } = contract.a11y
-        const exampleProps = ex.props as Record<string, unknown>
+        // Parsed, so defaults such as a Spinner's "Loading" label count.
+        const exampleProps = contract.props.parse(ex.props) as Record<string, unknown>
         const labelled = accessibleName === "required" || (accessibleName === "optional" && exampleProps.label)
         if (role && labelled) {
           const expected = String(exampleProps.label ?? exampleProps.title)
@@ -94,6 +95,17 @@ describe("Divider", () => {
     expect(down?.getAttribute("aria-orientation")).toBe("vertical")
     expect(down?.className).toContain("bg-border-strong")
     expect(screen.getAllByRole("separator")).toHaveLength(2)
+  })
+})
+
+describe("pending buttons", () => {
+  it("show a turning spinner in place of the icon and ignore presses", async () => {
+    const onPress = vi.fn()
+    render(<Button label="Saving" iconStart="check" isPending onPress={onPress} />)
+    const button = screen.getByRole("button", { name: /Saving/ })
+    expect(button.querySelector("svg.motion-spin")).not.toBeNull()
+    await userEvent.setup().click(button)
+    expect(onPress).not.toHaveBeenCalled()
   })
 })
 
@@ -227,7 +239,7 @@ describe("motion is centralised", () => {
   it("every transition and animation in the stylesheet takes its timing from tokens", () => {
     const timings = [...css.matchAll(/(?:transition-duration|transition-timing-function|animation):\s*([^;]+);/g)].map((m) => m[1]!)
     expect(timings.length).toBeGreaterThan(0)
-    for (const t of timings) expect(t, t).toMatch(/var\(--dna-(duration|easing)-/)
+    for (const t of timings) expect(t, t).toMatch(/var\(--dna-(duration|easing|motion-spin-period)\b/)
   })
 
   it("pressable controls and overlays opt in", () => {

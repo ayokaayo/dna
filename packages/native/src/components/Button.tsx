@@ -6,6 +6,7 @@ import { DialogActionContext, DialogOpenContext } from "../lib/dialog.ts"
 import { usePressScale } from "../lib/motion.ts"
 import { useTheme } from "../theme.tsx"
 import { ICONS } from "./Icon.tsx"
+import { SpinnerGlyph } from "./Spinner.tsx"
 
 export type ButtonProps = InputPropsOf<typeof ButtonContract> & { onPress?: () => void }
 
@@ -66,11 +67,12 @@ export function Button(props: ButtonProps) {
         testID="dna:Button"
         role="button"
         accessibilityLabel={p.label}
-        accessibilityState={{ disabled: p.isDisabled }}
+        accessibilityState={{ disabled: p.isDisabled, busy: p.isPending }}
         disabled={p.isDisabled}
         onPressIn={press.onPressIn}
         onPressOut={press.onPressOut}
         onPress={() => {
+          if (p.isPending) return
           props.onPress?.()
           openDialog?.()
           closeDialog?.()
@@ -92,7 +94,7 @@ export function Button(props: ButtonProps) {
           }
         }}
       >
-        {Start && <Start size={glyph} color={fg} />}
+        {p.isPending ? <SpinnerGlyph size={glyph} color={fg} /> : Start && <Start size={glyph} color={fg} />}
         {!p.hideLabel && <Text style={{ ...label, fontWeight: label.fontWeight as "500", color: fg }}>{p.label}</Text>}
         {End && <End size={glyph} color={fg} />}
       </Pressable>

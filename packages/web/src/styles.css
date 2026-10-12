@@ -40,6 +40,16 @@
   &[data-exiting] { animation: dna-pop-out var(--dna-duration-fast) var(--dna-easing-exit) forwards; }
 }
 
+/* Spinners turn once per motion.spin.period. With reduced motion they pulse in place instead of turning. */
+@utility motion-spin {
+  animation: dna-spin var(--dna-motion-spin-period) linear infinite;
+  @media (prefers-reduced-motion: reduce) {
+    animation: dna-pulse calc(var(--dna-motion-spin-period) * 2) var(--dna-easing-standard) infinite alternate;
+  }
+}
+
+@keyframes dna-spin { to { transform: rotate(1turn); } }
+@keyframes dna-pulse { to { opacity: 0.4; } }
 @keyframes dna-fade-in { from { opacity: 0; } }
 @keyframes dna-fade-out { to { opacity: 0; } }
 @keyframes dna-pop-in {
