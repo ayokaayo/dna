@@ -171,8 +171,10 @@ export function generateTheme(input: ThemeParamsInput): GeneratedTheme {
     const t = (colorTree.brand as Tree)[String(brandStep)] as Tree
     t.$description = "The master colour, exactly"
   }
-  colorTree["scrim"] = { $value: { colorSpace: "srgb", components: [0, 0, 0], alpha: 0.5, hex: "#000000" } }
-  colorTree["scrim-strong"] = { $value: { colorSpace: "srgb", components: [0, 0, 0], alpha: 0.6, hex: "#000000" } }
+  // Scrim strength comes from the overlay.scrim role in each mode, so the overlay preset is defined in one place.
+  const scrimAlpha = (m: Mode) => (ROLES[m]["overlay.scrim"] as { alpha: number }).alpha
+  colorTree["scrim"] = { $value: { colorSpace: "srgb", components: [0, 0, 0], alpha: scrimAlpha("light"), hex: "#000000" } }
+  colorTree["scrim-strong"] = { $value: { colorSpace: "srgb", components: [0, 0, 0], alpha: scrimAlpha("dark"), hex: "#000000" } }
 
   // Type: a modular scale around the base size
   const t = (n: number) => px(type.baseSize * type.ratio ** n)
@@ -257,7 +259,12 @@ export function generateTheme(input: ThemeParamsInput): GeneratedTheme {
     },
   }
 
-  const shared: Tree = { color: colorTree, font, text, space: spaceTree, size, radius, shadow, duration, easing, motion: motionTree }
+  // The overlay preset: every modal surface sits on a blurred, lightly dimmed backdrop (dim is the overlay.scrim role).
+  const blur = {
+    $type: "dimension",
+    overlay: { $value: { value: 8, unit: "px" }, $description: "Backdrop blur behind dialogs and modals" },
+  }
+  const shared: Tree = { color: colorTree, font, text, space: spaceTree, size, radius, shadow, duration, easing, motion: motionTree, blur }
 
   // Semantic roles per mode
   const checks: ContrastCheck[] = []
@@ -299,7 +306,7 @@ export function generateTheme(input: ThemeParamsInput): GeneratedTheme {
         checks.push({ mode, role, against: rule.against, ratio: round(best.ratio, 2), min })
         continue
       }
-      if (!rule.against || !rule.min) {
+      if (!rule.carriesText && (!rule.against || !rule.min)) {
         resolved.set(role, rule.ref)
         continue
       }
@@ -307,8 +314,9 @@ export function generateTheme(input: ThemeParamsInput): GeneratedTheme {
       // trying the direction away from the background first.
       const [s, preferred] = rule.ref
       const steps = stepsOf(s)
-      const bg = rgbOf(rule.against)
-      const min = minOf(rule.min)
+      // A text-carrying fill with no boundary check is walked against the surface for direction only.
+      const bg = rgbOf(rule.against ?? "bg.surface")
+      const min = rule.against && rule.min ? minOf(rule.min) : 1
       const textMin = color.minContrast
       const white = toSrgb(scales.neutral.get(0)!)
       const ink = toSrgb(scales.neutral.get(950)!)
@@ -330,10 +338,11 @@ export function generateTheme(input: ThemeParamsInput): GeneratedTheme {
       }
       if (i === -1) {
         const why = rule.carriesText ? ` while carrying ${textMin}:1 text` : ""
-        throw new ThemeError(`${mode}: "${role}" cannot reach ${min}:1 against "${rule.against}"${why} on the ${s} scale`)
+        throw new ThemeError(`${mode}: "${role}" cannot reach ${min}:1 against "${rule.against ?? "bg.surface"}"${why} on the ${s} scale`)
       }
-      const ratio = contrast(at(i), bg)
       resolved.set(role, [s, steps[i]!])
+      if (!rule.against || !rule.min) continue
+      const ratio = contrast(at(i), bg)
       const check: ContrastCheck = { mode, role, against: rule.against, ratio: round(ratio, 2), min }
       if (steps[i] !== preferred) check.movedFrom = preferred
       checks.push(check)

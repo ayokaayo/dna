@@ -9,7 +9,7 @@ export const DialogContract = defineContract({
   since: "0.1.0",
   platforms: ["web", "native"],
   intent: {
-    purpose: "A modal that interrupts the user for a focused task or decision.",
+    purpose: "A modal that interrupts the user for a focused task or decision. Always shown on the overlay preset: the page behind is blurred (blur.overlay) and lightly dimmed (color.overlay.scrim).",
     useWhen: ["confirming a destructive action", "short forms that must finish before continuing"],
     avoidWhen: [
       { case: "non-blocking messages", use: "a toast (not yet in DNA)" },

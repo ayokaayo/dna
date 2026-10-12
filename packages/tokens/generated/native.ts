@@ -36,6 +36,9 @@ export const nativeThemes = {
       "md": 448,
       "lg": 616
     },
+    "blur": {
+      "overlay": 8
+    },
     "shadow": {
       "raised": "0px 0px 1px 0px rgba(0, 0, 0, 0.021), 0px 0px 1px 0px rgba(0, 0, 0, 0.035)",
       "overlay": "0px 3px 8px 0px rgba(0, 0, 0, 0.056), 0px 1px 2px 0px rgba(0, 0, 0, 0.028)"
@@ -181,10 +184,11 @@ export const nativeThemes = {
           "default": "#e5e5e5",
           "strong": "#808080",
           "focus": "#7d7d7d",
-          "danger": "#ce4a47"
+          "danger": "#ce4a47",
+          "accent": "#606060"
         },
         "overlay": {
-          "scrim": "rgba(0, 0, 0, 0.5)"
+          "scrim": "rgba(0, 0, 0, 0.2)"
         }
       },
       "dark": {
@@ -217,10 +221,241 @@ export const nativeThemes = {
           "default": "#303030",
           "strong": "#808080",
           "focus": "#9e9e9e",
-          "danger": "#eb7770"
+          "danger": "#eb7770",
+          "accent": "#9e9e9e"
         },
         "overlay": {
-          "scrim": "rgba(0, 0, 0, 0.6)"
+          "scrim": "rgba(0, 0, 0, 0.4)"
+        }
+      }
+    }
+  },
+  "quieter": {
+    "space": {
+      "none": 0,
+      "3xs": 2,
+      "2xs": 4,
+      "xs": 8,
+      "sm": 12,
+      "md": 16,
+      "lg": 24,
+      "xl": 32,
+      "2xl": 48,
+      "3xl": 64
+    },
+    "radius": {
+      "none": 0,
+      "sm": 0,
+      "md": 0,
+      "lg": 0,
+      "xl": 0,
+      "full": 9999
+    },
+    "controlSize": {
+      "sm": 28,
+      "md": 36,
+      "lg": 44
+    },
+    "iconSize": {
+      "sm": 12,
+      "md": 14,
+      "lg": 18
+    },
+    "dialogSize": {
+      "sm": 336,
+      "md": 448,
+      "lg": 616
+    },
+    "blur": {
+      "overlay": 8
+    },
+    "shadow": {
+      "raised": "0px 0px 1px 0px rgba(0, 0, 0, 0.021), 0px 0px 1px 0px rgba(0, 0, 0, 0.035)",
+      "overlay": "0px 3px 8px 0px rgba(0, 0, 0, 0.056), 0px 1px 2px 0px rgba(0, 0, 0, 0.028)"
+    },
+    "layer": {
+      "base": 0,
+      "raised": 10,
+      "dropdown": 100,
+      "overlay": 200,
+      "modal": 300,
+      "toast": 400
+    },
+    "duration": {
+      "instant": 0,
+      "fast": 120,
+      "normal": 200,
+      "slow": 320
+    },
+    "easing": {
+      "standard": [
+        0.2,
+        0,
+        0,
+        1
+      ],
+      "enter": [
+        0,
+        0,
+        0.2,
+        1
+      ],
+      "exit": [
+        0.4,
+        0,
+        1,
+        1
+      ]
+    },
+    "motion": {
+      "pressScale": 0.97,
+      "enterScale": 0.96,
+      "enterOffset": 8
+    },
+    "breakpoint": {
+      "compact": 0,
+      "medium": 600,
+      "expanded": 840,
+      "large": 1200
+    },
+    "text": {
+      "body.sm": {
+        "fontFamily": "IBM Plex Mono",
+        "fontSize": 12,
+        "fontWeight": "400",
+        "lineHeight": 18,
+        "letterSpacing": 0
+      },
+      "body.md": {
+        "fontFamily": "IBM Plex Mono",
+        "fontSize": 14,
+        "fontWeight": "400",
+        "lineHeight": 21,
+        "letterSpacing": 0
+      },
+      "label.sm": {
+        "fontFamily": "IBM Plex Mono",
+        "fontSize": 11,
+        "fontWeight": "400",
+        "lineHeight": 15,
+        "letterSpacing": 0
+      },
+      "label.md": {
+        "fontFamily": "IBM Plex Mono",
+        "fontSize": 12,
+        "fontWeight": "400",
+        "lineHeight": 16,
+        "letterSpacing": 0
+      },
+      "heading.sm": {
+        "fontFamily": "IBM Plex Mono",
+        "fontSize": 16,
+        "fontWeight": "500",
+        "lineHeight": 22,
+        "letterSpacing": 0
+      },
+      "heading.md": {
+        "fontFamily": "IBM Plex Mono",
+        "fontSize": 19,
+        "fontWeight": "500",
+        "lineHeight": 23,
+        "letterSpacing": 0
+      },
+      "heading.lg": {
+        "fontFamily": "IBM Plex Mono",
+        "fontSize": 21,
+        "fontWeight": "600",
+        "lineHeight": 25,
+        "letterSpacing": 0
+      },
+      "display.md": {
+        "fontFamily": "IBM Plex Mono",
+        "fontSize": 28,
+        "fontWeight": "600",
+        "lineHeight": 34,
+        "letterSpacing": 0
+      },
+      "code.md": {
+        "fontFamily": "IBM Plex Mono",
+        "fontSize": 12,
+        "fontWeight": "400",
+        "lineHeight": 18,
+        "letterSpacing": 0
+      }
+    },
+    "color": {
+      "light": {
+        "bg": {
+          "canvas": "#f9f9f9",
+          "surface": "#ffffff",
+          "raised": "#ffffff",
+          "sunken": "#f2f2f2",
+          "neutral": "#f2f2f2",
+          "neutral-hover": "#e5e5e5",
+          "accent": "#ffffff",
+          "accent-hover": "#f2f2f2",
+          "danger": "#a13735",
+          "danger-hover": "#772423"
+        },
+        "fg": {
+          "default": "#303030",
+          "muted": "#636363",
+          "subtle": "#808080",
+          "disabled": "#a8a8a8",
+          "on-accent": "#1d1d1d",
+          "on-danger": "#ffffff",
+          "accent": "#606060",
+          "danger": "#a13735",
+          "success": "#2e7133",
+          "warning": "#934a00",
+          "info": "#2d61a1"
+        },
+        "border": {
+          "default": "#e5e5e5",
+          "strong": "#808080",
+          "focus": "#7d7d7d",
+          "danger": "#ce4a47",
+          "accent": "#303030"
+        },
+        "overlay": {
+          "scrim": "rgba(0, 0, 0, 0.2)"
+        }
+      },
+      "dark": {
+        "bg": {
+          "canvas": "#0d0d0d",
+          "surface": "#1d1d1d",
+          "raised": "#303030",
+          "sunken": "#0d0d0d",
+          "neutral": "#303030",
+          "neutral-hover": "#4d4d4d",
+          "accent": "#1d1d1d",
+          "accent-hover": "#303030",
+          "danger": "#eb7770",
+          "danger-hover": "#ffa59e"
+        },
+        "fg": {
+          "default": "#e5e5e5",
+          "muted": "#d1d1d1",
+          "subtle": "#a8a8a8",
+          "disabled": "#636363",
+          "on-accent": "#f9f9f9",
+          "on-danger": "#0d0d0d",
+          "accent": "#c1c1c1",
+          "danger": "#ffa59e",
+          "success": "#9ad29b",
+          "warning": "#f5af80",
+          "info": "#97c4fe"
+        },
+        "border": {
+          "default": "#303030",
+          "strong": "#808080",
+          "focus": "#9e9e9e",
+          "danger": "#eb7770",
+          "accent": "#e5e5e5"
+        },
+        "overlay": {
+          "scrim": "rgba(0, 0, 0, 0.4)"
         }
       }
     }
@@ -260,6 +495,9 @@ export const nativeThemes = {
       "sm": 384,
       "md": 512,
       "lg": 704
+    },
+    "blur": {
+      "overlay": 8
     },
     "shadow": {
       "raised": "0px 1px 1px 0px rgba(0, 0, 0, 0.03), 0px 1px 2px 0px rgba(0, 0, 0, 0.05)",
@@ -406,10 +644,11 @@ export const nativeThemes = {
           "default": "#e5e5e5",
           "strong": "#808080",
           "focus": "#7d7d7d",
-          "danger": "#ce4a47"
+          "danger": "#ce4a47",
+          "accent": "#606060"
         },
         "overlay": {
-          "scrim": "rgba(0, 0, 0, 0.5)"
+          "scrim": "rgba(0, 0, 0, 0.2)"
         }
       },
       "dark": {
@@ -442,10 +681,11 @@ export const nativeThemes = {
           "default": "#303030",
           "strong": "#808080",
           "focus": "#9e9e9e",
-          "danger": "#eb7770"
+          "danger": "#eb7770",
+          "accent": "#9e9e9e"
         },
         "overlay": {
-          "scrim": "rgba(0, 0, 0, 0.6)"
+          "scrim": "rgba(0, 0, 0, 0.4)"
         }
       }
     }

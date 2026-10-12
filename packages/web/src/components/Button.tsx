@@ -12,17 +12,17 @@ export type ButtonProps = InputPropsOf<typeof ButtonContract> & { onPress?: () =
 export const button = tv({
   base: [
     "inline-flex items-center justify-center gap-xs shrink-0 cursor-default select-none",
-    "font-text text-label-md rounded-md border border-transparent outline-none",
+    "font-text text-label-md rounded-md border outline-none",
     "motion-press",
     "data-focus-visible:outline-2 data-focus-visible:outline-offset-2 data-focus-visible:outline-border-focus",
     "data-disabled:bg-bg-neutral data-disabled:text-fg-disabled data-disabled:border-transparent",
   ],
   variants: {
     variant: {
-      primary: "bg-bg-accent text-fg-on-accent data-hovered:bg-bg-accent-hover data-pressed:bg-bg-accent-hover",
-      secondary: "bg-bg-neutral text-fg-default data-hovered:bg-bg-neutral-hover data-pressed:bg-bg-neutral-hover",
-      ghost: "bg-transparent text-fg-default data-hovered:bg-bg-neutral data-pressed:bg-bg-neutral-hover",
-      danger: "bg-bg-danger text-fg-on-danger data-hovered:bg-bg-danger-hover data-pressed:bg-bg-danger-hover",
+      primary: "bg-bg-accent border-border-accent text-fg-on-accent data-hovered:bg-bg-accent-hover data-pressed:bg-bg-accent-hover",
+      secondary: "bg-bg-neutral border-transparent text-fg-default data-hovered:bg-bg-neutral-hover data-pressed:bg-bg-neutral-hover",
+      ghost: "bg-transparent border-transparent text-fg-default data-hovered:bg-bg-neutral data-pressed:bg-bg-neutral-hover",
+      danger: "bg-bg-danger border-transparent text-fg-on-danger data-hovered:bg-bg-danger-hover data-pressed:bg-bg-danger-hover",
     },
     size: { sm: "h-control-sm px-sm", md: "h-control-md px-md", lg: "h-control-lg px-lg" },
     iconOnly: { true: "px-none" },

@@ -1,6 +1,7 @@
 import { DialogContract, parseProps, type InputPropsOf } from "@dna/contracts"
 import { use, type ReactNode } from "react"
-import { Animated, Modal, Pressable, Text, View } from "react-native"
+import { BlurView } from "expo-blur"
+import { Animated, Modal, Pressable, StyleSheet, Text, View } from "react-native"
 import { EnclosedContext } from "../lib/enclosure.ts"
 import { DialogActionContext, DialogStateContext } from "../lib/dialog.ts"
 import { useEnter } from "../lib/motion.ts"
@@ -17,7 +18,7 @@ export type DialogProps = InputPropsOf<typeof DialogContract> & {
 
 export function Dialog(props: DialogProps) {
   const p = parseProps(DialogContract, props)
-  const { tokens, color } = useTheme()
+  const { tokens, color, mode } = useTheme()
   const trigger = use(DialogStateContext)
   const isOpen = props.isOpen ?? trigger?.isOpen ?? false
   const enter = useEnter(isOpen)
@@ -34,11 +35,19 @@ export function Dialog(props: DialogProps) {
   return (
     <Modal testID="dna:DialogModal" visible={isOpen} transparent animationType="fade" onRequestClose={dismiss} statusBarTranslucent>
       <View style={{ flex: 1, alignItems: "center", justifyContent: "center", padding: tokens.space.lg }}>
+        {/* The overlay preset: blur the page behind, then dim it lightly. */}
+        <BlurView
+          testID="dna:DialogBackdrop"
+          // expo-blur takes an intensity (0-100) rather than a radius; this maps blur.overlay onto it.
+          intensity={Math.min(100, tokens.blur.overlay * 4)}
+          tint={mode === "dark" ? "dark" : "light"}
+          style={StyleSheet.absoluteFill}
+        />
         <Pressable
           accessibilityLabel="Close dialog"
           accessible={p.isDismissable}
           onPress={dismiss}
-          style={{ position: "absolute", top: 0, right: 0, bottom: 0, left: 0, backgroundColor: color.overlay.scrim }}
+          style={[StyleSheet.absoluteFill, { backgroundColor: color.overlay.scrim }]}
         />
         <Animated.View
           testID="dna:Dialog"

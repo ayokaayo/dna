@@ -33,10 +33,10 @@ export type BgColorToken = (typeof bgColorTokens)[number]
 export const fgColorTokens = ["default","muted","subtle","disabled","on-accent","on-danger","accent","danger","success","warning","info"] as const
 export type FgColorToken = (typeof fgColorTokens)[number]
 
-export const borderColorTokens = ["default","strong","focus","danger"] as const
+export const borderColorTokens = ["default","strong","focus","danger","accent"] as const
 export type BorderColorToken = (typeof borderColorTokens)[number]
 
-export const themeTokens = ["quiet","zero"] as const
+export const themeTokens = ["quiet","quieter","zero"] as const
 export type ThemeName = (typeof themeTokens)[number]
 
 export const defaultTheme: ThemeName = "zero"

@@ -125,6 +125,7 @@ function themeCss(t: CompiledTheme): string {
     else if (n.startsWith("size.")) lines.push(`  --spacing-${strip(n, "size.")}: ${v};`)
     else if (n.startsWith("radius.")) lines.push(`  --radius-${strip(n, "radius.")}: ${v};`)
     else if (n.startsWith("shadow.")) lines.push(`  --shadow-${strip(n, "shadow.")}: ${v};`)
+    else if (n.startsWith("blur.")) lines.push(`  --blur-${strip(n, "blur.")}: ${v};`)
     else if (n.startsWith("font.family.")) lines.push(`  --font-${strip(n, "font.family.")}: ${v};`)
     else if (n.startsWith("easing.")) lines.push(`  --ease-${strip(n, "easing.")}: ${v};`)
     else if (n.startsWith("breakpoint.") && n !== "breakpoint.compact") lines.push(`  --breakpoint-${strip(n, "breakpoint.")}: ${v};`)
@@ -190,6 +191,7 @@ function nativeTheme(t: CompiledTheme) {
     controlSize: pick("size.control.", px),
     iconSize: pick("size.icon.", px),
     dialogSize: pick("size.dialog.", px),
+    blur: pick("blur.", px),
     // React Native 0.76+ takes CSS box-shadow strings.
     shadow: pick("shadow.", (x) =>
       ([] as Shadow[])

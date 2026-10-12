@@ -21,10 +21,10 @@ export function Button(props: ButtonProps) {
   const End = p.iconEnd && !p.hideLabel ? ICONS[p.iconEnd] : null
 
   const palette = {
-    primary: { bg: color.bg.accent, hover: color.bg["accent-hover"], fg: color.fg["on-accent"] },
-    secondary: { bg: color.bg.neutral, hover: color.bg["neutral-hover"], fg: color.fg.default },
-    ghost: { bg: "transparent", hover: color.bg.neutral, fg: color.fg.default },
-    danger: { bg: color.bg.danger, hover: color.bg["danger-hover"], fg: color.fg["on-danger"] },
+    primary: { bg: color.bg.accent, hover: color.bg["accent-hover"], fg: color.fg["on-accent"], edge: color.border.accent },
+    secondary: { bg: color.bg.neutral, hover: color.bg["neutral-hover"], fg: color.fg.default, edge: "transparent" },
+    ghost: { bg: "transparent", hover: color.bg.neutral, fg: color.fg.default, edge: "transparent" },
+    danger: { bg: color.bg.danger, hover: color.bg["danger-hover"], fg: color.fg["on-danger"], edge: "transparent" },
   }[p.variant]
   const fg = p.isDisabled ? color.fg.disabled : palette.fg
   const height = tokens.controlSize[p.size]

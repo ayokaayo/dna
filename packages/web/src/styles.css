@@ -60,6 +60,9 @@
     line-height: var(--dna-text-body-md-line-height);
   }
   h1, h2, h3, h4, p { margin: 0; }
+  /* No browser chrome on controls: every visible style comes from a component's tokens. */
+  button, input { margin: 0; font: inherit; color: inherit; }
+  button { padding: 0; border: 0; background: none; appearance: none; }
   /* Reduced motion: nothing moves or scales; changes still fade, quickly. */
   @media (prefers-reduced-motion: reduce) {
     *, *::before, *::after { transition-duration: var(--dna-duration-instant) !important; transform: none !important; }

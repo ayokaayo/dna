@@ -40,7 +40,8 @@ export const ROLES: Record<Mode, Record<string, RoleRule>> = {
     "bg.sunken": { ref: ["neutral", 100] },
     "bg.neutral": { ref: ["neutral", 100] },
     "bg.neutral-hover": { shift: "bg.neutral", by: 1 },
-    "bg.accent": { ref: ["accent", 600], against: "bg.surface", min: "ui", carriesText: true },
+    // The accent control's edge carries the 3:1 boundary check (border.accent), so a theme may use a light fill.
+    "bg.accent": { ref: ["accent", 600], carriesText: true },
     "bg.accent-hover": { shift: "bg.accent", by: 1 },
     "bg.danger": { ref: ["danger", 600], against: "bg.surface", min: "ui", carriesText: true },
     "bg.danger-hover": { shift: "bg.danger", by: 1 },
@@ -59,7 +60,8 @@ export const ROLES: Record<Mode, Record<string, RoleRule>> = {
     "border.strong": { ref: ["neutral", 500], against: "bg.surface", min: "ui" },
     "border.focus": { ref: ["accent", 500], against: "bg.surface", min: "ui" },
     "border.danger": { ref: ["danger", 500], against: "bg.surface", min: "ui" },
-    "overlay.scrim": { alpha: 0.5 },
+    "border.accent": { ref: ["accent", 600], against: "bg.surface", min: "ui" },
+    "overlay.scrim": { alpha: 0.2 },
   },
   dark: {
     "bg.canvas": { ref: ["neutral", 950] },
@@ -68,7 +70,7 @@ export const ROLES: Record<Mode, Record<string, RoleRule>> = {
     "bg.sunken": { ref: ["neutral", 950] },
     "bg.neutral": { ref: ["neutral", 800] },
     "bg.neutral-hover": { shift: "bg.neutral", by: -1 },
-    "bg.accent": { ref: ["accent", 400], against: "bg.surface", min: "ui", carriesText: true },
+    "bg.accent": { ref: ["accent", 400], carriesText: true },
     "bg.accent-hover": { shift: "bg.accent", by: -1 },
     "bg.danger": { ref: ["danger", 400], against: "bg.surface", min: "ui", carriesText: true },
     "bg.danger-hover": { shift: "bg.danger", by: -1 },
@@ -87,6 +89,7 @@ export const ROLES: Record<Mode, Record<string, RoleRule>> = {
     "border.strong": { ref: ["neutral", 500], against: "bg.surface", min: "ui" },
     "border.focus": { ref: ["accent", 400], against: "bg.surface", min: "ui" },
     "border.danger": { ref: ["danger", 400], against: "bg.surface", min: "ui" },
-    "overlay.scrim": { alpha: 0.6 },
+    "border.accent": { ref: ["accent", 400], against: "bg.surface", min: "ui" },
+    "overlay.scrim": { alpha: 0.4 },
   },
 }

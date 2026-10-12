@@ -24,7 +24,7 @@ export function Dialog(props: DialogProps) {
   const p = parseProps(DialogContract, props)
   return (
     <ModalOverlay
-      className="motion-fade fixed inset-none z-(--dna-layer-modal) grid place-items-center p-lg bg-overlay-scrim"
+      className="motion-fade backdrop-blur-overlay fixed inset-none z-(--dna-layer-modal) grid place-items-center p-lg bg-overlay-scrim"
       isDismissable={p.isDismissable}
       isKeyboardDismissDisabled={!p.isDismissable}
       {...(props.isOpen !== undefined && { isOpen: props.isOpen })}

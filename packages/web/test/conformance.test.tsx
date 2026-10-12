@@ -222,3 +222,21 @@ describe("motion is centralised", () => {
     expect(screen.getByRole("button", { name: "Save" }).className).toContain("motion-press")
   })
 })
+
+describe("overlay preset", () => {
+  it("every dialog sits on a blurred, dimmed backdrop drawn from tokens", async () => {
+    const user = userEvent.setup()
+    render(
+      <DialogTrigger>
+        <Button label="Open" />
+        <Dialog title="Settings" />
+      </DialogTrigger>,
+    )
+    await user.click(screen.getByRole("button", { name: "Open" }))
+    const overlay = screen.getByRole("dialog").closest(".backdrop-blur-overlay")
+    expect(overlay, "overlay carries the blur preset").not.toBeNull()
+    expect(overlay!.className).toContain("bg-overlay-scrim")
+    expect(css).toMatch(/--blur-overlay:\s*var\(--dna-blur-overlay\)/)
+    expect(missingClasses()).toEqual([])
+  })
+})

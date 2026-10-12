@@ -210,6 +210,16 @@ function Measures({ t }: { t: ThemeFile }) {
           </Row>
         ))}
       </Sub>
+      <Sub title="Overlay preset">
+        {by("blur.").map((s) => (
+          <Row key={s.name} name={s.name} value={`${dim(s.value as Dim)} blur, dimmed by color.overlay.scrim`}>
+            <span className="fd-overlay">
+              <span className="fd-overlay-page">Page content behind a dialog</span>
+              <span className="fd-overlay-veil" style={{ backdropFilter: `blur(${v(s.name)})`, background: v("color.overlay.scrim") }} />
+            </span>
+          </Row>
+        ))}
+      </Sub>
       <Sub title="Elevation">
         {by("shadow.").map((s) => (
           <Row key={s.name} name={s.name} value={`${(s.value as unknown[]).length} layers`}>
@@ -297,6 +307,9 @@ export const foundationsCss = `
 .fd-row { display: grid; grid-template-columns: minmax(0, 15rem) minmax(0, 1fr); gap: var(--dna-space-md); align-items: center; padding-block: var(--dna-space-2xs); border-top: 1px solid var(--dna-color-border-default); }
 .fd-meta { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
 .fd-sample { min-width: 0; overflow-wrap: anywhere; }
+.fd-overlay { position: relative; display: block; max-width: 16rem; height: var(--dna-size-control-lg); overflow: hidden; outline: 1px solid var(--dna-color-border-default); }
+.fd-overlay-page { display: block; padding: var(--dna-space-xs); font-family: var(--dna-font-family-text); font-size: var(--dna-font-size-md); }
+.fd-overlay-veil { position: absolute; inset: 0; left: 50%; }
 .fd-ink { display: inline-block; padding: 2px var(--dna-space-xs); font-family: var(--dna-font-family-text); font-size: var(--dna-font-size-md); }
 .fd-lh { display: block; max-width: 22rem; }
 .fd-swatch { display: block; width: 100%; max-width: 12rem; height: var(--dna-size-control-md); }

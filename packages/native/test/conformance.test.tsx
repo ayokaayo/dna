@@ -108,6 +108,16 @@ describe("behaviour", () => {
     expect(screen.queryByRole("heading", { name: "Settings" })).toBeNull()
   })
 
+  it("a dialog always sits on the overlay preset: blurred backdrop plus scrim", async () => {
+    await render(
+      <DialogTrigger defaultOpen>
+        <Button label="Open" />
+        <Dialog title="Settings" />
+      </DialogTrigger>,
+    )
+    expect(screen.getByTestId("dna:DialogBackdrop", { includeHiddenElements: true }).props.intensity).toBeGreaterThan(0)
+  })
+
   it("an action button runs its handler and closes the dialog", async () => {
     const onDelete = jest.fn()
     await render(

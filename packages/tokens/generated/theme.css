@@ -26,6 +26,7 @@
   --color-border-strong: var(--dna-color-border-strong);
   --color-border-focus: var(--dna-color-border-focus);
   --color-border-danger: var(--dna-color-border-danger);
+  --color-border-accent: var(--dna-color-border-accent);
   --color-overlay-scrim: var(--dna-color-overlay-scrim);
   --breakpoint-medium: var(--dna-breakpoint-medium);
   --breakpoint-expanded: var(--dna-breakpoint-expanded);
@@ -99,4 +100,5 @@
   --ease-standard: var(--dna-easing-standard);
   --ease-enter: var(--dna-easing-enter);
   --ease-exit: var(--dna-easing-exit);
+  --blur-overlay: var(--dna-blur-overlay);
 }
