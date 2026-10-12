@@ -12,7 +12,7 @@ export const IconContract = defineContract({
   intent: {
     purpose: "Renders one icon from the DNA icon set.",
     useWhen: ["decorating text", "status indicators"],
-    avoidWhen: [{ case: "a clickable icon", use: "dna.button with icon and hideLabel" }],
+    avoidWhen: [{ case: "a clickable icon", use: "dna.button with iconStart and hideLabel" }],
   },
   props: z.object({
     name: IconName,

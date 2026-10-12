@@ -24,26 +24,27 @@ export const BorderColor = z.enum(borderColorTokens).describe("Border colour tok
 
 /** Curated icon set. Renderers map each name to a platform icon; nothing outside this list renders. */
 export const ICON_NAMES = [
-  "plus",
-  "minus",
-  "x",
-  "check",
-  "chevron-down",
-  "chevron-right",
-  "chevron-left",
-  "search",
-  "settings",
-  "trash",
-  "pencil",
-  "info",
-  "alert-triangle",
-  "user",
-  "folder",
-  "file",
-  "home",
-  "menu",
-  "more-horizontal",
-  "external-link",
+  "plus", "minus", "x", "check",
+  "chevron-up", "chevron-down", "chevron-left", "chevron-right",
+  "arrow-up", "arrow-down", "arrow-left", "arrow-right", "external-link",
+  "search", "filter", "sort", "sliders", "refresh",
+  "settings", "menu", "more-horizontal", "more-vertical", "grid",
+  "trash", "pencil", "copy", "link", "share", "download", "upload",
+  "info", "help", "alert-triangle", "alert-circle", "check-circle", "x-circle",
+  "user", "users", "lock", "unlock", "eye", "eye-off", "sign-out",
+  "home", "folder", "file", "image", "camera",
+  "mail", "phone", "bell", "calendar", "clock", "map-pin", "globe",
+  "star", "heart",
 ] as const
 export const IconName = z.enum(ICON_NAMES).describe("Icon name from the DNA icon set")
 export type IconNameValue = (typeof ICON_NAMES)[number]
+
+/**
+ * The one way a component takes icons. Every contract whose component shows a
+ * label spreads these in, so agents learn the pattern once: iconStart sits
+ * before the label, iconEnd after it, and both are decorative.
+ */
+export const IconProps = {
+  iconStart: IconName.optional().describe("Decorative icon before the label"),
+  iconEnd: IconName.optional().describe("Decorative icon after the label"),
+}

@@ -56,7 +56,10 @@ for (const [name, contract] of Object.entries(catalog) as Array<[string, Contrac
 describe("contracts are enforced at runtime", () => {
   it("rejects props the contract forbids, exactly like the web", async () => {
     jest.spyOn(console, "error").mockImplementation(() => {})
-    await expect(render(<Button label="Settings" hideLabel />)).rejects.toThrow(/hideLabel requires an icon/)
+    await expect(render(<Button label="Settings" hideLabel />)).rejects.toThrow(/hideLabel requires iconStart/)
+    await expect(render(<Button label="Settings" iconStart="settings" hideLabel variant="ghost" />)).rejects.toThrow(
+      /draws a box/,
+    )
     await expect(render(<Button label="" />)).rejects.toThrow(/label/)
   })
 })
@@ -79,6 +82,16 @@ describe("behaviour", () => {
     await fireEvent.changeText(screen.getByLabelText("Password"), "abc")
     expect(onChange).toHaveBeenLastCalledWith("abc")
     expect(screen.getByRole("alert")).toHaveTextContent("At least 12 characters")
+  })
+
+  it("TextField end action has its own name and runs its handler", async () => {
+    const onEndAction = jest.fn()
+    await render(
+      <TextField label="Password" iconStart="lock" endAction={{ icon: "eye", label: "Show password" }} onEndAction={onEndAction} />,
+    )
+    await fireEvent.press(screen.getByRole("button", { name: "Show password" }))
+    expect(onEndAction).toHaveBeenCalledTimes(1)
+    expect(screen.getByLabelText("Password")).toBeTruthy()
   })
 
   it("DialogTrigger opens the dialog and the back gesture closes it", async () => {

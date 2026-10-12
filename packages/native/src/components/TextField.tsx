@@ -1,9 +1,13 @@
 import { parseProps, TextFieldContract, type InputPropsOf } from "@dna/contracts"
 import { useId, useState } from "react"
-import { Text, TextInput, View, type KeyboardTypeOptions } from "react-native"
+import { Pressable, Text, TextInput, View, type KeyboardTypeOptions } from "react-native"
 import { useTheme } from "../theme.tsx"
+import { ICONS } from "./Icon.tsx"
 
-export type TextFieldProps = InputPropsOf<typeof TextFieldContract> & { onChange?: (value: string) => void }
+export type TextFieldProps = InputPropsOf<typeof TextFieldContract> & {
+  onChange?: (value: string) => void
+  onEndAction?: () => void
+}
 
 const keyboard: Record<string, KeyboardTypeOptions> = { email: "email-address", url: "url", tel: "phone-pad" }
 
@@ -14,6 +18,10 @@ export function TextField(props: TextFieldProps) {
   const id = useId()
   const isInvalid = p.errorMessage !== undefined
   const help = p.errorMessage ?? p.description
+  const Start = p.iconStart ? ICONS[p.iconStart] : null
+  const End = p.iconEnd ? ICONS[p.iconEnd] : null
+  const Action = p.endAction ? ICONS[p.endAction.icon] : null
+  const iconColor = p.isDisabled ? color.fg.disabled : color.fg.muted
   const hint = [p.isRequired ? "Required" : undefined, help].filter(Boolean).join(". ")
   const t = (name: "label.md" | "body.md" | "body.sm") => {
     const s = tokens.text[name]
@@ -33,32 +41,76 @@ export function TextField(props: TextFieldProps) {
           </Text>
         )}
       </View>
-      <TextInput
-        accessibilityLabel={p.label}
-        aria-labelledby={`${id}-label`}
-        {...(hint && { accessibilityHint: hint })}
-        accessibilityState={{ disabled: p.isDisabled }}
-        editable={!p.isDisabled && !p.isReadOnly}
-        secureTextEntry={p.type === "password"}
-        keyboardType={keyboard[p.type] ?? "default"}
-        autoCapitalize={p.type === "text" ? "sentences" : "none"}
-        {...(p.placeholder !== undefined && { placeholder: p.placeholder })}
-        {...(p.defaultValue !== undefined && { defaultValue: p.defaultValue })}
-        placeholderTextColor={color.fg.subtle}
-        onChangeText={props.onChange}
-        onFocus={() => setFocused(true)}
-        onBlur={() => setFocused(false)}
+      {/* The visible box holds the input and its icons, so focus and error styling cover all of them. */}
+      <View
         style={{
-          ...t("body.md"),
+          flexDirection: "row",
+          alignItems: "center",
+          gap: tokens.space.xs,
           height: tokens.controlSize.md,
           paddingHorizontal: tokens.space.sm,
           borderRadius: tokens.radius.md,
           borderWidth: focused ? 2 : 1,
           borderColor: focused ? color.border.focus : isInvalid ? color.border.danger : color.border.strong,
           backgroundColor: p.isDisabled ? color.bg.sunken : color.bg.surface,
-          color: p.isDisabled ? color.fg.disabled : color.fg.default,
         }}
-      />
+      >
+        {Start && (
+          <View aria-hidden importantForAccessibility="no-hide-descendants">
+            <Start size={tokens.iconSize.sm} color={iconColor} />
+          </View>
+        )}
+        <TextInput
+          accessibilityLabel={p.label}
+          aria-labelledby={`${id}-label`}
+          {...(hint && { accessibilityHint: hint })}
+          accessibilityState={{ disabled: p.isDisabled }}
+          editable={!p.isDisabled && !p.isReadOnly}
+          secureTextEntry={p.type === "password"}
+          keyboardType={keyboard[p.type] ?? "default"}
+          autoCapitalize={p.type === "text" ? "sentences" : "none"}
+          {...(p.placeholder !== undefined && { placeholder: p.placeholder })}
+          {...(p.defaultValue !== undefined && { defaultValue: p.defaultValue })}
+          placeholderTextColor={color.fg.subtle}
+          onChangeText={props.onChange}
+          onFocus={() => setFocused(true)}
+          onBlur={() => setFocused(false)}
+          style={{
+            ...t("body.md"),
+            flex: 1,
+            height: "100%",
+            padding: 0,
+            color: p.isDisabled ? color.fg.disabled : color.fg.default,
+          }}
+        />
+        {End && (
+          <View aria-hidden importantForAccessibility="no-hide-descendants">
+            <End size={tokens.iconSize.sm} color={iconColor} />
+          </View>
+        )}
+        {Action && p.endAction && (
+          <Pressable
+            testID="dna:TextField.endAction"
+            role="button"
+            accessibilityLabel={p.endAction.label}
+            accessibilityState={{ disabled: p.isDisabled }}
+            disabled={p.isDisabled}
+            onPress={props.onEndAction}
+            hitSlop={tokens.space.xs}
+            style={({ pressed }) => ({
+              width: tokens.controlSize.sm,
+              height: tokens.controlSize.sm,
+              marginEnd: -tokens.space["2xs"],
+              alignItems: "center",
+              justifyContent: "center",
+              borderRadius: tokens.radius.sm,
+              backgroundColor: pressed ? color.bg.neutral : "transparent",
+            })}
+          >
+            <Action size={tokens.iconSize.sm} color={iconColor} />
+          </Pressable>
+        )}
+      </View>
       {help !== undefined && (
         <Text
           {...(isInvalid && { role: "alert" as const })}

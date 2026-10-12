@@ -1,5 +1,6 @@
 import { z } from "zod"
 import { defineContract } from "../define.ts"
+import { IconName, IconProps } from "../tokens.ts"
 
 export const TextFieldContract = defineContract({
   id: "dna.text-field",
@@ -27,8 +28,20 @@ export const TextFieldContract = defineContract({
     isRequired: z.boolean().default(false),
     isDisabled: z.boolean().default(false),
     isReadOnly: z.boolean().default(false),
+    ...IconProps,
+    endAction: z
+      .object({ icon: IconName, label: z.string().min(1).max(40).describe("Accessible name of the action") })
+      .strict()
+      .optional()
+      .describe("A button inside the field on the right, such as clear, show password or more options"),
+  }).refine((p) => !(p.iconEnd && p.endAction), {
+    message: "Use iconEnd or endAction, not both; they share the right side of the field",
+    path: ["endAction"],
   }),
-  events: { change: { description: "The value changed", payload: "string" } },
+  events: {
+    change: { description: "The value changed", payload: "string" },
+    endAction: { description: "The user pressed the endAction button" },
+  },
   a11y: {
     role: "textbox",
     accessibleName: "required",
@@ -38,5 +51,7 @@ export const TextFieldContract = defineContract({
     { name: "Email", props: { label: "Email", type: "email", placeholder: "you@example.com", isRequired: true } },
     { name: "With help", props: { label: "Display name", description: "Shown on your profile" } },
     { name: "Invalid", props: { label: "Password", type: "password", errorMessage: "At least 12 characters" } },
+    { name: "Search with icon", props: { label: "Search", type: "search", iconStart: "search", placeholder: "Files, people, apps" } },
+    { name: "With end action", props: { label: "Password", type: "password", endAction: { icon: "eye", label: "Show password" } } },
   ],
 })

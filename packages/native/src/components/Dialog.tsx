@@ -1,6 +1,7 @@
 import { DialogContract, parseProps, type InputPropsOf } from "@dna/contracts"
 import { use, type ReactNode } from "react"
 import { Modal, Pressable, Text, View } from "react-native"
+import { EnclosedContext } from "../lib/enclosure.ts"
 import { DialogActionContext, DialogStateContext } from "../lib/dialog.ts"
 import { useTheme } from "../theme.tsx"
 
@@ -57,11 +58,11 @@ export function Dialog(props: DialogProps) {
             </Text>
             {p.description && <Text style={{ ...t("body.md"), color: color.fg.muted }}>{p.description}</Text>}
           </View>
-          {props.children}
+          <EnclosedContext value>{props.children}</EnclosedContext>
           {props.actions && (
             <DialogActionContext value={close}>
               <View style={{ flexDirection: "row", flexWrap: "wrap", justifyContent: "flex-end", gap: tokens.space.sm }}>
-                {props.actions}
+                <EnclosedContext value>{props.actions}</EnclosedContext>
               </View>
             </DialogActionContext>
           )}

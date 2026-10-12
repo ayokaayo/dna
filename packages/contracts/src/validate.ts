@@ -28,11 +28,27 @@ export function validateScreen(spec: unknown): SpecIssue[] {
   const issues: SpecIssue[] = []
   if (s.version !== 1) issues.push({ path: "$.version", message: "version must be 1" })
   if (!s.root) issues.push({ path: "$.root", message: "root node is missing" })
-  else validateNode(s.root, "$.root", issues)
+  else validateNode(s.root, "$.root", issues, false)
   return issues
 }
 
-export function validateNode(node: unknown, path: string, issues: SpecIssue[]): void {
+/** Does this prop set satisfy a rule's `when`? Unset props count as their contract default. */
+export function matchesWhen(contract: Contract, props: Record<string, unknown>, when: Record<string, unknown>): boolean {
+  const parsed = contract.props.safeParse(props)
+  const resolved = (parsed.success ? parsed.data : props) as Record<string, unknown>
+  return Object.entries(when).every(([k, v]) => resolved[k] === v)
+}
+
+/** Placement messages for one node, given whether an ancestor encloses it. Renderers call this too. */
+export function placementIssues(contract: Contract, props: Record<string, unknown>, enclosed: boolean): string[] {
+  if (enclosed) return []
+  return (contract.placement ?? [])
+    .filter((rule) => rule.kind === "enclosed" && matchesWhen(contract, props, rule.when))
+    .map((rule) => rule.description)
+}
+
+/** `enclosed` says whether an ancestor already draws a box around this node. */
+export function validateNode(node: unknown, path: string, issues: SpecIssue[], enclosed = false): void {
   if (typeof node !== "object" || node === null || typeof (node as ExampleNode).type !== "string") {
     issues.push({ path, message: 'A node must be an object with a "type"' })
     return
@@ -54,6 +70,9 @@ export function validateNode(node: unknown, path: string, issues: SpecIssue[]): 
       issues.push({ path: [`${path}.props`, ...i.path.map(String)].join("."), message: i.message })
     }
   }
+  for (const message of placementIssues(contract, n.props ?? {}, enclosed)) issues.push({ path, message })
+  const inside = enclosed || contract.encloses === true
+
   const known = new Set(Object.keys(contract.props.shape))
   for (const key of Object.keys(n.props ?? {})) {
     if (!known.has(key)) issues.push({ path: `${path}.props.${key}`, message: `${n.type} has no prop "${key}"` })
@@ -83,7 +102,7 @@ export function validateNode(node: unknown, path: string, issues: SpecIssue[]): 
     const accepts = slot.accepts
     value.forEach((child, i) => {
       const childPath = `${at}[${i}]`
-      validateNode(child, childPath, issues)
+      validateNode(child, childPath, issues, inside)
       const childContract = (catalog as Record<string, Contract>)[child?.type]
       if (accepts !== "any" && childContract && !accepts.includes(childContract.id)) {
         issues.push({ path: `${childPath}.type`, message: `The "${name}" slot of ${n.type} accepts ${accepts.map((id) => byId.get(id)?.name ?? id).join(", ")}, not ${child.type}` })

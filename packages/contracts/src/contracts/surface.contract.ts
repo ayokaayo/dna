@@ -22,9 +22,29 @@ export const SurfaceContract = defineContract({
     shadow: Shadow.optional(),
   }),
   slots: { default: { description: "Content", accepts: "any" } },
+  encloses: true,
   a11y: { accessibleName: "none" },
   examples: [
     { name: "Card", props: { border: true } },
     { name: "Raised panel", props: { background: "raised", shadow: "raised", radius: "lg", padding: "lg" } },
+    {
+      name: "Bar with close button",
+      description: "The Surface draws the box, so the close button inside it can be a boxless ghost icon button.",
+      props: { padding: "sm", border: true },
+      slots: {
+        default: [
+          {
+            type: "Stack",
+            props: { direction: "row", align: "center", justify: "between", gap: "sm" },
+            slots: {
+              default: [
+                { type: "Text", props: { style: "code.md", truncate: true }, slots: { default: "#1 prototype/milestone-1" } },
+                { type: "Button", props: { label: "Close", iconStart: "x", hideLabel: true, variant: "ghost", size: "sm" } },
+              ],
+            },
+          },
+        ],
+      },
+    },
   ],
 })

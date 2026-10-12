@@ -1,6 +1,7 @@
-import { ButtonContract, parseProps, type InputPropsOf } from "@dna/contracts"
+import { ButtonContract, parseProps, placementIssues, type InputPropsOf } from "@dna/contracts"
 import { use } from "react"
 import { Pressable, Text } from "react-native"
+import { EnclosedContext } from "../lib/enclosure.ts"
 import { DialogActionContext, DialogOpenContext } from "../lib/dialog.ts"
 import { useTheme } from "../theme.tsx"
 import { ICONS } from "./Icon.tsx"
@@ -9,10 +10,13 @@ export type ButtonProps = InputPropsOf<typeof ButtonContract> & { onPress?: () =
 
 export function Button(props: ButtonProps) {
   const p = parseProps(ButtonContract, props)
+  const misplaced = placementIssues(ButtonContract, props, use(EnclosedContext))
+  if (misplaced.length > 0) throw new Error(`<Button> ${misplaced.join(" ")}`)
   const { tokens, color } = useTheme()
   const openDialog = use(DialogOpenContext)
   const closeDialog = use(DialogActionContext)
-  const Glyph = p.icon ? ICONS[p.icon] : null
+  const Start = p.iconStart ? ICONS[p.iconStart] : null
+  const End = p.iconEnd && !p.hideLabel ? ICONS[p.iconEnd] : null
 
   const palette = {
     primary: { bg: color.bg.accent, hover: color.bg["accent-hover"], fg: color.fg["on-accent"] },
@@ -23,6 +27,7 @@ export function Button(props: ButtonProps) {
   const fg = p.isDisabled ? color.fg.disabled : palette.fg
   const height = tokens.controlSize[p.size]
   const label = tokens.text["label.md"]
+  const glyph = tokens.iconSize[p.size === "lg" ? "md" : "sm"]
 
   return (
     <Pressable
@@ -49,8 +54,9 @@ export function Button(props: ButtonProps) {
         alignSelf: "flex-start",
       })}
     >
-      {Glyph && <Glyph size={tokens.iconSize[p.size === "lg" ? "md" : "sm"]} color={fg} />}
+      {Start && <Start size={glyph} color={fg} />}
       {!p.hideLabel && <Text style={{ ...label, fontWeight: label.fontWeight as "500", color: fg }}>{p.label}</Text>}
+      {End && <End size={glyph} color={fg} />}
     </Pressable>
   )
 }

@@ -1,5 +1,6 @@
 import { DialogContract, type InputPropsOf } from "@dna/contracts"
 import type { ReactNode } from "react"
+import { EnclosedContext } from "../lib/enclosure.ts"
 import { DialogActionContext } from "../lib/dialog-context.ts"
 import { Dialog as AriaDialog, Heading, Modal, ModalOverlay } from "react-aria-components"
 import { tv } from "../lib/tv.ts"
@@ -39,10 +40,12 @@ export function Dialog(props: DialogProps) {
             </Heading>
             {p.description && <p className="font-text text-body-md text-fg-muted">{p.description}</p>}
           </div>
-          {props.children}
+          <EnclosedContext value>{props.children}</EnclosedContext>
           {props.actions && (
             <DialogActionContext value={close}>
-              <div className="flex flex-wrap justify-end gap-sm">{props.actions}</div>
+              <div className="flex flex-wrap justify-end gap-sm">
+                <EnclosedContext value>{props.actions}</EnclosedContext>
+              </div>
             </DialogActionContext>
           )}
             </>

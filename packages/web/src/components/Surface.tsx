@@ -1,5 +1,6 @@
 import { SurfaceContract, type InputPropsOf } from "@dna/contracts"
 import type { ReactNode } from "react"
+import { EnclosedContext } from "../lib/enclosure.ts"
 import { tv } from "../lib/tv.ts"
 import { parseProps } from "../lib/contract.ts"
 import { padding } from "../lib/space.ts"
@@ -20,7 +21,7 @@ export function Surface(props: SurfaceProps) {
   const p = parseProps(SurfaceContract, props)
   return (
     <div className={`${surface(p)} ${padding[p.padding]}`} data-dna="Surface">
-      {props.children}
+      <EnclosedContext value>{props.children}</EnclosedContext>
     </div>
   )
 }

@@ -56,6 +56,17 @@ export type CompositionRule =
       types: ContractId[]
     }
 
+/**
+ * A placement rule: when a node's props match, it must sit inside a component
+ * that encloses its content. Used for things that only read correctly inside a
+ * box, such as a boxless icon button.
+ */
+export interface PlacementRule {
+  kind: "enclosed"
+  description: string
+  when: Record<string, unknown>
+}
+
 export interface A11y {
   /** ARIA role the rendered element exposes (native renderers map it to accessibilityRole). */
   role?: string
@@ -103,6 +114,10 @@ export interface ContractInput<P extends z.ZodObject> {
   events?: Record<string, Event>
   slots?: Record<string, Slot>
   composition?: CompositionRule[]
+  /** True when the component draws a visible box around its content, such as a card or a dialog. */
+  encloses?: boolean
+  /** Rules about where this component may sit, checked against its ancestors. */
+  placement?: PlacementRule[]
   a11y: A11y
   /** Every example is validated against `props` at build time and rendered by every renderer's conformance suite. */
   examples: Example<P>[]

@@ -53,6 +53,18 @@ describe("validateScreen", () => {
     expect(messages).toMatch(/at most one primary action \(found 2\)/)
   })
 
+  it("allows a boxless icon button only inside a component that draws a box", () => {
+    const close = { type: "Button", props: { label: "Close", iconStart: "x", hideLabel: true, variant: "ghost" } }
+    const alone = validateScreen(screen({ type: "Stack", slots: { default: [close] } }))
+    expect(alone).toHaveLength(1)
+    expect(alone[0]!.path).toBe("$.root.slots.default[0]")
+    expect(alone[0]!.message).toMatch(/inside a component that draws a box/)
+    const nested = { type: "Surface", slots: { default: [{ type: "Stack", slots: { default: [close] } }] } }
+    expect(validateScreen(screen(nested))).toEqual([])
+    const boxed = { ...close, props: { ...close.props, variant: "secondary" } }
+    expect(validateScreen(screen({ type: "Stack", slots: { default: [boxed] } }))).toEqual([])
+  })
+
   it("checks text slots and sequences", () => {
     expect(validateScreen(screen({ type: "Text", slots: { default: [{ type: "Text", slots: { default: "x" } }] } }))[0]!.message).toMatch(/takes text/)
     const seq = validateScreen(

@@ -1,6 +1,6 @@
 import { z } from "zod"
 import { defineContract } from "../define.ts"
-import { ControlSize, IconName } from "../tokens.ts"
+import { ControlSize, IconProps } from "../tokens.ts"
 
 export const ButtonContract = defineContract({
   id: "dna.button",
@@ -18,21 +18,31 @@ export const ButtonContract = defineContract({
     label: z.string().min(1).max(40).describe("Visible label, and the accessible name when hideLabel is set"),
     variant: z.enum(["primary", "secondary", "ghost", "danger"]).default("secondary"),
     size: ControlSize.default("md"),
-    icon: IconName.optional(),
-    hideLabel: z.boolean().default(false).describe("Icon-only button; label becomes the accessible name"),
+    ...IconProps,
+    hideLabel: z.boolean().default(false).describe("Icon-only button showing iconStart; label becomes the accessible name"),
     isDisabled: z.boolean().default(false),
     type: z.enum(["button", "submit", "reset"]).default("button"),
-  }).refine((p) => !p.hideLabel || p.icon !== undefined, {
-    message: "hideLabel requires an icon, otherwise the button has no visible content",
-    path: ["hideLabel"],
-  }),
+  })
+    .refine((p) => !p.hideLabel || p.iconStart !== undefined, {
+      message: "hideLabel requires iconStart, otherwise the button has no visible content",
+      path: ["hideLabel"],
+    }),
+  placement: [
+    {
+      kind: "enclosed",
+      when: { hideLabel: true, variant: "ghost" },
+      description:
+        "A boxless icon-only button must sit inside a component that draws a box, such as a Surface or Dialog. Standing alone it floats; use secondary, primary or danger instead.",
+    },
+  ],
   events: { press: { description: "The user activated the button" } },
   a11y: { role: "button", accessibleName: "required", keyboard: { Enter: "activate", Space: "activate" } },
   examples: [
     { name: "Primary", props: { label: "Save", variant: "primary" } },
     { name: "Secondary", props: { label: "Cancel" } },
-    { name: "Danger with icon", props: { label: "Delete", variant: "danger", icon: "trash" } },
-    { name: "Icon only", props: { label: "Settings", icon: "settings", hideLabel: true, variant: "ghost" } },
+    { name: "Danger with icon", props: { label: "Delete", variant: "danger", iconStart: "trash" } },
+    { name: "Trailing icon", props: { label: "Open", iconEnd: "external-link" } },
+    { name: "Icon only", props: { label: "Settings", iconStart: "settings", hideLabel: true } },
     { name: "Disabled", props: { label: "Submit", isDisabled: true } },
   ],
 })

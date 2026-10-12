@@ -1,6 +1,7 @@
-import { ButtonContract, type InputPropsOf } from "@dna/contracts"
+import { ButtonContract, placementIssues, type InputPropsOf } from "@dna/contracts"
 import { use } from "react"
 import { Button as AriaButton } from "react-aria-components"
+import { EnclosedContext } from "../lib/enclosure.ts"
 import { DialogActionContext } from "../lib/dialog-context.ts"
 import { tv } from "../lib/tv.ts"
 import { defined, parseProps } from "../lib/contract.ts"
@@ -35,7 +36,11 @@ export const button = tv({
 
 export function Button(props: ButtonProps) {
   const p = parseProps(ButtonContract, props)
-  const Glyph = p.icon ? ICONS[p.icon] : null
+  const misplaced = placementIssues(ButtonContract, props, use(EnclosedContext))
+  if (misplaced.length > 0) throw new Error(`<Button> ${misplaced.join(" ")}`)
+  const Start = p.iconStart ? ICONS[p.iconStart] : null
+  const End = p.iconEnd && !p.hideLabel ? ICONS[p.iconEnd] : null
+  const glyph = p.size === "lg" ? "size-icon-md" : "size-icon-sm"
   const closeDialog = use(DialogActionContext)
   return (
     <AriaButton
@@ -49,8 +54,9 @@ export function Button(props: ButtonProps) {
       {...defined({ "aria-label": p.hideLabel ? p.label : undefined })}
       data-dna="Button"
     >
-      {Glyph && <Glyph aria-hidden className={p.size === "lg" ? "size-icon-md" : "size-icon-sm"} size="1em" />}
+      {Start && <Start aria-hidden className={glyph} size="1em" />}
       {!p.hideLabel && p.label}
+      {End && <End aria-hidden className={glyph} size="1em" />}
     </AriaButton>
   )
 }

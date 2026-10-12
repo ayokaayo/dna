@@ -1,5 +1,6 @@
 import { parseProps, SurfaceContract, type InputPropsOf } from "@dna/contracts"
 import type { ReactNode } from "react"
+import { EnclosedContext } from "../lib/enclosure.ts"
 import { View } from "react-native"
 import { useTheme } from "../theme.tsx"
 
@@ -21,7 +22,7 @@ export function Surface(props: SurfaceProps) {
         minWidth: 0,
       }}
     >
-      {props.children}
+      <EnclosedContext value>{props.children}</EnclosedContext>
     </View>
   )
 }

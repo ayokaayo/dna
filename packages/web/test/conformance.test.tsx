@@ -74,7 +74,9 @@ for (const [name, contract] of Object.entries(catalog) as Array<[string, Contrac
         if (role && labelled) {
           const expected = String(exampleProps.label ?? exampleProps.title)
           // Password inputs have no ARIA role, so they are found by their label instead.
-          const el = exampleProps.type === "password" ? screen.getByLabelText(expected) : screen.getByRole(role, { name: expected })
+          // Search inputs take searchbox, the ARIA subclass of textbox.
+          const actual = role === "textbox" && exampleProps.type === "search" ? "searchbox" : role
+          const el = exampleProps.type === "password" ? screen.getByLabelText(expected) : screen.getByRole(actual, { name: expected })
           expect(el).toBeTruthy()
         }
       })
@@ -85,7 +87,11 @@ for (const [name, contract] of Object.entries(catalog) as Array<[string, Contrac
 describe("contracts are enforced at runtime", () => {
   it("rejects props the contract forbids", () => {
     vi.spyOn(console, "error").mockImplementation(() => {})
-    expect(() => render(<Button label="Settings" hideLabel />)).toThrow(/hideLabel requires an icon/)
+    expect(() => render(<Button label="Settings" hideLabel />)).toThrow(/hideLabel requires iconStart/)
+    expect(() => render(<Button label="Settings" iconStart="settings" hideLabel variant="ghost" />)).toThrow(/draws a box/)
+    expect(() =>
+      render(<TextField label="Password" iconEnd="lock" endAction={{ icon: "eye", label: "Show password" }} />),
+    ).toThrow(/not both/)
     expect(() => render(<Button label="" />)).toThrow(/label/)
   })
 })
@@ -113,6 +119,33 @@ describe("behaviour", () => {
     expect(input.getAttribute("aria-describedby")).toBeTruthy()
     await user.type(input, "abc")
     expect(onChange).toHaveBeenLastCalledWith("abc")
+  })
+
+  it("TextField end action has its own name and runs its handler without stealing the value", async () => {
+    const user = userEvent.setup()
+    const onEndAction = vi.fn()
+    render(
+      <TextField
+        label="Password"
+        iconStart="lock"
+        endAction={{ icon: "eye", label: "Show password" }}
+        onEndAction={onEndAction}
+      />,
+    )
+    await user.type(screen.getByLabelText("Password"), "secret")
+    await user.click(screen.getByRole("button", { name: "Show password" }))
+    expect(onEndAction).toHaveBeenCalledOnce()
+    expect((screen.getByLabelText("Password") as HTMLInputElement).value).toBe("secret")
+  })
+
+  it("Button renders iconStart before and iconEnd after the label, both hidden from screen readers", () => {
+    render(<Button label="Open" iconStart="folder" iconEnd="external-link" />)
+    const button = screen.getByRole("button", { name: "Open" })
+    const svgs = button.querySelectorAll("svg")
+    expect(svgs).toHaveLength(2)
+    for (const svg of svgs) expect(svg.getAttribute("aria-hidden")).toBe("true")
+    expect(button.firstElementChild?.tagName.toLowerCase()).toBe("svg")
+    expect(button.lastElementChild?.tagName.toLowerCase()).toBe("svg")
   })
 
   it("DialogTrigger opens, Escape closes, and focus returns to the button", async () => {
