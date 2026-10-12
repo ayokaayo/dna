@@ -11,7 +11,7 @@ import axe from "axe-core"
 import { readFileSync, readdirSync } from "node:fs"
 import { join } from "node:path"
 import { afterEach, describe, expect, it, vi } from "vitest"
-import { Avatar, Button, Checkbox, Dialog, DialogTrigger, Divider, Kbd, Text, TextField, components, renderSpec } from "../src/index.ts"
+import { Avatar, Button, Checkbox, Dialog, DialogTrigger, Divider, Kbd, Text, TextArea, TextField, components, renderSpec } from "../src/index.ts"
 
 afterEach(cleanup)
 
@@ -142,6 +142,18 @@ describe("Checkbox", () => {
     const visual = document.querySelector(".check-control")!
     expect(visual.hasAttribute("data-checked")).toBe(true)
     expect(visual.hasAttribute("data-invalid")).toBe(true)
+  })
+})
+
+describe("TextArea", () => {
+  it("has the field's box, enforces its limit and counts characters", async () => {
+    const user = userEvent.setup()
+    render(<TextArea label="Bio" maxLength={5} />)
+    const input = screen.getByRole("textbox", { name: "Bio" })
+    expect(input.closest(".stroke-control")).not.toBeNull()
+    await user.type(input, "abcdefgh")
+    expect((input as HTMLTextAreaElement).value).toBe("abcde")
+    expect(screen.getByText("5/5")).toBeTruthy()
   })
 })
 

@@ -21,13 +21,14 @@ import { Stack } from "./components/Stack.tsx"
 import { StatusDot } from "./components/StatusDot.tsx"
 import { Surface } from "./components/Surface.tsx"
 import { Text } from "./components/Text.tsx"
+import { TextArea } from "./components/TextArea.tsx"
 import { TextField } from "./components/TextField.tsx"
 
 export type CatalogName = keyof typeof catalog
 
 /** Every catalog entry must have a web component; the Record type enforces it. */
 export const components: Record<CatalogName, ComponentType<never>> = {
-  Stack, Grid, Surface, Text, Icon, Divider, Link, Spinner, Avatar, Kbd, Badge, StatusDot, Button, TextField, Checkbox, Dialog, DialogTrigger,
+  Stack, Grid, Surface, Text, Icon, Divider, Link, Spinner, Avatar, Kbd, Badge, StatusDot, Button, TextField, TextArea, Checkbox, Dialog, DialogTrigger,
 }
 
 export type SpecNode = ExampleNode

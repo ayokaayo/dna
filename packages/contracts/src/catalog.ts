@@ -13,6 +13,7 @@ import { SpinnerContract } from "./contracts/spinner.contract.ts"
 import { StatusDotContract } from "./contracts/status-dot.contract.ts"
 import { StackContract } from "./contracts/stack.contract.ts"
 import { SurfaceContract } from "./contracts/surface.contract.ts"
+import { TextAreaContract } from "./contracts/text-area.contract.ts"
 import { TextFieldContract } from "./contracts/text-field.contract.ts"
 import { TextContract } from "./contracts/text.contract.ts"
 
@@ -32,6 +33,7 @@ export const catalog = {
   StatusDot: StatusDotContract,
   Button: ButtonContract,
   TextField: TextFieldContract,
+  TextArea: TextAreaContract,
   Checkbox: CheckboxContract,
   Dialog: DialogContract,
   DialogTrigger: DialogTriggerContract,

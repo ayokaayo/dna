@@ -13,7 +13,7 @@ export const TextFieldContract = defineContract({
     purpose: "A labelled single-line text input with help and error text.",
     useWhen: ["names, emails, passwords, search terms", "any short free-text value"],
     avoidWhen: [
-      { case: "multi-line text", use: "a text area (not yet in DNA)" },
+      { case: "multi-line text", use: "dna.text-area" },
       { case: "choosing from known options", use: "a select (not yet in DNA)" },
     ],
   },

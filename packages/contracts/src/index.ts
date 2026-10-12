@@ -15,6 +15,7 @@ export * from "./contracts/spinner.contract.ts"
 export * from "./contracts/stack.contract.ts"
 export * from "./contracts/status-dot.contract.ts"
 export * from "./contracts/surface.contract.ts"
+export * from "./contracts/text-area.contract.ts"
 export * from "./contracts/text-field.contract.ts"
 export * from "./contracts/text.contract.ts"
 
