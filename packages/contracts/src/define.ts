@@ -1,0 +1,141 @@
+/**
+ * The DNA contract format.
+ *
+ * A contract is the single authored description of a component. It is
+ * platform-neutral: every renderer (web, native, spec) implements it, and
+ * every other artefact (prop types, JSON Schema, manifest, docs, lint config,
+ * MCP answers, conformance tests) is generated from it.
+ */
+import { z } from "zod"
+
+export const LAYERS = ["primitive", "component", "pattern", "shell"] as const
+export type Layer = (typeof LAYERS)[number]
+
+/** Layer order. A contract may only reference contracts in its own or a lower layer. */
+export const LAYER_RANK: Record<Layer, number> = { primitive: 1, component: 2, pattern: 3, shell: 4 }
+
+export const STATUSES = ["experimental", "stable", "deprecated"] as const
+export type Status = (typeof STATUSES)[number]
+
+export const PLATFORMS = ["web", "native"] as const
+export type Platform = (typeof PLATFORMS)[number]
+
+export type ContractId = `dna.${string}`
+
+export interface Intent {
+  /** One sentence: what the component is for. */
+  purpose: string
+  /** Situations where this is the right choice. */
+  useWhen: string[]
+  /** Situations where something else is right, and what to use instead. */
+  avoidWhen: Array<{ case: string; use: ContractId | string }>
+}
+
+export interface Slot {
+  description: string
+  /** Contract ids accepted in the slot, "text" for a plain string, or "any" for any catalog node. */
+  accepts: ContractId[] | "text" | "any"
+  required?: boolean
+  min?: number
+  max?: number
+}
+
+export type CompositionRule =
+  | {
+      kind: "maxMatching"
+      description: string
+      slot: string
+      match: { type: ContractId; prop: string; equals: unknown }
+      max: number
+    }
+  | {
+      kind: "sequence"
+      description: string
+      slot: string
+      /** Exact ordered list of child contract ids. */
+      types: ContractId[]
+    }
+
+export interface A11y {
+  /** ARIA role the rendered element exposes (native renderers map it to accessibilityRole). */
+  role?: string
+  accessibleName: "required" | "optional" | "none"
+  keyboard?: Record<string, string>
+  notes?: string[]
+}
+
+export interface Event {
+  description: string
+  /** JSON description of the payload passed to the handler, if any. */
+  payload?: string
+}
+
+export interface Example<P extends z.ZodObject> {
+  name: string
+  description?: string
+  props: z.input<P>
+  slots?: Record<string, ExampleNode[] | string>
+}
+
+export interface ExampleNode {
+  type: string
+  props?: Record<string, unknown>
+  slots?: Record<string, ExampleNode[] | string>
+}
+
+export interface Deprecation {
+  reason: string
+  replacedBy?: ContractId
+  removalVersion: string
+}
+
+export interface ContractInput<P extends z.ZodObject> {
+  id: ContractId
+  /** Component name as exported by renderers and used in specs. */
+  name: string
+  layer: Layer
+  status: Status
+  since: string
+  platforms: Platform[]
+  intent: Intent
+  /** Serializable props only. Functions are declared as events. */
+  props: P
+  events?: Record<string, Event>
+  slots?: Record<string, Slot>
+  composition?: CompositionRule[]
+  a11y: A11y
+  /** Every example is validated against `props` at build time and rendered by every renderer's conformance suite. */
+  examples: Example<P>[]
+  deprecated?: Deprecation
+}
+
+export interface Contract<P extends z.ZodObject = z.ZodObject> extends ContractInput<P> {
+  readonly kind: "dna.contract"
+}
+
+/** Serializable prop type of a contract. */
+export type PropsOf<C> = C extends Contract<infer P> ? z.output<P> : never
+/** Prop type as authored (defaults optional). */
+export type InputPropsOf<C> = C extends Contract<infer P> ? z.input<P> : never
+
+const SEMVER = /^\d+\.\d+\.\d+$/
+
+export function defineContract<P extends z.ZodObject>(input: ContractInput<P>): Contract<P> {
+  if (!/^dna\.[a-z][a-z0-9-]*$/.test(input.id)) throw new Error(`Invalid contract id "${input.id}"`)
+  if (!/^[A-Z][A-Za-z0-9]*$/.test(input.name)) throw new Error(`${input.id}: name must be PascalCase`)
+  if (!SEMVER.test(input.since)) throw new Error(`${input.id}: since must be semver`)
+  if (input.platforms.length === 0) throw new Error(`${input.id}: at least one platform is required`)
+  if (input.status === "deprecated" && !input.deprecated) throw new Error(`${input.id}: deprecated contracts need a deprecation record`)
+  if (input.intent.useWhen.length === 0) throw new Error(`${input.id}: intent.useWhen must not be empty`)
+  if (input.examples.length === 0) throw new Error(`${input.id}: at least one example is required`)
+  for (const ex of input.examples) {
+    const parsed = input.props.safeParse(ex.props)
+    if (!parsed.success) {
+      throw new Error(`${input.id}: example "${ex.name}" does not satisfy props: ${z.prettifyError(parsed.error)}`)
+    }
+  }
+  for (const rule of input.composition ?? []) {
+    if (!input.slots?.[rule.slot]) throw new Error(`${input.id}: composition rule references unknown slot "${rule.slot}"`)
+  }
+  return Object.freeze({ ...input, kind: "dna.contract" as const })
+}

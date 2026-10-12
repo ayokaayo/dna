@@ -1,0 +1,30 @@
+{
+  "breakpoint": {
+    "$type": "dimension",
+    "$description": "Size classes shared by web and native.",
+    "compact": {
+      "$value": {
+        "value": 0,
+        "unit": "px"
+      }
+    },
+    "medium": {
+      "$value": {
+        "value": 600,
+        "unit": "px"
+      }
+    },
+    "expanded": {
+      "$value": {
+        "value": 840,
+        "unit": "px"
+      }
+    },
+    "large": {
+      "$value": {
+        "value": 1200,
+        "unit": "px"
+      }
+    }
+  }
+}
