@@ -5,6 +5,7 @@ import { DialogContract } from "./contracts/dialog.contract.ts"
 import { GridContract } from "./contracts/grid.contract.ts"
 import { IconContract } from "./contracts/icon.contract.ts"
 import { StatusDotContract } from "./contracts/status-dot.contract.ts"
+import { SelectContract } from "./contracts/select.contract.ts"
 import { StackContract } from "./contracts/stack.contract.ts"
 import { SurfaceContract } from "./contracts/surface.contract.ts"
 import { TextFieldContract } from "./contracts/text-field.contract.ts"
@@ -21,6 +22,7 @@ export const catalog = {
   StatusDot: StatusDotContract,
   Button: ButtonContract,
   TextField: TextFieldContract,
+  Select: SelectContract,
   Dialog: DialogContract,
   DialogTrigger: DialogTriggerContract,
 } as const

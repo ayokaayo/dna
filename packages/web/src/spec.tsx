@@ -11,6 +11,7 @@ import { Dialog } from "./components/Dialog.tsx"
 import { DialogTrigger } from "./components/DialogTrigger.tsx"
 import { Grid } from "./components/Grid.tsx"
 import { Icon } from "./components/Icon.tsx"
+import { Select } from "./components/Select.tsx"
 import { Stack } from "./components/Stack.tsx"
 import { StatusDot } from "./components/StatusDot.tsx"
 import { Surface } from "./components/Surface.tsx"
@@ -21,7 +22,7 @@ export type CatalogName = keyof typeof catalog
 
 /** Every catalog entry must have a web component; the Record type enforces it. */
 export const components: Record<CatalogName, ComponentType<never>> = {
-  Stack, Grid, Surface, Text, Icon, Badge, StatusDot, Button, TextField, Dialog, DialogTrigger,
+  Stack, Grid, Surface, Text, Icon, Badge, StatusDot, Button, TextField, Select, Dialog, DialogTrigger,
 }
 
 export type SpecNode = ExampleNode
