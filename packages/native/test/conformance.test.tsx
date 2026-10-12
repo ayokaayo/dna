@@ -6,7 +6,7 @@
  */
 import { catalog, type Contract, type ExampleNode } from "@dna/contracts"
 import { fireEvent, render, screen } from "@testing-library/react-native"
-import { Button, Checkbox, Dialog, DialogTrigger, Divider, Kbd, RadioGroup, Switch, Text, TextField, components, renderSpec } from "../src/index.ts"
+import { Button, Checkbox, Dialog, DialogTrigger, Divider, Kbd, RadioGroup, Select, Switch, Text, TextField, components, renderSpec } from "../src/index.ts"
 
 function caseNode(name: string, ex: { props: unknown; slots?: ExampleNode["slots"] }): ExampleNode {
   const node: ExampleNode = { type: name, props: ex.props as Record<string, unknown>, ...(ex.slots && { slots: ex.slots }) }
@@ -14,10 +14,13 @@ function caseNode(name: string, ex: { props: unknown; slots?: ExampleNode["slots
   return { type: "DialogTrigger", props: { defaultOpen: true }, slots: { default: [{ type: "Button", props: { label: "Open" } }, node] } }
 }
 
+const escape = (s: string) => s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")
+
 function findByContract(role: string, name: string) {
   switch (role) {
     case "button":
-      return screen.getByRole("button", { name })
+      // A Select's trigger reads its label, then its value: "Region, Europe".
+      return screen.getByRole("button", { name: new RegExp(`^${escape(name)}(, .+)?$`) })
     case "img":
       return screen.getByRole("img", { name })
     case "progressbar":
@@ -33,7 +36,7 @@ function findByContract(role: string, name: string) {
     }
     case "link":
       // External links add "opens in your browser" after the label.
-      return screen.getByRole("link", { name: new RegExp(`^${name.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}(, opens in your browser)?$`) })
+      return screen.getByRole("link", { name: new RegExp(`^${escape(name)}(, opens in your browser)?$`) })
     case "textbox":
       return screen.getByLabelText(name)
     case "dialog":
@@ -130,6 +133,19 @@ describe("Switch", () => {
     await fireEvent.press(screen.getByRole("switch", { name: "Auto-merge" }))
     expect(onChange).toHaveBeenCalledWith(true)
     expect(screen.getByRole("switch", { name: "Auto-merge" }).props.accessibilityState.checked).toBe(true)
+  })
+})
+
+describe("Select", () => {
+  it("opens a sheet on the overlay preset and picks an option", async () => {
+    const onChange = jest.fn()
+    const options = [{ value: "eu", label: "Europe" }, { value: "us", label: "United States" }]
+    await render(<Select label="Region" options={options} defaultValue="eu" onChange={onChange} />)
+    await fireEvent.press(screen.getByRole("button", { name: "Region, Europe" }))
+    expect(screen.getByTestId("dna:SelectBackdrop", { includeHiddenElements: true })).toBeTruthy()
+    await fireEvent.press(screen.getByRole("radio", { name: "United States" }))
+    expect(onChange).toHaveBeenCalledWith("us")
+    expect(screen.getByRole("button", { name: "Region, United States" })).toBeTruthy()
   })
 })
 

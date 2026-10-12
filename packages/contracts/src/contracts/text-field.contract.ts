@@ -14,7 +14,7 @@ export const TextFieldContract = defineContract({
     useWhen: ["names, emails, passwords, search terms", "any short free-text value"],
     avoidWhen: [
       { case: "multi-line text", use: "dna.text-area" },
-      { case: "choosing from known options", use: "a select (not yet in DNA)" },
+      { case: "choosing from known options", use: "dna.select" },
     ],
   },
   props: z.object({

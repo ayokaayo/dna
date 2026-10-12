@@ -22,7 +22,7 @@ export const RadioGroupContract = defineContract({
     useWhen: ["two to about six options the user should compare", "a choice with a sensible default"],
     avoidWhen: [
       { case: "any number of choices", use: "dna.checkbox" },
-      { case: "a long list of options", use: "a select (not yet in DNA)" },
+      { case: "a long list of options", use: "dna.select" },
       { case: "a single on/off setting", use: "dna.switch" },
     ],
   },

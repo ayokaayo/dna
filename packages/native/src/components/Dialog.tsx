@@ -1,10 +1,10 @@
 import { DialogContract, parseProps, type InputPropsOf } from "@dna/contracts"
 import { use, type ReactNode } from "react"
-import { BlurView } from "expo-blur"
-import { Animated, Modal, Pressable, StyleSheet, Text, View } from "react-native"
+import { Animated, Modal, Text, View } from "react-native"
 import { EnclosedContext } from "../lib/enclosure.ts"
 import { DialogActionContext, DialogStateContext } from "../lib/dialog.ts"
 import { useEnter } from "../lib/motion.ts"
+import { OverlayBackdrop } from "../lib/overlay.tsx"
 import { useTheme } from "../theme.tsx"
 
 export type DialogProps = InputPropsOf<typeof DialogContract> & {
@@ -18,7 +18,7 @@ export type DialogProps = InputPropsOf<typeof DialogContract> & {
 
 export function Dialog(props: DialogProps) {
   const p = parseProps(DialogContract, props)
-  const { tokens, color, mode } = useTheme()
+  const { tokens, color } = useTheme()
   const trigger = use(DialogStateContext)
   const isOpen = props.isOpen ?? trigger?.isOpen ?? false
   const enter = useEnter(isOpen)
@@ -35,20 +35,7 @@ export function Dialog(props: DialogProps) {
   return (
     <Modal testID="dna:DialogModal" visible={isOpen} transparent animationType="fade" onRequestClose={dismiss} statusBarTranslucent>
       <View style={{ flex: 1, alignItems: "center", justifyContent: "center", padding: tokens.space.lg }}>
-        {/* The overlay preset: blur the page behind, then dim it lightly. */}
-        <BlurView
-          testID="dna:DialogBackdrop"
-          // expo-blur takes an intensity (0-100) rather than a radius; this maps blur.overlay onto it.
-          intensity={Math.min(100, tokens.blur.overlay * 4)}
-          tint={mode === "dark" ? "dark" : "light"}
-          style={StyleSheet.absoluteFill}
-        />
-        <Pressable
-          accessibilityLabel="Close dialog"
-          accessible={p.isDismissable}
-          onPress={dismiss}
-          style={[StyleSheet.absoluteFill, { backgroundColor: color.overlay.scrim }]}
-        />
+        <OverlayBackdrop testID="dna:DialogBackdrop" label="Close dialog" {...(p.isDismissable && { onDismiss: dismiss })} />
         <Animated.View
           testID="dna:Dialog"
           aria-modal

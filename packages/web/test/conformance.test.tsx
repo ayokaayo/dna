@@ -11,7 +11,7 @@ import axe from "axe-core"
 import { readFileSync, readdirSync } from "node:fs"
 import { join } from "node:path"
 import { afterEach, describe, expect, it, vi } from "vitest"
-import { Avatar, Button, Checkbox, Dialog, DialogTrigger, Divider, Kbd, RadioGroup, Switch, Text, TextArea, TextField, components, renderSpec } from "../src/index.ts"
+import { Avatar, Button, Checkbox, Dialog, DialogTrigger, Divider, Kbd, RadioGroup, Select, Switch, Text, TextArea, TextField, components, renderSpec } from "../src/index.ts"
 
 afterEach(cleanup)
 
@@ -46,7 +46,9 @@ describe("stylesheet", () => {
   it("references no undefined variables, so no utility can fall back to a non-token value", () => {
     const defined = new Set([...css.matchAll(/(--[\w-]+)\s*:/g)].map((m) => m[1]))
     const used = new Set([...css.matchAll(/var\((--[\w-]+)/g)].map((m) => m[1]!))
-    const undefinedVars = [...used].filter((v) => !defined.has(v) && !v.startsWith("--tw-"))
+    // React Aria sets --trigger-width on popovers at runtime, to the width of the control that opened them.
+    const runtime = new Set(["--trigger-width"])
+    const undefinedVars = [...used].filter((v) => !defined.has(v) && !v.startsWith("--tw-") && !runtime.has(v))
     expect(undefinedVars).toEqual([])
   })
 })
@@ -78,8 +80,13 @@ for (const [name, contract] of Object.entries(catalog) as Array<[string, Contrac
           // Search inputs take searchbox, the ARIA subclass of textbox.
           const actual = role === "textbox" && exampleProps.type === "search" ? "searchbox" : role
           // External links add "(opens in a new tab)" to their name.
-          const name = exampleProps.external ? `${expected} (opens in a new tab)` : expected
-          const el = exampleProps.type === "password" ? screen.getByLabelText(expected) : screen.getByRole(actual, { name })
+          // External links add "(opens in a new tab)"; a Select's trigger reads its value, then its label.
+          const nameMatch = exampleProps.external
+            ? `${expected} (opens in a new tab)`
+            : name === "Select"
+              ? (n: string) => n.endsWith(` ${expected}`)
+              : expected
+          const el = exampleProps.type === "password" ? screen.getByLabelText(expected) : screen.getByRole(actual, { name: nameMatch })
           expect(el).toBeTruthy()
         }
       })
@@ -181,6 +188,22 @@ describe("Switch", () => {
     expect(onChange).toHaveBeenCalledWith(true)
     expect(screen.getByRole("switch", { name: "Auto-merge" })).toHaveProperty("checked", true)
     expect(document.querySelector(".motion-slide")?.className).toContain("ms-[var(--dna-size-icon-lg)]")
+  })
+})
+
+describe("Select", () => {
+  it("has the field's box, opens from the keyboard and picks an option", async () => {
+    const user = userEvent.setup()
+    const onChange = vi.fn()
+    const options = [{ value: "eu", label: "Europe" }, { value: "us", label: "United States" }]
+    render(<Select label="Region" options={options} defaultValue="eu" onChange={onChange} />)
+    const trigger = screen.getByRole("button", { name: /Region/ })
+    expect(trigger.className).toContain("stroke-control")
+    await user.tab()
+    await user.keyboard("{ArrowDown}")
+    await user.click(await screen.findByRole("option", { name: "United States" }))
+    expect(onChange).toHaveBeenCalledWith("us")
+    expect(trigger.textContent).toContain("United States")
   })
 })
 
