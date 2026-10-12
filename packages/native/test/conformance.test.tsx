@@ -6,7 +6,7 @@
  */
 import { catalog, type Contract, type ExampleNode } from "@dna/contracts"
 import { fireEvent, render, screen } from "@testing-library/react-native"
-import { Button, Checkbox, Dialog, DialogTrigger, Divider, Kbd, Text, TextField, components, renderSpec } from "../src/index.ts"
+import { Button, Checkbox, Dialog, DialogTrigger, Divider, Kbd, RadioGroup, Switch, Text, TextField, components, renderSpec } from "../src/index.ts"
 
 function caseNode(name: string, ex: { props: unknown; slots?: ExampleNode["slots"] }): ExampleNode {
   const node: ExampleNode = { type: name, props: ex.props as Record<string, unknown>, ...(ex.slots && { slots: ex.slots }) }
@@ -24,6 +24,13 @@ function findByContract(role: string, name: string) {
       return screen.getByRole("progressbar", { name })
     case "checkbox":
       return screen.getByRole("checkbox", { name })
+    case "switch":
+      return screen.getByRole("switch", { name })
+    case "radiogroup": {
+      // A group stays a container (not one accessible element), so its radios stay reachable one by one.
+      const group = screen.getByTestId("dna:RadioGroup")
+      return group.props.role === "radiogroup" && group.props.accessibilityLabel === name ? group : null
+    }
     case "link":
       // External links add "opens in your browser" after the label.
       return screen.getByRole("link", { name: new RegExp(`^${name.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}(, opens in your browser)?$`) })
@@ -101,6 +108,28 @@ describe("Checkbox", () => {
     expect(onChange).toHaveBeenCalledWith(true)
     expect(screen.getByRole("checkbox", { name: "Remember me" }).props.accessibilityState.checked).toBe(true)
     expect(screen.getByRole("checkbox", { name: "All files" }).props.accessibilityState.checked).toBe("mixed")
+  })
+})
+
+describe("RadioGroup", () => {
+  it("chooses one option at a time and reports its value", async () => {
+    const onChange = jest.fn()
+    const options = [{ value: "a", label: "Alpha" }, { value: "b", label: "Beta" }]
+    await render(<RadioGroup label="Pick" options={options} defaultValue="a" onChange={onChange} />)
+    await fireEvent.press(screen.getByRole("radio", { name: "Beta" }))
+    expect(onChange).toHaveBeenCalledWith("b")
+    expect(screen.getByRole("radio", { name: "Beta" }).props.accessibilityState.checked).toBe(true)
+    expect(screen.getByRole("radio", { name: "Alpha" }).props.accessibilityState.checked).toBe(false)
+  })
+})
+
+describe("Switch", () => {
+  it("turns on and reports it", async () => {
+    const onChange = jest.fn()
+    await render(<Switch label="Auto-merge" onChange={onChange} />)
+    await fireEvent.press(screen.getByRole("switch", { name: "Auto-merge" }))
+    expect(onChange).toHaveBeenCalledWith(true)
+    expect(screen.getByRole("switch", { name: "Auto-merge" }).props.accessibilityState.checked).toBe(true)
   })
 })
 

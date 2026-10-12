@@ -16,9 +16,11 @@ import { Grid } from "./components/Grid.tsx"
 import { Icon } from "./components/Icon.tsx"
 import { Kbd } from "./components/Kbd.tsx"
 import { Link } from "./components/Link.tsx"
+import { RadioGroup } from "./components/RadioGroup.tsx"
 import { Spinner } from "./components/Spinner.tsx"
 import { Stack } from "./components/Stack.tsx"
 import { StatusDot } from "./components/StatusDot.tsx"
+import { Switch } from "./components/Switch.tsx"
 import { Surface } from "./components/Surface.tsx"
 import { Text } from "./components/Text.tsx"
 import { TextArea } from "./components/TextArea.tsx"
@@ -28,7 +30,7 @@ export type CatalogName = keyof typeof catalog
 
 /** Every catalog entry must have a web component; the Record type enforces it. */
 export const components: Record<CatalogName, ComponentType<never>> = {
-  Stack, Grid, Surface, Text, Icon, Divider, Link, Spinner, Avatar, Kbd, Badge, StatusDot, Button, TextField, TextArea, Checkbox, Dialog, DialogTrigger,
+  Stack, Grid, Surface, Text, Icon, Divider, Link, Spinner, Avatar, Kbd, Badge, StatusDot, Button, TextField, TextArea, Checkbox, RadioGroup, Switch, Dialog, DialogTrigger,
 }
 
 export type SpecNode = ExampleNode

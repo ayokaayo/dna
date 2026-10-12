@@ -11,7 +11,7 @@ import axe from "axe-core"
 import { readFileSync, readdirSync } from "node:fs"
 import { join } from "node:path"
 import { afterEach, describe, expect, it, vi } from "vitest"
-import { Avatar, Button, Checkbox, Dialog, DialogTrigger, Divider, Kbd, Text, TextArea, TextField, components, renderSpec } from "../src/index.ts"
+import { Avatar, Button, Checkbox, Dialog, DialogTrigger, Divider, Kbd, RadioGroup, Switch, Text, TextArea, TextField, components, renderSpec } from "../src/index.ts"
 
 afterEach(cleanup)
 
@@ -154,6 +154,33 @@ describe("TextArea", () => {
     await user.type(input, "abcdefgh")
     expect((input as HTMLTextAreaElement).value).toBe("abcde")
     expect(screen.getByText("5/5")).toBeTruthy()
+  })
+})
+
+describe("RadioGroup", () => {
+  it("is one tab stop, arrows move the choice, and the dot is round", async () => {
+    const user = userEvent.setup()
+    const onChange = vi.fn()
+    const options = [{ value: "a", label: "Alpha" }, { value: "b", label: "Beta" }]
+    render(<RadioGroup label="Pick" options={options} defaultValue="a" onChange={onChange} />)
+    await user.tab()
+    expect(document.activeElement).toBe(screen.getByRole("radio", { name: "Alpha" }))
+    await user.keyboard("{ArrowDown}")
+    expect(onChange).toHaveBeenCalledWith("b")
+    expect(screen.getByRole("radio", { name: "Beta" })).toHaveProperty("checked", true)
+    expect(document.querySelector(".check-control")?.className).toContain("rounded-full")
+  })
+})
+
+describe("Switch", () => {
+  it("toggles from its label and slides its thumb without a transform", async () => {
+    const user = userEvent.setup()
+    const onChange = vi.fn()
+    render(<Switch label="Auto-merge" onChange={onChange} />)
+    await user.click(screen.getByText("Auto-merge"))
+    expect(onChange).toHaveBeenCalledWith(true)
+    expect(screen.getByRole("switch", { name: "Auto-merge" })).toHaveProperty("checked", true)
+    expect(document.querySelector(".motion-slide")?.className).toContain("ms-[var(--dna-size-icon-lg)]")
   })
 })
 

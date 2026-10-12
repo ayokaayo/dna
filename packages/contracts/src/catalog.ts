@@ -9,10 +9,12 @@ import { GridContract } from "./contracts/grid.contract.ts"
 import { IconContract } from "./contracts/icon.contract.ts"
 import { KbdContract } from "./contracts/kbd.contract.ts"
 import { LinkContract } from "./contracts/link.contract.ts"
+import { RadioGroupContract } from "./contracts/radio-group.contract.ts"
 import { SpinnerContract } from "./contracts/spinner.contract.ts"
 import { StatusDotContract } from "./contracts/status-dot.contract.ts"
 import { StackContract } from "./contracts/stack.contract.ts"
 import { SurfaceContract } from "./contracts/surface.contract.ts"
+import { SwitchContract } from "./contracts/switch.contract.ts"
 import { TextAreaContract } from "./contracts/text-area.contract.ts"
 import { TextFieldContract } from "./contracts/text-field.contract.ts"
 import { TextContract } from "./contracts/text.contract.ts"
@@ -35,6 +37,8 @@ export const catalog = {
   TextField: TextFieldContract,
   TextArea: TextAreaContract,
   Checkbox: CheckboxContract,
+  RadioGroup: RadioGroupContract,
+  Switch: SwitchContract,
   Dialog: DialogContract,
   DialogTrigger: DialogTriggerContract,
 } as const

@@ -12,8 +12,8 @@ export const CheckboxContract = defineContract({
     purpose: "A labelled on/off choice that is applied when a form is submitted, or one item in a list of independent choices.",
     useWhen: ["agreeing to terms", "choosing any number of options from a short list", "selecting rows"],
     avoidWhen: [
-      { case: "a setting that takes effect immediately", use: "a switch (not yet in DNA)" },
-      { case: "exactly one choice from several", use: "a radio group (not yet in DNA)" },
+      { case: "a setting that takes effect immediately", use: "dna.switch" },
+      { case: "exactly one choice from several", use: "dna.radio-group" },
     ],
   },
   props: z.object({

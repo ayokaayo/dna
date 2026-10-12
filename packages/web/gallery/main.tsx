@@ -8,7 +8,7 @@ import { defaultTheme, themeTokens, type ThemeName } from "@dna/tokens"
 import { Fragment, StrictMode, useEffect, useRef, useState, type ReactNode } from "react"
 import { createRoot } from "react-dom/client"
 import accountSettings from "../../../examples/screens/account-settings.json"
-import { Button, Checkbox, Link, Stack, Surface, Text, TextField, renderSpec } from "../src/index.ts"
+import { Button, Checkbox, Link, RadioGroup, Switch, Stack, Surface, Text, TextField, renderSpec } from "../src/index.ts"
 import { Foundations } from "./foundations.tsx"
 
 function exampleNode(name: string, ex: Contract["examples"][number]): ExampleNode {
@@ -85,7 +85,7 @@ function States() {
         <Stack gap="2xs">
           <Text style="heading.md" level={2}>States</Text>
           <Text style="body.sm" color="muted">
-            Idle, hover, pressed, focus and disabled for every button variant, the text field, checkboxes and links. Links have no disabled state: a link that goes nowhere should not be shown. Stroked controls show focus by thickening their one stroke.
+            Idle, hover, pressed, focus and disabled for every button variant, the text field, checkboxes, radios, switches and links. Links have no disabled state: a link that goes nowhere should not be shown. Stroked controls show focus by thickening their one stroke.
           </Text>
         </Stack>
         <div className="st-grid">
@@ -114,6 +114,26 @@ function States() {
               {STATES.map((s) => (
                 <Pinned key={s.name} attrs={s.attrs}>
                   <Checkbox label="Remember" defaultSelected={selected} isDisabled={s.name === "disabled"} />
+                </Pinned>
+              ))}
+            </Fragment>
+          ))}
+          {([["radio", undefined], ["radio on", "a"]] as const).map(([row, value]) => (
+            <Fragment key={row}>
+              <Text style="code.md">{row}</Text>
+              {STATES.map((s) => (
+                <Pinned key={s.name} attrs={s.attrs}>
+                  <RadioGroup label={row} options={[{ value: "a", label: "Daily" }, { value: "b", label: "Weekly" }]} {...(value && { defaultValue: value })} isDisabled={s.name === "disabled"} />
+                </Pinned>
+              ))}
+            </Fragment>
+          ))}
+          {([["switch", false], ["switch on", true]] as const).map(([row, selected]) => (
+            <Fragment key={row}>
+              <Text style="code.md">{row}</Text>
+              {STATES.map((s) => (
+                <Pinned key={s.name} attrs={s.attrs}>
+                  <Switch label="Sync" defaultSelected={selected} isDisabled={s.name === "disabled"} />
                 </Pinned>
               ))}
             </Fragment>

@@ -110,6 +110,23 @@
   &[data-disabled] { border-color: var(--dna-color-border-default); background-color: var(--dna-color-bg-neutral); color: var(--dna-color-fg-disabled); box-shadow: none; }
 }
 
+/*
+ * Switch track: a check-control two thumbs wide. The thumb takes the track's
+ * text colour: control grey when off (darker on hover), on-accent when on.
+ */
+@utility switch-track {
+  &:not([data-checked]) { color: var(--dna-color-border-control); }
+  &:not([data-checked])[data-hovered], &:not([data-checked])[data-pressed] { color: var(--dna-color-border-control-hover); }
+  &[data-disabled] { color: var(--dna-color-fg-disabled); }
+}
+
+/* The switch thumb slides by changing its start margin, so reduced motion (instant transitions) still moves it. */
+@utility motion-slide {
+  transition-property: margin-inline-start, background-color;
+  transition-duration: var(--dna-duration-fast);
+  transition-timing-function: var(--dna-easing-standard);
+}
+
 /* Focus for unstroked controls: the control's own edge turns the focus colour, 2px, inward. One line, never two. */
 /* The solid primary: one fill per state, darkest on keyboard focus, with no separate focus line. */
 @utility fill-accent {
