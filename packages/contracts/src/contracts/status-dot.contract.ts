@@ -18,6 +18,7 @@ export const StatusDotContract = defineContract({
     tone: Tone.default("neutral"),
     label: z.string().min(1).max(40).describe("What the state is, for screen readers, e.g. 'CI passing'"),
   }),
+  ghost: () => ({ kind: "box", width: { space: "xs" }, height: { space: "xs" }, radius: "full" }),
   a11y: { role: "img", accessibleName: "required", notes: ["Round on purpose: at 8px a square reads as a rendering glitch."] },
   examples: [
     { name: "Passing", props: { tone: "success", label: "CI passing" } },

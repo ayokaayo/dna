@@ -43,6 +43,12 @@ export const ButtonContract = defineContract({
     },
   ],
   events: { press: { description: "The user activated the button" } },
+  ghost: (p) => ({
+    kind: "box",
+    width: p.hideLabel ? { control: p.size } : { chars: p.label.length + (p.iconStart || p.isPending ? 2 : 0) + (p.iconEnd ? 2 : 0), style: "label.md", pad: p.size === "sm" ? "sm" : p.size === "md" ? "md" : "lg" },
+    height: { control: p.size },
+    radius: "md",
+  }),
   a11y: { role: "button", accessibleName: "required", keyboard: { Enter: "activate", Space: "activate" } },
   examples: [
     { name: "Primary", props: { label: "Save", variant: "primary" } },

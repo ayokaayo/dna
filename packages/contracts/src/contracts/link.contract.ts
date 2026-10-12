@@ -38,6 +38,7 @@ export const LinkContract = defineContract({
         "The user followed the link. Use it for in-app routing. Without it the web follows the href; native opens full URLs only, so paths need a handler there.",
     },
   },
+  ghost: (p) => ({ kind: "text", style: p.style, chars: p.label.length + (p.iconStart || p.iconEnd || p.external ? 2 : 0) }),
   a11y: {
     role: "link",
     accessibleName: "required",

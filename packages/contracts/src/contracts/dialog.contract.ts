@@ -37,6 +37,7 @@ export const DialogContract = defineContract({
   ],
   events: { close: { description: "The dialog was dismissed or an action closed it" } },
   encloses: true,
+  ghost: () => ({ kind: "none" }),
   a11y: {
     role: "dialog",
     accessibleName: "required",

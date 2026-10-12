@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest"
 import { z } from "zod"
-import { catalog, defineContract, initialsOf, LAYER_RANK } from "../src/index.ts"
+import { catalog, defineContract, initialsOf, LAYER_RANK, type Contract, type Ghost } from "../src/index.ts"
 
 describe("catalog", () => {
   it("loads every contract with unique ids and names matching their keys", () => {
@@ -23,12 +23,25 @@ describe("catalog", () => {
     }
   })
 
+  it("gives every contract a loading ghost built from tokens, for every example", () => {
+    const leafSizes = (g: Ghost): number => ("children" in g ? g.children.reduce((n, c) => n + leafSizes(c), 0) : g.kind === "text" || g.kind === "box" ? 1 : 0)
+    for (const c of Object.values(catalog) as Contract[]) {
+      for (const ex of c.examples) {
+        const text = typeof ex.slots?.default === "string" ? ex.slots.default : undefined
+        const g = c.ghost(c.props.parse(ex.props), text === undefined ? {} : { text })
+        if (g.kind === "row" || g.kind === "column") expect(leafSizes(g), `${c.name} ${ex.name}`).toBeGreaterThan(0)
+        expect(["text", "box", "row", "column", "frame", "slot", "none"]).toContain(g.kind)
+      }
+    }
+  })
+
   it("rejects an example that breaks its own props", () => {
     expect(() =>
       defineContract({
         id: "dna.bad",
         name: "Bad",
         layer: "primitive",
+        ghost: () => ({ kind: "none" }),
         status: "experimental",
         since: "0.1.0",
         platforms: ["web"],

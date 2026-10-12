@@ -48,6 +48,32 @@ export const RadioGroupContract = defineContract({
       path: ["defaultValue"],
     }),
   events: { change: { description: "Another option was chosen", payload: "string (the option's value)" } },
+  ghost: (p) => ({
+    kind: "column",
+    gap: "xs",
+    children: [
+      { kind: "text", style: "label.md", chars: p.label.length },
+      ...(p.description && !p.message ? [{ kind: "text", style: "body.sm", chars: p.description.length } as const] : []),
+      {
+        kind: p.orientation === "horizontal" ? "row" : "column",
+        gap: p.orientation === "horizontal" ? "lg" : "sm",
+        children: p.options.map((o) => ({
+          kind: "column",
+          gap: "2xs",
+          children: [
+            {
+              kind: "row",
+              gap: "xs",
+              align: "center",
+              children: [{ kind: "box", width: { icon: "lg" }, height: { icon: "lg" }, radius: "full" }, { kind: "text", style: "label.md", chars: o.label.length }],
+            },
+            ...(o.description ? [{ kind: "column", gap: "none", indent: { icon: "lg", plus: "xs" }, children: [{ kind: "text", style: "body.sm", chars: o.description.length }] } as const] : []),
+          ],
+        })),
+      },
+      ...(p.message ? [{ kind: "text", style: "body.sm", chars: p.message.text.length } as const] : []),
+    ],
+  }),
   a11y: {
     role: "radiogroup",
     accessibleName: "required",

@@ -21,6 +21,7 @@ export const SpinnerContract = defineContract({
     color: FgColor.default("muted").describe("Colour of the turning arc; the track is a faint ring of the same colour"),
     label: z.string().min(1).max(40).default("Loading").describe("What is loading, for screen readers, e.g. 'Loading files'"),
   }),
+  ghost: (p) => ({ kind: "box", width: { icon: p.size }, height: { icon: p.size }, radius: "full" }),
   a11y: {
     role: "progressbar",
     accessibleName: "required",

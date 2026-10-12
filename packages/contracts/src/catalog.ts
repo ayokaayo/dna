@@ -11,6 +11,7 @@ import { KbdContract } from "./contracts/kbd.contract.ts"
 import { LinkContract } from "./contracts/link.contract.ts"
 import { RadioGroupContract } from "./contracts/radio-group.contract.ts"
 import { SelectContract } from "./contracts/select.contract.ts"
+import { SkeletonContract } from "./contracts/skeleton.contract.ts"
 import { SpinnerContract } from "./contracts/spinner.contract.ts"
 import { StatusDotContract } from "./contracts/status-dot.contract.ts"
 import { StackContract } from "./contracts/stack.contract.ts"
@@ -30,6 +31,7 @@ export const catalog = {
   Divider: DividerContract,
   Link: LinkContract,
   Spinner: SpinnerContract,
+  Skeleton: SkeletonContract,
   Avatar: AvatarContract,
   Kbd: KbdContract,
   Badge: BadgeContract,

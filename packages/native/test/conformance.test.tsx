@@ -6,7 +6,8 @@
  */
 import { catalog, type Contract, type ExampleNode } from "@dna/contracts"
 import { fireEvent, render, screen } from "@testing-library/react-native"
-import { Button, Checkbox, Dialog, DialogTrigger, Divider, Kbd, RadioGroup, Select, Switch, Text, TextArea, TextField, components, renderSpec } from "../src/index.ts"
+import { nativeTheme } from "@dna/tokens/native"
+import { Button, Checkbox, Dialog, DialogTrigger, Divider, Kbd, RadioGroup, Select, Ghost, Switch, Text, TextArea, TextField, components, renderSpec } from "../src/index.ts"
 
 function caseNode(name: string, ex: { props: unknown; slots?: ExampleNode["slots"] }): ExampleNode {
   const node: ExampleNode = { type: name, props: ex.props as Record<string, unknown>, ...(ex.slots && { slots: ex.slots }) }
@@ -274,6 +275,34 @@ describe("screen specs", () => {
     expect(screen.getByLabelText("Email")).toBeTruthy()
     expect(screen.getByRole("button", { name: "Save changes" })).toBeTruthy()
   })
+})
+
+describe("loading ghosts", () => {
+  it("draws the same screen spec as ghosts, announced once as loading, with nothing to press or type in", async () => {
+    const spec = require("../../../examples/screens/account-settings.json")
+    await render(<>{renderSpec(spec.root, { loading: true })}</>)
+    expect(screen.getByLabelText("Loading")).toBeTruthy()
+    expect(screen.queryByRole("button", { includeHiddenElements: true })).toBeNull()
+    expect(screen.queryByLabelText("Email", { includeHiddenElements: true })).toBeNull()
+    expect(screen.getAllByTestId("dna:ghost:box", { includeHiddenElements: true }).length).toBeGreaterThan(2)
+    expect(screen.getByTestId("dna:Surface", { includeHiddenElements: true })).toBeTruthy()
+  })
+
+  it("sizes a field's ghost box from the control height token", async () => {
+    await render(<Ghost type="TextField" props={{ label: "Email" }} />)
+    const box = screen.getByTestId("dna:ghost:box", { includeHiddenElements: true })
+    const style = Object.assign({}, ...[box.props.style].flat(3).filter(Boolean))
+    expect(style.height).toBe(nativeTheme.controlSize.md)
+  })
+
+  for (const [name, contract] of Object.entries(catalog) as Array<[string, Contract]>) {
+    it(`${name} examples render as ghosts`, async () => {
+      for (const ex of contract.examples) {
+        await render(<>{renderSpec(caseNode(name, ex), { loading: true })}</>)
+        expect(screen.queryByRole("button", { includeHiddenElements: true })).toBeNull()
+      }
+    })
+  }
 })
 
 describe("Text truncation", () => {

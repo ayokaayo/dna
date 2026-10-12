@@ -25,6 +25,14 @@ export const SwitchContract = defineContract({
     isDisabled: z.boolean().default(false),
   }),
   events: { change: { description: "The setting was turned on or off", payload: "boolean" } },
+  ghost: (p) => ({
+    kind: "column",
+    gap: "2xs",
+    children: [
+      { kind: "row", gap: "xs", align: "center", children: [{ kind: "box", width: { icon: "lg", times: 2 }, height: { icon: "lg" }, radius: "full" }, { kind: "text", style: "label.md", chars: p.label.length }] },
+      ...(p.description ? [{ kind: "column", gap: "none", indent: { icon: "lg", times: 2, plus: "xs" }, children: [{ kind: "text", style: "body.sm", chars: p.description.length }] } as const] : []),
+    ],
+  }),
   a11y: {
     role: "switch",
     accessibleName: "required",

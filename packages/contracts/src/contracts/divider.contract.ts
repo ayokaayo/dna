@@ -24,6 +24,7 @@ export const DividerContract = defineContract({
       .describe("Subtle uses border.default for ordinary grouping; strong uses border.strong, which meets 3:1, for a boundary that must be seen"),
     decorative: z.boolean().default(false).describe("True hides it from screen readers, for lines that only decorate and do not mark a new group"),
   }),
+  ghost: () => ({ kind: "frame" }),
   a11y: {
     role: "separator",
     accessibleName: "none",

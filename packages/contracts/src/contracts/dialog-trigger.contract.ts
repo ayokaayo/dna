@@ -22,6 +22,7 @@ export const DialogTriggerContract = defineContract({
   composition: [
     { kind: "sequence", description: "The first child is the Button, the second the Dialog", slot: "default", types: ["dna.button", "dna.dialog"] },
   ],
+  ghost: () => ({ kind: "slot", take: 1 }),
   a11y: { accessibleName: "none", notes: ["The button gets aria-expanded and focus returns to it on close."] },
   examples: [
     {

@@ -2,7 +2,9 @@
  * Renders a DNA screen spec (JSON) with the native components: the same
  * input @dna/web's renderSpec takes, so one spec shows on both platforms.
  */
-import { catalog, type ExampleNode } from "@dna/contracts"
+import { catalog, type Contract, type ExampleNode } from "@dna/contracts"
+import { View } from "react-native"
+import { GhostView } from "./lib/ghost.tsx"
 import { createElement, type ComponentType, type ReactNode } from "react"
 import { Avatar } from "./components/Avatar.tsx"
 import { Badge } from "./components/Badge.tsx"
@@ -17,6 +19,7 @@ import { Kbd } from "./components/Kbd.tsx"
 import { Link } from "./components/Link.tsx"
 import { RadioGroup } from "./components/RadioGroup.tsx"
 import { Select } from "./components/Select.tsx"
+import { Skeleton } from "./components/Skeleton.tsx"
 import { Spinner } from "./components/Spinner.tsx"
 import { Stack } from "./components/Stack.tsx"
 import { StatusDot } from "./components/StatusDot.tsx"
@@ -30,20 +33,57 @@ export type CatalogName = keyof typeof catalog
 
 /** Every catalog entry must have a native component; the Record type enforces it. */
 export const components: Record<CatalogName, ComponentType<never>> = {
-  Stack, Grid, Surface, Text, Icon, Divider, Link, Spinner, Avatar, Kbd, Badge, StatusDot, Button, TextField, TextArea, Checkbox, RadioGroup, Select, Switch, Dialog, DialogTrigger,
+  Stack, Grid, Surface, Text, Icon, Divider, Link, Spinner, Skeleton, Avatar, Kbd, Badge, StatusDot, Button, TextField, TextArea, Checkbox, RadioGroup, Select, Switch, Dialog, DialogTrigger,
 }
 
 export type SpecNode = ExampleNode
 
-function renderSlot(value: SpecNode[] | string): ReactNode {
-  return typeof value === "string" ? value : value.map((n, i) => renderSpec(n, i))
+export interface RenderOptions {
+  /** Draw every component as its ghost (its loading shape); layout stays real. Same as @dna/web. */
+  loading?: boolean
 }
 
-export function renderSpec(node: SpecNode, key?: number): ReactNode {
+function renderSlot(value: SpecNode[] | string, loading: boolean): ReactNode {
+  return typeof value === "string" ? value : value.map((n, i) => render(n, i, loading))
+}
+
+function render(node: SpecNode, key: number | undefined, loading: boolean): ReactNode {
   if (!(node.type in components)) throw new Error(`Unknown component "${node.type}" in spec`)
   const { default: children, ...named } = node.slots ?? {}
-  const slotProps = Object.fromEntries(Object.entries(named).map(([k, v]) => [k, renderSlot(v)]))
+  if (loading) {
+    const contract = catalog[node.type as CatalogName] as Contract
+    const props = contract.props.parse(node.props ?? {})
+    const ghost = contract.ghost(props, typeof children === "string" ? { text: children } : {})
+    if (ghost.kind !== "frame") {
+      const kids = Array.isArray(children) ? children : []
+      return (
+        <GhostView
+          key={key}
+          ghost={ghost}
+          frame={(g) => (g.kind === "slot" ? kids.slice(0, g.take).map((n, i) => render(n, i, true)) : null)}
+        />
+      )
+    }
+  }
+  const slotProps = Object.fromEntries(Object.entries(named).map(([k, v]) => [k, renderSlot(v, loading)]))
   const props = { ...node.props, ...slotProps, key }
   const Component = components[node.type as CatalogName] as ComponentType<Record<string, unknown>>
-  return children === undefined ? createElement(Component, props) : createElement(Component, props, renderSlot(children))
+  return children === undefined ? createElement(Component, props) : createElement(Component, props, renderSlot(children, loading))
+}
+
+/** Renders a spec. With { loading: true } every component draws its ghost, and the region announces "Loading" once. */
+export function renderSpec(node: SpecNode, options: RenderOptions = {}): ReactNode {
+  if (!options.loading) return render(node, undefined, false)
+  return (
+    <View testID="dna:Loading" accessible accessibilityLabel="Loading" accessibilityState={{ busy: true }} role="progressbar">
+      <View importantForAccessibility="no-hide-descendants" accessibilityElementsHidden>
+        {render(node, undefined, true)}
+      </View>
+    </View>
+  )
+}
+
+/** One component's ghost, for a loading state outside a spec. */
+export function Ghost({ type, props = {}, text }: { type: CatalogName; props?: Record<string, unknown>; text?: string }) {
+  return <>{render({ type, props, ...(text !== undefined && { slots: { default: text } }) }, undefined, true)}</>
 }

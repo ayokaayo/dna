@@ -34,6 +34,7 @@ export const TextContract = defineContract({
     path: ["level"],
   }),
   slots: { default: { description: "The text", accepts: "text", required: true } },
+  ghost: (p, c) => ({ kind: "text", style: p.style, chars: c.text?.length ?? 24, ...(p.truncate !== "none" && { wrap: false }) }),
   a11y: { accessibleName: "none", notes: ["Headings must set level so screen readers get a document outline."] },
   examples: [
     { name: "Body", props: {}, slots: { default: "The quick brown fox." } },

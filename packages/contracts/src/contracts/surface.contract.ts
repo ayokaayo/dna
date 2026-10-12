@@ -23,6 +23,7 @@ export const SurfaceContract = defineContract({
   }),
   slots: { default: { description: "Content", accepts: "any" } },
   encloses: true,
+  ghost: () => ({ kind: "frame" }),
   a11y: { accessibleName: "none" },
   examples: [
     { name: "Card", props: { border: true } },

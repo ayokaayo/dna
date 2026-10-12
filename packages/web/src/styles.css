@@ -48,6 +48,11 @@
   }
 }
 
+/* Ghosts pulse gently and slowly; a pulse is a fade, so it stays under reduced motion, and speed 0 stops it. */
+@utility motion-ghost {
+  animation: dna-pulse calc(var(--dna-motion-spin-period) * 2) var(--dna-easing-standard) infinite alternate;
+}
+
 @keyframes dna-spin { to { transform: rotate(1turn); } }
 @keyframes dna-pulse { to { opacity: 0.4; } }
 @keyframes dna-fade-in { from { opacity: 0; } }

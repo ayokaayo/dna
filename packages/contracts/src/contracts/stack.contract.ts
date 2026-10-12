@@ -27,6 +27,7 @@ export const StackContract = defineContract({
     grow: z.boolean().default(false).describe("Fill the remaining space of the parent stack"),
   }),
   slots: { default: { description: "Items to lay out", accepts: "any" } },
+  ghost: () => ({ kind: "frame" }),
   a11y: { accessibleName: "none", notes: ["Purely visual; adds no role."] },
   examples: [
     { name: "Column", props: { gap: "sm" } },

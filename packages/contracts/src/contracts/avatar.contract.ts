@@ -26,6 +26,7 @@ export const AvatarContract = defineContract({
       .default(false)
       .describe("True when the name is already written next to it, so screen readers do not read the name twice"),
   }),
+  ghost: (p) => ({ kind: "box", width: { control: p.size }, height: { control: p.size }, radius: "full" }),
   a11y: {
     role: "img",
     accessibleName: "required",

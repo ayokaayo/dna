@@ -11,7 +11,7 @@ import axe from "axe-core"
 import { readFileSync, readdirSync } from "node:fs"
 import { join } from "node:path"
 import { afterEach, describe, expect, it, vi } from "vitest"
-import { Avatar, Button, Checkbox, Dialog, DialogTrigger, Divider, Kbd, RadioGroup, Select, Switch, Text, TextArea, TextField, components, renderSpec } from "../src/index.ts"
+import { Avatar, Button, Checkbox, Dialog, DialogTrigger, Divider, Ghost, Kbd, RadioGroup, Select, Switch, Text, TextArea, TextField, components, renderSpec } from "../src/index.ts"
 
 afterEach(cleanup)
 
@@ -359,6 +359,39 @@ describe("screen specs", () => {
     expect(screen.getByRole("heading", { name: "Account settings", level: 1 })).toBeTruthy()
     expect(screen.getByRole("textbox", { name: "Email" })).toBeTruthy()
     expect(await axeViolations()).toEqual([])
+  })
+})
+
+describe("loading ghosts", () => {
+  it("draws a whole screen as ghosts in real layout, announced once as loading", async () => {
+    const spec = JSON.parse(readFileSync(join(__dirname, "../../../examples/screens/account-settings.json"), "utf8"))
+    const { container } = render(<>{renderSpec(spec.root, { loading: true })}</>)
+    const status = screen.getByRole("status")
+    expect(status.querySelector(".sr-only")?.textContent).toBe("Loading")
+    expect(status.lastElementChild!.getAttribute("aria-hidden"), "ghosts are not read").toBe("true")
+    expect(container.querySelectorAll("input, button, a, [tabindex]").length).toBe(0)
+    expect(container.querySelector("[data-dna=Surface]"), "layout stays real").not.toBeNull()
+    expect(container.querySelectorAll("[data-ghost]").length).toBeGreaterThan(4)
+    expect(await axeViolations()).toEqual([])
+  })
+
+  for (const [name, contract] of Object.entries(catalog) as Array<[string, Contract]>) {
+    it(`${name} examples render as ghosts with nothing focusable`, () => {
+      for (const ex of contract.examples) {
+        const { container, unmount } = render(<>{renderSpec(caseNode(name, ex), { loading: true })}</>)
+        expect(container.querySelectorAll("input, textarea, button, a, [tabindex]").length, ex.name).toBe(0)
+        unmount()
+      }
+    })
+  }
+
+  it("sizes ghosts from tokens: a field's box is a control tall and text ghosts wrap like text", () => {
+    const { container } = render(<Ghost type="TextField" props={{ label: "Email", description: "We never share it" }} />)
+    const box = container.querySelector("[data-ghost=box]") as HTMLElement
+    expect(box.style.height).toBe("calc(var(--dna-size-control-md) * 1)")
+    const lines = container.querySelectorAll("[data-ghost=text]")
+    expect(lines.length).toBe(2)
+    expect(lines[0]!.textContent!.replaceAll(" ", "").length).toBeGreaterThan(0)
   })
 })
 

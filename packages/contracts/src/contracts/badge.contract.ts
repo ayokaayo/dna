@@ -33,6 +33,7 @@ export const BadgeContract = defineContract({
       message: "Give either label or parts, not both and not neither",
       path: ["label"],
     }),
+  ghost: (p) => ({ kind: "box", width: { chars: (p.label ?? p.parts?.map((x) => x.text).join(" ") ?? "").length + (p.iconStart ? 2 : 0), style: "label.sm", pad: "xs" }, height: { lines: 1, style: "label.sm", pad: "3xs" }, radius: "sm" }),
   a11y: {
     accessibleName: "none",
     notes: ["The text is read as is. Colour never carries meaning alone: the words do."],

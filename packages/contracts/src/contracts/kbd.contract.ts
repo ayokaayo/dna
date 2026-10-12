@@ -41,6 +41,7 @@ export const KbdContract = defineContract({
       .max(4)
       .describe(`Keys pressed together, in order. Named keys draw as symbols: ${Object.keys(KEY_GLYPHS).join(", ")}. Anything else draws as written`),
   }),
+  ghost: (p) => ({ kind: "row", gap: "3xs", children: p.keys.map(() => ({ kind: "box", width: { icon: "lg" }, height: { icon: "lg" }, radius: "sm" })) }),
   a11y: { accessibleName: "none", notes: ["Read as the spoken key names joined by spaces, e.g. 'Command Shift P'."] },
   examples: [
     { name: "Shortcut", props: { keys: ["cmd", "K"] } },

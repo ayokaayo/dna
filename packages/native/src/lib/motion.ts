@@ -98,3 +98,22 @@ export function useSpin() {
     ? { opacity: progress.interpolate({ inputRange: [0, 1], outputRange: [1, 0.4] }) }
     : { transform: [{ rotate: progress.interpolate({ inputRange: [0, 1], outputRange: ["0deg", "360deg"] }) }] }
 }
+
+/** Ghost pulse: opacity eases between full and faint over two spin periods, forever. Speed 0 stops it. */
+export function useGhostPulse() {
+  const { tokens } = useTheme()
+  const opacity = useRef(new Animated.Value(1)).current
+  useEffect(() => {
+    const period: number = tokens.motion.spinPeriod
+    if (period === 0) return
+    const loop = Animated.loop(
+      Animated.sequence([
+        Animated.timing(opacity, { toValue: 0.4, duration: period * 2, easing: curve(tokens.easing.standard), useNativeDriver: true }),
+        Animated.timing(opacity, { toValue: 1, duration: period * 2, easing: curve(tokens.easing.standard), useNativeDriver: true }),
+      ]),
+    )
+    loop.start()
+    return () => loop.stop()
+  }, [opacity, tokens])
+  return { opacity }
+}

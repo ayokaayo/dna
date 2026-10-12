@@ -20,6 +20,7 @@ export const GridContract = defineContract({
     padding: Space.default("none"),
   }),
   slots: { default: { description: "Grid cells, one per child", accepts: "any" } },
+  ghost: () => ({ kind: "frame" }),
   a11y: { accessibleName: "none" },
   examples: [{ name: "Three columns", props: { columns: 3, gap: "lg" } }],
 })

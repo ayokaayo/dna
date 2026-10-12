@@ -44,12 +44,15 @@ function Entry({ name, contract }: { name: string; contract: Contract }) {
       <Stack gap="md">
         <Stack gap="2xs">
           <Text style="heading.md" level={2}>{name}</Text>
-          <Text style="body.sm" color="muted">{`${contract.intent.purpose} ${contract.layer}, ${contract.status}.`}</Text>
+          <Text style="body.sm" color="muted">{`${contract.intent.purpose} ${contract.layer}, ${contract.status}. Each example sits beside its loading ghost.`}</Text>
         </Stack>
         {contract.examples.map((ex) => (
           <Stack key={ex.name} gap="xs">
             <Text style="label.sm" color="subtle">{ex.name}</Text>
-            <div data-example={`${name}/${ex.name}`}>{renderSpec(exampleNode(name, ex))}</div>
+            <div className="ex-pair">
+              <div data-example={`${name}/${ex.name}`}>{renderSpec(exampleNode(name, ex))}</div>
+              <div data-ghost-of={`${name}/${ex.name}`}>{renderSpec(exampleNode(name, ex), { loading: true })}</div>
+            </div>
           </Stack>
         ))}
       </Stack>
@@ -196,16 +199,18 @@ function Messages() {
 }
 
 function Composed() {
+  const [loading, setLoading] = useState(false)
   return (
     <Surface border padding="lg" radius="md" shadow="raised" background="raised">
       <Stack gap="lg">
         <Stack gap="2xs">
           <Text style="heading.md" level={2}>Composed: a screen spec</Text>
           <Text style="body.sm" color="muted">
-            Rendered from examples/screens/account-settings.json, the same JSON that dna validate checks and the native renderer draws.
+            Rendered from examples/screens/account-settings.json, the same JSON that dna validate checks and the native renderer draws. Loading draws every component as its ghost, from the same spec.
           </Text>
         </Stack>
-        {renderSpec(accountSettings.root as ExampleNode)}
+        <Switch label="Loading" onChange={setLoading} />
+        {renderSpec(accountSettings.root as ExampleNode, { loading })}
       </Stack>
     </Surface>
   )
