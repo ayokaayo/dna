@@ -1,6 +1,6 @@
 import { z } from "zod"
 import { defineContract } from "../define.ts"
-import { IconName, IconProps } from "../tokens.ts"
+import { FieldMessage, IconName, IconProps } from "../tokens.ts"
 
 export const TextFieldContract = defineContract({
   id: "dna.text-field",
@@ -10,7 +10,7 @@ export const TextFieldContract = defineContract({
   since: "0.1.0",
   platforms: ["web", "native"],
   intent: {
-    purpose: "A labelled single-line text input with help and error text.",
+    purpose: "A labelled single-line text input with help text and an error, success or info message.",
     useWhen: ["names, emails, passwords, search terms", "any short free-text value"],
     avoidWhen: [
       { case: "multi-line text", use: "dna.text-area" },
@@ -23,7 +23,7 @@ export const TextFieldContract = defineContract({
     type: z.enum(["text", "email", "password", "search", "url", "tel"]).default("text"),
     placeholder: z.string().optional(),
     description: z.string().optional().describe("Help text under the field"),
-    errorMessage: z.string().optional().describe("Shown and announced when set; marks the field invalid"),
+    message: FieldMessage.optional(),
     defaultValue: z.string().optional(),
     isRequired: z.boolean().default(false),
     isDisabled: z.boolean().default(false),
@@ -45,12 +45,14 @@ export const TextFieldContract = defineContract({
   a11y: {
     role: "textbox",
     accessibleName: "required",
-    notes: ["Label, description and error are linked to the input for screen readers."],
+    notes: ["Label, description and message are linked to the input; the message tone is read out before its text for screen readers."],
   },
   examples: [
     { name: "Email", props: { label: "Email", type: "email", placeholder: "you@example.com", isRequired: true } },
     { name: "With help", props: { label: "Display name", description: "Shown on your profile" } },
-    { name: "Invalid", props: { label: "Password", type: "password", errorMessage: "At least 12 characters" } },
+    { name: "Invalid", props: { label: "Password", type: "password", message: { tone: "error", text: "At least 12 characters" } } },
+    { name: "Success", props: { label: "Username", defaultValue: "ana.costa", message: { tone: "success", text: "Username is available" } } },
+    { name: "Info", props: { label: "Phone", type: "tel", message: { tone: "info", text: "We will text a code to this number" } } },
     { name: "Search with icon", props: { label: "Search", type: "search", iconStart: "search", placeholder: "Files, people, apps" } },
     { name: "With end action", props: { label: "Password", type: "password", endAction: { icon: "eye", label: "Show password" } } },
   ],

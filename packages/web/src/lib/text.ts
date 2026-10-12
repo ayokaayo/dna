@@ -14,6 +14,6 @@ export const textStyle: Record<TextStyleToken, string> = {
 
 export const fgColor: Record<FgColorToken, string> = {
   default: "text-fg-default", muted: "text-fg-muted", subtle: "text-fg-subtle", disabled: "text-fg-disabled",
-  "on-accent": "text-fg-on-accent", "on-danger": "text-fg-on-danger", accent: "text-fg-accent",
+  "on-accent": "text-fg-on-accent", "on-danger": "text-fg-on-danger", "on-success": "text-fg-on-success", accent: "text-fg-accent",
   danger: "text-fg-danger", success: "text-fg-success", warning: "text-fg-warning", info: "text-fg-info",
 }

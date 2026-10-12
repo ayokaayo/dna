@@ -140,16 +140,54 @@ describe("Checkbox", () => {
   it("toggles from its label, lights its box from label hover, and links its error", async () => {
     const user = userEvent.setup()
     const onChange = vi.fn()
-    render(<Checkbox label="I accept the terms" errorMessage="Accept the terms to continue" onChange={onChange} />)
+    render(<Checkbox label="I accept the terms" message={{ tone: "error", text: "Accept the terms to continue" }} onChange={onChange} />)
     const box = screen.getByRole("checkbox", { name: "I accept the terms" })
     expect(box.getAttribute("aria-describedby")).toBeTruthy()
-    expect(document.getElementById(box.getAttribute("aria-describedby")!)?.textContent).toBe("Accept the terms to continue")
+    expect(document.getElementById(box.getAttribute("aria-describedby")!)?.textContent).toBe("Error: Accept the terms to continue")
     await user.click(screen.getByText("I accept the terms"))
     expect(onChange).toHaveBeenCalledWith(true)
     const visual = document.querySelector(".check-control")!
     expect(visual.hasAttribute("data-checked")).toBe(true)
     expect(visual.hasAttribute("data-invalid")).toBe(true)
   })
+})
+
+describe("field messages", () => {
+  const tones = [
+    ["error", "Error: ", "text-fg-danger"],
+    ["success", "Success: ", "text-fg-success"],
+    ["info", "Info: ", "text-fg-info"],
+  ] as const
+  const fields = {
+    TextField: (m: { tone: "error" | "success" | "info"; text: string }) => <TextField label="Field" message={m} description="Hidden by the message" />,
+    TextArea: (m: { tone: "error" | "success" | "info"; text: string }) => <TextArea label="Field" message={m} description="Hidden by the message" />,
+    Select: (m: { tone: "error" | "success" | "info"; text: string }) => (
+      <Select label="Field" message={m} description="Hidden by the message" options={[{ value: "a", label: "A" }, { value: "b", label: "B" }]} />
+    ),
+    Checkbox: (m: { tone: "error" | "success" | "info"; text: string }) => <Checkbox label="Field" message={m} description="Hidden by the message" />,
+    RadioGroup: (m: { tone: "error" | "success" | "info"; text: string }) => (
+      <RadioGroup label="Field" message={m} description="Hidden by the message" options={[{ value: "a", label: "A" }, { value: "b", label: "B" }]} />
+    ),
+  }
+  for (const [name, field] of Object.entries(fields)) {
+    for (const [tone, spoken, color] of tones) {
+      it(`${name} shows a ${tone} message with its icon before the text, in place of the description`, () => {
+        const { container, unmount } = render(field({ tone, text: "Message text" }))
+        expect(screen.queryByText("Hidden by the message")).toBeNull()
+        const line = screen.getByText("Message text").closest(`.${color}`) as HTMLElement
+        expect(line, "tone colour").not.toBeNull()
+        expect(line.textContent).toBe(`${spoken}Message text`)
+        const glyph = line.firstElementChild!
+        expect(glyph.getAttribute("aria-hidden")).toBe("true")
+        expect(glyph.querySelector("svg")).not.toBeNull()
+        const invalid = container.querySelector("[data-invalid]") !== null
+        expect(invalid, "only errors mark the field invalid").toBe(tone === "error")
+        const ids = [...container.querySelectorAll("[aria-describedby]")].flatMap((el) => el.getAttribute("aria-describedby")!.split(" "))
+        expect(ids.some((id) => document.getElementById(id)?.textContent?.includes("Message text")), "linked to the control").toBe(true)
+        unmount()
+      })
+    }
+  }
 })
 
 describe("TextArea", () => {
@@ -236,7 +274,7 @@ describe("behaviour", () => {
   it("TextField reports changes and links its error message", async () => {
     const user = userEvent.setup()
     const onChange = vi.fn()
-    render(<TextField label="Password" errorMessage="At least 12 characters" onChange={onChange} />)
+    render(<TextField label="Password" message={{ tone: "error", text: "At least 12 characters" }} onChange={onChange} />)
     const input = screen.getByRole("textbox", { name: "Password" })
     expect(input.getAttribute("aria-invalid")).toBe("true")
     expect(input.getAttribute("aria-describedby")).toBeTruthy()

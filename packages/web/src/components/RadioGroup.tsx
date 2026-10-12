@@ -1,7 +1,8 @@
 import { RadioGroupContract, type InputPropsOf } from "@dna/contracts"
 import { useId } from "react"
-import { FieldError, Label, Radio, RadioGroup as AriaRadioGroup, Text as AriaText } from "react-aria-components"
+import { Label, Radio, RadioGroup as AriaRadioGroup, Text as AriaText } from "react-aria-components"
 import { defined, parseProps } from "../lib/contract.ts"
+import { FieldFoot } from "../lib/field-message.tsx"
 import { stateAttrs } from "./Checkbox.tsx"
 
 export type RadioGroupProps = InputPropsOf<typeof RadioGroupContract> & { onChange?: (value: string) => void }
@@ -11,7 +12,7 @@ const help = "font-text text-body-sm text-fg-muted ps-[calc(var(--dna-size-icon-
 export function RadioGroup(props: RadioGroupProps) {
   const p = parseProps(RadioGroupContract, props)
   const id = useId()
-  const isInvalid = p.errorMessage !== undefined
+  const isInvalid = p.message?.tone === "error"
   return (
     <AriaRadioGroup
       className="flex flex-col gap-xs min-w-none"
@@ -23,7 +24,7 @@ export function RadioGroup(props: RadioGroupProps) {
       data-dna="RadioGroup"
     >
       <Label className="font-text text-label-md text-fg-default">{p.label}</Label>
-      {p.description && !isInvalid && (
+      {p.description && !p.message && (
         <AriaText slot="description" className="font-text text-body-sm text-fg-muted">
           {p.description}
         </AriaText>
@@ -59,7 +60,7 @@ export function RadioGroup(props: RadioGroupProps) {
           </div>
         ))}
       </div>
-      <FieldError className="font-text text-body-sm text-fg-danger">{p.errorMessage}</FieldError>
+      <FieldFoot message={p.message} />
     </AriaRadioGroup>
   )
 }

@@ -32,13 +32,13 @@ export function Switch(props: SwitchProps) {
       >
         {({ pressed, hovered }: { pressed: boolean; hovered?: boolean }) => {
           const active = pressed || !!hovered
-          // Same states as the web: a stroked track with a grey thumb when off, the darkest fill when on.
+          // Same states as the web: a stroked track with a grey thumb when off, success green when on.
           const track = p.isDisabled
             ? { borderColor: color.border.default, backgroundColor: color.bg.neutral }
             : on
-              ? { borderColor: color.bg["accent-focus"], backgroundColor: color.bg["accent-focus"] }
+              ? { borderColor: color.bg.success, backgroundColor: color.bg.success }
               : { borderColor: active ? color.border["control-hover"] : color.border.control, backgroundColor: color.bg.surface }
-          const knob = p.isDisabled ? color.fg.disabled : on ? color.fg["on-accent"] : active ? color.border["control-hover"] : color.border.control
+          const knob = p.isDisabled ? color.fg.disabled : on ? color.fg["on-success"] : active ? color.border["control-hover"] : color.border.control
           return (
             <>
               <View

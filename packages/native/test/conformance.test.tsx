@@ -6,7 +6,7 @@
  */
 import { catalog, type Contract, type ExampleNode } from "@dna/contracts"
 import { fireEvent, render, screen } from "@testing-library/react-native"
-import { Button, Checkbox, Dialog, DialogTrigger, Divider, Kbd, RadioGroup, Select, Switch, Text, TextField, components, renderSpec } from "../src/index.ts"
+import { Button, Checkbox, Dialog, DialogTrigger, Divider, Kbd, RadioGroup, Select, Switch, Text, TextArea, TextField, components, renderSpec } from "../src/index.ts"
 
 function caseNode(name: string, ex: { props: unknown; slots?: ExampleNode["slots"] }): ExampleNode {
   const node: ExampleNode = { type: name, props: ex.props as Record<string, unknown>, ...(ex.slots && { slots: ex.slots }) }
@@ -174,10 +174,37 @@ describe("behaviour", () => {
 
   it("TextField reports changes and announces its error", async () => {
     const onChange = jest.fn()
-    await render(<TextField label="Password" type="password" errorMessage="At least 12 characters" onChange={onChange} />)
+    await render(<TextField label="Password" type="password" message={{ tone: "error", text: "At least 12 characters" }} onChange={onChange} />)
     await fireEvent.changeText(screen.getByLabelText("Password"), "abc")
     expect(onChange).toHaveBeenLastCalledWith("abc")
     expect(screen.getByRole("alert")).toHaveTextContent("At least 12 characters")
+  })
+
+  describe("field messages", () => {
+    type M = { tone: "error" | "success" | "info"; text: string }
+    const two = [{ value: "a", label: "A" }, { value: "b", label: "B" }]
+    const fields: Record<string, (m: M) => React.ReactElement> = {
+      TextField: (m) => <TextField label="Field" message={m} description="Hidden by the message" />,
+      TextArea: (m) => <TextArea label="Field" message={m} description="Hidden by the message" />,
+      Select: (m) => <Select label="Field" message={m} description="Hidden by the message" options={two} />,
+      Checkbox: (m) => <Checkbox label="Field" message={m} description="Hidden by the message" />,
+      RadioGroup: (m) => <RadioGroup label="Field" message={m} description="Hidden by the message" options={two} />,
+    }
+    const spoken = { error: "Error: ", success: "Success: ", info: "Info: " } as const
+    for (const [name, field] of Object.entries(fields)) {
+      for (const tone of ["error", "success", "info"] as const) {
+        it(`${name} shows a ${tone} message with its icon before the text, in place of the description`, async () => {
+          await render(field({ tone, text: "Message text" }))
+          expect(screen.queryByText("Hidden by the message")).toBeNull()
+          const line = screen.getByTestId(`dna:Message:${tone}`)
+          expect(line.props.accessibilityLabel).toBe(`${spoken[tone]}Message text`)
+          expect(line.props.role).toBe(tone === "error" ? "alert" : undefined)
+          // Icon first, then the text.
+          expect(line.children.length).toBe(2)
+          expect(screen.getByText("Message text")).toBeTruthy()
+        })
+      }
+    }
   })
 
   it("TextField end action has its own name and runs its handler", async () => {

@@ -2,6 +2,7 @@ import { parseProps, RadioGroupContract, type InputPropsOf } from "@dna/contract
 import { useState } from "react"
 import { Pressable, Text, View } from "react-native"
 import { useTheme } from "../theme.tsx"
+import { MessageLine } from "../lib/field-message.tsx"
 
 export type RadioGroupProps = InputPropsOf<typeof RadioGroupContract> & { onChange?: (value: string) => void }
 
@@ -9,7 +10,7 @@ export function RadioGroup(props: RadioGroupProps) {
   const p = parseProps(RadioGroupContract, props)
   const { tokens, color } = useTheme()
   const [value, setValue] = useState(p.defaultValue)
-  const isInvalid = p.errorMessage !== undefined
+  const isInvalid = p.message?.tone === "error"
   const t = (name: "label.md" | "body.sm") => {
     const s = tokens.text[name]
     return { ...s, fontWeight: s.fontWeight as "400" }
@@ -20,7 +21,7 @@ export function RadioGroup(props: RadioGroupProps) {
   return (
     <View testID="dna:RadioGroup" role="radiogroup" accessibilityLabel={p.label} style={{ gap: tokens.space.xs }}>
       <Text style={{ ...t("label.md"), color: color.fg.default }}>{p.label}</Text>
-      {p.description && !isInvalid && <Text style={{ ...t("body.sm"), color: color.fg.muted }}>{p.description}</Text>}
+      {p.description && !p.message && <Text style={{ ...t("body.sm"), color: color.fg.muted }}>{p.description}</Text>}
       <View
         style={
           p.orientation === "horizontal"
@@ -91,11 +92,7 @@ export function RadioGroup(props: RadioGroupProps) {
           )
         })}
       </View>
-      {isInvalid && (
-        <Text role="alert" style={{ ...t("body.sm"), color: color.fg.danger }}>
-          {p.errorMessage}
-        </Text>
-      )}
+      {p.message && <MessageLine message={p.message} />}
     </View>
   )
 }

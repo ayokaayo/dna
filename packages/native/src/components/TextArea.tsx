@@ -2,6 +2,7 @@ import { parseProps, TextAreaContract, type InputPropsOf } from "@dna/contracts"
 import { useId, useState } from "react"
 import { Text, TextInput, View } from "react-native"
 import { useTheme } from "../theme.tsx"
+import { MessageLine, spokenMessage } from "../lib/field-message.tsx"
 
 export type TextAreaProps = InputPropsOf<typeof TextAreaContract> & { onChange?: (value: string) => void }
 
@@ -11,8 +12,8 @@ export function TextArea(props: TextAreaProps) {
   const [focused, setFocused] = useState(false)
   const [length, setLength] = useState(p.defaultValue?.length ?? 0)
   const id = useId()
-  const isInvalid = p.errorMessage !== undefined
-  const help = p.errorMessage ?? p.description
+  const isInvalid = p.message?.tone === "error"
+  const help = p.message ? spokenMessage(p.message) : p.description
   const hint = [p.isRequired ? "Required" : undefined, help].filter(Boolean).join(". ")
   const t = (name: "label.md" | "body.md" | "body.sm") => {
     const s = tokens.text[name]
@@ -72,13 +73,12 @@ export function TextArea(props: TextAreaProps) {
       />
       {(help !== undefined || p.maxLength !== undefined) && (
         <View style={{ flexDirection: "row", justifyContent: "space-between", gap: tokens.space.sm }}>
-          <Text
-            {...(isInvalid && { role: "alert" as const })}
-            style={{ ...t("body.sm"), flexShrink: 1, color: isInvalid ? color.fg.danger : color.fg.muted }}
-          >
-            {help ?? ""}
-          </Text>
-          {p.maxLength !== undefined && !isInvalid && (
+          {p.message ? (
+            <MessageLine message={p.message} />
+          ) : (
+            <Text style={{ ...t("body.sm"), flexShrink: 1, color: color.fg.muted }}>{p.description ?? ""}</Text>
+          )}
+          {p.maxLength !== undefined && (
             <Text aria-hidden style={{ ...t("body.sm"), color: color.fg.muted, fontVariant: ["tabular-nums"] }}>
               {`${length}/${p.maxLength}`}
             </Text>

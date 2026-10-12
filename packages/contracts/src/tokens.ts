@@ -56,3 +56,23 @@ export const IconProps = {
 export const TONES = ["neutral", "accent", "danger", "success", "warning", "info"] as const
 export const Tone = z.enum(TONES).describe("Semantic tone: neutral, accent, danger, success, warning or info")
 export type ToneValue = (typeof TONES)[number]
+
+/**
+ * The one message a form control shows under itself. error marks the control
+ * invalid (red edge, announced at once); success and info only add the line.
+ * Each tone has its own icon before the text, so colour never carries it alone.
+ */
+export const FIELD_MESSAGE_TONES = ["error", "success", "info"] as const
+export type FieldMessageTone = (typeof FIELD_MESSAGE_TONES)[number]
+export const FIELD_MESSAGE_ICONS: Record<FieldMessageTone, IconNameValue> = {
+  error: "x-circle",
+  success: "check-circle",
+  info: "info",
+}
+export const FieldMessage = z
+  .object({
+    tone: z.enum(FIELD_MESSAGE_TONES).describe("error: red, marks the control invalid. success: green. info: blue"),
+    text: z.string().min(1).max(160),
+  })
+  .strict()
+  .describe("A message under the control, with its tone's icon before the text. Replaces the description while shown")

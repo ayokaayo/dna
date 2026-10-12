@@ -1,7 +1,8 @@
 import { TextAreaContract, type InputPropsOf } from "@dna/contracts"
 import { useState } from "react"
-import { FieldError, Group, Label, Text as AriaText, TextArea as AriaTextArea, TextField as AriaTextField } from "react-aria-components"
+import { Group, Label, TextArea as AriaTextArea, TextField as AriaTextField } from "react-aria-components"
 import { defined, parseProps } from "../lib/contract.ts"
+import { FieldFoot } from "../lib/field-message.tsx"
 
 export type TextAreaProps = InputPropsOf<typeof TextAreaContract> & { onChange?: (value: string) => void }
 
@@ -15,7 +16,7 @@ const input = [
 
 export function TextArea(props: TextAreaProps) {
   const p = parseProps(TextAreaContract, props)
-  const isInvalid = p.errorMessage !== undefined
+  const isInvalid = p.message?.tone === "error"
   const [length, setLength] = useState(p.defaultValue?.length ?? 0)
   return (
     <AriaTextField
@@ -35,15 +36,11 @@ export function TextArea(props: TextAreaProps) {
       <Group className={box} isInvalid={isInvalid} isDisabled={p.isDisabled}>
         <AriaTextArea className={input} rows={p.rows} {...defined({ placeholder: p.placeholder })} />
       </Group>
-      {(p.description !== undefined || p.maxLength !== undefined) && !isInvalid && (
-        <div className="flex gap-sm justify-between font-text text-body-sm text-fg-muted">
-          {p.description !== undefined ? <AriaText slot="description" className="min-w-none">{p.description}</AriaText> : <span />}
-          {p.maxLength !== undefined && (
-            <span aria-hidden className="tabular-nums shrink-0">{`${length}/${p.maxLength}`}</span>
-          )}
-        </div>
-      )}
-      <FieldError className="font-text text-body-sm text-fg-danger">{p.errorMessage}</FieldError>
+      <FieldFoot
+        message={p.message}
+        description={p.description}
+        aside={p.maxLength !== undefined && <span aria-hidden className="tabular-nums shrink-0 text-fg-muted">{`${length}/${p.maxLength}`}</span>}
+      />
     </AriaTextField>
   )
 }

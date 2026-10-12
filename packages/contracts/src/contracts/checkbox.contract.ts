@@ -1,5 +1,6 @@
 import { z } from "zod"
 import { defineContract } from "../define.ts"
+import { FieldMessage } from "../tokens.ts"
 
 export const CheckboxContract = defineContract({
   id: "dna.checkbox",
@@ -19,7 +20,7 @@ export const CheckboxContract = defineContract({
   props: z.object({
     label: z.string().min(1).max(80).describe("Always required; clicking it toggles the box"),
     description: z.string().optional().describe("Help text under the label"),
-    errorMessage: z.string().optional().describe("Shown and announced when set; marks the checkbox invalid"),
+    message: FieldMessage.optional(),
     name: z.string().optional(),
     value: z.string().optional().describe("Submitted with the form when checked"),
     defaultSelected: z.boolean().default(false),
@@ -39,7 +40,7 @@ export const CheckboxContract = defineContract({
     { name: "Checked", props: { label: "Remember this device", defaultSelected: true } },
     { name: "Indeterminate", props: { label: "Select all files", isIndeterminate: true } },
     { name: "With help", props: { label: "Make repository public", description: "Anyone on the internet can see it" } },
-    { name: "Invalid", props: { label: "I accept the terms", isRequired: true, errorMessage: "Accept the terms to continue" } },
+    { name: "Invalid", props: { label: "I accept the terms", isRequired: true, message: { tone: "error", text: "Accept the terms to continue" } } },
     { name: "Disabled", props: { label: "Archived", defaultSelected: true, isDisabled: true } },
   ],
 })

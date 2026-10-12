@@ -4,6 +4,7 @@ import { Animated, Modal, Pressable, ScrollView, Text, View } from "react-native
 import { useEnter } from "../lib/motion.ts"
 import { OverlayBackdrop } from "../lib/overlay.tsx"
 import { useTheme } from "../theme.tsx"
+import { MessageLine, spokenMessage } from "../lib/field-message.tsx"
 import { ICONS } from "./Icon.tsx"
 import { toneMark } from "../lib/tone.ts"
 
@@ -16,7 +17,7 @@ export function Select(props: SelectProps) {
   const [value, setValue] = useState(p.defaultValue)
   const [open, setOpen] = useState(false)
   const enter = useEnter(open)
-  const isInvalid = p.errorMessage !== undefined
+  const isInvalid = p.message?.tone === "error"
   const selected = p.options.find((o) => o.value === value)
   const toned = p.options.some((o) => o.tone)
   const Chevron = ICONS["chevron-down"]
@@ -26,7 +27,7 @@ export function Select(props: SelectProps) {
     return { ...s, fontWeight: s.fontWeight as "400" }
   }
   const valueText = p.size === "sm" ? t("label.md") : t("body.md")
-  const help = p.errorMessage ?? p.description
+  const help = p.message ? spokenMessage(p.message) : p.description
 
   return (
     <View testID="dna:Select" style={{ gap: tokens.space["2xs"], minWidth: 0 }}>
@@ -71,13 +72,10 @@ export function Select(props: SelectProps) {
         </Text>
         <Chevron size={tokens.iconSize.sm} color={p.isDisabled ? color.fg.disabled : color.fg.muted} />
       </Pressable>
-      {help !== undefined && (
-        <Text
-          {...(isInvalid && { role: "alert" as const })}
-          style={{ ...t("body.sm"), color: isInvalid ? color.fg.danger : color.fg.muted }}
-        >
-          {help}
-        </Text>
+      {p.message ? (
+        <MessageLine message={p.message} />
+      ) : (
+        p.description !== undefined && <Text style={{ ...t("body.sm"), color: color.fg.muted }}>{p.description}</Text>
       )}
       <Modal testID="dna:SelectSheet" visible={open} transparent animationType="fade" onRequestClose={() => setOpen(false)} statusBarTranslucent>
         <View style={{ flex: 1, justifyContent: "flex-end" }}>

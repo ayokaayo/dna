@@ -106,6 +106,12 @@
      hover or press; keyboard focus adds one outline around the box, since a dark edge on a dark fill would not show. */
   &[data-checked] { background-color: var(--dna-color-bg-accent-focus); border-color: var(--dna-color-bg-accent-focus); box-shadow: none; }
   &[data-checked][data-focus-visible] { outline: 2px solid var(--dna-color-border-focus); outline-offset: 1px; }
+  /* Checkboxes and switches mean yes/on, so their checked fill is success green. Radios keep the darkest accent. */
+  &[data-checked][data-tone="success"]:not([data-disabled]) {
+    background-color: var(--dna-color-bg-success);
+    border-color: var(--dna-color-bg-success);
+    color: var(--dna-color-fg-on-success);
+  }
   &[data-checked][data-invalid] { border-color: var(--dna-color-border-danger); }
   &[data-disabled] { border-color: var(--dna-color-border-default); background-color: var(--dna-color-bg-neutral); color: var(--dna-color-fg-disabled); box-shadow: none; }
 }

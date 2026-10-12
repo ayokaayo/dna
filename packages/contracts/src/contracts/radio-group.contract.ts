@@ -1,5 +1,6 @@
 import { z } from "zod"
 import { defineContract } from "../define.ts"
+import { FieldMessage } from "../tokens.ts"
 
 const RadioOption = z
   .object({
@@ -33,7 +34,7 @@ export const RadioGroupContract = defineContract({
       defaultValue: z.string().optional().describe("The value chosen at first. Leave unset only when no answer is a fair default"),
       orientation: z.enum(["vertical", "horizontal"]).default("vertical").describe("Horizontal only for two or three short options"),
       description: z.string().optional().describe("Help text under the group label"),
-      errorMessage: z.string().optional().describe("Shown and announced when set; marks the group invalid"),
+      message: FieldMessage.optional(),
       name: z.string().optional(),
       isRequired: z.boolean().default(false),
       isDisabled: z.boolean().default(false),
@@ -83,7 +84,7 @@ export const RadioGroupContract = defineContract({
       props: {
         label: "Plan",
         isRequired: true,
-        errorMessage: "Choose a plan to continue",
+        message: { tone: "error", text: "Choose a plan to continue" },
         options: [
           { value: "free", label: "Free" },
           { value: "team", label: "Team" },

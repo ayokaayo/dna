@@ -2,6 +2,7 @@ import { CheckboxContract, parseProps, type InputPropsOf } from "@dna/contracts"
 import { useState } from "react"
 import { Pressable, Text, View } from "react-native"
 import { useTheme } from "../theme.tsx"
+import { MessageLine, spokenMessage } from "../lib/field-message.tsx"
 import { ICONS } from "./Icon.tsx"
 
 export type CheckboxProps = InputPropsOf<typeof CheckboxContract> & { onChange?: (selected: boolean) => void }
@@ -10,7 +11,7 @@ export function Checkbox(props: CheckboxProps) {
   const p = parseProps(CheckboxContract, props)
   const { tokens, color } = useTheme()
   const [selected, setSelected] = useState(p.defaultSelected)
-  const isInvalid = p.errorMessage !== undefined
+  const isInvalid = p.message?.tone === "error"
   const checked = selected || p.isIndeterminate
   const Mark = p.isIndeterminate ? ICONS.minus : selected ? ICONS.check : null
   const label = tokens.text["label.md"]
@@ -18,11 +19,11 @@ export function Checkbox(props: CheckboxProps) {
   const box = tokens.iconSize.lg
   const indent = { paddingLeft: box + tokens.space.xs }
 
-  // The same states as the web's check-control: a stroked box when unchecked, the darkest accent fill when checked.
+  // The same states as the web's check-control: a stroked box when unchecked, success green when checked.
   const boxStyle = (pressed: boolean, hovered: boolean) => {
     if (p.isDisabled) return { borderColor: color.border.default, backgroundColor: color.bg.neutral }
-    // Checked is always the darkest accent fill, as on the web.
-    if (checked) return { borderColor: isInvalid ? color.border.danger : color.bg["accent-focus"], backgroundColor: color.bg["accent-focus"] }
+    // Checked means yes, so it fills success green in every state, as on the web.
+    if (checked) return { borderColor: isInvalid ? color.border.danger : color.bg.success, backgroundColor: color.bg.success }
     const edge = isInvalid ? color.border.danger : pressed || hovered ? color.border["control-hover"] : color.border.control
     return { borderColor: edge, backgroundColor: color.bg.surface }
   }
@@ -33,7 +34,7 @@ export function Checkbox(props: CheckboxProps) {
         role="checkbox"
         accessibilityLabel={p.label}
         accessibilityState={{ checked: p.isIndeterminate ? "mixed" : selected, disabled: p.isDisabled }}
-        {...((p.description || isInvalid) && { accessibilityHint: isInvalid ? p.errorMessage : p.description })}
+        {...((p.description || p.message) && { accessibilityHint: p.message ? spokenMessage(p.message) : p.description })}
         disabled={p.isDisabled}
         onPress={() => {
           const next = !selected
@@ -55,7 +56,7 @@ export function Checkbox(props: CheckboxProps) {
                 ...boxStyle(pressed, !!hovered),
               }}
             >
-              {Mark && <Mark size={tokens.iconSize.sm} weight="bold" color={p.isDisabled ? color.fg.disabled : color.fg["on-accent"]} />}
+              {Mark && <Mark size={tokens.iconSize.sm} weight="bold" color={p.isDisabled ? color.fg.disabled : color.fg["on-success"]} />}
             </View>
             <Text style={{ ...label, fontWeight: label.fontWeight as "500", color: p.isDisabled ? color.fg.disabled : color.fg.default }}>
               {p.label}
@@ -63,8 +64,8 @@ export function Checkbox(props: CheckboxProps) {
           </>
         )}
       </Pressable>
-      {p.description && !isInvalid && <Text style={{ ...help, fontWeight: help.fontWeight as "400", color: color.fg.muted, ...indent }}>{p.description}</Text>}
-      {isInvalid && <Text style={{ ...help, fontWeight: help.fontWeight as "400", color: color.fg.danger, ...indent }}>{p.errorMessage}</Text>}
+      {p.description && !p.message && <Text style={{ ...help, fontWeight: help.fontWeight as "400", color: color.fg.muted, ...indent }}>{p.description}</Text>}
+      {p.message && <MessageLine message={p.message} style={indent} />}
     </View>
   )
 }

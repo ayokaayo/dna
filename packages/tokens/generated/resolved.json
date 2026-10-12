@@ -78,6 +78,13 @@
         },
         {
           "mode": "light",
+          "role": "bg.success",
+          "against": "bg.surface",
+          "ratio": 5.96,
+          "min": 3
+        },
+        {
+          "mode": "light",
           "role": "fg.default",
           "against": "bg.canvas",
           "ratio": 12.54,
@@ -109,6 +116,13 @@
           "role": "fg.on-danger",
           "against": "bg.danger",
           "ratio": 6.75,
+          "min": 4.5
+        },
+        {
+          "mode": "light",
+          "role": "fg.on-success",
+          "against": "bg.success",
+          "ratio": 5.96,
           "min": 4.5
         },
         {
@@ -232,6 +246,13 @@
         },
         {
           "mode": "dark",
+          "role": "bg.success",
+          "against": "bg.surface",
+          "ratio": 6.62,
+          "min": 3
+        },
+        {
+          "mode": "dark",
           "role": "fg.default",
           "against": "bg.raised",
           "ratio": 10.48,
@@ -263,6 +284,13 @@
           "role": "fg.on-danger",
           "against": "bg.danger",
           "ratio": 6.85,
+          "min": 4.5
+        },
+        {
+          "mode": "dark",
+          "role": "fg.on-success",
+          "against": "bg.success",
+          "ratio": 7.63,
           "min": 4.5
         },
         {
@@ -3233,6 +3261,21 @@
             "aliasOf": "color.red.700"
           },
           {
+            "name": "color.bg.success",
+            "type": "color",
+            "source": "quiet/light",
+            "value": {
+              "colorSpace": "srgb",
+              "components": [
+                0.1788,
+                0.4436,
+                0.2004
+              ],
+              "hex": "#2e7133"
+            },
+            "aliasOf": "color.green.600"
+          },
+          {
             "name": "color.bg.accent-subtle",
             "type": "color",
             "source": "quiet/light",
@@ -3384,6 +3427,21 @@
           },
           {
             "name": "color.fg.on-danger",
+            "type": "color",
+            "source": "quiet/light",
+            "value": {
+              "colorSpace": "srgb",
+              "components": [
+                1,
+                1,
+                1
+              ],
+              "hex": "#ffffff"
+            },
+            "aliasOf": "color.neutral.0"
+          },
+          {
+            "name": "color.fg.on-success",
             "type": "color",
             "source": "quiet/light",
             "value": {
@@ -3776,6 +3834,21 @@
             "aliasOf": "color.red.300"
           },
           {
+            "name": "color.bg.success",
+            "type": "color",
+            "source": "quiet/dark",
+            "value": {
+              "colorSpace": "srgb",
+              "components": [
+                0.4255,
+                0.6976,
+                0.4358
+              ],
+              "hex": "#6db26f"
+            },
+            "aliasOf": "color.green.400"
+          },
+          {
             "name": "color.bg.accent-subtle",
             "type": "color",
             "source": "quiet/dark",
@@ -3927,6 +4000,21 @@
           },
           {
             "name": "color.fg.on-danger",
+            "type": "color",
+            "source": "quiet/dark",
+            "value": {
+              "colorSpace": "srgb",
+              "components": [
+                0.0518,
+                0.0518,
+                0.0518
+              ],
+              "hex": "#0d0d0d"
+            },
+            "aliasOf": "color.neutral.950"
+          },
+          {
+            "name": "color.fg.on-success",
             "type": "color",
             "source": "quiet/dark",
             "value": {
@@ -4229,6 +4317,13 @@
         },
         {
           "mode": "light",
+          "role": "bg.success",
+          "against": "bg.surface",
+          "ratio": 5.96,
+          "min": 3
+        },
+        {
+          "mode": "light",
           "role": "fg.default",
           "against": "bg.canvas",
           "ratio": 12.54,
@@ -4260,6 +4355,13 @@
           "role": "fg.on-danger",
           "against": "bg.danger",
           "ratio": 6.75,
+          "min": 4.5
+        },
+        {
+          "mode": "light",
+          "role": "fg.on-success",
+          "against": "bg.success",
+          "ratio": 5.96,
           "min": 4.5
         },
         {
@@ -4383,6 +4485,13 @@
         },
         {
           "mode": "dark",
+          "role": "bg.success",
+          "against": "bg.surface",
+          "ratio": 6.62,
+          "min": 3
+        },
+        {
+          "mode": "dark",
           "role": "fg.default",
           "against": "bg.raised",
           "ratio": 10.48,
@@ -4414,6 +4523,13 @@
           "role": "fg.on-danger",
           "against": "bg.danger",
           "ratio": 6.85,
+          "min": 4.5
+        },
+        {
+          "mode": "dark",
+          "role": "fg.on-success",
+          "against": "bg.success",
+          "ratio": 7.63,
           "min": 4.5
         },
         {
@@ -7384,6 +7500,21 @@
             "aliasOf": "color.red.700"
           },
           {
+            "name": "color.bg.success",
+            "type": "color",
+            "source": "quieter/light",
+            "value": {
+              "colorSpace": "srgb",
+              "components": [
+                0.1788,
+                0.4436,
+                0.2004
+              ],
+              "hex": "#2e7133"
+            },
+            "aliasOf": "color.green.600"
+          },
+          {
             "name": "color.bg.accent-subtle",
             "type": "color",
             "source": "quieter/light",
@@ -7535,6 +7666,21 @@
           },
           {
             "name": "color.fg.on-danger",
+            "type": "color",
+            "source": "quieter/light",
+            "value": {
+              "colorSpace": "srgb",
+              "components": [
+                1,
+                1,
+                1
+              ],
+              "hex": "#ffffff"
+            },
+            "aliasOf": "color.neutral.0"
+          },
+          {
+            "name": "color.fg.on-success",
             "type": "color",
             "source": "quieter/light",
             "value": {
@@ -7927,6 +8073,21 @@
             "aliasOf": "color.red.300"
           },
           {
+            "name": "color.bg.success",
+            "type": "color",
+            "source": "quieter/dark",
+            "value": {
+              "colorSpace": "srgb",
+              "components": [
+                0.4255,
+                0.6976,
+                0.4358
+              ],
+              "hex": "#6db26f"
+            },
+            "aliasOf": "color.green.400"
+          },
+          {
             "name": "color.bg.accent-subtle",
             "type": "color",
             "source": "quieter/dark",
@@ -8078,6 +8239,21 @@
           },
           {
             "name": "color.fg.on-danger",
+            "type": "color",
+            "source": "quieter/dark",
+            "value": {
+              "colorSpace": "srgb",
+              "components": [
+                0.0518,
+                0.0518,
+                0.0518
+              ],
+              "hex": "#0d0d0d"
+            },
+            "aliasOf": "color.neutral.950"
+          },
+          {
+            "name": "color.fg.on-success",
             "type": "color",
             "source": "quieter/dark",
             "value": {
@@ -8363,6 +8539,13 @@
         },
         {
           "mode": "light",
+          "role": "bg.success",
+          "against": "bg.surface",
+          "ratio": 5.96,
+          "min": 3
+        },
+        {
+          "mode": "light",
           "role": "fg.default",
           "against": "bg.canvas",
           "ratio": 16.01,
@@ -8394,6 +8577,13 @@
           "role": "fg.on-danger",
           "against": "bg.danger",
           "ratio": 6.75,
+          "min": 4.5
+        },
+        {
+          "mode": "light",
+          "role": "fg.on-success",
+          "against": "bg.success",
+          "ratio": 5.96,
           "min": 4.5
         },
         {
@@ -8517,6 +8707,13 @@
         },
         {
           "mode": "dark",
+          "role": "bg.success",
+          "against": "bg.surface",
+          "ratio": 6.62,
+          "min": 3
+        },
+        {
+          "mode": "dark",
           "role": "fg.default",
           "against": "bg.raised",
           "ratio": 12.54,
@@ -8548,6 +8745,13 @@
           "role": "fg.on-danger",
           "against": "bg.danger",
           "ratio": 6.85,
+          "min": 4.5
+        },
+        {
+          "mode": "dark",
+          "role": "fg.on-success",
+          "against": "bg.success",
+          "ratio": 7.63,
           "min": 4.5
         },
         {
@@ -11518,6 +11722,21 @@
             "aliasOf": "color.red.700"
           },
           {
+            "name": "color.bg.success",
+            "type": "color",
+            "source": "zero/light",
+            "value": {
+              "colorSpace": "srgb",
+              "components": [
+                0.1788,
+                0.4436,
+                0.2004
+              ],
+              "hex": "#2e7133"
+            },
+            "aliasOf": "color.green.600"
+          },
+          {
             "name": "color.bg.accent-subtle",
             "type": "color",
             "source": "zero/light",
@@ -11669,6 +11888,21 @@
           },
           {
             "name": "color.fg.on-danger",
+            "type": "color",
+            "source": "zero/light",
+            "value": {
+              "colorSpace": "srgb",
+              "components": [
+                1,
+                1,
+                1
+              ],
+              "hex": "#ffffff"
+            },
+            "aliasOf": "color.neutral.0"
+          },
+          {
+            "name": "color.fg.on-success",
             "type": "color",
             "source": "zero/light",
             "value": {
@@ -12061,6 +12295,21 @@
             "aliasOf": "color.red.300"
           },
           {
+            "name": "color.bg.success",
+            "type": "color",
+            "source": "zero/dark",
+            "value": {
+              "colorSpace": "srgb",
+              "components": [
+                0.4255,
+                0.6976,
+                0.4358
+              ],
+              "hex": "#6db26f"
+            },
+            "aliasOf": "color.green.400"
+          },
+          {
             "name": "color.bg.accent-subtle",
             "type": "color",
             "source": "zero/dark",
@@ -12212,6 +12461,21 @@
           },
           {
             "name": "color.fg.on-danger",
+            "type": "color",
+            "source": "zero/dark",
+            "value": {
+              "colorSpace": "srgb",
+              "components": [
+                0.0518,
+                0.0518,
+                0.0518
+              ],
+              "hex": "#0d0d0d"
+            },
+            "aliasOf": "color.neutral.950"
+          },
+          {
+            "name": "color.fg.on-success",
             "type": "color",
             "source": "zero/dark",
             "value": {

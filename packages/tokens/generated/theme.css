@@ -13,6 +13,7 @@
   --color-bg-accent-focus: var(--dna-color-bg-accent-focus);
   --color-bg-danger: var(--dna-color-bg-danger);
   --color-bg-danger-hover: var(--dna-color-bg-danger-hover);
+  --color-bg-success: var(--dna-color-bg-success);
   --color-bg-accent-subtle: var(--dna-color-bg-accent-subtle);
   --color-bg-danger-subtle: var(--dna-color-bg-danger-subtle);
   --color-bg-success-subtle: var(--dna-color-bg-success-subtle);
@@ -24,6 +25,7 @@
   --color-fg-disabled: var(--dna-color-fg-disabled);
   --color-fg-on-accent: var(--dna-color-fg-on-accent);
   --color-fg-on-danger: var(--dna-color-fg-on-danger);
+  --color-fg-on-success: var(--dna-color-fg-on-success);
   --color-fg-accent: var(--dna-color-fg-accent);
   --color-fg-danger: var(--dna-color-fg-danger);
   --color-fg-success: var(--dna-color-fg-success);

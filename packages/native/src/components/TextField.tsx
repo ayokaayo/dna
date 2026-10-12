@@ -2,6 +2,7 @@ import { parseProps, TextFieldContract, type InputPropsOf } from "@dna/contracts
 import { useId, useState } from "react"
 import { Pressable, Text, TextInput, View, type KeyboardTypeOptions } from "react-native"
 import { useTheme } from "../theme.tsx"
+import { MessageLine, spokenMessage } from "../lib/field-message.tsx"
 import { ICONS } from "./Icon.tsx"
 
 export type TextFieldProps = InputPropsOf<typeof TextFieldContract> & {
@@ -16,8 +17,8 @@ export function TextField(props: TextFieldProps) {
   const { tokens, color } = useTheme()
   const [focused, setFocused] = useState(false)
   const id = useId()
-  const isInvalid = p.errorMessage !== undefined
-  const help = p.errorMessage ?? p.description
+  const isInvalid = p.message?.tone === "error"
+  const help = p.message ? spokenMessage(p.message) : p.description
   const Start = p.iconStart ? ICONS[p.iconStart] : null
   const End = p.iconEnd ? ICONS[p.iconEnd] : null
   const Action = p.endAction ? ICONS[p.endAction.icon] : null
@@ -118,13 +119,10 @@ export function TextField(props: TextFieldProps) {
           </Pressable>
         )}
       </View>
-      {help !== undefined && (
-        <Text
-          {...(isInvalid && { role: "alert" as const })}
-          style={{ ...t("body.sm"), color: isInvalid ? color.fg.danger : color.fg.muted }}
-        >
-          {help}
-        </Text>
+      {p.message ? (
+        <MessageLine message={p.message} />
+      ) : (
+        p.description !== undefined && <Text style={{ ...t("body.sm"), color: color.fg.muted }}>{p.description}</Text>
       )}
     </View>
   )

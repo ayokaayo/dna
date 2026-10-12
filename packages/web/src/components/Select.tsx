@@ -1,12 +1,12 @@
 import { SelectContract, type InputPropsOf } from "@dna/contracts"
 import {
-  Button as AriaButton, FieldError, Label, ListBox, ListBoxItem, Popover, Select as AriaSelect, SelectValue,
-  Text as AriaText,
+  Button as AriaButton, Label, ListBox, ListBoxItem, Popover, Select as AriaSelect, SelectValue,
 } from "react-aria-components"
 import { defined, parseProps } from "../lib/contract.ts"
 import { tv } from "../lib/tv.ts"
 import { ICONS } from "./Icon.tsx"
 import { toneMark } from "../lib/tone.ts"
+import { FieldFoot } from "../lib/field-message.tsx"
 
 export type SelectProps = InputPropsOf<typeof SelectContract> & { onChange?: (value: string) => void }
 
@@ -31,7 +31,7 @@ const item = [
 
 export function Select(props: SelectProps) {
   const p = parseProps(SelectContract, props)
-  const isInvalid = p.errorMessage !== undefined
+  const isInvalid = p.message?.tone === "error"
   const toned = p.options.some((o) => o.tone)
   const Chevron = ICONS["chevron-down"]
   const Check = ICONS.check
@@ -66,12 +66,7 @@ export function Select(props: SelectProps) {
         </SelectValue>
         <Chevron aria-hidden className="size-icon-sm shrink-0 text-fg-muted" size="1em" />
       </AriaButton>
-      {p.description && !isInvalid && (
-        <AriaText slot="description" className="font-text text-body-sm text-fg-muted">
-          {p.description}
-        </AriaText>
-      )}
-      <FieldError className="font-text text-body-sm text-fg-danger">{p.errorMessage}</FieldError>
+      <FieldFoot message={p.message} description={p.description} />
       <Popover
         offset={4}
         className="motion-pop min-w-(--trigger-width) bg-bg-raised border border-solid border-border-default shadow-overlay py-2xs outline-none"

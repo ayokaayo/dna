@@ -1,6 +1,6 @@
 import { z } from "zod"
 import { defineContract } from "../define.ts"
-import { ControlSize, Tone } from "../tokens.ts"
+import { ControlSize, FieldMessage, Tone } from "../tokens.ts"
 
 const Option = z
   .object({
@@ -33,7 +33,7 @@ export const SelectContract = defineContract({
       defaultValue: z.string().optional(),
       placeholder: z.string().max(40).default("Select"),
       description: z.string().optional().describe("Help text under the field"),
-      errorMessage: z.string().optional().describe("Shown and announced when set; marks the field invalid"),
+      message: FieldMessage.optional(),
       name: z.string().optional(),
       size: ControlSize.extract(["sm", "md"]).default("md"),
       isRequired: z.boolean().default(false),
@@ -47,8 +47,8 @@ export const SelectContract = defineContract({
       message: "Option values must be unique",
       path: ["options"],
     })
-    .refine((p) => !(p.hideLabel && (p.description || p.errorMessage)), {
-      message: "A hidden label leaves help and error text without context; show the label or drop them",
+    .refine((p) => !(p.hideLabel && (p.description || p.message)), {
+      message: "A hidden label leaves help text and messages without context; show the label or drop them",
       path: ["hideLabel"],
     }),
   events: { change: { description: "The user picked an option", payload: "string (the option value)" } },
@@ -88,7 +88,7 @@ export const SelectContract = defineContract({
       props: {
         label: "Plan",
         isRequired: true,
-        errorMessage: "Choose a plan to continue",
+        message: { tone: "error", text: "Choose a plan to continue" },
         options: [
           { value: "free", label: "Free" },
           { value: "team", label: "Team" },

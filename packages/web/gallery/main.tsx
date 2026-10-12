@@ -8,7 +8,7 @@ import { defaultTheme, themeTokens, type ThemeName } from "@dna/tokens"
 import { Fragment, StrictMode, useEffect, useRef, useState, type ReactNode } from "react"
 import { createRoot } from "react-dom/client"
 import accountSettings from "../../../examples/screens/account-settings.json"
-import { Button, Checkbox, Link, RadioGroup, Select, Switch, Stack, Surface, Text, TextField, renderSpec } from "../src/index.ts"
+import { Button, Checkbox, Link, RadioGroup, Select, Switch, Stack, Surface, Text, TextArea, TextField, renderSpec } from "../src/index.ts"
 import { Foundations } from "./foundations.tsx"
 
 function exampleNode(name: string, ex: Contract["examples"][number]): ExampleNode {
@@ -160,6 +160,40 @@ function States() {
   )
 }
 
+const TONES = [
+  { tone: "error", email: "Enter a valid email address", notes: "Keep it under 200 characters", plan: "Pick a plan to continue", updates: "Required to finish signing up", billing: "Choose how often to pay" },
+  { tone: "success", email: "Email verified", notes: "Draft saved", plan: "Plan available in your region", updates: "Subscribed", billing: "Yearly saves two months" },
+  { tone: "info", email: "We only use this for receipts", notes: "Markdown is supported", plan: "You can change this later", updates: "About one email a month", billing: "Billed on the first of the month" },
+] as const
+
+function Messages() {
+  const plans = [{ value: "free", label: "Free" }, { value: "pro", label: "Pro" }]
+  return (
+    <Surface border padding="lg" radius="md">
+      <Stack gap="lg">
+        <Stack gap="2xs">
+          <Text style="heading.md" level={2}>Messages</Text>
+          <Text style="body.sm" color="muted">
+            Every field takes one message: error (red, marks the field invalid), success (green) or info (blue). Its icon comes before the text, and it replaces the description while shown. Only an error turns the stroke red.
+          </Text>
+        </Stack>
+        <div className="msg-grid">
+          {TONES.map((t) => (
+            <Stack key={t.tone} gap="md">
+              <Text style="label.sm" color="muted">{t.tone}</Text>
+              <TextField label="Email" defaultValue="ana@example" message={{ tone: t.tone, text: t.email }} />
+              <TextArea label="Notes" rows={2} maxLength={200} message={{ tone: t.tone, text: t.notes }} />
+              <Select label="Plan" options={plans} message={{ tone: t.tone, text: t.plan }} />
+              <Checkbox label="Email me updates" message={{ tone: t.tone, text: t.updates }} />
+              <RadioGroup label="Billing" options={[{ value: "m", label: "Monthly" }, { value: "y", label: "Yearly" }]} message={{ tone: t.tone, text: t.billing }} />
+            </Stack>
+          ))}
+        </div>
+      </Stack>
+    </Surface>
+  )
+}
+
 function Composed() {
   return (
     <Surface border padding="lg" radius="md" shadow="raised" background="raised">
@@ -226,6 +260,7 @@ function Gallery() {
         ) : (
           <>
             <States />
+            <Messages />
             <Composed />
             {Object.entries(catalog).map(([name, contract]) => (
               <Entry key={name} name={name} contract={contract as Contract} />

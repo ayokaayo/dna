@@ -1,9 +1,10 @@
 import { TextFieldContract, type InputPropsOf } from "@dna/contracts"
 import {
-  Button as AriaButton, FieldError, Group, Input, Label, Text as AriaText, TextField as AriaTextField,
+  Button as AriaButton, Group, Input, Label, Text as AriaText, TextField as AriaTextField,
 } from "react-aria-components"
 import { defined, parseProps } from "../lib/contract.ts"
 import { ICONS } from "./Icon.tsx"
+import { FieldFoot } from "../lib/field-message.tsx"
 
 export type TextFieldProps = InputPropsOf<typeof TextFieldContract> & {
   onChange?: (value: string) => void
@@ -30,7 +31,7 @@ const endAction = [
 
 export function TextField(props: TextFieldProps) {
   const p = parseProps(TextFieldContract, props)
-  const isInvalid = p.errorMessage !== undefined
+  const isInvalid = p.message?.tone === "error"
   const Start = p.iconStart ? ICONS[p.iconStart] : null
   const End = p.iconEnd ? ICONS[p.iconEnd] : null
   const Action = p.endAction ? ICONS[p.endAction.icon] : null
@@ -61,12 +62,7 @@ export function TextField(props: TextFieldProps) {
           </AriaButton>
         )}
       </Group>
-      {p.description && !isInvalid && (
-        <AriaText slot="description" className="font-text text-body-sm text-fg-muted">
-          {p.description}
-        </AriaText>
-      )}
-      <FieldError className="font-text text-body-sm text-fg-danger">{p.errorMessage}</FieldError>
+      <FieldFoot message={p.message} description={p.description} />
     </AriaTextField>
   )
 }
