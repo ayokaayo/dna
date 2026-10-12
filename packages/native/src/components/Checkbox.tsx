@@ -18,13 +18,11 @@ export function Checkbox(props: CheckboxProps) {
   const box = tokens.iconSize.lg
   const indent = { paddingLeft: box + tokens.space.xs }
 
-  // The same states as the web's check-control: a stroked box when unchecked, filled like the primary button when checked.
+  // The same states as the web's check-control: a stroked box when unchecked, the darkest accent fill when checked.
   const boxStyle = (pressed: boolean, hovered: boolean) => {
     if (p.isDisabled) return { borderColor: color.border.default, backgroundColor: color.bg.neutral }
-    if (checked) {
-      const bg = pressed ? color.bg["accent-active"] : hovered ? color.bg["accent-hover"] : color.bg.accent
-      return { borderColor: isInvalid ? color.border.danger : pressed || hovered ? bg : color.border.accent, backgroundColor: bg }
-    }
+    // Checked is always the darkest accent fill, as on the web.
+    if (checked) return { borderColor: isInvalid ? color.border.danger : color.bg["accent-focus"], backgroundColor: color.bg["accent-focus"] }
     const edge = isInvalid ? color.border.danger : pressed || hovered ? color.border["control-hover"] : color.border.control
     return { borderColor: edge, backgroundColor: color.bg.surface }
   }
