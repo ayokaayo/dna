@@ -15,10 +15,10 @@ export const nativeThemes = {
     },
     "radius": {
       "none": 0,
-      "sm": 2,
-      "md": 4,
-      "lg": 6,
-      "xl": 8,
+      "sm": 0,
+      "md": 0,
+      "lg": 0,
+      "xl": 0,
       "full": 9999
     },
     "controlSize": {

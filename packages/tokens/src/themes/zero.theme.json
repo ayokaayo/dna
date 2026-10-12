@@ -1,6 +1,6 @@
 {
   "name": "zero",
-  "description": "Theme zero: a deliberately plain reference theme for testing structure. Greyscale, IBM Plex type, 4 px unit. Not a visual direction.",
+  "description": "Theme zero: a deliberately plain reference theme for testing structure. Greyscale, square corners, IBM Plex type, 4 px unit. Not a visual direction.",
   "color": {
     "neutralHue": 0,
     "neutralChroma": 0,
@@ -38,7 +38,7 @@
     "density": 1
   },
   "shape": {
-    "radius": 4,
+    "radius": 0,
     "depth": 0.5
   },
   "motion": {
