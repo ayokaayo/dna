@@ -249,12 +249,13 @@ describe("strokes", () => {
     expect(block).not.toMatch(/outline-offset/)
   })
 
-  it("buttons use exactly one of the two focus treatments", () => {
+  it("buttons use exactly one focus treatment", () => {
     for (const variant of ["primary", "secondary", "tertiary", "danger"] as const) {
       cleanup()
       render(<Button label="Go" variant={variant} />)
       const cls = screen.getByRole("button", { name: "Go" }).className
-      expect(Number(cls.includes("stroke-control")) + Number(cls.includes("focus-edge")), variant).toBe(1)
+      const treatments = ["stroke-control", "focus-edge", "fill-accent"].filter((t) => cls.includes(t))
+      expect(treatments, variant).toHaveLength(1)
     }
   })
 })

@@ -207,6 +207,7 @@
   --dna-color-bg-accent: var(--dna-color-neutral-600);
   --dna-color-bg-accent-hover: var(--dna-color-neutral-700);
   --dna-color-bg-accent-active: var(--dna-color-neutral-800);
+  --dna-color-bg-accent-focus: var(--dna-color-neutral-900);
   --dna-color-bg-danger: var(--dna-color-red-600);
   --dna-color-bg-danger-hover: var(--dna-color-red-700);
   --dna-color-fg-default: var(--dna-color-neutral-800);
@@ -242,6 +243,7 @@
   --dna-color-bg-accent: var(--dna-color-neutral-300);
   --dna-color-bg-accent-hover: var(--dna-color-neutral-200);
   --dna-color-bg-accent-active: var(--dna-color-neutral-100);
+  --dna-color-bg-accent-focus: var(--dna-color-neutral-50);
   --dna-color-bg-danger: var(--dna-color-red-400);
   --dna-color-bg-danger-hover: var(--dna-color-red-300);
   --dna-color-fg-default: var(--dna-color-neutral-200);
@@ -278,6 +280,7 @@
     --dna-color-bg-accent: var(--dna-color-neutral-300);
     --dna-color-bg-accent-hover: var(--dna-color-neutral-200);
     --dna-color-bg-accent-active: var(--dna-color-neutral-100);
+    --dna-color-bg-accent-focus: var(--dna-color-neutral-50);
     --dna-color-bg-danger: var(--dna-color-red-400);
     --dna-color-bg-danger-hover: var(--dna-color-red-300);
     --dna-color-fg-default: var(--dna-color-neutral-200);
@@ -507,6 +510,7 @@
   --dna-color-bg-accent: var(--dna-color-brand-600);
   --dna-color-bg-accent-hover: var(--dna-color-brand-700);
   --dna-color-bg-accent-active: var(--dna-color-brand-700);
+  --dna-color-bg-accent-focus: var(--dna-color-brand-700);
   --dna-color-bg-danger: var(--dna-color-red-600);
   --dna-color-bg-danger-hover: var(--dna-color-red-700);
   --dna-color-fg-default: var(--dna-color-neutral-800);
@@ -541,6 +545,7 @@
   --dna-color-bg-accent: var(--dna-color-brand-400);
   --dna-color-bg-accent-hover: var(--dna-color-brand-300);
   --dna-color-bg-accent-active: var(--dna-color-brand-200);
+  --dna-color-bg-accent-focus: var(--dna-color-brand-100);
   --dna-color-bg-danger: var(--dna-color-red-400);
   --dna-color-bg-danger-hover: var(--dna-color-red-300);
   --dna-color-fg-default: var(--dna-color-neutral-200);
@@ -576,6 +581,7 @@
     --dna-color-bg-accent: var(--dna-color-brand-400);
     --dna-color-bg-accent-hover: var(--dna-color-brand-300);
     --dna-color-bg-accent-active: var(--dna-color-brand-200);
+    --dna-color-bg-accent-focus: var(--dna-color-brand-100);
     --dna-color-bg-danger: var(--dna-color-red-400);
     --dna-color-bg-danger-hover: var(--dna-color-red-300);
     --dna-color-fg-default: var(--dna-color-neutral-200);
@@ -805,6 +811,7 @@
   --dna-color-bg-accent: var(--dna-color-brand-600);
   --dna-color-bg-accent-hover: var(--dna-color-brand-700);
   --dna-color-bg-accent-active: var(--dna-color-brand-700);
+  --dna-color-bg-accent-focus: var(--dna-color-brand-700);
   --dna-color-bg-danger: var(--dna-color-red-600);
   --dna-color-bg-danger-hover: var(--dna-color-red-700);
   --dna-color-fg-default: var(--dna-color-neutral-900);
@@ -839,6 +846,7 @@
   --dna-color-bg-accent: var(--dna-color-brand-400);
   --dna-color-bg-accent-hover: var(--dna-color-brand-300);
   --dna-color-bg-accent-active: var(--dna-color-brand-200);
+  --dna-color-bg-accent-focus: var(--dna-color-brand-100);
   --dna-color-bg-danger: var(--dna-color-red-400);
   --dna-color-bg-danger-hover: var(--dna-color-red-300);
   --dna-color-fg-default: var(--dna-color-neutral-50);
@@ -874,6 +882,7 @@
     --dna-color-bg-accent: var(--dna-color-brand-400);
     --dna-color-bg-accent-hover: var(--dna-color-brand-300);
     --dna-color-bg-accent-active: var(--dna-color-brand-200);
+    --dna-color-bg-accent-focus: var(--dna-color-brand-100);
     --dna-color-bg-danger: var(--dna-color-red-400);
     --dna-color-bg-danger-hover: var(--dna-color-red-300);
     --dna-color-fg-default: var(--dna-color-neutral-50);

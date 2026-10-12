@@ -10,6 +10,7 @@
   --color-bg-accent: var(--dna-color-bg-accent);
   --color-bg-accent-hover: var(--dna-color-bg-accent-hover);
   --color-bg-accent-active: var(--dna-color-bg-accent-active);
+  --color-bg-accent-focus: var(--dna-color-bg-accent-focus);
   --color-bg-danger: var(--dna-color-bg-danger);
   --color-bg-danger-hover: var(--dna-color-bg-danger-hover);
   --color-fg-default: var(--dna-color-fg-default);

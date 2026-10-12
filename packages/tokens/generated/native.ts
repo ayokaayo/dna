@@ -165,6 +165,7 @@ export const nativeThemes = {
           "accent": "#606060",
           "accent-hover": "#454545",
           "accent-active": "#454545",
+          "accent-focus": "#454545",
           "danger": "#a13735",
           "danger-hover": "#772423"
         },
@@ -205,6 +206,7 @@ export const nativeThemes = {
           "accent": "#9e9e9e",
           "accent-hover": "#c1c1c1",
           "accent-active": "#dedede",
+          "accent-focus": "#f2f2f2",
           "danger": "#eb7770",
           "danger-hover": "#ffa59e"
         },
@@ -401,6 +403,7 @@ export const nativeThemes = {
           "accent": "#636363",
           "accent-hover": "#4d4d4d",
           "accent-active": "#303030",
+          "accent-focus": "#1d1d1d",
           "danger": "#a13735",
           "danger-hover": "#772423"
         },
@@ -441,6 +444,7 @@ export const nativeThemes = {
           "accent": "#d1d1d1",
           "accent-hover": "#e5e5e5",
           "accent-active": "#f2f2f2",
+          "accent-focus": "#f9f9f9",
           "danger": "#eb7770",
           "danger-hover": "#ffa59e"
         },
@@ -637,6 +641,7 @@ export const nativeThemes = {
           "accent": "#606060",
           "accent-hover": "#454545",
           "accent-active": "#454545",
+          "accent-focus": "#454545",
           "danger": "#a13735",
           "danger-hover": "#772423"
         },
@@ -677,6 +682,7 @@ export const nativeThemes = {
           "accent": "#9e9e9e",
           "accent-hover": "#c1c1c1",
           "accent-active": "#dedede",
+          "accent-focus": "#f2f2f2",
           "danger": "#eb7770",
           "danger-hover": "#ffa59e"
         },

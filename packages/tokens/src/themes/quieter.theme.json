@@ -63,6 +63,8 @@
     "color.border.accent@dark": "{color.neutral.300}",
     "color.fg.on-accent@dark": "{color.neutral.950}",
     "color.border.focus@light": "{color.neutral.900}",
-    "color.border.focus@dark": "{color.neutral.100}"
+    "color.border.focus@dark": "{color.neutral.100}",
+    "color.bg.accent-focus@light": "{color.neutral.900}",
+    "color.bg.accent-focus@dark": "{color.neutral.50}"
   }
 }

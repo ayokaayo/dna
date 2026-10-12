@@ -73,6 +73,16 @@
 }
 
 /* Focus for unstroked controls: the control's own edge turns the focus colour, 2px, inward. One line, never two. */
+/* The solid primary: one fill per state, darkest on keyboard focus, with no separate focus line. */
+@utility fill-accent {
+  outline: none;
+  background-color: var(--dna-color-bg-accent);
+  border-color: var(--dna-color-border-accent);
+  &[data-hovered] { background-color: var(--dna-color-bg-accent-hover); border-color: var(--dna-color-bg-accent-hover); }
+  &[data-pressed] { background-color: var(--dna-color-bg-accent-active); border-color: var(--dna-color-bg-accent-active); }
+  &[data-focus-visible] { background-color: var(--dna-color-bg-accent-focus); border-color: var(--dna-color-bg-accent-focus); }
+}
+
 @utility focus-edge {
   outline: none;
   &[data-focus-visible] {
