@@ -5,7 +5,7 @@
     "zero": {
       "params": {
         "name": "zero",
-        "description": "Theme zero: a deliberately plain reference theme for testing structure. Greyscale, Noto type, 4 px unit. Not a visual direction.",
+        "description": "Theme zero: a deliberately plain reference theme for testing structure. Greyscale, IBM Plex type, 4 px unit. Not a visual direction.",
         "color": {
           "neutralHue": 0,
           "neutralChroma": 0,
@@ -19,7 +19,7 @@
         },
         "type": {
           "sans": [
-            "Noto Sans",
+            "IBM Plex Sans",
             "system-ui",
             "-apple-system",
             "Segoe UI",
@@ -27,13 +27,13 @@
             "sans-serif"
           ],
           "serif": [
-            "Noto Serif",
+            "IBM Plex Serif",
             "Georgia",
             "Times New Roman",
             "serif"
           ],
           "mono": [
-            "Noto Sans Mono",
+            "IBM Plex Mono",
             "ui-monospace",
             "SFMono-Regular",
             "Menlo",
@@ -1543,7 +1543,7 @@
           "type": "fontFamily",
           "source": "zero/shared",
           "value": [
-            "Noto Sans",
+            "IBM Plex Sans",
             "system-ui",
             "-apple-system",
             "Segoe UI",
@@ -1556,7 +1556,7 @@
           "type": "fontFamily",
           "source": "zero/shared",
           "value": [
-            "Noto Serif",
+            "IBM Plex Serif",
             "Georgia",
             "Times New Roman",
             "serif"
@@ -1567,7 +1567,7 @@
           "type": "fontFamily",
           "source": "zero/shared",
           "value": [
-            "Noto Sans Mono",
+            "IBM Plex Mono",
             "ui-monospace",
             "SFMono-Regular",
             "Menlo",
@@ -1685,7 +1685,7 @@
           "source": "zero/shared",
           "value": {
             "fontFamily": [
-              "Noto Sans",
+              "IBM Plex Sans",
               "system-ui",
               "-apple-system",
               "Segoe UI",
@@ -1710,7 +1710,7 @@
           "source": "zero/shared",
           "value": {
             "fontFamily": [
-              "Noto Sans",
+              "IBM Plex Sans",
               "system-ui",
               "-apple-system",
               "Segoe UI",
@@ -1735,7 +1735,7 @@
           "source": "zero/shared",
           "value": {
             "fontFamily": [
-              "Noto Sans",
+              "IBM Plex Sans",
               "system-ui",
               "-apple-system",
               "Segoe UI",
@@ -1760,7 +1760,7 @@
           "source": "zero/shared",
           "value": {
             "fontFamily": [
-              "Noto Sans",
+              "IBM Plex Sans",
               "system-ui",
               "-apple-system",
               "Segoe UI",
@@ -1785,7 +1785,7 @@
           "source": "zero/shared",
           "value": {
             "fontFamily": [
-              "Noto Sans",
+              "IBM Plex Sans",
               "system-ui",
               "-apple-system",
               "Segoe UI",
@@ -1810,7 +1810,7 @@
           "source": "zero/shared",
           "value": {
             "fontFamily": [
-              "Noto Sans",
+              "IBM Plex Sans",
               "system-ui",
               "-apple-system",
               "Segoe UI",
@@ -1835,7 +1835,7 @@
           "source": "zero/shared",
           "value": {
             "fontFamily": [
-              "Noto Sans",
+              "IBM Plex Sans",
               "system-ui",
               "-apple-system",
               "Segoe UI",
@@ -1860,7 +1860,7 @@
           "source": "zero/shared",
           "value": {
             "fontFamily": [
-              "Noto Sans",
+              "IBM Plex Sans",
               "system-ui",
               "-apple-system",
               "Segoe UI",
@@ -1885,7 +1885,7 @@
           "source": "zero/shared",
           "value": {
             "fontFamily": [
-              "Noto Sans Mono",
+              "IBM Plex Mono",
               "ui-monospace",
               "SFMono-Regular",
               "Menlo",

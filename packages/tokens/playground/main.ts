@@ -27,7 +27,7 @@ const ZERO: Params = {
   overrides: {},
 }
 
-const STORE = "dna-playground-params"
+const STORE = "dna-playground-params-v2"
 const clone = <T>(x: T): T => JSON.parse(JSON.stringify(x)) as T
 
 function load(): Params {
@@ -116,23 +116,23 @@ const SLIDERS: Array<{ title: string; items: Slider[] }> = [
   },
 ]
 
-/** Theme zero uses Noto. The others are there to compare against, not proposals. */
+/** Theme zero uses IBM Plex. The others are there to compare against, not proposals. */
 type FontOption = { label: string; stack: string[]; google?: string }
 const SANS: FontOption[] = [
-  { label: "Noto Sans (theme zero)", stack: ZERO.type.sans, google: "Noto+Sans:wght@100..900" },
+  { label: "IBM Plex Sans (theme zero)", stack: ZERO.type.sans, google: "IBM+Plex+Sans:wght@100..700" },
   { label: "System UI", stack: ["system-ui", "-apple-system", "Segoe UI", "Roboto", "sans-serif"] },
+  { label: "Noto Sans", stack: ["Noto Sans", "system-ui", "sans-serif"], google: "Noto+Sans:wght@100..900" },
   { label: "Inter", stack: ["Inter", "system-ui", "sans-serif"], google: "Inter:wght@100..900" },
-  { label: "IBM Plex Sans", stack: ["IBM Plex Sans", "system-ui", "sans-serif"], google: "IBM+Plex+Sans:wght@100..700" },
 ]
 const SERIF: FontOption[] = [
-  { label: "Noto Serif (theme zero)", stack: ZERO.type.serif, google: "Noto+Serif:wght@100..900" },
+  { label: "IBM Plex Serif (theme zero)", stack: ZERO.type.serif, google: "IBM+Plex+Serif:wght@100;200;300;400;500;600;700" },
   { label: "System serif", stack: ["Georgia", "Times New Roman", "serif"] },
-  { label: "Source Serif 4", stack: ["Source Serif 4", "Georgia", "serif"], google: "Source+Serif+4:wght@200..900" },
+  { label: "Noto Serif", stack: ["Noto Serif", "Georgia", "serif"], google: "Noto+Serif:wght@100..900" },
 ]
 const MONO: FontOption[] = [
-  { label: "Noto Sans Mono (theme zero)", stack: ZERO.type.mono, google: "Noto+Sans+Mono:wght@100..900" },
+  { label: "IBM Plex Mono (theme zero)", stack: ZERO.type.mono, google: "IBM+Plex+Mono:wght@100;200;300;400;500;600;700" },
   { label: "System mono", stack: ["ui-monospace", "SFMono-Regular", "Menlo", "monospace"] },
-  { label: "JetBrains Mono", stack: ["JetBrains Mono", "ui-monospace", "monospace"], google: "JetBrains+Mono:wght@100..800" },
+  { label: "Noto Sans Mono", stack: ["Noto Sans Mono", "ui-monospace", "monospace"], google: "Noto+Sans+Mono:wght@100..900" },
 ]
 
 const loadedFonts = new Set<string>()

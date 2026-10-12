@@ -53,63 +53,63 @@ export const nativeThemes = {
     },
     "text": {
       "body.sm": {
-        "fontFamily": "Noto Sans",
+        "fontFamily": "IBM Plex Sans",
         "fontSize": 13,
         "fontWeight": "400",
         "lineHeight": 20,
         "letterSpacing": 0
       },
       "body.md": {
-        "fontFamily": "Noto Sans",
+        "fontFamily": "IBM Plex Sans",
         "fontSize": 16,
         "fontWeight": "400",
         "lineHeight": 24,
         "letterSpacing": 0
       },
       "label.sm": {
-        "fontFamily": "Noto Sans",
+        "fontFamily": "IBM Plex Sans",
         "fontSize": 11,
         "fontWeight": "500",
         "lineHeight": 15,
         "letterSpacing": 0
       },
       "label.md": {
-        "fontFamily": "Noto Sans",
+        "fontFamily": "IBM Plex Sans",
         "fontSize": 13,
         "fontWeight": "500",
         "lineHeight": 18,
         "letterSpacing": 0
       },
       "heading.sm": {
-        "fontFamily": "Noto Sans",
+        "fontFamily": "IBM Plex Sans",
         "fontSize": 19,
         "fontWeight": "600",
         "lineHeight": 26,
         "letterSpacing": 0
       },
       "heading.md": {
-        "fontFamily": "Noto Sans",
+        "fontFamily": "IBM Plex Sans",
         "fontSize": 23,
         "fontWeight": "600",
         "lineHeight": 28,
         "letterSpacing": 0
       },
       "heading.lg": {
-        "fontFamily": "Noto Sans",
+        "fontFamily": "IBM Plex Sans",
         "fontSize": 28,
         "fontWeight": "700",
         "lineHeight": 34,
         "letterSpacing": 0
       },
       "display.md": {
-        "fontFamily": "Noto Sans",
+        "fontFamily": "IBM Plex Sans",
         "fontSize": 40,
         "fontWeight": "700",
         "lineHeight": 48,
         "letterSpacing": 0
       },
       "code.md": {
-        "fontFamily": "Noto Sans Mono",
+        "fontFamily": "IBM Plex Mono",
         "fontSize": 13,
         "fontWeight": "400",
         "lineHeight": 20,
