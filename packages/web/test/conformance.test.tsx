@@ -11,7 +11,7 @@ import axe from "axe-core"
 import { readFileSync, readdirSync } from "node:fs"
 import { join } from "node:path"
 import { afterEach, describe, expect, it, vi } from "vitest"
-import { Button, Dialog, DialogTrigger, TextField, components, renderSpec } from "../src/index.ts"
+import { Button, Dialog, DialogTrigger, Text, TextField, components, renderSpec } from "../src/index.ts"
 
 afterEach(cleanup)
 
@@ -256,6 +256,37 @@ describe("strokes", () => {
       const cls = screen.getByRole("button", { name: "Go" }).className
       const treatments = ["stroke-control", "focus-edge", "fill-accent"].filter((t) => cls.includes(t))
       expect(treatments, variant).toHaveLength(1)
+    }
+  })
+})
+
+describe("Text truncation", () => {
+  it("middle truncation keeps the whole text for screen readers and copy, and always shows the tail", () => {
+    const text = "prototype/milestone-1-with-a-long-name"
+    render(<Text truncate="middle">{text}</Text>)
+    const el = document.querySelector('[data-dna="Text"]')!
+    expect(el.textContent).toBe(text)
+    const [head, tail] = [...el.children] as HTMLElement[]
+    expect(head!.className).toContain("truncate")
+    expect(tail!.className).toContain("shrink-0")
+    expect(text.endsWith(tail!.textContent!)).toBe(true)
+  })
+})
+
+describe("class conflicts", () => {
+  it("no element gets two classes for the same property (classes are not merged)", () => {
+    for (const [name, contract] of Object.entries(catalog) as Array<[string, Contract]>) {
+      for (const ex of contract.examples) {
+        cleanup()
+        render(<>{renderSpec(caseNode(name, ex))}</>)
+        for (const el of document.querySelectorAll("[class]")) {
+          const plain = [...el.classList].filter((c) => !c.includes(":"))
+          for (const prefix of ["px-", "py-", "w-", "h-", "gap-", "rounded-"]) {
+            const hits = plain.filter((c) => c.startsWith(prefix))
+            expect(hits, `${name}/${ex.name}: ${hits.join(" ")}`).toHaveLength(Math.min(hits.length, 1))
+          }
+        }
+      }
     }
   })
 })

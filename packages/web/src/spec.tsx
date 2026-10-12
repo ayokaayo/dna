@@ -5,12 +5,14 @@
  */
 import { catalog, type ExampleNode } from "@dna/contracts"
 import { createElement, type ComponentType, type ReactNode } from "react"
+import { Badge } from "./components/Badge.tsx"
 import { Button } from "./components/Button.tsx"
 import { Dialog } from "./components/Dialog.tsx"
 import { DialogTrigger } from "./components/DialogTrigger.tsx"
 import { Grid } from "./components/Grid.tsx"
 import { Icon } from "./components/Icon.tsx"
 import { Stack } from "./components/Stack.tsx"
+import { StatusDot } from "./components/StatusDot.tsx"
 import { Surface } from "./components/Surface.tsx"
 import { Text } from "./components/Text.tsx"
 import { TextField } from "./components/TextField.tsx"
@@ -19,7 +21,7 @@ export type CatalogName = keyof typeof catalog
 
 /** Every catalog entry must have a web component; the Record type enforces it. */
 export const components: Record<CatalogName, ComponentType<never>> = {
-  Stack, Grid, Surface, Text, Icon, Button, TextField, Dialog, DialogTrigger,
+  Stack, Grid, Surface, Text, Icon, Badge, StatusDot, Button, TextField, Dialog, DialogTrigger,
 }
 
 export type SpecNode = ExampleNode

@@ -6,7 +6,7 @@
  */
 import { catalog, type Contract, type ExampleNode } from "@dna/contracts"
 import { fireEvent, render, screen } from "@testing-library/react-native"
-import { Button, Dialog, DialogTrigger, TextField, components, renderSpec } from "../src/index.ts"
+import { Button, Dialog, DialogTrigger, Text, TextField, components, renderSpec } from "../src/index.ts"
 
 function caseNode(name: string, ex: { props: unknown; slots?: ExampleNode["slots"] }): ExampleNode {
   const node: ExampleNode = { type: name, props: ex.props as Record<string, unknown>, ...(ex.slots && { slots: ex.slots }) }
@@ -150,5 +150,14 @@ describe("screen specs", () => {
     expect(screen.getByRole("heading", { name: "Account settings" })).toBeTruthy()
     expect(screen.getByLabelText("Email")).toBeTruthy()
     expect(screen.getByRole("button", { name: "Save changes" })).toBeTruthy()
+  })
+})
+
+describe("Text truncation", () => {
+  it("middle truncation uses the platform's own middle ellipsis on one line", async () => {
+    await render(<Text truncate="middle">prototype/milestone-1-with-a-long-name</Text>)
+    const el = screen.getByTestId("dna:Text")
+    expect(el.props.numberOfLines).toBe(1)
+    expect(el.props.ellipsizeMode).toBe("middle")
   })
 })

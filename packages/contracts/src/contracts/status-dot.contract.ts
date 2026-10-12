@@ -1,0 +1,28 @@
+import { z } from "zod"
+import { defineContract } from "../define.ts"
+import { Tone } from "../tokens.ts"
+
+export const StatusDotContract = defineContract({
+  id: "dna.status-dot",
+  name: "StatusDot",
+  layer: "primitive",
+  status: "experimental",
+  since: "0.2.0",
+  platforms: ["web", "native"],
+  intent: {
+    purpose: "A small round dot that shows a state next to a label, such as a check that is running or failed.",
+    useWhen: ["live or build state beside a name", "presence"],
+    avoidWhen: [{ case: "a state that needs words on screen", use: "dna.badge" }],
+  },
+  props: z.object({
+    tone: Tone.default("neutral"),
+    label: z.string().min(1).max(40).describe("What the state is, for screen readers, e.g. 'CI passing'"),
+  }),
+  a11y: { role: "img", accessibleName: "required", notes: ["Round on purpose: at 8px a square reads as a rendering glitch."] },
+  examples: [
+    { name: "Passing", props: { tone: "success", label: "CI passing" } },
+    { name: "Running", props: { tone: "warning", label: "CI running" } },
+    { name: "Failed", props: { tone: "danger", label: "CI failed" } },
+    { name: "Idle", props: { label: "CI not started" } },
+  ],
+})

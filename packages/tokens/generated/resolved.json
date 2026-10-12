@@ -148,6 +148,41 @@
         },
         {
           "mode": "light",
+          "role": "bg.accent-subtle",
+          "against": "fg.accent",
+          "ratio": 5.62,
+          "min": 4.5
+        },
+        {
+          "mode": "light",
+          "role": "bg.danger-subtle",
+          "against": "fg.danger",
+          "ratio": 5.96,
+          "min": 4.5
+        },
+        {
+          "mode": "light",
+          "role": "bg.success-subtle",
+          "against": "fg.success",
+          "ratio": 5.41,
+          "min": 4.5
+        },
+        {
+          "mode": "light",
+          "role": "bg.warning-subtle",
+          "against": "fg.warning",
+          "ratio": 5.77,
+          "min": 4.5
+        },
+        {
+          "mode": "light",
+          "role": "bg.info-subtle",
+          "against": "fg.info",
+          "ratio": 5.61,
+          "min": 4.5
+        },
+        {
+          "mode": "light",
           "role": "border.strong",
           "against": "bg.surface",
           "ratio": 3.95,
@@ -263,6 +298,41 @@
           "role": "fg.info",
           "against": "bg.raised",
           "ratio": 7.32,
+          "min": 4.5
+        },
+        {
+          "mode": "dark",
+          "role": "bg.accent-subtle",
+          "against": "fg.accent",
+          "ratio": 5.33,
+          "min": 4.5
+        },
+        {
+          "mode": "dark",
+          "role": "bg.danger-subtle",
+          "against": "fg.danger",
+          "ratio": 5.4,
+          "min": 4.5
+        },
+        {
+          "mode": "dark",
+          "role": "bg.success-subtle",
+          "against": "fg.success",
+          "ratio": 5.29,
+          "min": 4.5
+        },
+        {
+          "mode": "dark",
+          "role": "bg.warning-subtle",
+          "against": "fg.warning",
+          "ratio": 5.35,
+          "min": 4.5
+        },
+        {
+          "mode": "dark",
+          "role": "bg.info-subtle",
+          "against": "fg.info",
+          "ratio": 5.37,
           "min": 4.5
         },
         {
@@ -3153,6 +3223,81 @@
             "aliasOf": "color.red.700"
           },
           {
+            "name": "color.bg.accent-subtle",
+            "type": "color",
+            "source": "quiet/light",
+            "value": {
+              "colorSpace": "srgb",
+              "components": [
+                0.9475,
+                0.9475,
+                0.9475
+              ],
+              "hex": "#f2f2f2"
+            },
+            "aliasOf": "color.brand.100"
+          },
+          {
+            "name": "color.bg.danger-subtle",
+            "type": "color",
+            "source": "quiet/light",
+            "value": {
+              "colorSpace": "srgb",
+              "components": [
+                1,
+                0.9297,
+                0.922
+              ],
+              "hex": "#ffedeb"
+            },
+            "aliasOf": "color.red.100"
+          },
+          {
+            "name": "color.bg.success-subtle",
+            "type": "color",
+            "source": "quiet/light",
+            "value": {
+              "colorSpace": "srgb",
+              "components": [
+                0.8462,
+                0.9963,
+                0.8459
+              ],
+              "hex": "#d8fed8"
+            },
+            "aliasOf": "color.green.100"
+          },
+          {
+            "name": "color.bg.warning-subtle",
+            "type": "color",
+            "source": "quiet/light",
+            "value": {
+              "colorSpace": "srgb",
+              "components": [
+                1,
+                0.9339,
+                0.8915
+              ],
+              "hex": "#ffeee3"
+            },
+            "aliasOf": "color.orange.100"
+          },
+          {
+            "name": "color.bg.info-subtle",
+            "type": "color",
+            "source": "quiet/light",
+            "value": {
+              "colorSpace": "srgb",
+              "components": [
+                0.9153,
+                0.952,
+                1
+              ],
+              "hex": "#e9f3ff"
+            },
+            "aliasOf": "color.blue.100"
+          },
+          {
             "name": "color.fg.default",
             "type": "color",
             "source": "quiet/light",
@@ -3621,6 +3766,81 @@
             "aliasOf": "color.red.300"
           },
           {
+            "name": "color.bg.accent-subtle",
+            "type": "color",
+            "source": "quiet/dark",
+            "value": {
+              "colorSpace": "srgb",
+              "components": [
+                0.2701,
+                0.2701,
+                0.2701
+              ],
+              "hex": "#454545"
+            },
+            "aliasOf": "color.brand.700"
+          },
+          {
+            "name": "color.bg.danger-subtle",
+            "type": "color",
+            "source": "quiet/dark",
+            "value": {
+              "colorSpace": "srgb",
+              "components": [
+                0.4673,
+                0.1413,
+                0.1369
+              ],
+              "hex": "#772423"
+            },
+            "aliasOf": "color.red.700"
+          },
+          {
+            "name": "color.bg.success-subtle",
+            "type": "color",
+            "source": "quiet/dark",
+            "value": {
+              "colorSpace": "srgb",
+              "components": [
+                0.1133,
+                0.3211,
+                0.1317
+              ],
+              "hex": "#1d5222"
+            },
+            "aliasOf": "color.green.700"
+          },
+          {
+            "name": "color.bg.warning-subtle",
+            "type": "color",
+            "source": "quiet/dark",
+            "value": {
+              "colorSpace": "srgb",
+              "components": [
+                0.4195,
+                0.2038,
+                0
+              ],
+              "hex": "#6b3400"
+            },
+            "aliasOf": "color.orange.700"
+          },
+          {
+            "name": "color.bg.info-subtle",
+            "type": "color",
+            "source": "quiet/dark",
+            "value": {
+              "colorSpace": "srgb",
+              "components": [
+                0.1125,
+                0.2721,
+                0.4664
+              ],
+              "hex": "#1d4577"
+            },
+            "aliasOf": "color.blue.700"
+          },
+          {
             "name": "color.fg.default",
             "type": "color",
             "source": "quiet/dark",
@@ -4069,6 +4289,41 @@
         },
         {
           "mode": "light",
+          "role": "bg.accent-subtle",
+          "against": "fg.accent",
+          "ratio": 5.62,
+          "min": 4.5
+        },
+        {
+          "mode": "light",
+          "role": "bg.danger-subtle",
+          "against": "fg.danger",
+          "ratio": 5.96,
+          "min": 4.5
+        },
+        {
+          "mode": "light",
+          "role": "bg.success-subtle",
+          "against": "fg.success",
+          "ratio": 5.41,
+          "min": 4.5
+        },
+        {
+          "mode": "light",
+          "role": "bg.warning-subtle",
+          "against": "fg.warning",
+          "ratio": 5.77,
+          "min": 4.5
+        },
+        {
+          "mode": "light",
+          "role": "bg.info-subtle",
+          "against": "fg.info",
+          "ratio": 5.61,
+          "min": 4.5
+        },
+        {
+          "mode": "light",
           "role": "border.strong",
           "against": "bg.surface",
           "ratio": 3.95,
@@ -4184,6 +4439,41 @@
           "role": "fg.info",
           "against": "bg.raised",
           "ratio": 7.32,
+          "min": 4.5
+        },
+        {
+          "mode": "dark",
+          "role": "bg.accent-subtle",
+          "against": "fg.accent",
+          "ratio": 5.33,
+          "min": 4.5
+        },
+        {
+          "mode": "dark",
+          "role": "bg.danger-subtle",
+          "against": "fg.danger",
+          "ratio": 5.4,
+          "min": 4.5
+        },
+        {
+          "mode": "dark",
+          "role": "bg.success-subtle",
+          "against": "fg.success",
+          "ratio": 5.29,
+          "min": 4.5
+        },
+        {
+          "mode": "dark",
+          "role": "bg.warning-subtle",
+          "against": "fg.warning",
+          "ratio": 5.35,
+          "min": 4.5
+        },
+        {
+          "mode": "dark",
+          "role": "bg.info-subtle",
+          "against": "fg.info",
+          "ratio": 5.37,
           "min": 4.5
         },
         {
@@ -7074,6 +7364,81 @@
             "aliasOf": "color.red.700"
           },
           {
+            "name": "color.bg.accent-subtle",
+            "type": "color",
+            "source": "quieter/light",
+            "value": {
+              "colorSpace": "srgb",
+              "components": [
+                0.9475,
+                0.9475,
+                0.9475
+              ],
+              "hex": "#f2f2f2"
+            },
+            "aliasOf": "color.brand.100"
+          },
+          {
+            "name": "color.bg.danger-subtle",
+            "type": "color",
+            "source": "quieter/light",
+            "value": {
+              "colorSpace": "srgb",
+              "components": [
+                1,
+                0.9297,
+                0.922
+              ],
+              "hex": "#ffedeb"
+            },
+            "aliasOf": "color.red.100"
+          },
+          {
+            "name": "color.bg.success-subtle",
+            "type": "color",
+            "source": "quieter/light",
+            "value": {
+              "colorSpace": "srgb",
+              "components": [
+                0.8462,
+                0.9963,
+                0.8459
+              ],
+              "hex": "#d8fed8"
+            },
+            "aliasOf": "color.green.100"
+          },
+          {
+            "name": "color.bg.warning-subtle",
+            "type": "color",
+            "source": "quieter/light",
+            "value": {
+              "colorSpace": "srgb",
+              "components": [
+                1,
+                0.9339,
+                0.8915
+              ],
+              "hex": "#ffeee3"
+            },
+            "aliasOf": "color.orange.100"
+          },
+          {
+            "name": "color.bg.info-subtle",
+            "type": "color",
+            "source": "quieter/light",
+            "value": {
+              "colorSpace": "srgb",
+              "components": [
+                0.9153,
+                0.952,
+                1
+              ],
+              "hex": "#e9f3ff"
+            },
+            "aliasOf": "color.blue.100"
+          },
+          {
             "name": "color.fg.default",
             "type": "color",
             "source": "quieter/light",
@@ -7542,6 +7907,81 @@
             "aliasOf": "color.red.300"
           },
           {
+            "name": "color.bg.accent-subtle",
+            "type": "color",
+            "source": "quieter/dark",
+            "value": {
+              "colorSpace": "srgb",
+              "components": [
+                0.2701,
+                0.2701,
+                0.2701
+              ],
+              "hex": "#454545"
+            },
+            "aliasOf": "color.brand.700"
+          },
+          {
+            "name": "color.bg.danger-subtle",
+            "type": "color",
+            "source": "quieter/dark",
+            "value": {
+              "colorSpace": "srgb",
+              "components": [
+                0.4673,
+                0.1413,
+                0.1369
+              ],
+              "hex": "#772423"
+            },
+            "aliasOf": "color.red.700"
+          },
+          {
+            "name": "color.bg.success-subtle",
+            "type": "color",
+            "source": "quieter/dark",
+            "value": {
+              "colorSpace": "srgb",
+              "components": [
+                0.1133,
+                0.3211,
+                0.1317
+              ],
+              "hex": "#1d5222"
+            },
+            "aliasOf": "color.green.700"
+          },
+          {
+            "name": "color.bg.warning-subtle",
+            "type": "color",
+            "source": "quieter/dark",
+            "value": {
+              "colorSpace": "srgb",
+              "components": [
+                0.4195,
+                0.2038,
+                0
+              ],
+              "hex": "#6b3400"
+            },
+            "aliasOf": "color.orange.700"
+          },
+          {
+            "name": "color.bg.info-subtle",
+            "type": "color",
+            "source": "quieter/dark",
+            "value": {
+              "colorSpace": "srgb",
+              "components": [
+                0.1125,
+                0.2721,
+                0.4664
+              ],
+              "hex": "#1d4577"
+            },
+            "aliasOf": "color.blue.700"
+          },
+          {
             "name": "color.fg.default",
             "type": "color",
             "source": "quieter/dark",
@@ -7973,6 +8413,41 @@
         },
         {
           "mode": "light",
+          "role": "bg.accent-subtle",
+          "against": "fg.accent",
+          "ratio": 5.62,
+          "min": 4.5
+        },
+        {
+          "mode": "light",
+          "role": "bg.danger-subtle",
+          "against": "fg.danger",
+          "ratio": 5.96,
+          "min": 4.5
+        },
+        {
+          "mode": "light",
+          "role": "bg.success-subtle",
+          "against": "fg.success",
+          "ratio": 5.41,
+          "min": 4.5
+        },
+        {
+          "mode": "light",
+          "role": "bg.warning-subtle",
+          "against": "fg.warning",
+          "ratio": 5.77,
+          "min": 4.5
+        },
+        {
+          "mode": "light",
+          "role": "bg.info-subtle",
+          "against": "fg.info",
+          "ratio": 5.61,
+          "min": 4.5
+        },
+        {
+          "mode": "light",
           "role": "border.strong",
           "against": "bg.surface",
           "ratio": 3.95,
@@ -8088,6 +8563,41 @@
           "role": "fg.info",
           "against": "bg.raised",
           "ratio": 7.32,
+          "min": 4.5
+        },
+        {
+          "mode": "dark",
+          "role": "bg.accent-subtle",
+          "against": "fg.accent",
+          "ratio": 5.33,
+          "min": 4.5
+        },
+        {
+          "mode": "dark",
+          "role": "bg.danger-subtle",
+          "against": "fg.danger",
+          "ratio": 5.4,
+          "min": 4.5
+        },
+        {
+          "mode": "dark",
+          "role": "bg.success-subtle",
+          "against": "fg.success",
+          "ratio": 5.29,
+          "min": 4.5
+        },
+        {
+          "mode": "dark",
+          "role": "bg.warning-subtle",
+          "against": "fg.warning",
+          "ratio": 5.35,
+          "min": 4.5
+        },
+        {
+          "mode": "dark",
+          "role": "bg.info-subtle",
+          "against": "fg.info",
+          "ratio": 5.37,
           "min": 4.5
         },
         {
@@ -10978,6 +11488,81 @@
             "aliasOf": "color.red.700"
           },
           {
+            "name": "color.bg.accent-subtle",
+            "type": "color",
+            "source": "zero/light",
+            "value": {
+              "colorSpace": "srgb",
+              "components": [
+                0.9475,
+                0.9475,
+                0.9475
+              ],
+              "hex": "#f2f2f2"
+            },
+            "aliasOf": "color.brand.100"
+          },
+          {
+            "name": "color.bg.danger-subtle",
+            "type": "color",
+            "source": "zero/light",
+            "value": {
+              "colorSpace": "srgb",
+              "components": [
+                1,
+                0.9297,
+                0.922
+              ],
+              "hex": "#ffedeb"
+            },
+            "aliasOf": "color.red.100"
+          },
+          {
+            "name": "color.bg.success-subtle",
+            "type": "color",
+            "source": "zero/light",
+            "value": {
+              "colorSpace": "srgb",
+              "components": [
+                0.8462,
+                0.9963,
+                0.8459
+              ],
+              "hex": "#d8fed8"
+            },
+            "aliasOf": "color.green.100"
+          },
+          {
+            "name": "color.bg.warning-subtle",
+            "type": "color",
+            "source": "zero/light",
+            "value": {
+              "colorSpace": "srgb",
+              "components": [
+                1,
+                0.9339,
+                0.8915
+              ],
+              "hex": "#ffeee3"
+            },
+            "aliasOf": "color.orange.100"
+          },
+          {
+            "name": "color.bg.info-subtle",
+            "type": "color",
+            "source": "zero/light",
+            "value": {
+              "colorSpace": "srgb",
+              "components": [
+                0.9153,
+                0.952,
+                1
+              ],
+              "hex": "#e9f3ff"
+            },
+            "aliasOf": "color.blue.100"
+          },
+          {
             "name": "color.fg.default",
             "type": "color",
             "source": "zero/light",
@@ -11444,6 +12029,81 @@
               "hex": "#ffa59e"
             },
             "aliasOf": "color.red.300"
+          },
+          {
+            "name": "color.bg.accent-subtle",
+            "type": "color",
+            "source": "zero/dark",
+            "value": {
+              "colorSpace": "srgb",
+              "components": [
+                0.2701,
+                0.2701,
+                0.2701
+              ],
+              "hex": "#454545"
+            },
+            "aliasOf": "color.brand.700"
+          },
+          {
+            "name": "color.bg.danger-subtle",
+            "type": "color",
+            "source": "zero/dark",
+            "value": {
+              "colorSpace": "srgb",
+              "components": [
+                0.4673,
+                0.1413,
+                0.1369
+              ],
+              "hex": "#772423"
+            },
+            "aliasOf": "color.red.700"
+          },
+          {
+            "name": "color.bg.success-subtle",
+            "type": "color",
+            "source": "zero/dark",
+            "value": {
+              "colorSpace": "srgb",
+              "components": [
+                0.1133,
+                0.3211,
+                0.1317
+              ],
+              "hex": "#1d5222"
+            },
+            "aliasOf": "color.green.700"
+          },
+          {
+            "name": "color.bg.warning-subtle",
+            "type": "color",
+            "source": "zero/dark",
+            "value": {
+              "colorSpace": "srgb",
+              "components": [
+                0.4195,
+                0.2038,
+                0
+              ],
+              "hex": "#6b3400"
+            },
+            "aliasOf": "color.orange.700"
+          },
+          {
+            "name": "color.bg.info-subtle",
+            "type": "color",
+            "source": "zero/dark",
+            "value": {
+              "colorSpace": "srgb",
+              "components": [
+                0.1125,
+                0.2721,
+                0.4664
+              ],
+              "hex": "#1d4577"
+            },
+            "aliasOf": "color.blue.700"
           },
           {
             "name": "color.fg.default",

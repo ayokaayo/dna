@@ -15,7 +15,7 @@ export function Text(props: TextProps) {
     <RNText
       testID="dna:Text"
       {...(p.level !== undefined && { role: "heading" as const })}
-      {...(p.truncate && { numberOfLines: 1 })}
+      {...(p.truncate !== "none" && { numberOfLines: 1, ellipsizeMode: p.truncate === "middle" ? "middle" : "tail" })}
       style={{ ...style, fontWeight: style.fontWeight as "400", color: color.fg[p.color], textAlign: align[p.align] }}
     >
       {props.children}

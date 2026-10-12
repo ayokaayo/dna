@@ -337,6 +337,12 @@ export function generateTheme(input: ThemeParamsInput): GeneratedTheme {
         }
         if (i !== -1) break
       }
+      if (i === -1 && rule.fallback && contrast(toSrgb(scales[rule.fallback[0]].get(rule.fallback[1])!), bg) >= min) {
+        resolved.set(role, rule.fallback)
+        const ratio = contrast(toSrgb(scales[rule.fallback[0]].get(rule.fallback[1])!), bg)
+        checks.push({ mode, role, against: rule.against!, ratio: round(ratio, 2), min, movedFrom: preferred })
+        continue
+      }
       if (i === -1) {
         const why = rule.carriesText ? ` while carrying ${textMin}:1 text` : ""
         throw new ThemeError(`${mode}: "${role}" cannot reach ${min}:1 against "${rule.against ?? "bg.surface"}"${why} on the ${s} scale`)

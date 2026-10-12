@@ -167,7 +167,12 @@ export const nativeThemes = {
           "accent-active": "#454545",
           "accent-focus": "#454545",
           "danger": "#a13735",
-          "danger-hover": "#772423"
+          "danger-hover": "#772423",
+          "accent-subtle": "#f2f2f2",
+          "danger-subtle": "#ffedeb",
+          "success-subtle": "#d8fed8",
+          "warning-subtle": "#ffeee3",
+          "info-subtle": "#e9f3ff"
         },
         "fg": {
           "default": "#303030",
@@ -208,7 +213,12 @@ export const nativeThemes = {
           "accent-active": "#dedede",
           "accent-focus": "#f2f2f2",
           "danger": "#eb7770",
-          "danger-hover": "#ffa59e"
+          "danger-hover": "#ffa59e",
+          "accent-subtle": "#454545",
+          "danger-subtle": "#772423",
+          "success-subtle": "#1d5222",
+          "warning-subtle": "#6b3400",
+          "info-subtle": "#1d4577"
         },
         "fg": {
           "default": "#e5e5e5",
@@ -405,7 +415,12 @@ export const nativeThemes = {
           "accent-active": "#303030",
           "accent-focus": "#1d1d1d",
           "danger": "#a13735",
-          "danger-hover": "#772423"
+          "danger-hover": "#772423",
+          "accent-subtle": "#f2f2f2",
+          "danger-subtle": "#ffedeb",
+          "success-subtle": "#d8fed8",
+          "warning-subtle": "#ffeee3",
+          "info-subtle": "#e9f3ff"
         },
         "fg": {
           "default": "#303030",
@@ -446,7 +461,12 @@ export const nativeThemes = {
           "accent-active": "#f2f2f2",
           "accent-focus": "#f9f9f9",
           "danger": "#eb7770",
-          "danger-hover": "#ffa59e"
+          "danger-hover": "#ffa59e",
+          "accent-subtle": "#454545",
+          "danger-subtle": "#772423",
+          "success-subtle": "#1d5222",
+          "warning-subtle": "#6b3400",
+          "info-subtle": "#1d4577"
         },
         "fg": {
           "default": "#e5e5e5",
@@ -643,7 +663,12 @@ export const nativeThemes = {
           "accent-active": "#454545",
           "accent-focus": "#454545",
           "danger": "#a13735",
-          "danger-hover": "#772423"
+          "danger-hover": "#772423",
+          "accent-subtle": "#f2f2f2",
+          "danger-subtle": "#ffedeb",
+          "success-subtle": "#d8fed8",
+          "warning-subtle": "#ffeee3",
+          "info-subtle": "#e9f3ff"
         },
         "fg": {
           "default": "#1d1d1d",
@@ -684,7 +709,12 @@ export const nativeThemes = {
           "accent-active": "#dedede",
           "accent-focus": "#f2f2f2",
           "danger": "#eb7770",
-          "danger-hover": "#ffa59e"
+          "danger-hover": "#ffa59e",
+          "accent-subtle": "#454545",
+          "danger-subtle": "#772423",
+          "success-subtle": "#1d5222",
+          "warning-subtle": "#6b3400",
+          "info-subtle": "#1d4577"
         },
         "fg": {
           "default": "#f9f9f9",

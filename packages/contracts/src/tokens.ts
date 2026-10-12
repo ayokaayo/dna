@@ -48,3 +48,11 @@ export const IconProps = {
   iconStart: IconName.optional().describe("Decorative icon before the label"),
   iconEnd: IconName.optional().describe("Decorative icon after the label"),
 }
+
+/**
+ * Semantic tones. Each maps to a text role (fg.<tone>) and a faint fill
+ * (bg.<tone>-subtle, or bg.neutral for neutral) whose contrast is checked together.
+ */
+export const TONES = ["neutral", "accent", "danger", "success", "warning", "info"] as const
+export const Tone = z.enum(TONES).describe("Semantic tone: neutral, accent, danger, success, warning or info")
+export type ToneValue = (typeof TONES)[number]

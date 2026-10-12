@@ -28,17 +28,34 @@ export const SurfaceContract = defineContract({
     { name: "Card", props: { border: true } },
     { name: "Raised panel", props: { background: "raised", shadow: "raised", radius: "lg", padding: "lg" } },
     {
-      name: "Bar with close button",
-      description: "The Surface draws the box, so the close button inside it can be a boxless tertiary icon button.",
-      props: { padding: "sm", border: true },
+      name: "PR bar",
+      description:
+        "A bar built from primitives: the Surface draws the box, so the close button inside it can be a boxless tertiary icon button.",
+      props: { padding: "xs", border: true },
       slots: {
         default: [
           {
             type: "Stack",
-            props: { direction: "row", align: "center", justify: "between", gap: "sm" },
+            props: { direction: "row", align: "center", gap: "sm" },
             slots: {
               default: [
-                { type: "Text", props: { style: "code.md", truncate: true }, slots: { default: "#1 prototype/milestone-1" } },
+                { type: "Text", props: { style: "code.md", color: "muted" }, slots: { default: "#1" } },
+                {
+                  type: "Text",
+                  props: { style: "code.md", color: "muted", truncate: "middle" },
+                  slots: { default: "prototype/milestone-1" },
+                },
+                { type: "Badge", props: { parts: [{ text: "+18,991", tone: "success" }, { text: "−0", tone: "danger" }] } },
+                {
+                  type: "Stack",
+                  props: { direction: "row", align: "center", gap: "2xs" },
+                  slots: {
+                    default: [
+                      { type: "StatusDot", props: { tone: "warning", label: "CI running" } },
+                      { type: "Text", props: { style: "label.md" }, slots: { default: "CI" } },
+                    ],
+                  },
+                },
                 { type: "Button", props: { label: "Close", iconStart: "x", hideLabel: true, variant: "tertiary", size: "sm" } },
               ],
             },

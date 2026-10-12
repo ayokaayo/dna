@@ -29,10 +29,15 @@ export const button = tv({
         "data-hovered:bg-bg-danger-hover data-pressed:bg-bg-danger-hover",
       ],
     },
-    size: { sm: "h-control-sm px-sm", md: "h-control-md px-md", lg: "h-control-lg px-lg" },
-    iconOnly: { true: "px-none" },
+    size: { sm: "h-control-sm", md: "h-control-md", lg: "h-control-lg" },
+    iconOnly: { true: "px-none", false: "" },
   },
+  // Padding and width depend on both size and icon-only, so they live here; two padding classes on one
+  // element would fight (classes are not merged), which once squeezed icon-only glyphs to nothing.
   compoundVariants: [
+    { iconOnly: false, size: "sm", class: "px-sm" },
+    { iconOnly: false, size: "md", class: "px-md" },
+    { iconOnly: false, size: "lg", class: "px-lg" },
     { iconOnly: true, size: "sm", class: "w-control-sm" },
     { iconOnly: true, size: "md", class: "w-control-md" },
     { iconOnly: true, size: "lg", class: "w-control-lg" },
