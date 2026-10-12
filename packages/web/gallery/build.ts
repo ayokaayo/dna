@@ -25,6 +25,7 @@ const html = `<title>DNA Components</title>
 <style>${css}
 body { background: var(--dna-color-bg-canvas); }
 ${foundationsCss}
+.st-grid { display: grid; grid-template-columns: 6rem repeat(5, minmax(0, 1fr)); gap: var(--dna-space-sm); align-items: end; overflow-x: auto; }
 .dna-gallery { max-width: 880px; margin: 0 auto; padding-inline: 16px; padding-block: 24px 64px; }
 </style>
 <div id="root"></div>

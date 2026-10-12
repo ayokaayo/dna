@@ -16,7 +16,10 @@ export const ButtonContract = defineContract({
   },
   props: z.object({
     label: z.string().min(1).max(40).describe("Visible label, and the accessible name when hideLabel is set"),
-    variant: z.enum(["primary", "secondary", "ghost", "danger"]).default("secondary"),
+    variant: z
+      .enum(["primary", "secondary", "tertiary", "danger"])
+      .default("secondary")
+      .describe("primary: solid, the one main action. secondary: outlined. tertiary: no box, lowest emphasis. danger: destructive"),
     size: ControlSize.default("md"),
     ...IconProps,
     hideLabel: z.boolean().default(false).describe("Icon-only button showing iconStart; label becomes the accessible name"),
@@ -30,7 +33,7 @@ export const ButtonContract = defineContract({
   placement: [
     {
       kind: "enclosed",
-      when: { hideLabel: true, variant: "ghost" },
+      when: { hideLabel: true, variant: "tertiary" },
       description:
         "A boxless icon-only button must sit inside a component that draws a box, such as a Surface or Dialog. Standing alone it floats; use secondary, primary or danger instead.",
     },
@@ -40,6 +43,7 @@ export const ButtonContract = defineContract({
   examples: [
     { name: "Primary", props: { label: "Save", variant: "primary" } },
     { name: "Secondary", props: { label: "Cancel" } },
+    { name: "Tertiary", props: { label: "Learn more", variant: "tertiary" } },
     { name: "Danger with icon", props: { label: "Delete", variant: "danger", iconStart: "trash" } },
     { name: "Trailing icon", props: { label: "Open", iconEnd: "external-link" } },
     { name: "Icon only", props: { label: "Settings", iconStart: "settings", hideLabel: true } },

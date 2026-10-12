@@ -29,7 +29,7 @@ export const SurfaceContract = defineContract({
     { name: "Raised panel", props: { background: "raised", shadow: "raised", radius: "lg", padding: "lg" } },
     {
       name: "Bar with close button",
-      description: "The Surface draws the box, so the close button inside it can be a boxless ghost icon button.",
+      description: "The Surface draws the box, so the close button inside it can be a boxless tertiary icon button.",
       props: { padding: "sm", border: true },
       slots: {
         default: [
@@ -39,7 +39,7 @@ export const SurfaceContract = defineContract({
             slots: {
               default: [
                 { type: "Text", props: { style: "code.md", truncate: true }, slots: { default: "#1 prototype/milestone-1" } },
-                { type: "Button", props: { label: "Close", iconStart: "x", hideLabel: true, variant: "ghost", size: "sm" } },
+                { type: "Button", props: { label: "Close", iconStart: "x", hideLabel: true, variant: "tertiary", size: "sm" } },
               ],
             },
           },

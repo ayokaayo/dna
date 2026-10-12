@@ -20,12 +20,39 @@ export function Button(props: ButtonProps) {
   const Start = p.iconStart ? ICONS[p.iconStart] : null
   const End = p.iconEnd && !p.hideLabel ? ICONS[p.iconEnd] : null
 
-  const palette = {
-    primary: { bg: color.bg.accent, hover: color.bg["accent-hover"], fg: color.fg["on-accent"], edge: color.border.accent },
-    secondary: { bg: color.bg.neutral, hover: color.bg["neutral-hover"], fg: color.fg.default, edge: "transparent" },
-    ghost: { bg: "transparent", hover: color.bg.neutral, fg: color.fg.default, edge: "transparent" },
-    danger: { bg: color.bg.danger, hover: color.bg["danger-hover"], fg: color.fg["on-danger"], edge: "transparent" },
-  }[p.variant]
+  type State = { bg: string; edge: string }
+  // Each variant's fill and stroke per state, matching the web: solid, outlined, boxless, destructive.
+  const states: Record<typeof p.variant, { idle: State; hover: State; pressed: State; disabled: State; fg: string }> = {
+    primary: {
+      idle: { bg: color.bg.accent, edge: color.border.accent },
+      hover: { bg: color.bg["accent-hover"], edge: color.border.accent },
+      pressed: { bg: color.bg["accent-active"], edge: color.border.accent },
+      disabled: { bg: color.bg.neutral, edge: "transparent" },
+      fg: color.fg["on-accent"],
+    },
+    secondary: {
+      idle: { bg: "transparent", edge: color.border.control },
+      hover: { bg: "transparent", edge: color.border["control-hover"] },
+      pressed: { bg: color.bg.neutral, edge: color.border["control-hover"] },
+      disabled: { bg: "transparent", edge: color.border.default },
+      fg: color.fg.default,
+    },
+    tertiary: {
+      idle: { bg: "transparent", edge: "transparent" },
+      hover: { bg: color.bg.neutral, edge: "transparent" },
+      pressed: { bg: color.bg["neutral-hover"], edge: "transparent" },
+      disabled: { bg: "transparent", edge: "transparent" },
+      fg: color.fg.default,
+    },
+    danger: {
+      idle: { bg: color.bg.danger, edge: "transparent" },
+      hover: { bg: color.bg["danger-hover"], edge: "transparent" },
+      pressed: { bg: color.bg["danger-hover"], edge: "transparent" },
+      disabled: { bg: color.bg.neutral, edge: "transparent" },
+      fg: color.fg["on-danger"],
+    },
+  }
+  const palette = states[p.variant]
   const fg = p.isDisabled ? color.fg.disabled : palette.fg
   const height = tokens.controlSize[p.size]
   const label = tokens.text["label.md"]
@@ -46,17 +73,22 @@ export function Button(props: ButtonProps) {
           openDialog?.()
           closeDialog?.()
         }}
-        style={({ pressed, hovered }: { pressed: boolean; hovered?: boolean }) => ({
-          height,
-          minWidth: p.hideLabel ? height : undefined,
-          paddingHorizontal: p.hideLabel ? 0 : tokens.space[p.size === "sm" ? "sm" : p.size === "lg" ? "lg" : "md"],
-          flexDirection: "row",
-          alignItems: "center",
-          justifyContent: "center",
-          gap: tokens.space.xs,
-          borderRadius: tokens.radius.md,
-          backgroundColor: p.isDisabled ? color.bg.neutral : pressed || hovered ? palette.hover : palette.bg,
-        })}
+        style={({ pressed, hovered }: { pressed: boolean; hovered?: boolean }) => {
+          const state = p.isDisabled ? palette.disabled : pressed ? palette.pressed : hovered ? palette.hover : palette.idle
+          return {
+            height,
+            minWidth: p.hideLabel ? height : undefined,
+            paddingHorizontal: p.hideLabel ? 0 : tokens.space[p.size === "sm" ? "sm" : p.size === "lg" ? "lg" : "md"],
+            flexDirection: "row",
+            alignItems: "center",
+            justifyContent: "center",
+            gap: tokens.space.xs,
+            borderRadius: tokens.radius.md,
+            borderWidth: 1,
+            borderColor: state.edge,
+            backgroundColor: state.bg,
+          }
+        }}
       >
         {Start && <Start size={glyph} color={fg} />}
         {!p.hideLabel && <Text style={{ ...label, fontWeight: label.fontWeight as "500", color: fg }}>{p.label}</Text>}

@@ -43,8 +43,8 @@ describe("catalog", () => {
   it("enforces the Button accessible-content rule", () => {
     expect(catalog.Button.props.safeParse({ label: "Go", hideLabel: true }).success).toBe(false)
     expect(catalog.Button.props.safeParse({ label: "Go", hideLabel: true, iconStart: "plus" }).success).toBe(true)
-    // Ghost icon-only is valid props; where it may sit is a placement rule, checked by validateScreen.
-    expect(catalog.Button.props.safeParse({ label: "Go", hideLabel: true, iconStart: "plus", variant: "ghost" }).success).toBe(true)
+    // Tertiary icon-only is valid props; where it may sit is a placement rule, checked by validateScreen.
+    expect(catalog.Button.props.safeParse({ label: "Go", hideLabel: true, iconStart: "plus", variant: "tertiary" }).success).toBe(true)
   })
 
   it("rejects non-token values in style props", () => {

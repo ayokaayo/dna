@@ -155,9 +155,23 @@
         },
         {
           "mode": "light",
+          "role": "border.control",
+          "against": "bg.surface",
+          "ratio": 3.03,
+          "min": 3
+        },
+        {
+          "mode": "light",
+          "role": "border.control-hover",
+          "against": "bg.surface",
+          "ratio": 6.01,
+          "min": 3
+        },
+        {
+          "mode": "light",
           "role": "border.focus",
           "against": "bg.surface",
-          "ratio": 4.12,
+          "ratio": 9.59,
           "min": 3
         },
         {
@@ -260,9 +274,24 @@
         },
         {
           "mode": "dark",
+          "role": "border.control",
+          "against": "bg.surface",
+          "ratio": 4.27,
+          "min": 3,
+          "movedFrom": 600
+        },
+        {
+          "mode": "dark",
+          "role": "border.control-hover",
+          "against": "bg.surface",
+          "ratio": 7.09,
+          "min": 3
+        },
+        {
+          "mode": "dark",
           "role": "border.focus",
           "against": "bg.surface",
-          "ratio": 6.29,
+          "ratio": 12.53,
           "min": 3
         },
         {
@@ -477,6 +506,27 @@
               0.6569
             ],
             "hex": "#a8a8a8"
+          }
+        },
+        {
+          "name": "color.neutral.450",
+          "type": "color",
+          "source": "quiet/shared",
+          "extensions": {
+            "dna.oklch": [
+              0.665,
+              0,
+              0
+            ]
+          },
+          "value": {
+            "colorSpace": "srgb",
+            "components": [
+              0.5785,
+              0.5785,
+              0.5785
+            ],
+            "hex": "#949494"
           }
         },
         {
@@ -3043,6 +3093,21 @@
             "aliasOf": "color.brand.700"
           },
           {
+            "name": "color.bg.accent-active",
+            "type": "color",
+            "source": "quiet/light",
+            "value": {
+              "colorSpace": "srgb",
+              "components": [
+                0.2701,
+                0.2701,
+                0.2701
+              ],
+              "hex": "#454545"
+            },
+            "aliasOf": "color.brand.700"
+          },
+          {
             "name": "color.bg.danger",
             "type": "color",
             "source": "quiet/light",
@@ -3268,19 +3333,49 @@
             "aliasOf": "color.neutral.500"
           },
           {
+            "name": "color.border.control",
+            "type": "color",
+            "source": "quiet/light",
+            "value": {
+              "colorSpace": "srgb",
+              "components": [
+                0.5785,
+                0.5785,
+                0.5785
+              ],
+              "hex": "#949494"
+            },
+            "aliasOf": "color.neutral.450"
+          },
+          {
+            "name": "color.border.control-hover",
+            "type": "color",
+            "source": "quiet/light",
+            "value": {
+              "colorSpace": "srgb",
+              "components": [
+                0.3886,
+                0.3886,
+                0.3886
+              ],
+              "hex": "#636363"
+            },
+            "aliasOf": "color.neutral.600"
+          },
+          {
             "name": "color.border.focus",
             "type": "color",
             "source": "quiet/light",
             "value": {
               "colorSpace": "srgb",
               "components": [
-                0.4905,
-                0.4905,
-                0.4905
+                0.2701,
+                0.2701,
+                0.2701
               ],
-              "hex": "#7d7d7d"
+              "hex": "#454545"
             },
-            "aliasOf": "color.brand.500"
+            "aliasOf": "color.brand.700"
           },
           {
             "name": "color.border.danger",
@@ -3449,6 +3544,21 @@
               "hex": "#c1c1c1"
             },
             "aliasOf": "color.brand.300"
+          },
+          {
+            "name": "color.bg.accent-active",
+            "type": "color",
+            "source": "quiet/dark",
+            "value": {
+              "colorSpace": "srgb",
+              "components": [
+                0.8698,
+                0.8698,
+                0.8698
+              ],
+              "hex": "#dedede"
+            },
+            "aliasOf": "color.brand.200"
           },
           {
             "name": "color.bg.danger",
@@ -3676,19 +3786,49 @@
             "aliasOf": "color.neutral.500"
           },
           {
+            "name": "color.border.control",
+            "type": "color",
+            "source": "quiet/dark",
+            "value": {
+              "colorSpace": "srgb",
+              "components": [
+                0.5021,
+                0.5021,
+                0.5021
+              ],
+              "hex": "#808080"
+            },
+            "aliasOf": "color.neutral.500"
+          },
+          {
+            "name": "color.border.control-hover",
+            "type": "color",
+            "source": "quiet/dark",
+            "value": {
+              "colorSpace": "srgb",
+              "components": [
+                0.6569,
+                0.6569,
+                0.6569
+              ],
+              "hex": "#a8a8a8"
+            },
+            "aliasOf": "color.neutral.400"
+          },
+          {
             "name": "color.border.focus",
             "type": "color",
             "source": "quiet/dark",
             "value": {
               "colorSpace": "srgb",
               "components": [
-                0.6205,
-                0.6205,
-                0.6205
+                0.8698,
+                0.8698,
+                0.8698
               ],
-              "hex": "#9e9e9e"
+              "hex": "#dedede"
             },
-            "aliasOf": "color.brand.400"
+            "aliasOf": "color.brand.200"
           },
           {
             "name": "color.border.danger",
@@ -3742,7 +3882,7 @@
     "quieter": {
       "params": {
         "name": "quieter",
-        "description": "Quieter: quiet plus regular-weight labels and an outlined primary button (light fill, dark edge) instead of a solid grey slab.",
+        "description": "Quieter: quiet plus regular-weight labels, softer strokes and a solid dark primary button.",
         "color": {
           "neutralHue": 0,
           "neutralChroma": 0,
@@ -3803,14 +3943,18 @@
         "overrides": {
           "color.fg.default@light": "{color.neutral.800}",
           "color.fg.default@dark": "{color.neutral.200}",
-          "color.bg.accent@light": "{color.neutral.0}",
-          "color.bg.accent-hover@light": "{color.neutral.100}",
-          "color.fg.on-accent@light": "{color.neutral.900}",
-          "color.border.accent@light": "{color.neutral.800}",
-          "color.bg.accent@dark": "{color.neutral.900}",
-          "color.bg.accent-hover@dark": "{color.neutral.800}",
-          "color.fg.on-accent@dark": "{color.neutral.50}",
-          "color.border.accent@dark": "{color.neutral.200}"
+          "color.bg.accent@light": "{color.neutral.900}",
+          "color.bg.accent-hover@light": "{color.neutral.800}",
+          "color.bg.accent-active@light": "{color.neutral.950}",
+          "color.border.accent@light": "{color.neutral.900}",
+          "color.fg.on-accent@light": "{color.neutral.0}",
+          "color.bg.accent@dark": "{color.neutral.100}",
+          "color.bg.accent-hover@dark": "{color.neutral.200}",
+          "color.bg.accent-active@dark": "{color.neutral.50}",
+          "color.border.accent@dark": "{color.neutral.100}",
+          "color.fg.on-accent@dark": "{color.neutral.950}",
+          "color.border.focus@light": "{color.neutral.900}",
+          "color.border.focus@dark": "{color.neutral.100}"
         }
       },
       "contrast": [
@@ -3900,9 +4044,23 @@
         },
         {
           "mode": "light",
+          "role": "border.control",
+          "against": "bg.surface",
+          "ratio": 3.03,
+          "min": 3
+        },
+        {
+          "mode": "light",
+          "role": "border.control-hover",
+          "against": "bg.surface",
+          "ratio": 6.01,
+          "min": 3
+        },
+        {
+          "mode": "light",
           "role": "border.focus",
           "against": "bg.surface",
-          "ratio": 4.12,
+          "ratio": 16.86,
           "min": 3
         },
         {
@@ -3916,7 +4074,7 @@
           "mode": "light",
           "role": "border.accent",
           "against": "bg.surface",
-          "ratio": 13.2,
+          "ratio": 16.86,
           "min": 3
         },
         {
@@ -3951,7 +4109,7 @@
           "mode": "dark",
           "role": "fg.on-accent",
           "against": "bg.accent",
-          "ratio": 16.01,
+          "ratio": 17.36,
           "min": 4.5
         },
         {
@@ -4005,9 +4163,24 @@
         },
         {
           "mode": "dark",
+          "role": "border.control",
+          "against": "bg.surface",
+          "ratio": 4.27,
+          "min": 3,
+          "movedFrom": 600
+        },
+        {
+          "mode": "dark",
+          "role": "border.control-hover",
+          "against": "bg.surface",
+          "ratio": 7.09,
+          "min": 3
+        },
+        {
+          "mode": "dark",
           "role": "border.focus",
           "against": "bg.surface",
-          "ratio": 6.29,
+          "ratio": 15.06,
           "min": 3
         },
         {
@@ -4021,7 +4194,7 @@
           "mode": "dark",
           "role": "border.accent",
           "against": "bg.surface",
-          "ratio": 13.38,
+          "ratio": 15.06,
           "min": 3
         }
       ],
@@ -4222,6 +4395,27 @@
               0.6569
             ],
             "hex": "#a8a8a8"
+          }
+        },
+        {
+          "name": "color.neutral.450",
+          "type": "color",
+          "source": "quieter/shared",
+          "extensions": {
+            "dna.oklch": [
+              0.665,
+              0,
+              0
+            ]
+          },
+          "value": {
+            "colorSpace": "srgb",
+            "components": [
+              0.5785,
+              0.5785,
+              0.5785
+            ],
+            "hex": "#949494"
           }
         },
         {
@@ -6764,13 +6958,13 @@
             "value": {
               "colorSpace": "srgb",
               "components": [
-                1,
-                1,
-                1
+                0.113,
+                0.113,
+                0.113
               ],
-              "hex": "#ffffff"
+              "hex": "#1d1d1d"
             },
-            "aliasOf": "color.neutral.0"
+            "aliasOf": "color.neutral.900"
           },
           {
             "name": "color.bg.accent-hover",
@@ -6779,13 +6973,28 @@
             "value": {
               "colorSpace": "srgb",
               "components": [
-                0.9501,
-                0.9501,
-                0.9501
+                0.189,
+                0.189,
+                0.189
               ],
-              "hex": "#f2f2f2"
+              "hex": "#303030"
             },
-            "aliasOf": "color.neutral.100"
+            "aliasOf": "color.neutral.800"
+          },
+          {
+            "name": "color.bg.accent-active",
+            "type": "color",
+            "source": "quieter/light",
+            "value": {
+              "colorSpace": "srgb",
+              "components": [
+                0.0518,
+                0.0518,
+                0.0518
+              ],
+              "hex": "#0d0d0d"
+            },
+            "aliasOf": "color.neutral.950"
           },
           {
             "name": "color.bg.danger",
@@ -6884,13 +7093,13 @@
             "value": {
               "colorSpace": "srgb",
               "components": [
-                0.113,
-                0.113,
-                0.113
+                1,
+                1,
+                1
               ],
-              "hex": "#1d1d1d"
+              "hex": "#ffffff"
             },
-            "aliasOf": "color.neutral.900"
+            "aliasOf": "color.neutral.0"
           },
           {
             "name": "color.fg.on-danger",
@@ -7013,19 +7222,49 @@
             "aliasOf": "color.neutral.500"
           },
           {
+            "name": "color.border.control",
+            "type": "color",
+            "source": "quieter/light",
+            "value": {
+              "colorSpace": "srgb",
+              "components": [
+                0.5785,
+                0.5785,
+                0.5785
+              ],
+              "hex": "#949494"
+            },
+            "aliasOf": "color.neutral.450"
+          },
+          {
+            "name": "color.border.control-hover",
+            "type": "color",
+            "source": "quieter/light",
+            "value": {
+              "colorSpace": "srgb",
+              "components": [
+                0.3886,
+                0.3886,
+                0.3886
+              ],
+              "hex": "#636363"
+            },
+            "aliasOf": "color.neutral.600"
+          },
+          {
             "name": "color.border.focus",
             "type": "color",
             "source": "quieter/light",
             "value": {
               "colorSpace": "srgb",
               "components": [
-                0.4905,
-                0.4905,
-                0.4905
+                0.113,
+                0.113,
+                0.113
               ],
-              "hex": "#7d7d7d"
+              "hex": "#1d1d1d"
             },
-            "aliasOf": "color.brand.500"
+            "aliasOf": "color.neutral.900"
           },
           {
             "name": "color.border.danger",
@@ -7049,13 +7288,13 @@
             "value": {
               "colorSpace": "srgb",
               "components": [
-                0.189,
-                0.189,
-                0.189
+                0.113,
+                0.113,
+                0.113
               ],
-              "hex": "#303030"
+              "hex": "#1d1d1d"
             },
-            "aliasOf": "color.neutral.800"
+            "aliasOf": "color.neutral.900"
           },
           {
             "name": "color.overlay.scrim",
@@ -7172,13 +7411,13 @@
             "value": {
               "colorSpace": "srgb",
               "components": [
-                0.113,
-                0.113,
-                0.113
+                0.9501,
+                0.9501,
+                0.9501
               ],
-              "hex": "#1d1d1d"
+              "hex": "#f2f2f2"
             },
-            "aliasOf": "color.neutral.900"
+            "aliasOf": "color.neutral.100"
           },
           {
             "name": "color.bg.accent-hover",
@@ -7187,13 +7426,28 @@
             "value": {
               "colorSpace": "srgb",
               "components": [
-                0.189,
-                0.189,
-                0.189
+                0.8982,
+                0.8982,
+                0.8982
               ],
-              "hex": "#303030"
+              "hex": "#e5e5e5"
             },
-            "aliasOf": "color.neutral.800"
+            "aliasOf": "color.neutral.200"
+          },
+          {
+            "name": "color.bg.accent-active",
+            "type": "color",
+            "source": "quieter/dark",
+            "value": {
+              "colorSpace": "srgb",
+              "components": [
+                0.9763,
+                0.9763,
+                0.9763
+              ],
+              "hex": "#f9f9f9"
+            },
+            "aliasOf": "color.neutral.50"
           },
           {
             "name": "color.bg.danger",
@@ -7292,13 +7546,13 @@
             "value": {
               "colorSpace": "srgb",
               "components": [
-                0.9763,
-                0.9763,
-                0.9763
+                0.0518,
+                0.0518,
+                0.0518
               ],
-              "hex": "#f9f9f9"
+              "hex": "#0d0d0d"
             },
-            "aliasOf": "color.neutral.50"
+            "aliasOf": "color.neutral.950"
           },
           {
             "name": "color.fg.on-danger",
@@ -7421,19 +7675,49 @@
             "aliasOf": "color.neutral.500"
           },
           {
+            "name": "color.border.control",
+            "type": "color",
+            "source": "quieter/dark",
+            "value": {
+              "colorSpace": "srgb",
+              "components": [
+                0.5021,
+                0.5021,
+                0.5021
+              ],
+              "hex": "#808080"
+            },
+            "aliasOf": "color.neutral.500"
+          },
+          {
+            "name": "color.border.control-hover",
+            "type": "color",
+            "source": "quieter/dark",
+            "value": {
+              "colorSpace": "srgb",
+              "components": [
+                0.6569,
+                0.6569,
+                0.6569
+              ],
+              "hex": "#a8a8a8"
+            },
+            "aliasOf": "color.neutral.400"
+          },
+          {
             "name": "color.border.focus",
             "type": "color",
             "source": "quieter/dark",
             "value": {
               "colorSpace": "srgb",
               "components": [
-                0.6205,
-                0.6205,
-                0.6205
+                0.9501,
+                0.9501,
+                0.9501
               ],
-              "hex": "#9e9e9e"
+              "hex": "#f2f2f2"
             },
-            "aliasOf": "color.brand.400"
+            "aliasOf": "color.neutral.100"
           },
           {
             "name": "color.border.danger",
@@ -7457,13 +7741,13 @@
             "value": {
               "colorSpace": "srgb",
               "components": [
-                0.8982,
-                0.8982,
-                0.8982
+                0.9501,
+                0.9501,
+                0.9501
               ],
-              "hex": "#e5e5e5"
+              "hex": "#f2f2f2"
             },
-            "aliasOf": "color.neutral.200"
+            "aliasOf": "color.neutral.100"
           },
           {
             "name": "color.overlay.scrim",
@@ -7634,9 +7918,23 @@
         },
         {
           "mode": "light",
+          "role": "border.control",
+          "against": "bg.surface",
+          "ratio": 3.03,
+          "min": 3
+        },
+        {
+          "mode": "light",
+          "role": "border.control-hover",
+          "against": "bg.surface",
+          "ratio": 6.01,
+          "min": 3
+        },
+        {
+          "mode": "light",
           "role": "border.focus",
           "against": "bg.surface",
-          "ratio": 4.12,
+          "ratio": 9.59,
           "min": 3
         },
         {
@@ -7739,9 +8037,24 @@
         },
         {
           "mode": "dark",
+          "role": "border.control",
+          "against": "bg.surface",
+          "ratio": 4.27,
+          "min": 3,
+          "movedFrom": 600
+        },
+        {
+          "mode": "dark",
+          "role": "border.control-hover",
+          "against": "bg.surface",
+          "ratio": 7.09,
+          "min": 3
+        },
+        {
+          "mode": "dark",
           "role": "border.focus",
           "against": "bg.surface",
-          "ratio": 6.29,
+          "ratio": 12.53,
           "min": 3
         },
         {
@@ -7956,6 +8269,27 @@
               0.6569
             ],
             "hex": "#a8a8a8"
+          }
+        },
+        {
+          "name": "color.neutral.450",
+          "type": "color",
+          "source": "zero/shared",
+          "extensions": {
+            "dna.oklch": [
+              0.665,
+              0,
+              0
+            ]
+          },
+          "value": {
+            "colorSpace": "srgb",
+            "components": [
+              0.5785,
+              0.5785,
+              0.5785
+            ],
+            "hex": "#949494"
           }
         },
         {
@@ -10522,6 +10856,21 @@
             "aliasOf": "color.brand.700"
           },
           {
+            "name": "color.bg.accent-active",
+            "type": "color",
+            "source": "zero/light",
+            "value": {
+              "colorSpace": "srgb",
+              "components": [
+                0.2701,
+                0.2701,
+                0.2701
+              ],
+              "hex": "#454545"
+            },
+            "aliasOf": "color.brand.700"
+          },
+          {
             "name": "color.bg.danger",
             "type": "color",
             "source": "zero/light",
@@ -10747,19 +11096,49 @@
             "aliasOf": "color.neutral.500"
           },
           {
+            "name": "color.border.control",
+            "type": "color",
+            "source": "zero/light",
+            "value": {
+              "colorSpace": "srgb",
+              "components": [
+                0.5785,
+                0.5785,
+                0.5785
+              ],
+              "hex": "#949494"
+            },
+            "aliasOf": "color.neutral.450"
+          },
+          {
+            "name": "color.border.control-hover",
+            "type": "color",
+            "source": "zero/light",
+            "value": {
+              "colorSpace": "srgb",
+              "components": [
+                0.3886,
+                0.3886,
+                0.3886
+              ],
+              "hex": "#636363"
+            },
+            "aliasOf": "color.neutral.600"
+          },
+          {
             "name": "color.border.focus",
             "type": "color",
             "source": "zero/light",
             "value": {
               "colorSpace": "srgb",
               "components": [
-                0.4905,
-                0.4905,
-                0.4905
+                0.2701,
+                0.2701,
+                0.2701
               ],
-              "hex": "#7d7d7d"
+              "hex": "#454545"
             },
-            "aliasOf": "color.brand.500"
+            "aliasOf": "color.brand.700"
           },
           {
             "name": "color.border.danger",
@@ -10928,6 +11307,21 @@
               "hex": "#c1c1c1"
             },
             "aliasOf": "color.brand.300"
+          },
+          {
+            "name": "color.bg.accent-active",
+            "type": "color",
+            "source": "zero/dark",
+            "value": {
+              "colorSpace": "srgb",
+              "components": [
+                0.8698,
+                0.8698,
+                0.8698
+              ],
+              "hex": "#dedede"
+            },
+            "aliasOf": "color.brand.200"
           },
           {
             "name": "color.bg.danger",
@@ -11155,19 +11549,49 @@
             "aliasOf": "color.neutral.500"
           },
           {
+            "name": "color.border.control",
+            "type": "color",
+            "source": "zero/dark",
+            "value": {
+              "colorSpace": "srgb",
+              "components": [
+                0.5021,
+                0.5021,
+                0.5021
+              ],
+              "hex": "#808080"
+            },
+            "aliasOf": "color.neutral.500"
+          },
+          {
+            "name": "color.border.control-hover",
+            "type": "color",
+            "source": "zero/dark",
+            "value": {
+              "colorSpace": "srgb",
+              "components": [
+                0.6569,
+                0.6569,
+                0.6569
+              ],
+              "hex": "#a8a8a8"
+            },
+            "aliasOf": "color.neutral.400"
+          },
+          {
             "name": "color.border.focus",
             "type": "color",
             "source": "zero/dark",
             "value": {
               "colorSpace": "srgb",
               "components": [
-                0.6205,
-                0.6205,
-                0.6205
+                0.8698,
+                0.8698,
+                0.8698
               ],
-              "hex": "#9e9e9e"
+              "hex": "#dedede"
             },
-            "aliasOf": "color.brand.400"
+            "aliasOf": "color.brand.200"
           },
           {
             "name": "color.border.danger",

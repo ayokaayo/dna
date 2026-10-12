@@ -8,14 +8,15 @@ import { contrast, fromHex, toHex, toSrgb, type Oklch, type Srgb } from "./color
 import { ROLES, type Min, type Mode, type Ref, type RoleRule, type Scale } from "./roles.ts"
 import { PALETTE, ThemeParams, type PaletteHue, type ThemeParamsInput } from "./schema.ts"
 
-export const NEUTRAL_STEPS = [0, 50, 100, 200, 300, 400, 500, 600, 700, 800, 900, 950] as const
+export const NEUTRAL_STEPS = [0, 50, 100, 200, 300, 400, 450, 500, 600, 700, 800, 900, 950] as const
 /** Palette and brand steps: 400 is the centre, 100 the lightest, 700 the darkest. */
 export const CHROMATIC_STEPS = [100, 200, 300, 400, 500, 600, 700] as const
 
 /** Greys need many close steps for surfaces in both modes. */
 const NEUTRAL_LIGHTNESS: Record<number, number> = {
   0: 1, 50: 0.982, 100: 0.962, 200: 0.922, 300: 0.86, 400: 0.73,
-  500: 0.6, 600: 0.5, 700: 0.42, 800: 0.31, 900: 0.23, 950: 0.16,
+  // 450 is the lightest grey that still gives a control's edge 3:1 on white.
+  450: 0.665, 500: 0.6, 600: 0.5, 700: 0.42, 800: 0.31, 900: 0.23, 950: 0.16,
 }
 
 /** One lightness per step, shared by every palette colour, so a step looks equally light in every hue. */

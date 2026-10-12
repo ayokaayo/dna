@@ -18,6 +18,7 @@
   --dna-color-neutral-200: #e5e5e5;
   --dna-color-neutral-300: #d1d1d1;
   --dna-color-neutral-400: #a8a8a8;
+  --dna-color-neutral-450: #949494;
   --dna-color-neutral-500: #808080;
   --dna-color-neutral-600: #636363;
   --dna-color-neutral-700: #4d4d4d;
@@ -203,15 +204,16 @@
   --dna-color-bg-sunken: var(--dna-color-neutral-100);
   --dna-color-bg-neutral: var(--dna-color-neutral-100);
   --dna-color-bg-neutral-hover: var(--dna-color-neutral-200);
-  --dna-color-bg-accent: var(--dna-color-neutral-0);
-  --dna-color-bg-accent-hover: var(--dna-color-neutral-100);
+  --dna-color-bg-accent: var(--dna-color-neutral-900);
+  --dna-color-bg-accent-hover: var(--dna-color-neutral-800);
+  --dna-color-bg-accent-active: var(--dna-color-neutral-950);
   --dna-color-bg-danger: var(--dna-color-red-600);
   --dna-color-bg-danger-hover: var(--dna-color-red-700);
   --dna-color-fg-default: var(--dna-color-neutral-800);
   --dna-color-fg-muted: var(--dna-color-neutral-600);
   --dna-color-fg-subtle: var(--dna-color-neutral-500);
   --dna-color-fg-disabled: var(--dna-color-neutral-400);
-  --dna-color-fg-on-accent: var(--dna-color-neutral-900);
+  --dna-color-fg-on-accent: var(--dna-color-neutral-0);
   --dna-color-fg-on-danger: var(--dna-color-neutral-0);
   --dna-color-fg-accent: var(--dna-color-brand-600);
   --dna-color-fg-danger: var(--dna-color-red-600);
@@ -220,9 +222,11 @@
   --dna-color-fg-info: var(--dna-color-blue-600);
   --dna-color-border-default: var(--dna-color-neutral-200);
   --dna-color-border-strong: var(--dna-color-neutral-500);
-  --dna-color-border-focus: var(--dna-color-brand-500);
+  --dna-color-border-control: var(--dna-color-neutral-450);
+  --dna-color-border-control-hover: var(--dna-color-neutral-600);
+  --dna-color-border-focus: var(--dna-color-neutral-900);
   --dna-color-border-danger: var(--dna-color-red-500);
-  --dna-color-border-accent: var(--dna-color-neutral-800);
+  --dna-color-border-accent: var(--dna-color-neutral-900);
   --dna-color-overlay-scrim: var(--dna-color-scrim);
 }
 :root[data-theme="dark"],
@@ -235,15 +239,16 @@
   --dna-color-bg-sunken: var(--dna-color-neutral-950);
   --dna-color-bg-neutral: var(--dna-color-neutral-800);
   --dna-color-bg-neutral-hover: var(--dna-color-neutral-700);
-  --dna-color-bg-accent: var(--dna-color-neutral-900);
-  --dna-color-bg-accent-hover: var(--dna-color-neutral-800);
+  --dna-color-bg-accent: var(--dna-color-neutral-100);
+  --dna-color-bg-accent-hover: var(--dna-color-neutral-200);
+  --dna-color-bg-accent-active: var(--dna-color-neutral-50);
   --dna-color-bg-danger: var(--dna-color-red-400);
   --dna-color-bg-danger-hover: var(--dna-color-red-300);
   --dna-color-fg-default: var(--dna-color-neutral-200);
   --dna-color-fg-muted: var(--dna-color-neutral-300);
   --dna-color-fg-subtle: var(--dna-color-neutral-400);
   --dna-color-fg-disabled: var(--dna-color-neutral-600);
-  --dna-color-fg-on-accent: var(--dna-color-neutral-50);
+  --dna-color-fg-on-accent: var(--dna-color-neutral-950);
   --dna-color-fg-on-danger: var(--dna-color-neutral-950);
   --dna-color-fg-accent: var(--dna-color-brand-300);
   --dna-color-fg-danger: var(--dna-color-red-300);
@@ -252,9 +257,11 @@
   --dna-color-fg-info: var(--dna-color-blue-300);
   --dna-color-border-default: var(--dna-color-neutral-800);
   --dna-color-border-strong: var(--dna-color-neutral-500);
-  --dna-color-border-focus: var(--dna-color-brand-400);
+  --dna-color-border-control: var(--dna-color-neutral-500);
+  --dna-color-border-control-hover: var(--dna-color-neutral-400);
+  --dna-color-border-focus: var(--dna-color-neutral-100);
   --dna-color-border-danger: var(--dna-color-red-400);
-  --dna-color-border-accent: var(--dna-color-neutral-200);
+  --dna-color-border-accent: var(--dna-color-neutral-100);
   --dna-color-overlay-scrim: var(--dna-color-scrim-strong);
 }
 @media (prefers-color-scheme: dark) {
@@ -268,15 +275,16 @@
     --dna-color-bg-sunken: var(--dna-color-neutral-950);
     --dna-color-bg-neutral: var(--dna-color-neutral-800);
     --dna-color-bg-neutral-hover: var(--dna-color-neutral-700);
-    --dna-color-bg-accent: var(--dna-color-neutral-900);
-    --dna-color-bg-accent-hover: var(--dna-color-neutral-800);
+    --dna-color-bg-accent: var(--dna-color-neutral-100);
+    --dna-color-bg-accent-hover: var(--dna-color-neutral-200);
+    --dna-color-bg-accent-active: var(--dna-color-neutral-50);
     --dna-color-bg-danger: var(--dna-color-red-400);
     --dna-color-bg-danger-hover: var(--dna-color-red-300);
     --dna-color-fg-default: var(--dna-color-neutral-200);
     --dna-color-fg-muted: var(--dna-color-neutral-300);
     --dna-color-fg-subtle: var(--dna-color-neutral-400);
     --dna-color-fg-disabled: var(--dna-color-neutral-600);
-    --dna-color-fg-on-accent: var(--dna-color-neutral-50);
+    --dna-color-fg-on-accent: var(--dna-color-neutral-950);
     --dna-color-fg-on-danger: var(--dna-color-neutral-950);
     --dna-color-fg-accent: var(--dna-color-brand-300);
     --dna-color-fg-danger: var(--dna-color-red-300);
@@ -285,9 +293,11 @@
     --dna-color-fg-info: var(--dna-color-blue-300);
     --dna-color-border-default: var(--dna-color-neutral-800);
     --dna-color-border-strong: var(--dna-color-neutral-500);
-    --dna-color-border-focus: var(--dna-color-brand-400);
+    --dna-color-border-control: var(--dna-color-neutral-500);
+    --dna-color-border-control-hover: var(--dna-color-neutral-400);
+    --dna-color-border-focus: var(--dna-color-neutral-100);
     --dna-color-border-danger: var(--dna-color-red-400);
-    --dna-color-border-accent: var(--dna-color-neutral-200);
+    --dna-color-border-accent: var(--dna-color-neutral-100);
     --dna-color-overlay-scrim: var(--dna-color-scrim-strong);
   }
 }
@@ -308,6 +318,7 @@
   --dna-color-neutral-200: #e5e5e5;
   --dna-color-neutral-300: #d1d1d1;
   --dna-color-neutral-400: #a8a8a8;
+  --dna-color-neutral-450: #949494;
   --dna-color-neutral-500: #808080;
   --dna-color-neutral-600: #636363;
   --dna-color-neutral-700: #4d4d4d;
@@ -495,6 +506,7 @@
   --dna-color-bg-neutral-hover: var(--dna-color-neutral-200);
   --dna-color-bg-accent: var(--dna-color-brand-600);
   --dna-color-bg-accent-hover: var(--dna-color-brand-700);
+  --dna-color-bg-accent-active: var(--dna-color-brand-700);
   --dna-color-bg-danger: var(--dna-color-red-600);
   --dna-color-bg-danger-hover: var(--dna-color-red-700);
   --dna-color-fg-default: var(--dna-color-neutral-800);
@@ -510,7 +522,9 @@
   --dna-color-fg-info: var(--dna-color-blue-600);
   --dna-color-border-default: var(--dna-color-neutral-200);
   --dna-color-border-strong: var(--dna-color-neutral-500);
-  --dna-color-border-focus: var(--dna-color-brand-500);
+  --dna-color-border-control: var(--dna-color-neutral-450);
+  --dna-color-border-control-hover: var(--dna-color-neutral-600);
+  --dna-color-border-focus: var(--dna-color-brand-700);
   --dna-color-border-danger: var(--dna-color-red-500);
   --dna-color-border-accent: var(--dna-color-brand-600);
   --dna-color-overlay-scrim: var(--dna-color-scrim);
@@ -526,6 +540,7 @@
   --dna-color-bg-neutral-hover: var(--dna-color-neutral-700);
   --dna-color-bg-accent: var(--dna-color-brand-400);
   --dna-color-bg-accent-hover: var(--dna-color-brand-300);
+  --dna-color-bg-accent-active: var(--dna-color-brand-200);
   --dna-color-bg-danger: var(--dna-color-red-400);
   --dna-color-bg-danger-hover: var(--dna-color-red-300);
   --dna-color-fg-default: var(--dna-color-neutral-200);
@@ -541,7 +556,9 @@
   --dna-color-fg-info: var(--dna-color-blue-300);
   --dna-color-border-default: var(--dna-color-neutral-800);
   --dna-color-border-strong: var(--dna-color-neutral-500);
-  --dna-color-border-focus: var(--dna-color-brand-400);
+  --dna-color-border-control: var(--dna-color-neutral-500);
+  --dna-color-border-control-hover: var(--dna-color-neutral-400);
+  --dna-color-border-focus: var(--dna-color-brand-200);
   --dna-color-border-danger: var(--dna-color-red-400);
   --dna-color-border-accent: var(--dna-color-brand-400);
   --dna-color-overlay-scrim: var(--dna-color-scrim-strong);
@@ -558,6 +575,7 @@
     --dna-color-bg-neutral-hover: var(--dna-color-neutral-700);
     --dna-color-bg-accent: var(--dna-color-brand-400);
     --dna-color-bg-accent-hover: var(--dna-color-brand-300);
+    --dna-color-bg-accent-active: var(--dna-color-brand-200);
     --dna-color-bg-danger: var(--dna-color-red-400);
     --dna-color-bg-danger-hover: var(--dna-color-red-300);
     --dna-color-fg-default: var(--dna-color-neutral-200);
@@ -573,7 +591,9 @@
     --dna-color-fg-info: var(--dna-color-blue-300);
     --dna-color-border-default: var(--dna-color-neutral-800);
     --dna-color-border-strong: var(--dna-color-neutral-500);
-    --dna-color-border-focus: var(--dna-color-brand-400);
+    --dna-color-border-control: var(--dna-color-neutral-500);
+    --dna-color-border-control-hover: var(--dna-color-neutral-400);
+    --dna-color-border-focus: var(--dna-color-brand-200);
     --dna-color-border-danger: var(--dna-color-red-400);
     --dna-color-border-accent: var(--dna-color-brand-400);
     --dna-color-overlay-scrim: var(--dna-color-scrim-strong);
@@ -596,6 +616,7 @@
   --dna-color-neutral-200: #e5e5e5;
   --dna-color-neutral-300: #d1d1d1;
   --dna-color-neutral-400: #a8a8a8;
+  --dna-color-neutral-450: #949494;
   --dna-color-neutral-500: #808080;
   --dna-color-neutral-600: #636363;
   --dna-color-neutral-700: #4d4d4d;
@@ -783,6 +804,7 @@
   --dna-color-bg-neutral-hover: var(--dna-color-neutral-200);
   --dna-color-bg-accent: var(--dna-color-brand-600);
   --dna-color-bg-accent-hover: var(--dna-color-brand-700);
+  --dna-color-bg-accent-active: var(--dna-color-brand-700);
   --dna-color-bg-danger: var(--dna-color-red-600);
   --dna-color-bg-danger-hover: var(--dna-color-red-700);
   --dna-color-fg-default: var(--dna-color-neutral-900);
@@ -798,7 +820,9 @@
   --dna-color-fg-info: var(--dna-color-blue-600);
   --dna-color-border-default: var(--dna-color-neutral-200);
   --dna-color-border-strong: var(--dna-color-neutral-500);
-  --dna-color-border-focus: var(--dna-color-brand-500);
+  --dna-color-border-control: var(--dna-color-neutral-450);
+  --dna-color-border-control-hover: var(--dna-color-neutral-600);
+  --dna-color-border-focus: var(--dna-color-brand-700);
   --dna-color-border-danger: var(--dna-color-red-500);
   --dna-color-border-accent: var(--dna-color-brand-600);
   --dna-color-overlay-scrim: var(--dna-color-scrim);
@@ -814,6 +838,7 @@
   --dna-color-bg-neutral-hover: var(--dna-color-neutral-700);
   --dna-color-bg-accent: var(--dna-color-brand-400);
   --dna-color-bg-accent-hover: var(--dna-color-brand-300);
+  --dna-color-bg-accent-active: var(--dna-color-brand-200);
   --dna-color-bg-danger: var(--dna-color-red-400);
   --dna-color-bg-danger-hover: var(--dna-color-red-300);
   --dna-color-fg-default: var(--dna-color-neutral-50);
@@ -829,7 +854,9 @@
   --dna-color-fg-info: var(--dna-color-blue-300);
   --dna-color-border-default: var(--dna-color-neutral-800);
   --dna-color-border-strong: var(--dna-color-neutral-500);
-  --dna-color-border-focus: var(--dna-color-brand-400);
+  --dna-color-border-control: var(--dna-color-neutral-500);
+  --dna-color-border-control-hover: var(--dna-color-neutral-400);
+  --dna-color-border-focus: var(--dna-color-brand-200);
   --dna-color-border-danger: var(--dna-color-red-400);
   --dna-color-border-accent: var(--dna-color-brand-400);
   --dna-color-overlay-scrim: var(--dna-color-scrim-strong);
@@ -846,6 +873,7 @@
     --dna-color-bg-neutral-hover: var(--dna-color-neutral-700);
     --dna-color-bg-accent: var(--dna-color-brand-400);
     --dna-color-bg-accent-hover: var(--dna-color-brand-300);
+    --dna-color-bg-accent-active: var(--dna-color-brand-200);
     --dna-color-bg-danger: var(--dna-color-red-400);
     --dna-color-bg-danger-hover: var(--dna-color-red-300);
     --dna-color-fg-default: var(--dna-color-neutral-50);
@@ -861,7 +889,9 @@
     --dna-color-fg-info: var(--dna-color-blue-300);
     --dna-color-border-default: var(--dna-color-neutral-800);
     --dna-color-border-strong: var(--dna-color-neutral-500);
-    --dna-color-border-focus: var(--dna-color-brand-400);
+    --dna-color-border-control: var(--dna-color-neutral-500);
+    --dna-color-border-control-hover: var(--dna-color-neutral-400);
+    --dna-color-border-focus: var(--dna-color-brand-200);
     --dna-color-border-danger: var(--dna-color-red-400);
     --dna-color-border-accent: var(--dna-color-brand-400);
     --dna-color-overlay-scrim: var(--dna-color-scrim-strong);

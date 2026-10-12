@@ -1,6 +1,6 @@
 {
   "name": "quieter",
-  "description": "Quieter: quiet plus regular-weight labels and an outlined primary button (light fill, dark edge) instead of a solid grey slab.",
+  "description": "Quieter: quiet plus regular-weight labels, softer strokes and a solid dark primary button.",
   "color": {
     "neutralHue": 0,
     "neutralChroma": 0,
@@ -52,13 +52,17 @@
   "overrides": {
     "color.fg.default@light": "{color.neutral.800}",
     "color.fg.default@dark": "{color.neutral.200}",
-    "color.bg.accent@light": "{color.neutral.0}",
-    "color.bg.accent-hover@light": "{color.neutral.100}",
-    "color.fg.on-accent@light": "{color.neutral.900}",
-    "color.border.accent@light": "{color.neutral.800}",
-    "color.bg.accent@dark": "{color.neutral.900}",
-    "color.bg.accent-hover@dark": "{color.neutral.800}",
-    "color.fg.on-accent@dark": "{color.neutral.50}",
-    "color.border.accent@dark": "{color.neutral.200}"
+    "color.bg.accent@light": "{color.neutral.900}",
+    "color.bg.accent-hover@light": "{color.neutral.800}",
+    "color.bg.accent-active@light": "{color.neutral.950}",
+    "color.border.accent@light": "{color.neutral.900}",
+    "color.fg.on-accent@light": "{color.neutral.0}",
+    "color.bg.accent@dark": "{color.neutral.100}",
+    "color.bg.accent-hover@dark": "{color.neutral.200}",
+    "color.bg.accent-active@dark": "{color.neutral.50}",
+    "color.border.accent@dark": "{color.neutral.100}",
+    "color.fg.on-accent@dark": "{color.neutral.950}",
+    "color.border.focus@light": "{color.neutral.900}",
+    "color.border.focus@dark": "{color.neutral.100}"
   }
 }

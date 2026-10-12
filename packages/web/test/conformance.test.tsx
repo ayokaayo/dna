@@ -88,7 +88,7 @@ describe("contracts are enforced at runtime", () => {
   it("rejects props the contract forbids", () => {
     vi.spyOn(console, "error").mockImplementation(() => {})
     expect(() => render(<Button label="Settings" hideLabel />)).toThrow(/hideLabel requires iconStart/)
-    expect(() => render(<Button label="Settings" iconStart="settings" hideLabel variant="ghost" />)).toThrow(/draws a box/)
+    expect(() => render(<Button label="Settings" iconStart="settings" hideLabel variant="tertiary" />)).toThrow(/draws a box/)
     expect(() =>
       render(<TextField label="Password" iconEnd="lock" endAction={{ icon: "eye", label: "Show password" }} />),
     ).toThrow(/not both/)
@@ -238,5 +238,23 @@ describe("overlay preset", () => {
     expect(overlay!.className).toContain("bg-overlay-scrim")
     expect(css).toMatch(/--blur-overlay:\s*var\(--dna-blur-overlay\)/)
     expect(missingClasses()).toEqual([])
+  })
+})
+
+describe("strokes", () => {
+  it("a stroked control has one edge in every state: no outer outline, focus thickens the stroke inward", () => {
+    const block = css.slice(css.indexOf(".stroke-control {"), css.indexOf(".stroke-control {") + 1500)
+    expect(block).toMatch(/outline:\s*none/)
+    expect(block).toMatch(/inset 0 0 0 1px var\(--dna-color-border-focus\)/)
+    expect(block).not.toMatch(/outline-offset/)
+  })
+
+  it("buttons use exactly one of the two focus treatments", () => {
+    for (const variant of ["primary", "secondary", "tertiary", "danger"] as const) {
+      cleanup()
+      render(<Button label="Go" variant={variant} />)
+      const cls = screen.getByRole("button", { name: "Go" }).className
+      expect(Number(cls.includes("stroke-control")) + Number(cls.includes("focus-ring")), variant).toBe(1)
+    }
   })
 })

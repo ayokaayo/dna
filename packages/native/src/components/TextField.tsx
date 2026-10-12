@@ -48,10 +48,17 @@ export function TextField(props: TextFieldProps) {
           alignItems: "center",
           gap: tokens.space.xs,
           height: tokens.controlSize.md,
-          paddingHorizontal: tokens.space.sm,
+          // Focus thickens the one stroke to 2px; padding shrinks by the same 1px so nothing moves.
+          paddingHorizontal: tokens.space.sm - (focused ? 1 : 0),
           borderRadius: tokens.radius.md,
           borderWidth: focused ? 2 : 1,
-          borderColor: focused ? color.border.focus : isInvalid ? color.border.danger : color.border.strong,
+          borderColor: p.isDisabled
+            ? color.border.default
+            : isInvalid
+              ? color.border.danger
+              : focused
+                ? color.border.focus
+                : color.border.control,
           backgroundColor: p.isDisabled ? color.bg.sunken : color.bg.surface,
         }}
       >

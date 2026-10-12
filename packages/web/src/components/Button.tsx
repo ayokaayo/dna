@@ -11,18 +11,27 @@ export type ButtonProps = InputPropsOf<typeof ButtonContract> & { onPress?: () =
 
 export const button = tv({
   base: [
-    "inline-flex items-center justify-center gap-xs shrink-0 cursor-default select-none",
-    "font-text text-label-md rounded-md border outline-none",
-    "motion-press",
-    "data-focus-visible:outline-2 data-focus-visible:outline-offset-2 data-focus-visible:outline-border-focus",
-    "data-disabled:bg-bg-neutral data-disabled:text-fg-disabled data-disabled:border-transparent",
+    "motion-press inline-flex items-center justify-center gap-xs shrink-0 cursor-default select-none",
+    "font-text text-label-md rounded-md border border-solid",
+    "data-disabled:text-fg-disabled",
   ],
   variants: {
     variant: {
-      primary: "bg-bg-accent border-border-accent text-fg-on-accent data-hovered:bg-bg-accent-hover data-pressed:bg-bg-accent-hover",
-      secondary: "bg-bg-neutral border-transparent text-fg-default data-hovered:bg-bg-neutral-hover data-pressed:bg-bg-neutral-hover",
-      ghost: "bg-transparent border-transparent text-fg-default data-hovered:bg-bg-neutral data-pressed:bg-bg-neutral-hover",
-      danger: "bg-bg-danger border-transparent text-fg-on-danger data-hovered:bg-bg-danger-hover data-pressed:bg-bg-danger-hover",
+      /** Solid: the one main action. */
+      primary: [
+        "focus-ring bg-bg-accent border-border-accent text-fg-on-accent",
+        "data-hovered:bg-bg-accent-hover data-pressed:bg-bg-accent-active",
+        "data-disabled:bg-bg-neutral data-disabled:border-transparent",
+      ],
+      /** Outline: supporting actions. Its stroke carries the hover, press and focus states. */
+      secondary: "stroke-control bg-transparent text-fg-default data-pressed:bg-bg-neutral",
+      /** No box: low-emphasis actions, and icon buttons inside a component that draws the box. */
+      tertiary: "focus-ring bg-transparent border-transparent text-fg-default data-hovered:bg-bg-neutral data-pressed:bg-bg-neutral-hover",
+      danger: [
+        "focus-ring bg-bg-danger border-transparent text-fg-on-danger",
+        "data-hovered:bg-bg-danger-hover data-pressed:bg-bg-danger-hover",
+        "data-disabled:bg-bg-neutral",
+      ],
     },
     size: { sm: "h-control-sm px-sm", md: "h-control-md px-md", lg: "h-control-lg px-lg" },
     iconOnly: { true: "px-none" },

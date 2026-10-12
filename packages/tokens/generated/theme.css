@@ -9,6 +9,7 @@
   --color-bg-neutral-hover: var(--dna-color-bg-neutral-hover);
   --color-bg-accent: var(--dna-color-bg-accent);
   --color-bg-accent-hover: var(--dna-color-bg-accent-hover);
+  --color-bg-accent-active: var(--dna-color-bg-accent-active);
   --color-bg-danger: var(--dna-color-bg-danger);
   --color-bg-danger-hover: var(--dna-color-bg-danger-hover);
   --color-fg-default: var(--dna-color-fg-default);
@@ -24,6 +25,8 @@
   --color-fg-info: var(--dna-color-fg-info);
   --color-border-default: var(--dna-color-border-default);
   --color-border-strong: var(--dna-color-border-strong);
+  --color-border-control: var(--dna-color-border-control);
+  --color-border-control-hover: var(--dna-color-border-control-hover);
   --color-border-focus: var(--dna-color-border-focus);
   --color-border-danger: var(--dna-color-border-danger);
   --color-border-accent: var(--dna-color-border-accent);

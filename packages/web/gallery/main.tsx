@@ -5,10 +5,10 @@
  */
 import { catalog, type Contract, type ExampleNode } from "@dna/contracts"
 import { defaultTheme, themeTokens, type ThemeName } from "@dna/tokens"
-import { StrictMode, useState } from "react"
+import { Fragment, StrictMode, useEffect, useRef, useState, type ReactNode } from "react"
 import { createRoot } from "react-dom/client"
 import accountSettings from "../../../examples/screens/account-settings.json"
-import { Button, Stack, Surface, Text, renderSpec } from "../src/index.ts"
+import { Button, Stack, Surface, Text, TextField, renderSpec } from "../src/index.ts"
 import { Foundations } from "./foundations.tsx"
 
 function exampleNode(name: string, ex: Contract["examples"][number]): ExampleNode {
@@ -41,6 +41,63 @@ function Entry({ name, contract }: { name: string; contract: Contract }) {
             <div data-example={`${name}/${ex.name}`}>{renderSpec(exampleNode(name, ex))}</div>
           </Stack>
         ))}
+      </Stack>
+    </Surface>
+  )
+}
+
+/**
+ * Every interaction state side by side. The renderer sets these data attributes
+ * itself on real interaction; here they are pinned so each state can be seen at once.
+ */
+const STATES = [
+  { name: "idle", attrs: [] },
+  { name: "hover", attrs: ["data-hovered"] },
+  { name: "pressed", attrs: ["data-hovered", "data-pressed"] },
+  { name: "focus", attrs: ["data-focus-visible", "data-focus-within"] },
+  { name: "disabled", attrs: ["data-disabled"] },
+] as const
+
+function Pinned({ attrs, children }: { attrs: readonly string[]; children: ReactNode }) {
+  const ref = useRef<HTMLDivElement>(null)
+  useEffect(() => {
+    const target = ref.current?.querySelector("button, .stroke-control")
+    for (const a of attrs) target?.setAttribute(a, "true")
+  })
+  return <div ref={ref}>{children}</div>
+}
+
+function States() {
+  const variants = ["primary", "secondary", "tertiary", "danger"] as const
+  return (
+    <Surface border padding="lg" radius="md">
+      <Stack gap="lg">
+        <Stack gap="2xs">
+          <Text style="heading.md" level={2}>States</Text>
+          <Text style="body.sm" color="muted">
+            Idle, hover, pressed, focus and disabled for every button variant and the text field. Stroked controls show focus by thickening their one stroke.
+          </Text>
+        </Stack>
+        <div className="st-grid">
+          <span />
+          {STATES.map((s) => <Text key={s.name} style="label.sm" color="muted">{s.name}</Text>)}
+          {variants.map((v) => (
+            <Fragment key={v}>
+              <Text style="code.md">{v}</Text>
+              {STATES.map((s) => (
+                <Pinned key={s.name} attrs={s.attrs}>
+                  <Button label="Save" variant={v} isDisabled={s.name === "disabled"} />
+                </Pinned>
+              ))}
+            </Fragment>
+          ))}
+          <Text style="code.md">field</Text>
+          {STATES.filter((s) => s.name !== "pressed").map((s) => (
+            <Pinned key={s.name} attrs={s.attrs}>
+              <TextField label={s.name} defaultValue="Ana" isDisabled={s.name === "disabled"} />
+            </Pinned>
+          ))}
+        </div>
       </Stack>
     </Surface>
   )
@@ -111,6 +168,7 @@ function Gallery() {
           <Foundations theme={theme} mode={dark ? "dark" : "light"} />
         ) : (
           <>
+            <States />
             <Composed />
             {Object.entries(catalog).map(([name, contract]) => (
               <Entry key={name} name={name} contract={contract as Contract} />

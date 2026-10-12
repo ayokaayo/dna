@@ -54,7 +54,7 @@ describe("validateScreen", () => {
   })
 
   it("allows a boxless icon button only inside a component that draws a box", () => {
-    const close = { type: "Button", props: { label: "Close", iconStart: "x", hideLabel: true, variant: "ghost" } }
+    const close = { type: "Button", props: { label: "Close", iconStart: "x", hideLabel: true, variant: "tertiary" } }
     const alone = validateScreen(screen({ type: "Stack", slots: { default: [close] } }))
     expect(alone).toHaveLength(1)
     expect(alone[0]!.path).toBe("$.root.slots.default[0]")

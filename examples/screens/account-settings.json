@@ -23,7 +23,7 @@
                       "type": "DialogTrigger",
                       "slots": {
                         "default": [
-                          { "type": "Button", "props": { "label": "Delete account", "variant": "ghost", "iconStart": "trash" } },
+                          { "type": "Button", "props": { "label": "Delete account", "variant": "tertiary", "iconStart": "trash" } },
                           {
                             "type": "Dialog",
                             "props": { "title": "Delete account?", "description": "Your files are removed after 30 days.", "size": "sm" },

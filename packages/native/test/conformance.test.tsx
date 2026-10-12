@@ -57,7 +57,7 @@ describe("contracts are enforced at runtime", () => {
   it("rejects props the contract forbids, exactly like the web", async () => {
     jest.spyOn(console, "error").mockImplementation(() => {})
     await expect(render(<Button label="Settings" hideLabel />)).rejects.toThrow(/hideLabel requires iconStart/)
-    await expect(render(<Button label="Settings" iconStart="settings" hideLabel variant="ghost" />)).rejects.toThrow(
+    await expect(render(<Button label="Settings" iconStart="settings" hideLabel variant="tertiary" />)).rejects.toThrow(
       /draws a box/,
     )
     await expect(render(<Button label="" />)).rejects.toThrow(/label/)
