@@ -1,268 +1,256 @@
 /**
  * DNA token compiler.
  *
- * Reads W3C DTCG 2025.10 token files from src/, resolves aliases, checks the
- * token contracts (valid values, no dangling or circular aliases, light/dark
- * parity, semantic colours only reference primitives) and writes every
- * platform output to generated/. Nothing in generated/ is edited by hand.
+ * Inputs: theme parameter files (src/themes/*.theme.json) and theme-independent
+ * system tokens (src/system/*.tokens.json, DTCG 2025.10).
+ * For each theme the generator derives DTCG token trees, which are written to
+ * generated/dtcg/<theme>/ as an interchange format, then checked and compiled
+ * to CSS variables, a Tailwind v4 theme, TS token names and React Native themes.
+ * Nothing in generated/ is edited by hand.
  */
-import { mkdirSync, readFileSync, readdirSync, writeFileSync } from "node:fs"
+import { mkdirSync, readFileSync, readdirSync, rmSync, writeFileSync } from "node:fs"
 import { dirname, join } from "node:path"
 import { fileURLToPath } from "node:url"
 import { flatten, resolveAll, type FlatToken, type ResolvedToken } from "./dtcg.ts"
+import { generateTheme, type GeneratedTheme } from "./theme/generate.ts"
+import { colorNative, cssVar, modeDecls, sharedDecls, type Color, type Dim } from "./css.ts"
 
 const root = join(dirname(fileURLToPath(import.meta.url)), "..")
-const src = join(root, "src")
 const out = join(root, "generated")
 
 const MODES = ["light", "dark"] as const
 type Mode = (typeof MODES)[number]
 
-function readTree(file: string): unknown {
-  return JSON.parse(readFileSync(file, "utf8"))
+interface CompiledTheme {
+  name: string
+  shared: ResolvedToken[]
+  modes: Record<Mode, ResolvedToken[]>
+  generated: GeneratedTheme
 }
 
-function load(): { shared: FlatToken[]; modes: Record<Mode, FlatToken[]> } {
-  const shared: FlatToken[] = []
-  const modes: Record<Mode, FlatToken[]> = { light: [], dark: [] }
-  for (const dir of ["primitive", "semantic"]) {
-    for (const file of readdirSync(join(src, dir)).sort()) {
-      if (!file.endsWith(".tokens.json")) continue
-      const tokens = flatten(readTree(join(src, dir, file)), `${dir}/${file}`)
-      const mode = MODES.find((m) => file.endsWith(`.${m}.tokens.json`))
-      if (mode) modes[mode].push(...tokens)
-      else shared.push(...tokens)
-    }
-  }
-  return { shared, modes }
+const readJson = (file: string): unknown => JSON.parse(readFileSync(file, "utf8"))
+
+function loadSystem(): FlatToken[] {
+  const dir = join(root, "src/system")
+  return readdirSync(dir)
+    .filter((f) => f.endsWith(".tokens.json"))
+    .sort()
+    .flatMap((f) => flatten(readJson(join(dir, f)), `system/${f}`))
 }
 
-function checkParity(modes: Record<Mode, FlatToken[]>): void {
-  const names = MODES.map((m) => new Set(modes[m].map((t) => t.name)))
-  const [first, ...rest] = names
-  for (const [i, set] of rest.entries()) {
-    for (const n of first!) if (!set.has(n)) throw new Error(`Token "${n}" is missing in mode "${MODES[i + 1]}"`)
-    for (const n of set) if (!first!.has(n)) throw new Error(`Token "${n}" is missing in mode "${MODES[0]}"`)
-  }
+function loadThemes(): GeneratedTheme[] {
+  const dir = join(root, "src/themes")
+  const themes = readdirSync(dir)
+    .filter((f) => f.endsWith(".theme.json"))
+    .sort()
+    .map((f) => {
+      const theme = generateTheme(readJson(join(dir, f)) as never)
+      if (`${theme.name}.theme.json` !== f) throw new Error(`Theme file ${f} must be named ${theme.name}.theme.json`)
+      return theme
+    })
+  if (themes.length === 0) throw new Error("No themes in src/themes")
+  return themes
 }
 
-function checkSemanticAliases(modes: Record<Mode, FlatToken[]>): void {
+function compileTheme(theme: GeneratedTheme, system: FlatToken[]): CompiledTheme {
+  const shared = [...system, ...flatten(theme.shared, `${theme.name}/shared`)]
+  const modes = Object.fromEntries(
+    MODES.map((m) => [m, flatten(theme.modes[m], `${theme.name}/${m}`)]),
+  ) as Record<Mode, FlatToken[]>
+
+  // Every mode must define the same semantic tokens, each as an alias.
+  const names = MODES.map((m) => modes[m].map((t) => t.name).sort().join("\n"))
+  if (new Set(names).size !== 1) throw new Error(`${theme.name}: light and dark define different tokens`)
   for (const m of MODES) {
     for (const t of modes[m]) {
       if (typeof t.raw !== "string" || !t.raw.startsWith("{")) {
-        throw new Error(`Semantic token "${t.name}" (${m}) must alias a primitive, not hold a raw value`)
+        throw new Error(`${theme.name}: semantic token "${t.name}" (${m}) must alias a primitive`)
       }
     }
   }
-}
-
-const cssVar = (name: string) => `--dna-${name.replaceAll(".", "-")}`
-
-function cssValue(t: ResolvedToken): string {
-  const v = t.value as never
-  switch (t.type) {
-    case "color":
-      return colorCss(v)
-    case "dimension":
-      return dim(v)
-    case "duration":
-      return `${(v as { value: number }).value}ms`
-    case "cubicBezier":
-      return `cubic-bezier(${(v as number[]).join(", ")})`
-    case "fontFamily":
-      return (v as string[]).map((f) => (f.includes(" ") ? `"${f}"` : f)).join(", ")
-    case "shadow":
-      return (v as Shadow[]).map((s) => `${dim(s.offsetX)} ${dim(s.offsetY)} ${dim(s.blur)} ${dim(s.spread)} ${colorCss(s.color)}`).join(", ")
-    case "fontWeight":
-    case "number":
-      return String(v)
-    default:
-      throw new Error(`No CSS output for type "${t.type}" (${t.name})`)
+  return {
+    name: theme.name,
+    shared: resolveAll(shared, shared),
+    modes: Object.fromEntries(MODES.map((m) => [m, resolveAll(modes[m], [...shared, ...modes[m]])])) as Record<
+      Mode,
+      ResolvedToken[]
+    >,
+    generated: theme,
   }
 }
 
-type Dim = { value: number; unit: string }
-type Color = { colorSpace: string; components: number[]; alpha?: number; hex?: string }
-type Shadow = { color: Color; offsetX: Dim; offsetY: Dim; blur: Dim; spread: Dim }
-
-const dim = (d: Dim) => (d.value === 0 ? "0" : `${d.value}${d.unit}`)
-
-function colorCss(c: Color): string {
-  const [r, g, b] = c.components.map((x) => Math.round(x * 255))
-  return c.alpha !== undefined && c.alpha < 1 ? `rgb(${r} ${g} ${b} / ${c.alpha})` : (c.hex ?? `rgb(${r} ${g} ${b})`)
-}
-
-function colorNative(c: Color): string {
-  const [r, g, b] = c.components.map((x) => Math.round(x * 255))
-  return c.alpha !== undefined && c.alpha < 1 ? `rgba(${r}, ${g}, ${b}, ${c.alpha})` : (c.hex ?? `rgb(${r}, ${g}, ${b})`)
-}
-
-function cssDecls(tokens: ResolvedToken[]): string[] {
-  const lines: string[] = []
-  for (const t of tokens) {
-    if (t.type === "typography") {
-      const v = t.value as Record<string, unknown>
-      lines.push(`  ${cssVar(t.name)}-font-family: ${cssValue({ ...t, type: "fontFamily", value: v.fontFamily })};`)
-      lines.push(`  ${cssVar(t.name)}-font-size: ${dim(v.fontSize as Dim)};`)
-      lines.push(`  ${cssVar(t.name)}-font-weight: ${String(v.fontWeight)};`)
-      lines.push(`  ${cssVar(t.name)}-line-height: ${String(v.lineHeight)};`)
-      lines.push(`  ${cssVar(t.name)}-letter-spacing: ${dim(v.letterSpacing as Dim)};`)
-    } else {
-      lines.push(`  ${cssVar(t.name)}: ${cssValue(t)};`)
-    }
+/** Themes are interchangeable only if they define exactly the same token names. */
+function checkThemeParity(themes: CompiledTheme[]): void {
+  const sig = (t: CompiledTheme) => [...t.shared, ...t.modes.light].map((x) => `${x.name}:${x.type}`).sort().join("\n")
+  const [first, ...rest] = themes
+  for (const t of rest) {
+    if (sig(t) !== sig(first!)) throw new Error(`Theme "${t.name}" does not define the same tokens as "${first!.name}"`)
   }
-  return lines
 }
 
-function tokensCss(shared: ResolvedToken[], modes: Record<Mode, ResolvedToken[]>): string {
-  // Semantic tokens are pointed at primitive variables so a theme swap is one block.
-  const modeDecls = (m: Mode) =>
-    modes[m].map((t) => `  ${cssVar(t.name)}: ${t.aliasOf ? `var(${cssVar(t.aliasOf)})` : cssValue(t)};`)
-  return [
-    "/* Generated by @dna/tokens. Do not edit. */",
-    ":root {",
-    ...cssDecls(shared),
-    "}",
-    ':root, [data-theme="light"] {',
-    "  color-scheme: light;",
-    ...modeDecls("light"),
-    "}",
-    '[data-theme="dark"] {',
-    "  color-scheme: dark;",
-    ...modeDecls("dark"),
-    "}",
-    "@media (prefers-color-scheme: dark) {",
-    "  :root:not([data-theme]) {",
-    "    color-scheme: dark;",
-    ...modeDecls("dark").map((l) => `  ${l}`),
-    "  }",
-    "}",
-    "",
-  ].join("\n")
+function tokensCss(themes: CompiledTheme[], defaultTheme: string): string {
+  const lines = [
+    "/* Generated by @dna/tokens. Do not edit.",
+    " * Default theme on :root; any theme can be scoped with data-dna-theme=\"<name>\".",
+    " * Dark mode: data-theme=\"dark\" on the root or on the themed element, or the OS setting when unset. */",
+  ]
+  for (const t of themes) {
+    const isDefault = t.name === defaultTheme
+    const scope = `[data-dna-theme="${t.name}"]`
+    const base = isDefault ? `:root, ${scope}` : scope
+    const dark = [`${scope}[data-theme="dark"]`, `[data-theme="dark"] ${scope}`]
+    if (isDefault) dark.unshift(`:root[data-theme="dark"]`)
+    lines.push(`${base} {`, ...sharedDecls(t.shared, "  "), "  color-scheme: light;", ...modeDecls(t.modes.light, "  "), "}")
+    lines.push(`${dark.join(",\n")} {`, "  color-scheme: dark;", ...modeDecls(t.modes.dark, "  "), "}")
+    const auto = [`:root:not([data-theme]) ${scope}:not([data-theme])`]
+    if (isDefault) auto.unshift(`:root:not([data-theme])`)
+    lines.push("@media (prefers-color-scheme: dark) {", `  ${auto.join(",\n  ")} {`, "    color-scheme: dark;", ...modeDecls(t.modes.dark, "    "), "  }", "}")
+  }
+  lines.push("")
+  return lines.join("\n")
 }
 
 /** Tailwind v4 theme. Defaults are wiped so only DNA tokens produce utilities. */
-function themeCss(shared: ResolvedToken[], light: ResolvedToken[]): string {
+function themeCss(t: CompiledTheme): string {
   const lines = ["/* Generated by @dna/tokens. Do not edit. Internal to DNA renderers. */", "@theme {", "  --*: initial;"]
   const strip = (name: string, prefix: string) => name.slice(prefix.length).replaceAll(".", "-")
-  for (const t of light) lines.push(`  --color-${strip(t.name, "color.")}: var(${cssVar(t.name)});`)
-  for (const t of shared) {
-    const v = `var(${cssVar(t.name)})`
-    if (t.name.startsWith("space.")) lines.push(`  --spacing-${strip(t.name, "space.")}: ${v};`)
-    else if (t.name.startsWith("size.")) lines.push(`  --spacing-${strip(t.name, "size.")}: ${v};`)
-    else if (t.name.startsWith("radius.")) lines.push(`  --radius-${strip(t.name, "radius.")}: ${v};`)
-    else if (t.name.startsWith("shadow.")) lines.push(`  --shadow-${strip(t.name, "shadow.")}: ${v};`)
-    else if (t.name.startsWith("font.family.")) lines.push(`  --font-${strip(t.name, "font.family.")}: ${v};`)
-    else if (t.name.startsWith("easing.")) lines.push(`  --ease-${strip(t.name, "easing.")}: ${v};`)
-    else if (t.name.startsWith("breakpoint.") && t.name !== "breakpoint.compact")
-      lines.push(`  --breakpoint-${strip(t.name, "breakpoint.")}: ${v};`)
-    else if (t.name.startsWith("text.")) {
-      const n = strip(t.name, "text.")
-      const base = cssVar(t.name)
-      lines.push(`  --text-${n}: var(${base}-font-size);`)
-      lines.push(`  --text-${n}--line-height: var(${base}-line-height);`)
-      lines.push(`  --text-${n}--font-weight: var(${base}-font-weight);`)
-      lines.push(`  --text-${n}--letter-spacing: var(${base}-letter-spacing);`)
+  for (const tok of t.modes.light) lines.push(`  --color-${strip(tok.name, "color.")}: var(${cssVar(tok.name)});`)
+  for (const tok of t.shared) {
+    const v = `var(${cssVar(tok.name)})`
+    const n = tok.name
+    if (n.startsWith("space.")) lines.push(`  --spacing-${strip(n, "space.")}: ${v};`)
+    else if (n.startsWith("size.")) lines.push(`  --spacing-${strip(n, "size.")}: ${v};`)
+    else if (n.startsWith("radius.")) lines.push(`  --radius-${strip(n, "radius.")}: ${v};`)
+    else if (n.startsWith("shadow.")) lines.push(`  --shadow-${strip(n, "shadow.")}: ${v};`)
+    else if (n.startsWith("font.family.")) lines.push(`  --font-${strip(n, "font.family.")}: ${v};`)
+    else if (n.startsWith("easing.")) lines.push(`  --ease-${strip(n, "easing.")}: ${v};`)
+    else if (n.startsWith("breakpoint.") && n !== "breakpoint.compact") lines.push(`  --breakpoint-${strip(n, "breakpoint.")}: ${v};`)
+    else if (n.startsWith("text.")) {
+      const name = strip(n, "text.")
+      const base = cssVar(n)
+      lines.push(`  --text-${name}: var(${base}-font-size);`)
+      lines.push(`  --text-${name}--line-height: var(${base}-line-height);`)
+      lines.push(`  --text-${name}--font-weight: var(${base}-font-weight);`)
+      lines.push(`  --text-${name}--letter-spacing: var(${base}-letter-spacing);`)
     }
   }
   lines.push("}", "")
   return lines.join("\n")
 }
 
-function namesOf(tokens: ResolvedToken[], prefix: string): string[] {
-  return tokens.filter((t) => t.name.startsWith(prefix)).map((t) => t.name.slice(prefix.length))
-}
+const namesOf = (tokens: ResolvedToken[], prefix: string) =>
+  tokens.filter((t) => t.name.startsWith(prefix)).map((t) => t.name.slice(prefix.length))
 
-function indexTs(shared: ResolvedToken[], light: ResolvedToken[]): string {
+function indexTs(t: CompiledTheme, themes: CompiledTheme[]): string {
   const groups: Array<[string, string, string[]]> = [
-    ["space", "SpaceToken", namesOf(shared, "space.")],
-    ["radius", "RadiusToken", namesOf(shared, "radius.")],
-    ["controlSize", "ControlSizeToken", namesOf(shared, "size.control.")],
-    ["iconSize", "IconSizeToken", namesOf(shared, "size.icon.")],
-    ["textStyle", "TextStyleToken", namesOf(shared, "text.")],
-    ["layer", "LayerToken", namesOf(shared, "layer.")],
-    ["duration", "DurationToken", namesOf(shared, "duration.")],
-    ["shadow", "ShadowToken", namesOf(shared, "shadow.")],
-    ["breakpoint", "BreakpointToken", namesOf(shared, "breakpoint.")],
-    ["bgColor", "BgColorToken", namesOf(light, "color.bg.")],
-    ["fgColor", "FgColorToken", namesOf(light, "color.fg.")],
-    ["borderColor", "BorderColorToken", namesOf(light, "color.border.")],
+    ["space", "SpaceToken", namesOf(t.shared, "space.")],
+    ["radius", "RadiusToken", namesOf(t.shared, "radius.")],
+    ["controlSize", "ControlSizeToken", namesOf(t.shared, "size.control.")],
+    ["iconSize", "IconSizeToken", namesOf(t.shared, "size.icon.")],
+    ["textStyle", "TextStyleToken", namesOf(t.shared, "text.")],
+    ["layer", "LayerToken", namesOf(t.shared, "layer.")],
+    ["duration", "DurationToken", namesOf(t.shared, "duration.")],
+    ["shadow", "ShadowToken", namesOf(t.shared, "shadow.")],
+    ["breakpoint", "BreakpointToken", namesOf(t.shared, "breakpoint.")],
+    ["bgColor", "BgColorToken", namesOf(t.modes.light, "color.bg.")],
+    ["fgColor", "FgColorToken", namesOf(t.modes.light, "color.fg.")],
+    ["borderColor", "BorderColorToken", namesOf(t.modes.light, "color.border.")],
+    ["theme", "ThemeName", themes.map((x) => x.name)],
   ]
   const lines = ["/* Generated by @dna/tokens. Do not edit. */", ""]
   for (const [key, type, names] of groups) {
     lines.push(`export const ${key}Tokens = ${JSON.stringify(names)} as const`)
     lines.push(`export type ${type} = (typeof ${key}Tokens)[number]`, "")
   }
+  lines.push(`export const defaultTheme: ThemeName = ${JSON.stringify(t.name)}`, "")
   lines.push(`/** CSS custom property for a token path, e.g. cssVar("space.md") -> "var(--dna-space-md)". */`)
   lines.push(`export const cssVar = (path: string): string => \`var(--dna-\${path.replaceAll(".", "-")})\``, "")
   return lines.join("\n")
 }
 
-function nativeTs(shared: ResolvedToken[], modes: Record<Mode, ResolvedToken[]>): string {
-  const px = (t: ResolvedToken) => (t.value as Dim).value
-  const pick = (prefix: string, f: (t: ResolvedToken) => unknown) =>
-    Object.fromEntries(shared.filter((t) => t.name.startsWith(prefix)).map((t) => [t.name.slice(prefix.length), f(t)]))
-  const text = pick("text.", (t) => {
-    const v = t.value as Record<string, unknown>
-    const size = (v.fontSize as Dim).value
-    return {
-      fontFamily: (v.fontFamily as string[])[0],
-      fontSize: size,
-      fontWeight: String(v.fontWeight),
-      lineHeight: Math.round(size * (v.lineHeight as number)),
-      letterSpacing: (v.letterSpacing as Dim).value,
-    }
-  })
+function nativeTheme(t: CompiledTheme) {
+  const px = (x: ResolvedToken) => (x.value as Dim).value
+  const pick = (prefix: string, f: (x: ResolvedToken) => unknown) =>
+    Object.fromEntries(t.shared.filter((x) => x.name.startsWith(prefix)).map((x) => [x.name.slice(prefix.length), f(x)]))
   const colors = (m: Mode) => {
     const groups: Record<string, Record<string, string>> = {}
-    for (const t of modes[m]) {
-      const [, group, ...rest] = t.name.split(".")
-      ;(groups[group!] ??= {})[rest.join(".")] = colorNative(t.value as Color)
+    for (const x of t.modes[m]) {
+      const [, group, ...rest] = x.name.split(".")
+      ;(groups[group!] ??= {})[rest.join(".")] = colorNative(x.value as Color)
     }
     return groups
   }
-  const theme = {
+  return {
     space: pick("space.", px),
     radius: pick("radius.", px),
     controlSize: pick("size.control.", px),
     iconSize: pick("size.icon.", px),
-    layer: pick("layer.", (t) => t.value),
-    duration: pick("duration.", (t) => (t.value as { value: number }).value),
+    layer: pick("layer.", (x) => x.value),
+    duration: pick("duration.", (x) => (x.value as Dim).value),
     breakpoint: pick("breakpoint.", px),
-    text,
+    text: pick("text.", (x) => {
+      const v = x.value as Record<string, unknown>
+      const size = (v.fontSize as Dim).value
+      return {
+        fontFamily: ([] as string[]).concat(v.fontFamily as string)[0],
+        fontSize: size,
+        fontWeight: String(v.fontWeight),
+        lineHeight: Math.round(size * (v.lineHeight as number)),
+        letterSpacing: (v.letterSpacing as Dim).value,
+      }
+    }),
     color: { light: colors("light"), dark: colors("dark") },
   }
+}
+
+function nativeTs(themes: CompiledTheme[], defaultTheme: string): string {
+  const all = Object.fromEntries(themes.map((t) => [t.name, nativeTheme(t)]))
   return [
     "/* Generated by @dna/tokens. Do not edit. */",
-    `export const nativeTheme = ${JSON.stringify(theme, null, 2)} as const`,
-    "export type NativeTheme = typeof nativeTheme",
-    "export type ColorMode = keyof NativeTheme[\"color\"]",
+    `export const nativeThemes = ${JSON.stringify(all, null, 2)} as const`,
+    `export const nativeTheme = nativeThemes[${JSON.stringify(defaultTheme)}]`,
+    "export type NativeTheme = (typeof nativeThemes)[keyof typeof nativeThemes]",
+    'export type ColorMode = keyof NativeTheme["color"]',
     "",
   ].join("\n")
 }
 
 function main(): void {
-  const { shared, modes } = load()
-  checkParity(modes)
-  checkSemanticAliases(modes)
-  const sharedResolved = resolveAll(shared, shared)
-  const modeResolved = Object.fromEntries(
-    MODES.map((m) => [m, resolveAll(modes[m], [...shared, ...modes[m]])]),
-  ) as Record<Mode, ResolvedToken[]>
+  const config = readJson(join(root, "dna-tokens.config.json")) as { defaultTheme: string }
+  const system = loadSystem()
+  const themes = loadThemes().map((t) => compileTheme(t, system))
+  checkThemeParity(themes)
+  const def = themes.find((t) => t.name === config.defaultTheme)
+  if (!def) throw new Error(`Default theme "${config.defaultTheme}" not found in src/themes`)
 
-  mkdirSync(out, { recursive: true })
-  writeFileSync(join(out, "tokens.css"), tokensCss(sharedResolved, modeResolved))
-  writeFileSync(join(out, "theme.css"), themeCss(sharedResolved, modeResolved.light))
-  writeFileSync(join(out, "index.ts"), indexTs(sharedResolved, modeResolved.light))
-  writeFileSync(join(out, "native.ts"), nativeTs(sharedResolved, modeResolved))
+  rmSync(out, { recursive: true, force: true })
+  for (const t of themes) {
+    const dir = join(out, "dtcg", t.name)
+    mkdirSync(dir, { recursive: true })
+    writeFileSync(join(dir, "shared.tokens.json"), JSON.stringify(t.generated.shared, null, 2) + "\n")
+    for (const m of MODES) writeFileSync(join(dir, `color.${m}.tokens.json`), JSON.stringify(t.generated.modes[m], null, 2) + "\n")
+  }
+  writeFileSync(join(out, "tokens.css"), tokensCss(themes, def.name))
+  writeFileSync(join(out, "theme.css"), themeCss(def))
+  writeFileSync(join(out, "index.ts"), indexTs(def, themes))
+  writeFileSync(join(out, "native.ts"), nativeTs(themes, def.name))
   const resolved = {
     spec: "DTCG 2025.10",
-    shared: sharedResolved,
-    modes: modeResolved,
+    defaultTheme: def.name,
+    themes: Object.fromEntries(
+      themes.map((t) => [t.name, { params: t.generated.params, contrast: t.generated.contrast, shared: t.shared, modes: t.modes }]),
+    ),
   }
   writeFileSync(join(out, "resolved.json"), JSON.stringify(resolved, null, 2) + "\n")
-  const count = sharedResolved.length + modeResolved.light.length
-  console.log(`@dna/tokens: ${count} tokens compiled (${MODES.join(", ")})`)
+
+  for (const t of themes) {
+    const moved = t.generated.contrast.filter((c) => c.movedFrom !== undefined)
+    console.log(
+      `@dna/tokens: theme "${t.name}" ${t.shared.length + t.modes.light.length} tokens, ` +
+        `${t.generated.contrast.length} contrast checks passed` +
+        (moved.length ? `, ${moved.length} roles adjusted for contrast` : ""),
+    )
+  }
 }
 
 main()

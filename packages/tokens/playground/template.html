@@ -1,0 +1,313 @@
+<title>DNA Theme Playground</title>
+<style>
+/* Page chrome: its own quiet tokens, separate from the theme being previewed. */
+:root {
+  --ui-bg: #f6f6f5; --ui-panel: #ffffff; --ui-fg: #1c1c1b; --ui-muted: #63635f; --ui-line: #deded9;
+  --ui-accent: #1c1c1b; --ui-on-accent: #ffffff; --ui-err-bg: #fdecea; --ui-err-fg: #8a1c12; --ui-track: #d7d7d2;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --ui-bg: #141413; --ui-panel: #1c1c1b; --ui-fg: #ececea; --ui-muted: #a3a39e; --ui-line: #34342f;
+    --ui-accent: #ececea; --ui-on-accent: #141413; --ui-err-bg: #3a1714; --ui-err-fg: #ffb4aa; --ui-track: #3d3d38;
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --ui-bg: #141413; --ui-panel: #1c1c1b; --ui-fg: #ececea; --ui-muted: #a3a39e; --ui-line: #34342f;
+  --ui-accent: #ececea; --ui-on-accent: #141413; --ui-err-bg: #3a1714; --ui-err-fg: #ffb4aa; --ui-track: #3d3d38;
+  color-scheme: dark;
+}
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+body { background: var(--ui-bg); color: var(--ui-fg); font: 14px/1.45 system-ui, -apple-system, "Segoe UI", sans-serif; padding-inline: 16px; padding-block: 16px 48px; }
+code { font: 12px ui-monospace, SFMono-Regular, Menlo, monospace; }
+.top { display: flex; flex-wrap: wrap; gap: 12px 24px; align-items: end; justify-content: space-between; max-width: 1600px; margin: 0 auto 16px; }
+.top h1 { font-size: 18px; margin: 0; letter-spacing: -0.01em; }
+.top p { margin: 4px 0 0; color: var(--ui-muted); max-width: 70ch; }
+.actions { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.actions input[type="text"] { width: 9em; }
+button.ui { font: inherit; padding: 6px 12px; border-radius: 6px; border: 1px solid var(--ui-line); background: var(--ui-panel); color: var(--ui-fg); cursor: pointer; }
+button.ui.primary { background: var(--ui-accent); color: var(--ui-on-accent); border-color: var(--ui-accent); }
+button.ui[aria-pressed="true"] { background: var(--ui-accent); color: var(--ui-on-accent); border-color: var(--ui-accent); }
+.seg { display: inline-flex; gap: 0; }
+.seg button.ui { border-radius: 0; margin-left: -1px; }
+.seg button.ui:first-child { border-radius: 6px 0 0 6px; margin-left: 0; }
+.seg button.ui:last-child { border-radius: 0 6px 6px 0; }
+input[type="text"], select, textarea { font: inherit; padding: 5px 8px; border: 1px solid var(--ui-line); border-radius: 6px; background: var(--ui-panel); color: var(--ui-fg); width: 100%; }
+textarea { font: 12px/1.4 ui-monospace, SFMono-Regular, Menlo, monospace; resize: vertical; }
+textarea[aria-invalid="true"] { border-color: var(--ui-err-fg); }
+.layout { display: grid; grid-template-columns: minmax(0, 320px) minmax(0, 1fr); gap: 20px; max-width: 1600px; margin: 0 auto; align-items: start; }
+@media (max-width: 860px) { .layout { grid-template-columns: minmax(0, 1fr); } }
+#controls { display: grid; gap: 12px; position: sticky; top: env(safe-area-inset-top, 0px); max-height: 100vh; overflow-y: auto; padding-right: 4px; }
+@media (max-width: 860px) { #controls { position: static; max-height: none; } }
+fieldset { border: 1px solid var(--ui-line); border-radius: 8px; background: var(--ui-panel); margin: 0; padding: 10px 12px 12px; display: grid; gap: 12px; min-width: 0; }
+legend { font-weight: 600; font-size: 11px; text-transform: uppercase; letter-spacing: 0.06em; color: var(--ui-muted); padding: 0 4px; }
+.ctl { display: grid; gap: 4px; }
+.ctl-head { display: flex; justify-content: space-between; gap: 8px; }
+.ctl label { font-weight: 500; }
+output { font-variant-numeric: tabular-nums; color: var(--ui-muted); }
+.hint { margin: 0; font-size: 12px; color: var(--ui-muted); }
+.hint:empty { display: none; }
+input[type="range"] { width: 100%; accent-color: var(--ui-accent); margin: 0; }
+input[type="range"].hue { appearance: none; height: 8px; border-radius: 4px; background: linear-gradient(to right, oklch(0.7 0.15 0), oklch(0.7 0.15 60), oklch(0.7 0.15 120), oklch(0.7 0.15 180), oklch(0.7 0.15 240), oklch(0.7 0.15 300), oklch(0.7 0.15 360)); }
+input[type="range"].hue::-webkit-slider-thumb { appearance: none; width: 16px; height: 16px; border-radius: 50%; background: var(--ui-panel); border: 2px solid var(--ui-fg); }
+input[type="range"].hue::-moz-range-thumb { width: 12px; height: 12px; border-radius: 50%; background: var(--ui-panel); border: 2px solid var(--ui-fg); }
+#error { background: var(--ui-err-bg); color: var(--ui-err-fg); border-radius: 8px; padding: 10px 12px; margin-bottom: 12px; font-weight: 500; }
+.main { display: grid; gap: 20px; min-width: 0; }
+#previews { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 380px), 1fr)); gap: 16px; }
+#previews[data-show="light"] .pv-dark, #previews[data-show="dark"] .pv-light { display: none; }
+.note { font-size: 12px; color: var(--ui-muted); margin: 0; }
+section.ui-sec { background: var(--ui-panel); border: 1px solid var(--ui-line); border-radius: 8px; padding: 12px 14px; min-width: 0; }
+section.ui-sec h2 { font-size: 13px; margin: 0 0 8px; }
+.scale { display: grid; grid-template-columns: 64px minmax(0, 1fr); gap: 8px; align-items: center; margin-bottom: 6px; }
+.scale-name { font-size: 12px; color: var(--ui-muted); }
+.strip { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); border-radius: 4px; overflow: hidden; }
+.chip { height: 34px; display: flex; align-items: end; padding: 2px 3px; font-size: 9px; font-variant-numeric: tabular-nums; }
+.chip span { opacity: 0.75; }
+.table-wrap { overflow-x: auto; }
+table { border-collapse: collapse; width: 100%; font-size: 12px; }
+th, td { text-align: left; padding: 4px 8px 4px 0; border-bottom: 1px solid var(--ui-line); white-space: nowrap; }
+th { color: var(--ui-muted); font-weight: 500; }
+td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; }
+.sw { display: inline-block; width: 14px; height: 14px; border-radius: 3px; vertical-align: -3px; margin-right: 6px; border: 1px solid var(--ui-line); }
+details summary { cursor: pointer; font-weight: 600; font-size: 13px; }
+#json { margin-top: 8px; min-height: 14em; }
+
+/* ---------------------------------------------------------------------------
+   Preview. Everything below uses only --dna-* tokens, which the generator
+   writes into <style id="theme-css">. These are token-styled mocks for judging
+   the theme, not DNA's real components. */
+.pv {
+  position: relative; overflow: hidden; min-width: 0;
+  background: var(--dna-color-bg-canvas); color: var(--dna-color-fg-default);
+  font-family: var(--dna-text-body-md-font-family); font-size: var(--dna-text-body-md-font-size);
+  line-height: var(--dna-text-body-md-line-height); font-weight: var(--dna-text-body-md-font-weight);
+  border-radius: 8px; border: 1px solid var(--ui-line);
+  padding: var(--dna-space-lg); display: grid; gap: var(--dna-space-xl);
+}
+.pv-mode { font: 600 11px system-ui, sans-serif; text-transform: uppercase; letter-spacing: 0.08em; color: var(--dna-color-fg-subtle); }
+.pv h3, .pv h4, .pv p { margin: 0; }
+.t-display { font: var(--dna-text-display-md-font-weight) var(--dna-text-display-md-font-size)/var(--dna-text-display-md-line-height) var(--dna-text-display-md-font-family); text-wrap: balance; }
+.t-h-lg { font: var(--dna-text-heading-lg-font-weight) var(--dna-text-heading-lg-font-size)/var(--dna-text-heading-lg-line-height) var(--dna-text-heading-lg-font-family); }
+.t-h-md { font: var(--dna-text-heading-md-font-weight) var(--dna-text-heading-md-font-size)/var(--dna-text-heading-md-line-height) var(--dna-text-heading-md-font-family); }
+.t-h-sm { font: var(--dna-text-heading-sm-font-weight) var(--dna-text-heading-sm-font-size)/var(--dna-text-heading-sm-line-height) var(--dna-text-heading-sm-font-family); }
+.t-body { font: var(--dna-text-body-md-font-weight) var(--dna-text-body-md-font-size)/var(--dna-text-body-md-line-height) var(--dna-text-body-md-font-family); max-width: 60ch; }
+.t-body-sm { font: var(--dna-text-body-sm-font-weight) var(--dna-text-body-sm-font-size)/var(--dna-text-body-sm-line-height) var(--dna-text-body-sm-font-family); }
+.t-label { font: var(--dna-text-label-md-font-weight) var(--dna-text-label-md-font-size)/var(--dna-text-label-md-line-height) var(--dna-text-label-md-font-family); }
+.t-label-sm { font: var(--dna-text-label-sm-font-weight) var(--dna-text-label-sm-font-size)/var(--dna-text-label-sm-line-height) var(--dna-text-label-sm-font-family); }
+.t-serif { font-family: var(--dna-font-family-serif); font-size: var(--dna-font-size-lg); line-height: var(--dna-font-line-height-normal); max-width: 60ch; }
+.t-code { font: var(--dna-text-code-md-font-weight) var(--dna-text-code-md-font-size)/var(--dna-text-code-md-line-height) var(--dna-text-code-md-font-family); }
+.muted { color: var(--dna-color-fg-muted); }
+.subtle { color: var(--dna-color-fg-subtle); }
+.stack { display: grid; gap: var(--dna-space-sm); }
+.row { display: flex; flex-wrap: wrap; gap: var(--dna-space-sm); align-items: center; }
+.m-btn {
+  appearance: none; border: 1px solid transparent; cursor: pointer;
+  height: var(--dna-size-control-md); padding-inline: var(--dna-space-md); border-radius: var(--dna-radius-md);
+  font: var(--dna-text-label-md-font-weight) var(--dna-text-label-md-font-size)/1 var(--dna-text-label-md-font-family);
+  display: inline-flex; align-items: center; gap: var(--dna-space-xs);
+  transition: background-color var(--dna-duration-normal) var(--dna-easing-standard), transform var(--dna-duration-fast) var(--dna-easing-standard);
+}
+.m-btn:active { transform: scale(0.97); }
+.m-btn:focus-visible, .m-input:focus-visible, .m-check:focus-visible { outline: 2px solid var(--dna-color-border-focus); outline-offset: 2px; }
+.m-btn.sm { height: var(--dna-size-control-sm); padding-inline: var(--dna-space-sm); }
+.m-btn.lg { height: var(--dna-size-control-lg); padding-inline: var(--dna-space-lg); }
+.m-accent { background: var(--dna-color-bg-accent); color: var(--dna-color-fg-on-accent); }
+.m-accent:hover { background: var(--dna-color-bg-accent-hover); }
+.m-neutral { background: var(--dna-color-bg-neutral); color: var(--dna-color-fg-default); }
+.m-neutral:hover { background: var(--dna-color-bg-neutral-hover); }
+.m-danger { background: var(--dna-color-bg-danger); color: var(--dna-color-fg-on-danger); }
+.m-danger:hover { background: var(--dna-color-bg-danger-hover); }
+.m-outline { background: transparent; color: var(--dna-color-fg-default); border-color: var(--dna-color-border-strong); }
+.m-outline:hover { background: var(--dna-color-bg-neutral); }
+.m-btn:disabled { background: var(--dna-color-bg-neutral); color: var(--dna-color-fg-disabled); cursor: not-allowed; transform: none; }
+.m-card { background: var(--dna-color-bg-surface); border: 1px solid var(--dna-color-border-default); border-radius: var(--dna-radius-lg); box-shadow: var(--dna-shadow-raised); padding: var(--dna-space-lg); display: grid; gap: var(--dna-space-md); }
+.m-field { display: grid; gap: var(--dna-space-2xs); }
+.m-input { height: var(--dna-size-control-md); padding-inline: var(--dna-space-sm); border-radius: var(--dna-radius-md); border: 1px solid var(--dna-color-border-strong); background: var(--dna-color-bg-surface); color: var(--dna-color-fg-default); font: inherit; width: 100%; }
+.m-input::placeholder { color: var(--dna-color-fg-subtle); }
+.m-input.invalid { border-color: var(--dna-color-border-danger); }
+.m-check { appearance: none; width: var(--dna-size-icon-md); height: var(--dna-size-icon-md); border-radius: var(--dna-radius-sm); border: 1px solid var(--dna-color-border-strong); background: var(--dna-color-bg-surface); margin: 0; display: inline-grid; place-content: center; cursor: pointer; }
+.m-check:checked { background: var(--dna-color-bg-accent); border-color: var(--dna-color-bg-accent); }
+.m-check:checked::after { content: ""; width: calc(var(--dna-size-icon-md) * 0.3); height: calc(var(--dna-size-icon-md) * 0.55); border: solid var(--dna-color-fg-on-accent); border-width: 0 2px 2px 0; transform: rotate(45deg) translate(-10%, -10%); }
+.m-checkrow { display: flex; gap: var(--dna-space-xs); align-items: center; }
+.m-status { display: flex; gap: var(--dna-space-xs); align-items: baseline; }
+.m-dot { width: 8px; height: 8px; border-radius: var(--dna-radius-full); background: currentColor; flex: none; transform: translateY(-1px); }
+.ok { color: var(--dna-color-fg-success); } .warn { color: var(--dna-color-fg-warning); } .bad { color: var(--dna-color-fg-danger); } .acc { color: var(--dna-color-fg-accent); }
+.m-sunken { background: var(--dna-color-bg-sunken); border-radius: var(--dna-radius-md); padding: var(--dna-space-sm) var(--dna-space-md); }
+.m-list { display: grid; border: 1px solid var(--dna-color-border-default); border-radius: var(--dna-radius-md); overflow: hidden; }
+.m-list > div { display: flex; justify-content: space-between; gap: var(--dna-space-md); padding: var(--dna-space-sm) var(--dna-space-md); background: var(--dna-color-bg-surface); }
+.m-list > div + div { border-top: 1px solid var(--dna-color-border-default); }
+.ruler { display: grid; gap: var(--dna-space-2xs); }
+.ruler div { display: grid; grid-template-columns: 3em minmax(0, 1fr); gap: var(--dna-space-xs); align-items: center; }
+.ruler i { display: block; height: 6px; background: var(--dna-color-bg-accent); border-radius: 1px; }
+.shapes { display: flex; flex-wrap: wrap; gap: var(--dna-space-md); }
+.shape { width: 56px; height: 56px; background: var(--dna-color-bg-raised); border: 1px solid var(--dna-color-border-default); display: grid; place-content: center; font-size: 11px; color: var(--dna-color-fg-muted); }
+.mock-scrim { position: absolute; inset: 0; background: var(--dna-color-overlay-scrim); display: grid; place-items: center; padding: var(--dna-space-lg); z-index: 2; }
+.mock-dialog { background: var(--dna-color-bg-raised); border-radius: var(--dna-radius-xl); box-shadow: var(--dna-shadow-overlay); padding: var(--dna-space-xl); width: min(100%, 340px); display: grid; gap: var(--dna-space-md); }
+@media (prefers-reduced-motion: reduce) { .m-btn { transition: none; } }
+</style>
+<style id="theme-css"></style>
+
+<header class="top">
+  <div>
+    <h1>DNA theme playground</h1>
+    <p>Every control is a theme parameter. The page runs the same generator and contrast rules as the build, so a theme that passes here passes there. Nothing here is a design decision.</p>
+  </div>
+  <div class="actions">
+    <label for="name" class="hint" style="font-size:13px">Name</label>
+    <input type="text" id="name" spellcheck="false" autocomplete="off">
+    <span class="seg" role="group" aria-label="Show modes">
+      <button class="ui" data-show="both" aria-pressed="true">Both</button>
+      <button class="ui" data-show="light" aria-pressed="false">Light</button>
+      <button class="ui" data-show="dark" aria-pressed="false">Dark</button>
+    </span>
+    <button class="ui" id="reset">Reset to theme zero</button>
+    <button class="ui primary" id="copy">Copy theme JSON</button>
+  </div>
+</header>
+
+<div class="layout">
+  <aside id="controls" aria-label="Theme parameters"></aside>
+  <div class="main">
+    <div>
+      <div id="error" role="alert" hidden></div>
+      <div id="previews" data-show="both"></div>
+      <p class="note" style="margin-top:8px">These are token-styled mocks for judging the theme, not DNA's components.</p>
+    </div>
+
+    <section class="ui-sec">
+      <h2>Scales</h2>
+      <div id="palette"></div>
+    </section>
+
+    <section class="ui-sec">
+      <h2>Contrast</h2>
+      <p class="note" id="contrast-summary"></p>
+      <details style="margin-top:8px"><summary>Every check</summary><div class="table-wrap" id="contrast"></div></details>
+    </section>
+
+    <section class="ui-sec">
+      <h2>Roles</h2>
+      <p class="note">Each role points at a scale step. The generator may move a role along its scale to meet contrast.</p>
+      <details style="margin-top:8px"><summary>All roles, light and dark</summary><div class="table-wrap" id="roles"></div></details>
+    </section>
+
+    <section class="ui-sec">
+      <h2>Generated values</h2>
+      <div class="stack" style="font-size:12px">
+        <div><strong>Font sizes</strong> <code data-values="font.size."></code></div>
+        <div><strong>Space</strong> <code data-values="space."></code></div>
+        <div><strong>Controls</strong> <code data-values="size.control."></code></div>
+        <div><strong>Radius</strong> <code data-values="radius."></code></div>
+        <div><strong>Duration</strong> <code data-values="duration."></code></div>
+      </div>
+    </section>
+
+    <details class="ui-sec" id="json-wrap">
+      <summary>Theme JSON</summary>
+      <p class="note" style="margin-top:6px">Save as <code>packages/tokens/src/themes/&lt;name&gt;.theme.json</code> to make it a real theme.</p>
+      <textarea id="json" readonly spellcheck="false"></textarea>
+    </details>
+  </div>
+</div>
+
+<template id="preview-tpl">
+  <div class="pv">
+    <span class="pv-mode"></span>
+
+    <div class="stack">
+      <h3 class="t-display">Quarterly review</h3>
+      <h4 class="t-h-lg">Revenue grew in every region</h4>
+      <h4 class="t-h-md">Europe led the quarter</h4>
+      <h4 class="t-h-sm">Notes from the sales team</h4>
+      <p class="t-body">Bookings closed at 1.42 million, up 18% on last quarter. Churn held at 2.1%, and the new onboarding flow cut time to first value from nine days to four.</p>
+      <p class="t-body-sm muted">Updated 12 Oct 2026 by the finance team. Figures are unaudited.</p>
+      <p class="t-serif">Serif family: the archive holds every report since 2019, in English, Português, Ελληνικά, Русский, العربية, हिन्दी, 日本語 and 한국어.</p>
+      <code class="t-code m-sunken">dna validate screens/review.json</code>
+    </div>
+
+    <div class="stack">
+      <div class="row">
+        <button class="m-btn m-accent">Publish report</button>
+        <button class="m-btn m-neutral">Save draft</button>
+        <button class="m-btn m-outline">Preview</button>
+        <button class="m-btn m-danger">Delete</button>
+        <button class="m-btn m-accent" disabled>Disabled</button>
+      </div>
+      <div class="row">
+        <button class="m-btn m-accent sm">Small</button>
+        <button class="m-btn m-accent">Medium</button>
+        <button class="m-btn m-accent lg">Large</button>
+        <a class="t-label acc" href="#" onclick="return false">Accent link</a>
+      </div>
+    </div>
+
+    <div class="m-card">
+      <div class="stack" style="gap:var(--dna-space-3xs)">
+        <h4 class="t-h-sm">Notifications</h4>
+        <p class="t-body-sm muted">Choose where we send updates about this workspace.</p>
+      </div>
+      <div class="m-field">
+        <label class="t-label">Email</label>
+        <input class="m-input" placeholder="you@example.com" value="ana@northwind.io">
+        <span class="t-body-sm muted">We send at most one digest a day.</span>
+      </div>
+      <div class="m-field">
+        <label class="t-label">Webhook URL</label>
+        <input class="m-input invalid" value="htp://hooks.northwind">
+        <span class="t-body-sm bad">Enter a URL that starts with https://</span>
+      </div>
+      <label class="m-checkrow t-body-sm"><input type="checkbox" class="m-check" checked> Weekly summary</label>
+      <label class="m-checkrow t-body-sm"><input type="checkbox" class="m-check"> Mentions only</label>
+      <div class="row" style="justify-content:flex-end">
+        <button class="m-btn m-neutral open-dialog">Remove workspace…</button>
+        <button class="m-btn m-accent">Save</button>
+      </div>
+    </div>
+
+    <div class="m-list t-body-sm">
+      <div><span class="m-status ok"><span class="m-dot"></span>Payments API</span><span class="muted">Operational</span></div>
+      <div><span class="m-status warn"><span class="m-dot"></span>Search index</span><span class="muted">Degraded</span></div>
+      <div><span class="m-status bad"><span class="m-dot"></span>Email delivery</span><span class="muted">Outage</span></div>
+    </div>
+
+    <div class="stack">
+      <span class="t-label-sm subtle">Space</span>
+      <div class="ruler t-label-sm subtle">
+        <div><span>2xs</span><i style="width:var(--dna-space-2xs)"></i></div>
+        <div><span>xs</span><i style="width:var(--dna-space-xs)"></i></div>
+        <div><span>sm</span><i style="width:var(--dna-space-sm)"></i></div>
+        <div><span>md</span><i style="width:var(--dna-space-md)"></i></div>
+        <div><span>lg</span><i style="width:var(--dna-space-lg)"></i></div>
+        <div><span>xl</span><i style="width:var(--dna-space-xl)"></i></div>
+        <div><span>2xl</span><i style="width:var(--dna-space-2xl)"></i></div>
+        <div><span>3xl</span><i style="width:var(--dna-space-3xl)"></i></div>
+      </div>
+    </div>
+
+    <div class="stack">
+      <span class="t-label-sm subtle">Radius and depth</span>
+      <div class="shapes">
+        <div class="shape" style="border-radius:var(--dna-radius-sm)">sm</div>
+        <div class="shape" style="border-radius:var(--dna-radius-md)">md</div>
+        <div class="shape" style="border-radius:var(--dna-radius-lg)">lg</div>
+        <div class="shape" style="border-radius:var(--dna-radius-xl)">xl</div>
+        <div class="shape" style="border-radius:var(--dna-radius-md);box-shadow:var(--dna-shadow-raised)">raised</div>
+        <div class="shape" style="border-radius:var(--dna-radius-md);box-shadow:var(--dna-shadow-overlay)">overlay</div>
+      </div>
+    </div>
+
+    <div class="mock-scrim" hidden>
+      <div class="mock-dialog" role="dialog" aria-label="Remove workspace">
+        <h4 class="t-h-md">Remove Northwind?</h4>
+        <p class="t-body-sm muted">Members lose access straight away. Reports stay in the archive for 30 days.</p>
+        <div class="row" style="justify-content:flex-end">
+          <button class="m-btn m-neutral" data-close>Cancel</button>
+          <button class="m-btn m-danger" data-close>Remove</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</template>
+
+<script>/*BUNDLE*/</script>

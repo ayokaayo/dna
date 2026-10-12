@@ -1,0 +1,47 @@
+{
+  "name": "zero",
+  "description": "Theme zero: a deliberately plain reference theme for testing structure. Greyscale, Noto type, 4 px unit. Not a visual direction.",
+  "color": {
+    "neutralHue": 0,
+    "neutralChroma": 0,
+    "accentHue": 0,
+    "accentChroma": 0,
+    "minContrast": 4.5
+  },
+  "type": {
+    "sans": [
+      "Noto Sans",
+      "system-ui",
+      "-apple-system",
+      "Segoe UI",
+      "Roboto",
+      "sans-serif"
+    ],
+    "serif": [
+      "Noto Serif",
+      "Georgia",
+      "Times New Roman",
+      "serif"
+    ],
+    "mono": [
+      "Noto Sans Mono",
+      "ui-monospace",
+      "SFMono-Regular",
+      "Menlo",
+      "monospace"
+    ],
+    "baseSize": 16,
+    "ratio": 1.2
+  },
+  "space": {
+    "base": 4,
+    "density": 1
+  },
+  "shape": {
+    "radius": 4,
+    "depth": 0.5
+  },
+  "motion": {
+    "speed": 1
+  }
+}

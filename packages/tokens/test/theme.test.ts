@@ -1,0 +1,99 @@
+import { readFileSync } from "node:fs"
+import { describe, expect, it } from "vitest"
+import { contrast, toSrgb } from "../build/theme/color.ts"
+import { generateTheme, ThemeError } from "../build/theme/generate.ts"
+import type { ThemeParamsInput } from "../build/theme/schema.ts"
+
+const zero = JSON.parse(readFileSync(new URL("../src/themes/zero.theme.json", import.meta.url), "utf8")) as ThemeParamsInput
+
+/** Deterministic pseudo-random numbers so failures reproduce. */
+function rng(seed: number) {
+  return () => ((seed = (seed * 1664525 + 1013904223) % 2 ** 32) / 2 ** 32)
+}
+
+const leafNames = (tree: unknown, prefix = ""): string[] =>
+  Object.entries(tree as Record<string, unknown>).flatMap(([k, v]) =>
+    k.startsWith("$") ? [] : v && typeof v === "object" && "$value" in v ? [prefix + k] : leafNames(v, `${prefix}${k}.`),
+  )
+
+describe("colour maths", () => {
+  it("matches WCAG reference ratios", () => {
+    const white = { r: 1, g: 1, b: 1 }
+    const black = { r: 0, g: 0, b: 0 }
+    expect(contrast(white, black)).toBeCloseTo(21, 5)
+    expect(contrast(white, white)).toBeCloseTo(1, 5)
+  })
+
+  it("maps out-of-gamut colours into sRGB", () => {
+    const c = toSrgb({ l: 0.6, c: 0.37, h: 140 })
+    for (const v of [c.r, c.g, c.b]) expect(v).toBeGreaterThanOrEqual(0)
+    for (const v of [c.r, c.g, c.b]) expect(v).toBeLessThanOrEqual(1)
+  })
+})
+
+describe("theme generator", () => {
+  it("generates theme zero with every contrast check met", () => {
+    const theme = generateTheme(zero)
+    expect(theme.contrast.length).toBeGreaterThan(20)
+    for (const c of theme.contrast) expect(c.ratio).toBeGreaterThanOrEqual(c.min)
+  })
+
+  it("keeps every random theme readable and structurally identical to theme zero", () => {
+    const next = rng(42)
+    const base = generateTheme(zero)
+    const names = leafNames(base.shared).concat(leafNames(base.modes.light)).sort()
+    for (let i = 0; i < 200; i++) {
+      const theme = generateTheme({
+        ...zero,
+        name: `random-${i}`,
+        color: {
+          neutralHue: next() * 360,
+          neutralChroma: next() * 0.03,
+          accentHue: next() * 360,
+          accentChroma: next() * 0.25,
+          minContrast: 4.5,
+        },
+        type: { ...zero.type, baseSize: 13 + Math.round(next() * 5), ratio: 1.1 + next() * 0.3 },
+        space: { base: 2 + Math.round(next() * 6), density: 0.8 + next() * 0.5 },
+        shape: { radius: Math.round(next() * 16), depth: next() },
+        motion: { speed: next() * 2 },
+      })
+      for (const c of theme.contrast) expect(c.ratio, `${theme.name} ${c.mode} ${c.role}`).toBeGreaterThanOrEqual(c.min)
+      expect(leafNames(theme.shared).concat(leafNames(theme.modes.light)).sort()).toEqual(names)
+    }
+  })
+
+  it("meets a stricter AAA target by moving roles along their scales", () => {
+    const theme = generateTheme({ ...zero, color: { ...zero.color, minContrast: 7 } })
+    for (const c of theme.contrast.filter((x) => x.min === 7)) expect(c.ratio).toBeGreaterThanOrEqual(7)
+  })
+
+  it("fails loudly when an override breaks contrast", () => {
+    expect(() => generateTheme({ ...zero, overrides: { "color.fg.muted@light": "{color.neutral.200}" } })).toThrow(
+      /below 4.5:1/,
+    )
+  })
+
+  it("applies overrides and rejects ones that name nothing", () => {
+    const theme = generateTheme({
+      ...zero,
+      overrides: { "radius.md": { value: 2, unit: "px" }, "color.bg.accent@dark": "{color.accent.400}" },
+    })
+    expect((theme.shared.radius as Record<string, { $value: unknown }>).md!.$value).toEqual({ value: 2, unit: "px" })
+    const darkBg = (theme.modes.dark.color as Record<string, Record<string, { $value: unknown }>>).bg!
+    expect(darkBg.accent!.$value).toBe("{color.accent.400}")
+    expect(() => generateTheme({ ...zero, overrides: { "radius.huge": 1 } })).toThrow(/does not name/)
+  })
+
+  it("turns motion off at speed 0 and shadows off at depth 0", () => {
+    const theme = generateTheme({ ...zero, motion: { speed: 0 }, shape: { radius: 4, depth: 0 } })
+    const d = theme.shared.duration as Record<string, { $value: { value: number } }>
+    expect(d.slow!.$value.value).toBe(0)
+    const s = theme.shared.shadow as Record<string, { $value: Array<{ color: { alpha: number } }> }>
+    expect(s.overlay!.$value.every((l) => l.color.alpha === 0)).toBe(true)
+  })
+
+  it("rejects out-of-range parameters", () => {
+    expect(() => generateTheme({ ...zero, space: { base: 50 } })).toThrow()
+  })
+})
