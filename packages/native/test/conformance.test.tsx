@@ -6,7 +6,7 @@
  */
 import { catalog, type Contract, type ExampleNode } from "@dna/contracts"
 import { fireEvent, render, screen } from "@testing-library/react-native"
-import { Button, Dialog, DialogTrigger, Divider, Text, TextField, components, renderSpec } from "../src/index.ts"
+import { Button, Dialog, DialogTrigger, Divider, Kbd, Text, TextField, components, renderSpec } from "../src/index.ts"
 
 function caseNode(name: string, ex: { props: unknown; slots?: ExampleNode["slots"] }): ExampleNode {
   const node: ExampleNode = { type: name, props: ex.props as Record<string, unknown>, ...(ex.slots && { slots: ex.slots }) }
@@ -79,6 +79,14 @@ describe("pending buttons", () => {
     expect(button.props.accessibilityState.busy).toBe(true)
     fireEvent.press(button)
     expect(onPress).not.toHaveBeenCalled()
+  })
+})
+
+describe("Kbd", () => {
+  it("reads the keys spelled out", async () => {
+    await render(<Kbd keys={["cmd", "K"]} />)
+    expect(screen.getByLabelText("Command K")).toBeTruthy()
+    expect(screen.getByText("⌘")).toBeTruthy()
   })
 })
 

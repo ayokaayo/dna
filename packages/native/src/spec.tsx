@@ -12,6 +12,7 @@ import { DialogTrigger } from "./components/DialogTrigger.tsx"
 import { Divider } from "./components/Divider.tsx"
 import { Grid } from "./components/Grid.tsx"
 import { Icon } from "./components/Icon.tsx"
+import { Kbd } from "./components/Kbd.tsx"
 import { Link } from "./components/Link.tsx"
 import { Spinner } from "./components/Spinner.tsx"
 import { Stack } from "./components/Stack.tsx"
@@ -24,7 +25,7 @@ export type CatalogName = keyof typeof catalog
 
 /** Every catalog entry must have a native component; the Record type enforces it. */
 export const components: Record<CatalogName, ComponentType<never>> = {
-  Stack, Grid, Surface, Text, Icon, Divider, Link, Spinner, Avatar, Badge, StatusDot, Button, TextField, Dialog, DialogTrigger,
+  Stack, Grid, Surface, Text, Icon, Divider, Link, Spinner, Avatar, Kbd, Badge, StatusDot, Button, TextField, Dialog, DialogTrigger,
 }
 
 export type SpecNode = ExampleNode

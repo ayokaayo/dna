@@ -6,6 +6,7 @@ import { DialogContract } from "./contracts/dialog.contract.ts"
 import { DividerContract } from "./contracts/divider.contract.ts"
 import { GridContract } from "./contracts/grid.contract.ts"
 import { IconContract } from "./contracts/icon.contract.ts"
+import { KbdContract } from "./contracts/kbd.contract.ts"
 import { LinkContract } from "./contracts/link.contract.ts"
 import { SpinnerContract } from "./contracts/spinner.contract.ts"
 import { StatusDotContract } from "./contracts/status-dot.contract.ts"
@@ -25,6 +26,7 @@ export const catalog = {
   Link: LinkContract,
   Spinner: SpinnerContract,
   Avatar: AvatarContract,
+  Kbd: KbdContract,
   Badge: BadgeContract,
   StatusDot: StatusDotContract,
   Button: ButtonContract,

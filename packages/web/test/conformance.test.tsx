@@ -11,7 +11,7 @@ import axe from "axe-core"
 import { readFileSync, readdirSync } from "node:fs"
 import { join } from "node:path"
 import { afterEach, describe, expect, it, vi } from "vitest"
-import { Avatar, Button, Dialog, DialogTrigger, Divider, Text, TextField, components, renderSpec } from "../src/index.ts"
+import { Avatar, Button, Dialog, DialogTrigger, Divider, Kbd, Text, TextField, components, renderSpec } from "../src/index.ts"
 
 afterEach(cleanup)
 
@@ -117,6 +117,15 @@ describe("Avatar", () => {
     expect(img.getAttribute("alt")).toBe("")
     fireEvent.error(img)
     expect(avatar.textContent).toBe("AC")
+  })
+})
+
+describe("Kbd", () => {
+  it("draws named keys as symbols and reads them spelled out", () => {
+    render(<Kbd keys={["cmd", "shift", "P"]} />)
+    const kbd = document.querySelector('[data-dna="Kbd"]')!
+    expect([...kbd.querySelectorAll("kbd[aria-hidden]")].map((k) => k.textContent)).toEqual(["⌘", "⇧", "P"])
+    expect(kbd.querySelector(".sr-only")?.textContent).toBe("Command Shift P")
   })
 })
 
