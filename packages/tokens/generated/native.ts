@@ -691,6 +691,6 @@ export const nativeThemes = {
     }
   }
 } as const
-export const nativeTheme = nativeThemes["zero"]
+export const nativeTheme = nativeThemes["quieter"]
 export type NativeTheme = (typeof nativeThemes)[keyof typeof nativeThemes]
 export type ColorMode = keyof NativeTheme["color"]

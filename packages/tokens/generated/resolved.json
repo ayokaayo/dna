@@ -1,6 +1,6 @@
 {
   "spec": "DTCG 2025.10",
-  "defaultTheme": "zero",
+  "defaultTheme": "quieter",
   "themes": {
     "quiet": {
       "params": {

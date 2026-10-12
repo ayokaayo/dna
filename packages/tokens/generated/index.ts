@@ -39,7 +39,7 @@ export type BorderColorToken = (typeof borderColorTokens)[number]
 export const themeTokens = ["quiet","quieter","zero"] as const
 export type ThemeName = (typeof themeTokens)[number]
 
-export const defaultTheme: ThemeName = "zero"
+export const defaultTheme: ThemeName = "quieter"
 
 /** CSS custom property for a token path, e.g. cssVar("space.md") -> "var(--dna-space-md)". */
 export const cssVar = (path: string): string => `var(--dna-${path.replaceAll(".", "-")})`
