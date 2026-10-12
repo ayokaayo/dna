@@ -36,7 +36,7 @@ export type FgColorToken = (typeof fgColorTokens)[number]
 export const borderColorTokens = ["default","strong","focus","danger"] as const
 export type BorderColorToken = (typeof borderColorTokens)[number]
 
-export const themeTokens = ["zero"] as const
+export const themeTokens = ["quiet","zero"] as const
 export type ThemeName = (typeof themeTokens)[number]
 
 export const defaultTheme: ThemeName = "zero"

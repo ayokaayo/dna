@@ -132,3 +132,14 @@ describe("master colour", () => {
     }
   })
 })
+
+describe("generated CSS", () => {
+  const css = readFileSync(new URL("../generated/tokens.css", import.meta.url), "utf8")
+  it("puts the default theme first, so scoped themes (same specificity) override it", () => {
+    const first = css.indexOf("[data-dna-theme=")
+    expect(css.slice(first - 8, first)).toContain(":root, ")
+  })
+  it("lets a scoped theme on the root element follow the OS dark setting", () => {
+    expect(css).toMatch(/:root\[data-dna-theme="quiet"\]:not\(\[data-theme\]\)/)
+  })
+})

@@ -4,6 +4,7 @@
  * snapshots are taken from.
  */
 import { catalog, type Contract, type ExampleNode } from "@dna/contracts"
+import { defaultTheme, themeTokens, type ThemeName } from "@dna/tokens"
 import { StrictMode, useState } from "react"
 import { createRoot } from "react-dom/client"
 import accountSettings from "../../../examples/screens/account-settings.json"
@@ -67,6 +68,11 @@ const pageFromHash = (): Page => (location.hash === "#components" ? "components"
 function Gallery() {
   const [dark, setDark] = useState(() => document.documentElement.dataset.theme === "dark")
   const [page, setPage] = useState<Page>(pageFromHash)
+  const [theme, setTheme] = useState<ThemeName>(defaultTheme)
+  const pick = (next: ThemeName) => {
+    document.documentElement.dataset.dnaTheme = next
+    setTheme(next)
+  }
   const toggle = () => {
     document.documentElement.dataset.theme = dark ? "light" : "dark"
     setDark(!dark)
@@ -83,18 +89,26 @@ function Gallery() {
             <Text style="heading.lg" level={1}>DNA</Text>
             <Text style="body.sm" color="muted">
               {page === "foundations"
-                ? "Theme zero. The atoms: every token components are built from."
-                : "Theme zero. Every example from every contract, rendered by @dna/web."}
+                ? `Theme ${theme}. The atoms: every token components are built from.`
+                : `Theme ${theme}. Every example from every contract, rendered by @dna/web.`}
             </Text>
           </Stack>
           <Button label={dark ? "Light mode" : "Dark mode"} iconStart={dark ? "eye" : "eye-off"} onPress={toggle} />
         </Stack>
-        <Stack direction="row" gap="xs">
-          <Button label="Foundations" variant={page === "foundations" ? "primary" : "secondary"} onPress={() => go("foundations")} />
-          <Button label="Components" variant={page === "components" ? "primary" : "secondary"} onPress={() => go("components")} />
+        <Stack direction="row" justify="between" gap="md" wrap>
+          <Stack direction="row" gap="xs">
+            <Button label="Foundations" variant={page === "foundations" ? "primary" : "secondary"} onPress={() => go("foundations")} />
+            <Button label="Components" variant={page === "components" ? "primary" : "secondary"} onPress={() => go("components")} />
+          </Stack>
+          <Stack direction="row" gap="xs" align="center">
+            <Text style="label.md" color="muted">Theme</Text>
+            {themeTokens.map((name) => (
+              <Button key={name} label={name} variant={theme === name ? "primary" : "secondary"} onPress={() => pick(name)} />
+            ))}
+          </Stack>
         </Stack>
         {page === "foundations" ? (
-          <Foundations theme="zero" mode={dark ? "dark" : "light"} />
+          <Foundations theme={theme} mode={dark ? "dark" : "light"} />
         ) : (
           <>
             <Composed />

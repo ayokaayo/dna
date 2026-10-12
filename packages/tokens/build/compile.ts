@@ -94,7 +94,9 @@ function tokensCss(themes: CompiledTheme[], defaultTheme: string): string {
     " * Default theme on :root; any theme can be scoped with data-dna-theme=\"<name>\".",
     " * Dark mode: data-theme=\"dark\" on the root or on the themed element, or the OS setting when unset. */",
   ]
-  for (const t of themes) {
+  // Default first: scoped themes share its selector specificity, so they must come later to win.
+  const ordered = [...themes].sort((a, b) => Number(b.name === defaultTheme) - Number(a.name === defaultTheme))
+  for (const t of ordered) {
     const isDefault = t.name === defaultTheme
     const scope = `[data-dna-theme="${t.name}"]`
     const base = isDefault ? `:root, ${scope}` : scope
@@ -102,7 +104,8 @@ function tokensCss(themes: CompiledTheme[], defaultTheme: string): string {
     if (isDefault) dark.unshift(`:root[data-theme="dark"]`)
     lines.push(`${base} {`, ...sharedDecls(t.shared, "  "), "  color-scheme: light;", ...modeDecls(t.modes.light, "  "), "}")
     lines.push(`${dark.join(",\n")} {`, "  color-scheme: dark;", ...modeDecls(t.modes.dark, "  "), "}")
-    const auto = [`:root:not([data-theme]) ${scope}:not([data-theme])`]
+    // The scope can sit on the root element itself or on any element inside it.
+    const auto = [`:root${scope}:not([data-theme])`, `:root:not([data-theme]) ${scope}:not([data-theme])`]
     if (isDefault) auto.unshift(`:root:not([data-theme])`)
     lines.push("@media (prefers-color-scheme: dark) {", `  ${auto.join(",\n  ")} {`, "    color-scheme: dark;", ...modeDecls(t.modes.dark, "    "), "  }", "}")
   }
