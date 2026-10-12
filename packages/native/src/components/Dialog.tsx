@@ -1,8 +1,9 @@
 import { DialogContract, parseProps, type InputPropsOf } from "@dna/contracts"
 import { use, type ReactNode } from "react"
-import { Modal, Pressable, Text, View } from "react-native"
+import { Animated, Modal, Pressable, Text, View } from "react-native"
 import { EnclosedContext } from "../lib/enclosure.ts"
 import { DialogActionContext, DialogStateContext } from "../lib/dialog.ts"
+import { useEnter } from "../lib/motion.ts"
 import { useTheme } from "../theme.tsx"
 
 export type DialogProps = InputPropsOf<typeof DialogContract> & {
@@ -19,6 +20,7 @@ export function Dialog(props: DialogProps) {
   const { tokens, color } = useTheme()
   const trigger = use(DialogStateContext)
   const isOpen = props.isOpen ?? trigger?.isOpen ?? false
+  const enter = useEnter(isOpen)
   const close = () => {
     trigger?.close()
     props.onClose?.()
@@ -38,7 +40,7 @@ export function Dialog(props: DialogProps) {
           onPress={dismiss}
           style={{ position: "absolute", top: 0, right: 0, bottom: 0, left: 0, backgroundColor: color.overlay.scrim }}
         />
-        <View
+        <Animated.View
           testID="dna:Dialog"
           aria-modal
           accessibilityViewIsModal
@@ -50,6 +52,7 @@ export function Dialog(props: DialogProps) {
             borderRadius: tokens.radius.xl,
             backgroundColor: color.bg.raised,
             boxShadow: tokens.shadow.overlay,
+            ...enter,
           }}
         >
           <View style={{ gap: tokens.space["2xs"] }}>
@@ -66,7 +69,7 @@ export function Dialog(props: DialogProps) {
               </View>
             </DialogActionContext>
           )}
-        </View>
+        </Animated.View>
       </View>
     </Modal>
   )

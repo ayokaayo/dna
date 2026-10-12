@@ -12,7 +12,7 @@ export type TextFieldProps = InputPropsOf<typeof TextFieldContract> & {
 
 /** The visible box. It holds the input and any icons, so focus and error styling cover all of them. */
 const box = [
-  "flex items-center gap-xs h-control-md w-full min-w-none px-sm rounded-md border border-border-strong bg-bg-surface",
+  "motion-colors flex items-center gap-xs h-control-md w-full min-w-none px-sm rounded-md border border-border-strong bg-bg-surface",
   "data-focus-within:outline-2 data-focus-within:outline-offset-2 data-focus-within:outline-border-focus",
   "data-invalid:border-border-danger data-disabled:bg-bg-sunken",
 ].join(" ")
@@ -23,7 +23,7 @@ const input = [
 ].join(" ")
 
 const endAction = [
-  "inline-flex items-center justify-center shrink-0 size-control-sm -me-2xs rounded-sm outline-none cursor-default",
+  "motion-press inline-flex items-center justify-center shrink-0 size-control-sm -me-2xs rounded-sm outline-none cursor-default",
   "text-fg-muted data-hovered:bg-bg-neutral data-hovered:text-fg-default data-pressed:bg-bg-neutral-hover",
   "data-focus-visible:outline-2 data-focus-visible:outline-border-focus data-disabled:text-fg-disabled",
 ].join(" ")

@@ -235,9 +235,29 @@ export function generateTheme(input: ThemeParamsInput): GeneratedTheme {
   // Motion: speed 0 turns animation off
   const ms = (base: number) => ({ $value: { value: motion.speed === 0 ? 0 : Math.round(base / motion.speed), unit: "ms" } })
   const duration = { $type: "duration", instant: ms(0), fast: ms(120), normal: ms(200), slow: ms(320) }
-  const easing = { $type: "cubicBezier", standard: { $value: [0.2, 0, 0, 1] }, exit: { $value: [0.4, 0, 1, 1] } }
+  const easing = {
+    $type: "cubicBezier",
+    standard: { $value: [0.2, 0, 0, 1], $description: "Things that change in place: colour, size, position" },
+    enter: { $value: [0, 0, 0.2, 1], $description: "Things arriving: starts fast, settles gently" },
+    exit: { $value: [0.4, 0, 1, 1], $description: "Things leaving: starts gently, ends fast" },
+  }
+  // Micro-interactions: one place for how far things move. Intensity 0 leaves fades only.
+  const away = (amount: number) => Math.round((1 - amount * motion.intensity) * 1000) / 1000
+  const motionTree = {
+    press: {
+      scale: { $type: "number", $value: away(0.03), $description: "Scale of a control while pressed" },
+    },
+    enter: {
+      scale: { $type: "number", $value: away(0.04), $description: "Starting scale of an overlay as it appears" },
+      offset: {
+        $type: "dimension",
+        $value: { value: Math.round(8 * motion.intensity), unit: "px" },
+        $description: "How far an overlay slides up as it appears",
+      },
+    },
+  }
 
-  const shared: Tree = { color: colorTree, font, text, space: spaceTree, size, radius, shadow, duration, easing }
+  const shared: Tree = { color: colorTree, font, text, space: spaceTree, size, radius, shadow, duration, easing, motion: motionTree }
 
   // Semantic roles per mode
   const checks: ContrastCheck[] = []

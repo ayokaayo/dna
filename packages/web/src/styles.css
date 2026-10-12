@@ -9,6 +9,46 @@
 @import "tailwindcss/utilities.css" layer(utilities) source(none);
 @source "./";
 
+/*
+ * Motion. Every animation in DNA comes from these utilities, and every value
+ * in them is a token, so a theme's speed and intensity params retune all of
+ * it at once. Components opt in by class; nothing else animates.
+ */
+@utility motion-colors {
+  transition-property: color, background-color, border-color, outline-color, box-shadow;
+  transition-duration: var(--dna-duration-fast);
+  transition-timing-function: var(--dna-easing-standard);
+}
+
+/* Controls: colours ease on hover, and the control shrinks slightly while pressed. */
+@utility motion-press {
+  transition-property: color, background-color, border-color, outline-color, box-shadow, transform;
+  transition-duration: var(--dna-duration-fast);
+  transition-timing-function: var(--dna-easing-standard);
+  &[data-pressed] { transform: scale(var(--dna-motion-press-scale)); }
+}
+
+/* Scrims fade. React Aria sets data-entering and data-exiting and waits for the animation. */
+@utility motion-fade {
+  &[data-entering] { animation: dna-fade-in var(--dna-duration-normal) var(--dna-easing-enter); }
+  &[data-exiting] { animation: dna-fade-out var(--dna-duration-fast) var(--dna-easing-exit) forwards; }
+}
+
+/* Panels fade, rise and grow into place, and leave the same way, faster. */
+@utility motion-pop {
+  &[data-entering] { animation: dna-pop-in var(--dna-duration-normal) var(--dna-easing-enter); }
+  &[data-exiting] { animation: dna-pop-out var(--dna-duration-fast) var(--dna-easing-exit) forwards; }
+}
+
+@keyframes dna-fade-in { from { opacity: 0; } }
+@keyframes dna-fade-out { to { opacity: 0; } }
+@keyframes dna-pop-in {
+  from { opacity: 0; transform: translateY(var(--dna-motion-enter-offset)) scale(var(--dna-motion-enter-scale)); }
+}
+@keyframes dna-pop-out {
+  to { opacity: 0; transform: translateY(var(--dna-motion-enter-offset)) scale(var(--dna-motion-enter-scale)); }
+}
+
 @layer base {
   *, *::before, *::after { box-sizing: border-box; }
   [data-dna-root], body {
@@ -20,7 +60,10 @@
     line-height: var(--dna-text-body-md-line-height);
   }
   h1, h2, h3, h4, p { margin: 0; }
+  /* Reduced motion: nothing moves or scales; changes still fade, quickly. */
   @media (prefers-reduced-motion: reduce) {
-    *, *::before, *::after { transition-duration: 0ms !important; animation-duration: 0ms !important; }
+    *, *::before, *::after { transition-duration: var(--dna-duration-instant) !important; transform: none !important; }
+    [data-entering] { animation-name: dna-fade-in !important; animation-duration: var(--dna-duration-fast) !important; }
+    [data-exiting] { animation-name: dna-fade-out !important; animation-duration: var(--dna-duration-fast) !important; }
   }
 }

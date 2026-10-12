@@ -97,5 +97,6 @@
   --shadow-raised: var(--dna-shadow-raised);
   --shadow-overlay: var(--dna-shadow-overlay);
   --ease-standard: var(--dna-easing-standard);
+  --ease-enter: var(--dna-easing-enter);
   --ease-exit: var(--dna-easing-exit);
 }

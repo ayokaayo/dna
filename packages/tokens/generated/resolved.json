@@ -60,7 +60,8 @@
           "depth": 0.35
         },
         "motion": {
-          "speed": 1
+          "speed": 1,
+          "intensity": 1
         },
         "overrides": {
           "color.fg.default@light": "{color.neutral.800}",
@@ -2852,6 +2853,7 @@
           "name": "easing.standard",
           "type": "cubicBezier",
           "source": "quiet/shared",
+          "description": "Things that change in place: colour, size, position",
           "value": [
             0.2,
             0,
@@ -2860,15 +2862,52 @@
           ]
         },
         {
+          "name": "easing.enter",
+          "type": "cubicBezier",
+          "source": "quiet/shared",
+          "description": "Things arriving: starts fast, settles gently",
+          "value": [
+            0,
+            0,
+            0.2,
+            1
+          ]
+        },
+        {
           "name": "easing.exit",
           "type": "cubicBezier",
           "source": "quiet/shared",
+          "description": "Things leaving: starts gently, ends fast",
           "value": [
             0.4,
             0,
             1,
             1
           ]
+        },
+        {
+          "name": "motion.press.scale",
+          "type": "number",
+          "source": "quiet/shared",
+          "description": "Scale of a control while pressed",
+          "value": 0.97
+        },
+        {
+          "name": "motion.enter.scale",
+          "type": "number",
+          "source": "quiet/shared",
+          "description": "Starting scale of an overlay as it appears",
+          "value": 0.96
+        },
+        {
+          "name": "motion.enter.offset",
+          "type": "dimension",
+          "source": "quiet/shared",
+          "description": "How far an overlay slides up as it appears",
+          "value": {
+            "value": 8,
+            "unit": "px"
+          }
         }
       ],
       "modes": {
@@ -3718,7 +3757,8 @@
           "depth": 0.5
         },
         "motion": {
-          "speed": 1
+          "speed": 1,
+          "intensity": 1
         },
         "overrides": {}
       },
@@ -6507,6 +6547,7 @@
           "name": "easing.standard",
           "type": "cubicBezier",
           "source": "zero/shared",
+          "description": "Things that change in place: colour, size, position",
           "value": [
             0.2,
             0,
@@ -6515,15 +6556,52 @@
           ]
         },
         {
+          "name": "easing.enter",
+          "type": "cubicBezier",
+          "source": "zero/shared",
+          "description": "Things arriving: starts fast, settles gently",
+          "value": [
+            0,
+            0,
+            0.2,
+            1
+          ]
+        },
+        {
           "name": "easing.exit",
           "type": "cubicBezier",
           "source": "zero/shared",
+          "description": "Things leaving: starts gently, ends fast",
           "value": [
             0.4,
             0,
             1,
             1
           ]
+        },
+        {
+          "name": "motion.press.scale",
+          "type": "number",
+          "source": "zero/shared",
+          "description": "Scale of a control while pressed",
+          "value": 0.97
+        },
+        {
+          "name": "motion.enter.scale",
+          "type": "number",
+          "source": "zero/shared",
+          "description": "Starting scale of an overlay as it appears",
+          "value": 0.96
+        },
+        {
+          "name": "motion.enter.offset",
+          "type": "dimension",
+          "source": "zero/shared",
+          "description": "How far an overlay slides up as it appears",
+          "value": {
+            "value": 8,
+            "unit": "px"
+          }
         }
       ],
       "modes": {

@@ -8,7 +8,7 @@ import { catalog, type Contract, type ExampleNode } from "@dna/contracts"
 import { cleanup, render, screen, waitFor } from "@testing-library/react"
 import userEvent from "@testing-library/user-event"
 import axe from "axe-core"
-import { readFileSync } from "node:fs"
+import { readFileSync, readdirSync } from "node:fs"
 import { join } from "node:path"
 import { afterEach, describe, expect, it, vi } from "vitest"
 import { Button, Dialog, DialogTrigger, TextField, components, renderSpec } from "../src/index.ts"
@@ -198,5 +198,27 @@ describe("screen specs", () => {
     expect(screen.getByRole("heading", { name: "Account settings", level: 1 })).toBeTruthy()
     expect(screen.getByRole("textbox", { name: "Email" })).toBeTruthy()
     expect(await axeViolations()).toEqual([])
+  })
+})
+
+describe("motion is centralised", () => {
+  const dir = join(__dirname, "../src/components")
+  const sources = readdirSync(dir).map((f) => [f, readFileSync(join(dir, f), "utf8")] as const)
+
+  it("components animate only through the motion-* utilities", () => {
+    for (const [file, src] of sources) {
+      expect(src, file).not.toMatch(/\b(transition|duration|ease|animate|delay)-[\w(]/)
+    }
+  })
+
+  it("every transition and animation in the stylesheet takes its timing from tokens", () => {
+    const timings = [...css.matchAll(/(?:transition-duration|transition-timing-function|animation):\s*([^;]+);/g)].map((m) => m[1]!)
+    expect(timings.length).toBeGreaterThan(0)
+    for (const t of timings) expect(t, t).toMatch(/var\(--dna-(duration|easing)-/)
+  })
+
+  it("pressable controls and overlays opt in", () => {
+    render(<Button label="Save" />)
+    expect(screen.getByRole("button", { name: "Save" }).className).toContain("motion-press")
   })
 })

@@ -7,7 +7,7 @@
 import resolved from "@dna/tokens/resolved.json"
 import type { CSSProperties, ReactNode } from "react"
 import { ICON_NAMES } from "@dna/contracts"
-import { Icon, Stack, Surface, Text } from "../src/index.ts"
+import { Button, Dialog, DialogTrigger, Icon, Stack, Surface, Text } from "../src/index.ts"
 
 type Dim = { value: number; unit: string }
 type Typo = { fontFamily: string[]; fontSize: Dim; fontWeight: number; lineHeight: number; letterSpacing: Dim }
@@ -227,7 +227,7 @@ function Motion({ t }: { t: ThemeFile }) {
     <Section
       id="motion"
       title="Motion"
-      intro="Durations and easing curves. Hover a row to play it. Micro-interaction tokens (press, enter, exit) come next and will appear here."
+      intro="Durations, easing curves and how far things move. Hover a row to play it; press the button to feel the press. Components animate only through these tokens, and reduced-motion settings turn movement into a quick fade."
     >
       <Sub title="Durations">
         {by("duration.").map((s) => (
@@ -235,6 +235,23 @@ function Motion({ t }: { t: ThemeFile }) {
             <span className="fd-track"><span className="fd-dot" style={{ transitionDuration: v(s.name), transitionTimingFunction: v("easing.standard") }} /></span>
           </Row>
         ))}
+      </Sub>
+      <Sub title="Micro-interactions">
+        {by("motion.").map((s) => (
+          <Row
+            key={s.name}
+            name={s.name}
+            value={typeof s.value === "number" ? String(s.value) : dim(s.value as Dim)}
+          >
+            {s.name === "motion.press.scale" && <Button label="Press and hold" />}
+          </Row>
+        ))}
+        <Row name="Dialog" value="enter: fade, rise and grow; exit: faster, reversed">
+          <DialogTrigger>
+            <Button label="Open a dialog" />
+            <Dialog title="Motion check" description="Watch it arrive, then close it to see it leave." actions={<Button label="Close" variant="primary" />} />
+          </DialogTrigger>
+        </Row>
       </Sub>
       <Sub title="Easing">
         {by("easing.").map((s) => (

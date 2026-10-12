@@ -54,6 +54,31 @@ export const nativeThemes = {
       "normal": 200,
       "slow": 320
     },
+    "easing": {
+      "standard": [
+        0.2,
+        0,
+        0,
+        1
+      ],
+      "enter": [
+        0,
+        0,
+        0.2,
+        1
+      ],
+      "exit": [
+        0.4,
+        0,
+        1,
+        1
+      ]
+    },
+    "motion": {
+      "pressScale": 0.97,
+      "enterScale": 0.96,
+      "enterOffset": 8
+    },
     "breakpoint": {
       "compact": 0,
       "medium": 600,
@@ -253,6 +278,31 @@ export const nativeThemes = {
       "fast": 120,
       "normal": 200,
       "slow": 320
+    },
+    "easing": {
+      "standard": [
+        0.2,
+        0,
+        0,
+        1
+      ],
+      "enter": [
+        0,
+        0,
+        0.2,
+        1
+      ],
+      "exit": [
+        0.4,
+        0,
+        1,
+        1
+      ]
+    },
+    "motion": {
+      "pressScale": 0.97,
+      "enterScale": 0.96,
+      "enterOffset": 8
     },
     "breakpoint": {
       "compact": 0,

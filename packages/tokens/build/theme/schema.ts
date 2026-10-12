@@ -63,6 +63,12 @@ export const ThemeParams = z
     motion: z
       .object({
         speed: z.number().min(0).max(3).describe("1 is normal, higher is faster, 0 turns motion off"),
+        intensity: z
+          .number()
+          .min(0)
+          .max(2)
+          .default(1)
+          .describe("How far things move: press shrink, enter scale and slide. 0 keeps fades only"),
       })
       .strict(),
     /**

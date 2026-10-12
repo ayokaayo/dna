@@ -175,6 +175,7 @@ function nativeTheme(t: CompiledTheme) {
   const px = (x: ResolvedToken) => (x.value as Dim).value
   const pick = (prefix: string, f: (x: ResolvedToken) => unknown) =>
     Object.fromEntries(t.shared.filter((x) => x.name.startsWith(prefix)).map((x) => [x.name.slice(prefix.length), f(x)]))
+  const num = (name: string) => t.shared.find((x) => x.name === name)!.value as number
   const colors = (m: Mode) => {
     const groups: Record<string, Record<string, string>> = {}
     for (const x of t.modes[m]) {
@@ -198,6 +199,12 @@ function nativeTheme(t: CompiledTheme) {
     ),
     layer: pick("layer.", (x) => x.value),
     duration: pick("duration.", (x) => (x.value as Dim).value),
+    easing: pick("easing.", (x) => x.value as [number, number, number, number]),
+    motion: {
+      pressScale: num("motion.press.scale"),
+      enterScale: num("motion.enter.scale"),
+      enterOffset: (t.shared.find((x) => x.name === "motion.enter.offset")!.value as Dim).value,
+    },
     breakpoint: pick("breakpoint.", px),
     text: pick("text.", (x) => {
       const v = x.value as Record<string, unknown>

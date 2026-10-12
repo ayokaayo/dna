@@ -16,7 +16,7 @@ export type DialogProps = InputPropsOf<typeof DialogContract> & {
 }
 
 const panel = tv({
-  base: "flex flex-col gap-md w-full bg-bg-raised text-fg-default rounded-xl shadow-overlay p-xl outline-none",
+  base: "motion-pop flex flex-col gap-md w-full bg-bg-raised text-fg-default rounded-xl shadow-overlay p-xl outline-none",
   variants: { size: { sm: "max-w-dialog-sm", md: "max-w-dialog-md", lg: "max-w-dialog-lg" } },
 })
 
@@ -24,7 +24,7 @@ export function Dialog(props: DialogProps) {
   const p = parseProps(DialogContract, props)
   return (
     <ModalOverlay
-      className="fixed inset-none z-(--dna-layer-modal) grid place-items-center p-lg bg-overlay-scrim"
+      className="motion-fade fixed inset-none z-(--dna-layer-modal) grid place-items-center p-lg bg-overlay-scrim"
       isDismissable={p.isDismissable}
       isKeyboardDismissDisabled={!p.isDismissable}
       {...(props.isOpen !== undefined && { isOpen: props.isOpen })}

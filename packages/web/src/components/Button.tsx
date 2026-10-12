@@ -13,7 +13,7 @@ export const button = tv({
   base: [
     "inline-flex items-center justify-center gap-xs shrink-0 cursor-default select-none",
     "font-text text-label-md rounded-md border border-transparent outline-none",
-    "transition-colors duration-(--dna-duration-fast) ease-standard",
+    "motion-press",
     "data-focus-visible:outline-2 data-focus-visible:outline-offset-2 data-focus-visible:outline-border-focus",
     "data-disabled:bg-bg-neutral data-disabled:text-fg-disabled data-disabled:border-transparent",
   ],

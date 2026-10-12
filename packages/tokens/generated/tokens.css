@@ -190,7 +190,11 @@
   --dna-duration-normal: 200ms;
   --dna-duration-slow: 320ms;
   --dna-easing-standard: cubic-bezier(0.2, 0, 0, 1);
+  --dna-easing-enter: cubic-bezier(0, 0, 0.2, 1);
   --dna-easing-exit: cubic-bezier(0.4, 0, 1, 1);
+  --dna-motion-press-scale: 0.97;
+  --dna-motion-enter-scale: 0.96;
+  --dna-motion-enter-offset: 8px;
   color-scheme: light;
   --dna-color-bg-canvas: var(--dna-color-neutral-50);
   --dna-color-bg-surface: var(--dna-color-neutral-0);
@@ -472,7 +476,11 @@
   --dna-duration-normal: 200ms;
   --dna-duration-slow: 320ms;
   --dna-easing-standard: cubic-bezier(0.2, 0, 0, 1);
+  --dna-easing-enter: cubic-bezier(0, 0, 0.2, 1);
   --dna-easing-exit: cubic-bezier(0.4, 0, 1, 1);
+  --dna-motion-press-scale: 0.97;
+  --dna-motion-enter-scale: 0.96;
+  --dna-motion-enter-offset: 8px;
   color-scheme: light;
   --dna-color-bg-canvas: var(--dna-color-neutral-50);
   --dna-color-bg-surface: var(--dna-color-neutral-0);
