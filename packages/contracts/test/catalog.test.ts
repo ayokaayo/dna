@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest"
 import { z } from "zod"
-import { catalog, defineContract, LAYER_RANK } from "../src/index.ts"
+import { catalog, defineContract, initialsOf, LAYER_RANK } from "../src/index.ts"
 
 describe("catalog", () => {
   it("loads every contract with unique ids and names matching their keys", () => {
@@ -50,5 +50,14 @@ describe("catalog", () => {
   it("rejects non-token values in style props", () => {
     expect(catalog.Stack.props.safeParse({ gap: "13px" }).success).toBe(false)
     expect(catalog.Surface.props.safeParse({ background: "danger" }).success).toBe(false)
+  })
+})
+
+describe("initialsOf", () => {
+  it("takes the first letters of the first and last words", () => {
+    expect(initialsOf("Ana Costa")).toBe("AC")
+    expect(initialsOf("Northwind Design Team")).toBe("NT")
+    expect(initialsOf("miguel")).toBe("M")
+    expect(initialsOf("  ana   costa ")).toBe("AC")
   })
 })

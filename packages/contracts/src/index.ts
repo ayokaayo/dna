@@ -1,5 +1,6 @@
 export * from "./define.ts"
 export * from "./tokens.ts"
+export * from "./contracts/avatar.contract.ts"
 export * from "./contracts/badge.contract.ts"
 export * from "./contracts/button.contract.ts"
 export * from "./contracts/dialog-trigger.contract.ts"

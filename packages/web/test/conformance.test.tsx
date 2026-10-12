@@ -5,13 +5,13 @@
  * The native renderer will run the same cases against React Native.
  */
 import { catalog, type Contract, type ExampleNode } from "@dna/contracts"
-import { cleanup, render, screen, waitFor } from "@testing-library/react"
+import { cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react"
 import userEvent from "@testing-library/user-event"
 import axe from "axe-core"
 import { readFileSync, readdirSync } from "node:fs"
 import { join } from "node:path"
 import { afterEach, describe, expect, it, vi } from "vitest"
-import { Button, Dialog, DialogTrigger, Divider, Text, TextField, components, renderSpec } from "../src/index.ts"
+import { Avatar, Button, Dialog, DialogTrigger, Divider, Text, TextField, components, renderSpec } from "../src/index.ts"
 
 afterEach(cleanup)
 
@@ -73,7 +73,7 @@ for (const [name, contract] of Object.entries(catalog) as Array<[string, Contrac
         const exampleProps = contract.props.parse(ex.props) as Record<string, unknown>
         const labelled = accessibleName === "required" || (accessibleName === "optional" && exampleProps.label)
         if (role && labelled) {
-          const expected = String(exampleProps.label ?? exampleProps.title)
+          const expected = String(exampleProps.label ?? exampleProps.title ?? exampleProps.name)
           // Password inputs have no ARIA role, so they are found by their label instead.
           // Search inputs take searchbox, the ARIA subclass of textbox.
           const actual = role === "textbox" && exampleProps.type === "search" ? "searchbox" : role
@@ -106,6 +106,17 @@ describe("pending buttons", () => {
     expect(button.querySelector("svg.motion-spin")).not.toBeNull()
     await userEvent.setup().click(button)
     expect(onPress).not.toHaveBeenCalled()
+  })
+})
+
+describe("Avatar", () => {
+  it("shows the picture, falls back to initials when it fails, and is named by the person", () => {
+    render(<Avatar name="Ana Costa" src="https://example.com/ana.png" />)
+    const avatar = screen.getByRole("img", { name: "Ana Costa" })
+    const img = avatar.querySelector("img")!
+    expect(img.getAttribute("alt")).toBe("")
+    fireEvent.error(img)
+    expect(avatar.textContent).toBe("AC")
   })
 })
 

@@ -5,6 +5,7 @@
  */
 import { catalog, type ExampleNode } from "@dna/contracts"
 import { createElement, type ComponentType, type ReactNode } from "react"
+import { Avatar } from "./components/Avatar.tsx"
 import { Badge } from "./components/Badge.tsx"
 import { Button } from "./components/Button.tsx"
 import { Dialog } from "./components/Dialog.tsx"
@@ -24,7 +25,7 @@ export type CatalogName = keyof typeof catalog
 
 /** Every catalog entry must have a web component; the Record type enforces it. */
 export const components: Record<CatalogName, ComponentType<never>> = {
-  Stack, Grid, Surface, Text, Icon, Divider, Link, Spinner, Badge, StatusDot, Button, TextField, Dialog, DialogTrigger,
+  Stack, Grid, Surface, Text, Icon, Divider, Link, Spinner, Avatar, Badge, StatusDot, Button, TextField, Dialog, DialogTrigger,
 }
 
 export type SpecNode = ExampleNode

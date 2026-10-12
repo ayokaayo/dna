@@ -1,3 +1,4 @@
+export * from "./components/Avatar.tsx"
 export * from "./components/Badge.tsx"
 export * from "./components/Button.tsx"
 export * from "./components/Dialog.tsx"

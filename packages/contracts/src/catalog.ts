@@ -1,3 +1,4 @@
+import { AvatarContract } from "./contracts/avatar.contract.ts"
 import { BadgeContract } from "./contracts/badge.contract.ts"
 import { ButtonContract } from "./contracts/button.contract.ts"
 import { DialogTriggerContract } from "./contracts/dialog-trigger.contract.ts"
@@ -23,6 +24,7 @@ export const catalog = {
   Divider: DividerContract,
   Link: LinkContract,
   Spinner: SpinnerContract,
+  Avatar: AvatarContract,
   Badge: BadgeContract,
   StatusDot: StatusDotContract,
   Button: ButtonContract,

@@ -52,7 +52,7 @@ for (const [name, contract] of Object.entries(catalog) as Array<[string, Contrac
         // Parsed, so defaults such as a Spinner's "Loading" label count.
         const exampleProps = contract.props.parse(ex.props) as Record<string, unknown>
         const labelled = accessibleName === "required" || (accessibleName === "optional" && exampleProps.label)
-        if (role && labelled) expect(findByContract(role, String(exampleProps.label ?? exampleProps.title))).toBeTruthy()
+        if (role && labelled) expect(findByContract(role, String(exampleProps.label ?? exampleProps.title ?? exampleProps.name))).toBeTruthy()
         if (role === "img" && !labelled) expect(screen.queryByRole("img")).toBeNull()
       })
     }
