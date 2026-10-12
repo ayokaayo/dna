@@ -6,7 +6,7 @@
  */
 import { catalog, type Contract, type ExampleNode } from "@dna/contracts"
 import { fireEvent, render, screen } from "@testing-library/react-native"
-import { Button, Dialog, DialogTrigger, Text, TextField, components, renderSpec } from "../src/index.ts"
+import { Button, Dialog, DialogTrigger, Divider, Text, TextField, components, renderSpec } from "../src/index.ts"
 
 function caseNode(name: string, ex: { props: unknown; slots?: ExampleNode["slots"] }): ExampleNode {
   const node: ExampleNode = { type: name, props: ex.props as Record<string, unknown>, ...(ex.slots && { slots: ex.slots }) }
@@ -52,6 +52,18 @@ for (const [name, contract] of Object.entries(catalog) as Array<[string, Contrac
     }
   })
 }
+
+describe("Divider", () => {
+  it("is a 1px separator, and hidden from screen readers when decorative", async () => {
+    await render(<><Divider /><Divider orientation="vertical" /><Divider decorative /></>)
+    const [across, down, decorative] = screen.getAllByTestId("dna:Divider", { includeHiddenElements: true })
+    expect(across?.props.role).toBe("separator")
+    expect(across?.props.style.height).toBe(1)
+    expect(down?.props.style.width).toBe(1)
+    expect(decorative?.props.role).toBeUndefined()
+    expect(decorative?.props.accessibilityElementsHidden).toBe(true)
+  })
+})
 
 describe("contracts are enforced at runtime", () => {
   it("rejects props the contract forbids, exactly like the web", async () => {

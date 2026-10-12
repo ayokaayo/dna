@@ -11,7 +11,7 @@ import axe from "axe-core"
 import { readFileSync, readdirSync } from "node:fs"
 import { join } from "node:path"
 import { afterEach, describe, expect, it, vi } from "vitest"
-import { Button, Dialog, DialogTrigger, Text, TextField, components, renderSpec } from "../src/index.ts"
+import { Button, Dialog, DialogTrigger, Divider, Text, TextField, components, renderSpec } from "../src/index.ts"
 
 afterEach(cleanup)
 
@@ -83,6 +83,17 @@ for (const [name, contract] of Object.entries(catalog) as Array<[string, Contrac
     }
   })
 }
+
+describe("Divider", () => {
+  it("is a separator with its orientation, and silent when decorative", () => {
+    render(<><Divider /><Divider orientation="vertical" emphasis="strong" /><Divider decorative /></>)
+    const [across, down] = screen.getAllByRole("separator")
+    expect(across?.getAttribute("aria-orientation")).toBe("horizontal")
+    expect(down?.getAttribute("aria-orientation")).toBe("vertical")
+    expect(down?.className).toContain("bg-border-strong")
+    expect(screen.getAllByRole("separator")).toHaveLength(2)
+  })
+})
 
 describe("contracts are enforced at runtime", () => {
   it("rejects props the contract forbids", () => {

@@ -22,6 +22,16 @@ function exampleNode(name: string, ex: Contract["examples"][number]): ExampleNod
     })
     node.slots = { default: name === "Surface" ? [box("Content")] : [box("One"), box("Two"), box("Three")] }
   }
+  // A divider is only legible between content, so it is shown between two labels.
+  if (name === "Divider") {
+    const vertical = ex.props.orientation === "vertical"
+    const label = (text: string): ExampleNode => ({ type: "Text", props: { style: "body.sm" }, slots: { default: text } })
+    return {
+      type: "Stack",
+      props: { gap: "sm", ...(vertical && { direction: "row", align: "center" }) },
+      slots: { default: vertical ? [label("12 files"), node, label("3 commits")] : [label("Profile"), node, label("Security")] },
+    }
+  }
   // Dialogs open from a button here, so the page stays usable.
   if (name !== "Dialog") return node
   return { type: "DialogTrigger", props: {}, slots: { default: [{ type: "Button", props: { label: `Open "${ex.name}"` } }, node] } }
