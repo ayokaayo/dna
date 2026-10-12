@@ -22,7 +22,7 @@ const input = [
 ].join(" ")
 
 const endAction = [
-  "motion-press focus-ring inline-flex items-center justify-center shrink-0 size-control-sm -me-2xs p-none rounded-sm",
+  "motion-press focus-edge inline-flex items-center justify-center shrink-0 size-control-sm -me-2xs p-none rounded-sm",
   "border-none bg-transparent cursor-default",
   "text-fg-muted data-hovered:bg-bg-neutral data-hovered:text-fg-default data-pressed:bg-bg-neutral-hover",
   "data-disabled:text-fg-disabled",

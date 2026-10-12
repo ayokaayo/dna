@@ -398,9 +398,9 @@ export const nativeThemes = {
           "sunken": "#f2f2f2",
           "neutral": "#f2f2f2",
           "neutral-hover": "#e5e5e5",
-          "accent": "#1d1d1d",
-          "accent-hover": "#303030",
-          "accent-active": "#0d0d0d",
+          "accent": "#636363",
+          "accent-hover": "#4d4d4d",
+          "accent-active": "#303030",
           "danger": "#a13735",
           "danger-hover": "#772423"
         },
@@ -424,7 +424,7 @@ export const nativeThemes = {
           "control-hover": "#636363",
           "focus": "#1d1d1d",
           "danger": "#ce4a47",
-          "accent": "#1d1d1d"
+          "accent": "#636363"
         },
         "overlay": {
           "scrim": "rgba(0, 0, 0, 0.2)"
@@ -438,9 +438,9 @@ export const nativeThemes = {
           "sunken": "#0d0d0d",
           "neutral": "#303030",
           "neutral-hover": "#4d4d4d",
-          "accent": "#f2f2f2",
+          "accent": "#d1d1d1",
           "accent-hover": "#e5e5e5",
-          "accent-active": "#f9f9f9",
+          "accent-active": "#f2f2f2",
           "danger": "#eb7770",
           "danger-hover": "#ffa59e"
         },
@@ -464,7 +464,7 @@ export const nativeThemes = {
           "control-hover": "#a8a8a8",
           "focus": "#f2f2f2",
           "danger": "#eb7770",
-          "accent": "#f2f2f2"
+          "accent": "#d1d1d1"
         },
         "overlay": {
           "scrim": "rgba(0, 0, 0, 0.4)"

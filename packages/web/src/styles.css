@@ -54,7 +54,7 @@
  * order, so states never fight: idle, hover, pressed, focus, invalid, disabled.
  * Focus thickens the same stroke to 2px with an inset shadow (no outer ring,
  * no layout shift), so a stroked control never shows two lines.
- * Unstroked controls (solid and boxless buttons) use focus-ring instead.
+ * Unstroked controls (solid and boxless buttons) use focus-edge, which does the same to their edge.
  */
 @utility stroke-control {
   outline: none;
@@ -72,11 +72,12 @@
   &[data-disabled] { border-color: var(--dna-color-border-default); box-shadow: none; }
 }
 
-@utility focus-ring {
+/* Focus for unstroked controls: the control's own edge turns the focus colour, 2px, inward. One line, never two. */
+@utility focus-edge {
   outline: none;
   &[data-focus-visible] {
-    outline: 2px solid var(--dna-color-border-focus);
-    outline-offset: 2px;
+    border-color: var(--dna-color-border-focus);
+    box-shadow: inset 0 0 0 1px var(--dna-color-border-focus);
   }
 }
 

@@ -21,34 +21,36 @@ export function Button(props: ButtonProps) {
   const End = p.iconEnd && !p.hideLabel ? ICONS[p.iconEnd] : null
 
   type State = { bg: string; edge: string }
+  // Disabled looks the same for every variant: hierarchy means nothing on a control you cannot use.
+  const disabled: State = { bg: color.bg.neutral, edge: "transparent" }
   // Each variant's fill and stroke per state, matching the web: solid, outlined, boxless, destructive.
   const states: Record<typeof p.variant, { idle: State; hover: State; pressed: State; disabled: State; fg: string }> = {
     primary: {
       idle: { bg: color.bg.accent, edge: color.border.accent },
       hover: { bg: color.bg["accent-hover"], edge: color.border.accent },
       pressed: { bg: color.bg["accent-active"], edge: color.border.accent },
-      disabled: { bg: color.bg.neutral, edge: "transparent" },
+      disabled,
       fg: color.fg["on-accent"],
     },
     secondary: {
       idle: { bg: "transparent", edge: color.border.control },
       hover: { bg: "transparent", edge: color.border["control-hover"] },
       pressed: { bg: color.bg.neutral, edge: color.border["control-hover"] },
-      disabled: { bg: "transparent", edge: color.border.default },
+      disabled,
       fg: color.fg.default,
     },
     tertiary: {
       idle: { bg: "transparent", edge: "transparent" },
       hover: { bg: color.bg.neutral, edge: "transparent" },
       pressed: { bg: color.bg["neutral-hover"], edge: "transparent" },
-      disabled: { bg: "transparent", edge: "transparent" },
+      disabled,
       fg: color.fg.default,
     },
     danger: {
       idle: { bg: color.bg.danger, edge: "transparent" },
       hover: { bg: color.bg["danger-hover"], edge: "transparent" },
       pressed: { bg: color.bg["danger-hover"], edge: "transparent" },
-      disabled: { bg: color.bg.neutral, edge: "transparent" },
+      disabled,
       fg: color.fg["on-danger"],
     },
   }

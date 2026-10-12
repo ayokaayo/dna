@@ -254,7 +254,7 @@ describe("strokes", () => {
       cleanup()
       render(<Button label="Go" variant={variant} />)
       const cls = screen.getByRole("button", { name: "Go" }).className
-      expect(Number(cls.includes("stroke-control")) + Number(cls.includes("focus-ring")), variant).toBe(1)
+      expect(Number(cls.includes("stroke-control")) + Number(cls.includes("focus-edge")), variant).toBe(1)
     }
   })
 })

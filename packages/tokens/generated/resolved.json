@@ -3882,7 +3882,7 @@
     "quieter": {
       "params": {
         "name": "quieter",
-        "description": "Quieter: quiet plus regular-weight labels, softer strokes and a solid dark primary button.",
+        "description": "Quieter: quiet plus regular-weight labels, softer strokes and a mid-grey primary button that only reaches near-black on focus.",
         "color": {
           "neutralHue": 0,
           "neutralChroma": 0,
@@ -3943,15 +3943,15 @@
         "overrides": {
           "color.fg.default@light": "{color.neutral.800}",
           "color.fg.default@dark": "{color.neutral.200}",
-          "color.bg.accent@light": "{color.neutral.900}",
-          "color.bg.accent-hover@light": "{color.neutral.800}",
-          "color.bg.accent-active@light": "{color.neutral.950}",
-          "color.border.accent@light": "{color.neutral.900}",
+          "color.bg.accent@light": "{color.neutral.600}",
+          "color.bg.accent-hover@light": "{color.neutral.700}",
+          "color.bg.accent-active@light": "{color.neutral.800}",
+          "color.border.accent@light": "{color.neutral.600}",
           "color.fg.on-accent@light": "{color.neutral.0}",
-          "color.bg.accent@dark": "{color.neutral.100}",
+          "color.bg.accent@dark": "{color.neutral.300}",
           "color.bg.accent-hover@dark": "{color.neutral.200}",
-          "color.bg.accent-active@dark": "{color.neutral.50}",
-          "color.border.accent@dark": "{color.neutral.100}",
+          "color.bg.accent-active@dark": "{color.neutral.100}",
+          "color.border.accent@dark": "{color.neutral.300}",
           "color.fg.on-accent@dark": "{color.neutral.950}",
           "color.border.focus@light": "{color.neutral.900}",
           "color.border.focus@dark": "{color.neutral.100}"
@@ -3990,7 +3990,7 @@
           "mode": "light",
           "role": "fg.on-accent",
           "against": "bg.accent",
-          "ratio": 16.86,
+          "ratio": 6.01,
           "min": 4.5
         },
         {
@@ -4074,7 +4074,7 @@
           "mode": "light",
           "role": "border.accent",
           "against": "bg.surface",
-          "ratio": 16.86,
+          "ratio": 6.01,
           "min": 3
         },
         {
@@ -4109,7 +4109,7 @@
           "mode": "dark",
           "role": "fg.on-accent",
           "against": "bg.accent",
-          "ratio": 17.36,
+          "ratio": 12.73,
           "min": 4.5
         },
         {
@@ -4194,7 +4194,7 @@
           "mode": "dark",
           "role": "border.accent",
           "against": "bg.surface",
-          "ratio": 15.06,
+          "ratio": 11.04,
           "min": 3
         }
       ],
@@ -6958,16 +6958,31 @@
             "value": {
               "colorSpace": "srgb",
               "components": [
-                0.113,
-                0.113,
-                0.113
+                0.3886,
+                0.3886,
+                0.3886
               ],
-              "hex": "#1d1d1d"
+              "hex": "#636363"
             },
-            "aliasOf": "color.neutral.900"
+            "aliasOf": "color.neutral.600"
           },
           {
             "name": "color.bg.accent-hover",
+            "type": "color",
+            "source": "quieter/light",
+            "value": {
+              "colorSpace": "srgb",
+              "components": [
+                0.3017,
+                0.3017,
+                0.3017
+              ],
+              "hex": "#4d4d4d"
+            },
+            "aliasOf": "color.neutral.700"
+          },
+          {
+            "name": "color.bg.accent-active",
             "type": "color",
             "source": "quieter/light",
             "value": {
@@ -6980,21 +6995,6 @@
               "hex": "#303030"
             },
             "aliasOf": "color.neutral.800"
-          },
-          {
-            "name": "color.bg.accent-active",
-            "type": "color",
-            "source": "quieter/light",
-            "value": {
-              "colorSpace": "srgb",
-              "components": [
-                0.0518,
-                0.0518,
-                0.0518
-              ],
-              "hex": "#0d0d0d"
-            },
-            "aliasOf": "color.neutral.950"
           },
           {
             "name": "color.bg.danger",
@@ -7288,13 +7288,13 @@
             "value": {
               "colorSpace": "srgb",
               "components": [
-                0.113,
-                0.113,
-                0.113
+                0.3886,
+                0.3886,
+                0.3886
               ],
-              "hex": "#1d1d1d"
+              "hex": "#636363"
             },
-            "aliasOf": "color.neutral.900"
+            "aliasOf": "color.neutral.600"
           },
           {
             "name": "color.overlay.scrim",
@@ -7411,13 +7411,13 @@
             "value": {
               "colorSpace": "srgb",
               "components": [
-                0.9501,
-                0.9501,
-                0.9501
+                0.8187,
+                0.8187,
+                0.8187
               ],
-              "hex": "#f2f2f2"
+              "hex": "#d1d1d1"
             },
-            "aliasOf": "color.neutral.100"
+            "aliasOf": "color.neutral.300"
           },
           {
             "name": "color.bg.accent-hover",
@@ -7441,13 +7441,13 @@
             "value": {
               "colorSpace": "srgb",
               "components": [
-                0.9763,
-                0.9763,
-                0.9763
+                0.9501,
+                0.9501,
+                0.9501
               ],
-              "hex": "#f9f9f9"
+              "hex": "#f2f2f2"
             },
-            "aliasOf": "color.neutral.50"
+            "aliasOf": "color.neutral.100"
           },
           {
             "name": "color.bg.danger",
@@ -7741,13 +7741,13 @@
             "value": {
               "colorSpace": "srgb",
               "components": [
-                0.9501,
-                0.9501,
-                0.9501
+                0.8187,
+                0.8187,
+                0.8187
               ],
-              "hex": "#f2f2f2"
+              "hex": "#d1d1d1"
             },
-            "aliasOf": "color.neutral.100"
+            "aliasOf": "color.neutral.300"
           },
           {
             "name": "color.overlay.scrim",
