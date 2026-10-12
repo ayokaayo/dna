@@ -1,13 +1,14 @@
 /**
- * Component gallery: every contract example rendered by the web renderer,
- * built only from DNA components. It doubles as the page visual snapshots
- * are taken from.
+ * Gallery: the foundations (every atom-level token) and every contract
+ * example rendered by the web renderer. It doubles as the page visual
+ * snapshots are taken from.
  */
 import { catalog, type Contract, type ExampleNode } from "@dna/contracts"
 import { StrictMode, useState } from "react"
 import { createRoot } from "react-dom/client"
 import accountSettings from "../../../examples/screens/account-settings.json"
 import { Button, Stack, Surface, Text, renderSpec } from "../src/index.ts"
+import { Foundations } from "./foundations.tsx"
 
 function exampleNode(name: string, ex: Contract["examples"][number]): ExampleNode {
   const node: ExampleNode = { type: name, props: ex.props as Record<string, unknown>, ...(ex.slots && { slots: ex.slots }) }
@@ -60,26 +61,48 @@ function Composed() {
   )
 }
 
+type Page = "foundations" | "components"
+const pageFromHash = (): Page => (location.hash === "#components" ? "components" : "foundations")
+
 function Gallery() {
   const [dark, setDark] = useState(() => document.documentElement.dataset.theme === "dark")
+  const [page, setPage] = useState<Page>(pageFromHash)
   const toggle = () => {
     document.documentElement.dataset.theme = dark ? "light" : "dark"
     setDark(!dark)
+  }
+  const go = (next: Page) => {
+    setPage(next)
+    history.replaceState(null, "", `#${next}`)
   }
   return (
     <div className="dna-gallery">
       <Stack gap="xl">
         <Stack direction="row" justify="between" align="center" gap="md" wrap>
           <Stack gap="2xs">
-            <Text style="heading.lg" level={1}>DNA components</Text>
-            <Text style="body.sm" color="muted">Theme zero. Every example from every contract, rendered by @dna/web.</Text>
+            <Text style="heading.lg" level={1}>DNA</Text>
+            <Text style="body.sm" color="muted">
+              {page === "foundations"
+                ? "Theme zero. The atoms: every token components are built from."
+                : "Theme zero. Every example from every contract, rendered by @dna/web."}
+            </Text>
           </Stack>
-          <Button label={dark ? "Light mode" : "Dark mode"} onPress={toggle} />
+          <Button label={dark ? "Light mode" : "Dark mode"} iconStart={dark ? "eye" : "eye-off"} onPress={toggle} />
         </Stack>
-        <Composed />
-        {Object.entries(catalog).map(([name, contract]) => (
-          <Entry key={name} name={name} contract={contract as Contract} />
-        ))}
+        <Stack direction="row" gap="xs">
+          <Button label="Foundations" variant={page === "foundations" ? "primary" : "secondary"} onPress={() => go("foundations")} />
+          <Button label="Components" variant={page === "components" ? "primary" : "secondary"} onPress={() => go("components")} />
+        </Stack>
+        {page === "foundations" ? (
+          <Foundations theme="zero" mode={dark ? "dark" : "light"} />
+        ) : (
+          <>
+            <Composed />
+            {Object.entries(catalog).map(([name, contract]) => (
+              <Entry key={name} name={name} contract={contract as Contract} />
+            ))}
+          </>
+        )}
       </Stack>
     </div>
   )

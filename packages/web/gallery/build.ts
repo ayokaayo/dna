@@ -3,6 +3,7 @@ import { build } from "esbuild"
 import { mkdirSync, readFileSync, writeFileSync } from "node:fs"
 import { dirname, join } from "node:path"
 import { fileURLToPath } from "node:url"
+import { foundationsCss } from "./foundations.tsx"
 
 const here = dirname(fileURLToPath(import.meta.url))
 const result = await build({
@@ -23,6 +24,7 @@ const html = `<title>DNA Components</title>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600;700&display=swap">
 <style>${css}
 body { background: var(--dna-color-bg-canvas); }
+${foundationsCss}
 .dna-gallery { max-width: 880px; margin: 0 auto; padding-inline: 16px; padding-block: 24px 64px; }
 </style>
 <div id="root"></div>
