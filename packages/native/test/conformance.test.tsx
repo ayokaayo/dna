@@ -6,7 +6,7 @@
  */
 import { catalog, type Contract, type ExampleNode } from "@dna/contracts"
 import { fireEvent, render, screen } from "@testing-library/react-native"
-import { Button, Dialog, DialogTrigger, Divider, Kbd, Text, TextField, components, renderSpec } from "../src/index.ts"
+import { Button, Checkbox, Dialog, DialogTrigger, Divider, Kbd, Text, TextField, components, renderSpec } from "../src/index.ts"
 
 function caseNode(name: string, ex: { props: unknown; slots?: ExampleNode["slots"] }): ExampleNode {
   const node: ExampleNode = { type: name, props: ex.props as Record<string, unknown>, ...(ex.slots && { slots: ex.slots }) }
@@ -22,6 +22,8 @@ function findByContract(role: string, name: string) {
       return screen.getByRole("img", { name })
     case "progressbar":
       return screen.getByRole("progressbar", { name })
+    case "checkbox":
+      return screen.getByRole("checkbox", { name })
     case "link":
       // External links add "opens in your browser" after the label.
       return screen.getByRole("link", { name: new RegExp(`^${name.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}(, opens in your browser)?$`) })
@@ -77,7 +79,7 @@ describe("pending buttons", () => {
     await render(<Button label="Saving" isPending onPress={onPress} />)
     const button = screen.getByRole("button", { name: "Saving" })
     expect(button.props.accessibilityState.busy).toBe(true)
-    fireEvent.press(button)
+    await fireEvent.press(button)
     expect(onPress).not.toHaveBeenCalled()
   })
 })
@@ -87,6 +89,18 @@ describe("Kbd", () => {
     await render(<Kbd keys={["cmd", "K"]} />)
     expect(screen.getByLabelText("Command K")).toBeTruthy()
     expect(screen.getByText("⌘")).toBeTruthy()
+  })
+})
+
+describe("Checkbox", () => {
+  it("toggles, reports the change and announces mixed when indeterminate", async () => {
+    const onChange = jest.fn()
+    await render(<><Checkbox label="Remember me" onChange={onChange} /><Checkbox label="All files" isIndeterminate /></>)
+    const box = screen.getByRole("checkbox", { name: "Remember me" })
+    await fireEvent.press(box)
+    expect(onChange).toHaveBeenCalledWith(true)
+    expect(screen.getByRole("checkbox", { name: "Remember me" }).props.accessibilityState.checked).toBe(true)
+    expect(screen.getByRole("checkbox", { name: "All files" }).props.accessibilityState.checked).toBe("mixed")
   })
 })
 

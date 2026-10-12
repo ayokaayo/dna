@@ -11,7 +11,7 @@ import axe from "axe-core"
 import { readFileSync, readdirSync } from "node:fs"
 import { join } from "node:path"
 import { afterEach, describe, expect, it, vi } from "vitest"
-import { Avatar, Button, Dialog, DialogTrigger, Divider, Kbd, Text, TextField, components, renderSpec } from "../src/index.ts"
+import { Avatar, Button, Checkbox, Dialog, DialogTrigger, Divider, Kbd, Text, TextField, components, renderSpec } from "../src/index.ts"
 
 afterEach(cleanup)
 
@@ -126,6 +126,22 @@ describe("Kbd", () => {
     const kbd = document.querySelector('[data-dna="Kbd"]')!
     expect([...kbd.querySelectorAll("kbd[aria-hidden]")].map((k) => k.textContent)).toEqual(["⌘", "⇧", "P"])
     expect(kbd.querySelector(".sr-only")?.textContent).toBe("Command Shift P")
+  })
+})
+
+describe("Checkbox", () => {
+  it("toggles from its label, lights its box from label hover, and links its error", async () => {
+    const user = userEvent.setup()
+    const onChange = vi.fn()
+    render(<Checkbox label="I accept the terms" errorMessage="Accept the terms to continue" onChange={onChange} />)
+    const box = screen.getByRole("checkbox", { name: "I accept the terms" })
+    expect(box.getAttribute("aria-describedby")).toBeTruthy()
+    expect(document.getElementById(box.getAttribute("aria-describedby")!)?.textContent).toBe("Accept the terms to continue")
+    await user.click(screen.getByText("I accept the terms"))
+    expect(onChange).toHaveBeenCalledWith(true)
+    const visual = document.querySelector(".check-control")!
+    expect(visual.hasAttribute("data-checked")).toBe(true)
+    expect(visual.hasAttribute("data-invalid")).toBe(true)
   })
 })
 

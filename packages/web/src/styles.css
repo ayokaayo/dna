@@ -82,6 +82,34 @@
   &[data-disabled] { border-color: var(--dna-color-border-default); box-shadow: none; }
 }
 
+/*
+ * Check boxes and radio dots. Unchecked, the box is a stroked control and goes
+ * through the same states as a field. Checked, it fills like the primary
+ * button, darkest on keyboard focus. Disabled looks the same checked or not,
+ * apart from the mark. The states are data attributes the component copies
+ * onto the box from its label, so hovering the label lights the box.
+ */
+@utility check-control {
+  outline: none;
+  border-width: 1px;
+  border-style: solid;
+  border-color: var(--dna-color-border-control);
+  background-color: var(--dna-color-bg-surface);
+  color: var(--dna-color-fg-on-accent);
+  &[data-hovered], &[data-pressed] { border-color: var(--dna-color-border-control-hover); }
+  &[data-focus-visible] {
+    border-color: var(--dna-color-border-focus);
+    box-shadow: inset 0 0 0 1px var(--dna-color-border-focus);
+  }
+  &[data-invalid] { border-color: var(--dna-color-border-danger); }
+  &[data-checked] { background-color: var(--dna-color-bg-accent); border-color: var(--dna-color-border-accent); box-shadow: none; }
+  &[data-checked][data-hovered] { background-color: var(--dna-color-bg-accent-hover); border-color: var(--dna-color-bg-accent-hover); }
+  &[data-checked][data-pressed] { background-color: var(--dna-color-bg-accent-active); border-color: var(--dna-color-bg-accent-active); }
+  &[data-checked][data-focus-visible] { background-color: var(--dna-color-bg-accent-focus); border-color: var(--dna-color-bg-accent-focus); }
+  &[data-checked][data-invalid] { border-color: var(--dna-color-border-danger); }
+  &[data-disabled] { border-color: var(--dna-color-border-default); background-color: var(--dna-color-bg-neutral); color: var(--dna-color-fg-disabled); box-shadow: none; }
+}
+
 /* Focus for unstroked controls: the control's own edge turns the focus colour, 2px, inward. One line, never two. */
 /* The solid primary: one fill per state, darkest on keyboard focus, with no separate focus line. */
 @utility fill-accent {
