@@ -3662,13 +3662,13 @@
             "value": {
               "colorSpace": "srgb",
               "components": [
-                0.189,
-                0.189,
-                0.189
+                0.3017,
+                0.3017,
+                0.3017
               ],
-              "hex": "#303030"
+              "hex": "#4d4d4d"
             },
-            "aliasOf": "color.neutral.800"
+            "aliasOf": "color.neutral.700"
           },
           {
             "name": "color.bg.neutral-hover",
@@ -3677,13 +3677,13 @@
             "value": {
               "colorSpace": "srgb",
               "components": [
-                0.3017,
-                0.3017,
-                0.3017
+                0.3886,
+                0.3886,
+                0.3886
               ],
-              "hex": "#4d4d4d"
+              "hex": "#636363"
             },
-            "aliasOf": "color.neutral.700"
+            "aliasOf": "color.neutral.600"
           },
           {
             "name": "color.bg.accent",
@@ -7813,13 +7813,13 @@
             "value": {
               "colorSpace": "srgb",
               "components": [
-                0.189,
-                0.189,
-                0.189
+                0.3017,
+                0.3017,
+                0.3017
               ],
-              "hex": "#303030"
+              "hex": "#4d4d4d"
             },
-            "aliasOf": "color.neutral.800"
+            "aliasOf": "color.neutral.700"
           },
           {
             "name": "color.bg.neutral-hover",
@@ -7828,13 +7828,13 @@
             "value": {
               "colorSpace": "srgb",
               "components": [
-                0.3017,
-                0.3017,
-                0.3017
+                0.3886,
+                0.3886,
+                0.3886
               ],
-              "hex": "#4d4d4d"
+              "hex": "#636363"
             },
-            "aliasOf": "color.neutral.700"
+            "aliasOf": "color.neutral.600"
           },
           {
             "name": "color.bg.accent",
@@ -11947,13 +11947,13 @@
             "value": {
               "colorSpace": "srgb",
               "components": [
-                0.189,
-                0.189,
-                0.189
+                0.3017,
+                0.3017,
+                0.3017
               ],
-              "hex": "#303030"
+              "hex": "#4d4d4d"
             },
-            "aliasOf": "color.neutral.800"
+            "aliasOf": "color.neutral.700"
           },
           {
             "name": "color.bg.neutral-hover",
@@ -11962,13 +11962,13 @@
             "value": {
               "colorSpace": "srgb",
               "components": [
-                0.3017,
-                0.3017,
-                0.3017
+                0.3886,
+                0.3886,
+                0.3886
               ],
-              "hex": "#4d4d4d"
+              "hex": "#636363"
             },
-            "aliasOf": "color.neutral.700"
+            "aliasOf": "color.neutral.600"
           },
           {
             "name": "color.bg.accent",

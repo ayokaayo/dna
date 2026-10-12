@@ -81,7 +81,8 @@ export const ROLES: Record<Mode, Record<string, RoleRule>> = {
     "bg.surface": { ref: ["neutral", 900] },
     "bg.raised": { ref: ["neutral", 800] },
     "bg.sunken": { ref: ["neutral", 950] },
-    "bg.neutral": { ref: ["neutral", 800] },
+    // One step lighter than bg.raised, so neutral fills (hovers, disabled controls, avatars) still show on dialogs and sheets.
+    "bg.neutral": { ref: ["neutral", 700] },
     "bg.neutral-hover": { shift: "bg.neutral", by: -1 },
     "bg.accent": { ref: ["accent", 400], carriesText: true },
     "bg.accent-hover": { shift: "bg.accent", by: -1 },

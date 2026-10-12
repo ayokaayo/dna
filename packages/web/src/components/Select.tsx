@@ -26,8 +26,7 @@ const trigger = tv({
 const item = [
   "flex items-center gap-xs px-sm h-control-sm cursor-default outline-none",
   "font-text text-label-md text-fg-default",
-  // neutral-hover, not neutral: in dark themes bg.neutral equals bg.raised, so a plain neutral highlight vanishes in the list.
-  "data-hovered:bg-bg-neutral-hover data-focused:bg-bg-neutral-hover",
+  "data-hovered:bg-bg-neutral data-focused:bg-bg-neutral data-pressed:bg-bg-neutral-hover",
 ].join(" ")
 
 export function Select(props: SelectProps) {

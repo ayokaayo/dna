@@ -118,8 +118,7 @@ export function Select(props: SelectProps) {
                       gap: tokens.space.xs,
                       minHeight: tokens.controlSize.lg,
                       paddingHorizontal: tokens.space.lg,
-                      // neutral-hover: in dark themes bg.neutral equals the sheet's bg.raised.
-                      backgroundColor: pressed ? color.bg["neutral-hover"] : "transparent",
+                      backgroundColor: pressed ? color.bg.neutral : "transparent",
                     })}
                   >
                     {toned && (o.tone ? <Dot color={toneMark(color, o.tone)} size={tokens.space.xs} /> : <View style={{ width: tokens.space.xs }} />)}

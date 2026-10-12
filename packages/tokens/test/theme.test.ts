@@ -86,6 +86,14 @@ describe("theme generator", () => {
     expect(() => generateTheme({ ...zero, overrides: { "radius.huge": 1 } })).toThrow(/does not name/)
   })
 
+  it("keeps neutral fills distinct from raised panels in both modes, so hovers show inside dialogs", () => {
+    const theme = generateTheme(zero)
+    for (const mode of ["light", "dark"] as const) {
+      const bg = (theme.modes[mode].color as Record<string, Record<string, { $value: unknown }>>).bg!
+      expect(bg.neutral!.$value, mode).not.toEqual(bg.raised!.$value)
+    }
+  })
+
   it("turns motion off at speed 0 and shadows off at depth 0", () => {
     const theme = generateTheme({ ...zero, motion: { speed: 0 }, shape: { radius: 4, depth: 0 } })
     const d = theme.shared.duration as Record<string, { $value: { value: number } }>
