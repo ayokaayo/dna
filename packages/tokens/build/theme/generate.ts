@@ -4,27 +4,61 @@
  * Pure and browser-safe. The build writes its output to generated/dtcg and
  * compiles it; the playground runs the same function live.
  */
-import { contrast, toHex, toSrgb, type Oklch, type Srgb } from "./color.ts"
+import { contrast, fromHex, toHex, toSrgb, type Oklch, type Srgb } from "./color.ts"
 import { ROLES, type Min, type Mode, type Ref, type RoleRule, type Scale } from "./roles.ts"
-import { ThemeParams, type ThemeParamsInput } from "./schema.ts"
+import { PALETTE, ThemeParams, type PaletteHue, type ThemeParamsInput } from "./schema.ts"
 
 export const NEUTRAL_STEPS = [0, 50, 100, 200, 300, 400, 500, 600, 700, 800, 900, 950] as const
-export const CHROMATIC_STEPS = [50, 100, 200, 300, 400, 500, 600, 700, 800, 900, 950] as const
+/** Palette and brand steps: 400 is the centre, 100 the lightest, 700 the darkest. */
+export const CHROMATIC_STEPS = [100, 200, 300, 400, 500, 600, 700] as const
 
-/** Lightness per step, shared by every scale so steps line up across hues. */
-const LIGHTNESS: Record<number, number> = {
-  0: 1,
-  50: 0.982,
-  100: 0.962,
-  200: 0.922,
-  300: 0.86,
-  400: 0.73,
-  500: 0.6,
-  600: 0.5,
-  700: 0.42,
-  800: 0.31,
-  900: 0.23,
-  950: 0.16,
+/** Greys need many close steps for surfaces in both modes. */
+const NEUTRAL_LIGHTNESS: Record<number, number> = {
+  0: 1, 50: 0.982, 100: 0.962, 200: 0.922, 300: 0.86, 400: 0.73,
+  500: 0.6, 600: 0.5, 700: 0.42, 800: 0.31, 900: 0.23, 950: 0.16,
+}
+
+/** One lightness per step, shared by every palette colour, so a step looks equally light in every hue. */
+const CHROMATIC_LIGHTNESS: Record<number, number> = {
+  100: 0.96, 200: 0.9, 300: 0.81, 400: 0.7, 500: 0.59, 600: 0.49, 700: 0.39,
+}
+
+/**
+ * The calibrated palette: OKLCH hue and peak chroma per colour, tuned so the
+ * colours read as equally strong. Brown is orange with the saturation taken out.
+ */
+export const PALETTE_BASE: Record<PaletteHue, { h: number; c: number }> = {
+  red: { h: 25, c: 0.17 },
+  orange: { h: 55, c: 0.15 },
+  yellow: { h: 95, c: 0.14 },
+  green: { h: 145, c: 0.14 },
+  teal: { h: 185, c: 0.1 },
+  blue: { h: 255, c: 0.14 },
+  purple: { h: 300, c: 0.15 },
+  pink: { h: 350, c: 0.15 },
+  brown: { h: 55, c: 0.07 },
+}
+
+/** Chroma of a typical palette colour; a master colour above or below it scales the palette up or down. */
+const REFERENCE_CHROMA = 0.14
+/** Most a palette hue may turn towards the master colour, in degrees, so red always stays red. */
+const MAX_HUE_PULL = 15
+
+const hueDelta = (from: number, to: number) => ((to - from + 540) % 360) - 180
+
+/**
+ * Adapts one palette colour to the master colour: saturation moves towards
+ * the master's, and the hue turns part of the way towards it.
+ */
+export function harmonise(base: { h: number; c: number }, master: Oklch | null, harmony: number): { h: number; c: number } {
+  if (!master || harmony === 0) return base
+  const ratio = Math.min(1.25, Math.max(0.2, master.c / REFERENCE_CHROMA))
+  const c = base.c * (1 + (ratio - 1) * harmony)
+  // A near-grey master has no meaningful hue, so it only mutes.
+  const hueWeight = Math.min(1, master.c / 0.04)
+  const d = hueDelta(base.h, master.h)
+  const pull = Math.sign(d) * Math.min(Math.abs(d) * 0.5, MAX_HUE_PULL) * harmony * hueWeight
+  return { h: (base.h + pull + 360) % 360, c }
 }
 
 export interface ContrastCheck {
@@ -57,9 +91,9 @@ const px = (value: number) => ({ value: Math.round(value), unit: "px" })
 function scale(hue: number, chroma: number, steps: readonly number[], isNeutral: boolean): Map<number, Oklch> {
   const out = new Map<number, Oklch>()
   for (const step of steps) {
-    const l = LIGHTNESS[step]!
+    const l = (isNeutral ? NEUTRAL_LIGHTNESS : CHROMATIC_LIGHTNESS)[step]!
     // Chroma peaks in the mid tones and tapers towards white and black; neutrals keep a flat tint.
-    const taper = isNeutral ? Math.min(1, (1 - l) * 6) : Math.max(0.25, 1 - Math.abs(l - 0.58) * 1.5)
+    const taper = isNeutral ? Math.min(1, (1 - l) * 6) : Math.max(0.25, 1 - Math.abs(l - 0.6) * 1.5)
     out.set(step, { l, c: chroma * taper, h: hue })
   }
   return out
@@ -90,16 +124,52 @@ export function generateTheme(input: ThemeParamsInput): GeneratedTheme {
   const { color, type, space, shape, motion } = params
 
   // Colour scales
-  const scales: Record<Scale, Map<number, Oklch>> = {
-    neutral: scale(color.neutralHue, color.neutralChroma, NEUTRAL_STEPS, true),
-    accent: scale(color.accentHue, color.accentChroma, CHROMATIC_STEPS, false),
-    danger: scale(color.dangerHue, color.statusChroma, CHROMATIC_STEPS, false),
-    success: scale(color.successHue, color.statusChroma * 0.85, CHROMATIC_STEPS, false),
-    warning: scale(color.warningHue, color.statusChroma * 0.9, CHROMATIC_STEPS, false),
+  const master = color.master ? fromHex(color.master) : null
+  const h = color.harmony
+  const palette = Object.fromEntries(
+    PALETTE.map((name) => {
+      const { h: hue, c } = harmonise(PALETTE_BASE[name], master, h)
+      return [name, scale(hue, c * color.vividness, CHROMATIC_STEPS, false)]
+    }),
+  ) as Record<PaletteHue, Map<number, Oklch>>
+
+  // Greys lean towards the master colour and pick up a faint tint of it.
+  const neutralHue = master ? (color.neutralHue + hueDelta(color.neutralHue, master.h) * h + 360) % 360 : color.neutralHue
+  const neutralChroma = color.neutralChroma + (master ? h * Math.min(master.c * 0.12, 0.012) : 0)
+  const neutral = scale(neutralHue, neutralChroma, NEUTRAL_STEPS, true)
+
+  // The brand scale: the master colour's hue and chroma, with its exact shade at the nearest step.
+  const brand = scale(master?.h ?? 0, master?.c ?? 0, CHROMATIC_STEPS, false)
+  let brandStep: number | undefined
+  if (master) {
+    brandStep = CHROMATIC_STEPS.reduce((best, s) =>
+      Math.abs(CHROMATIC_LIGHTNESS[s]! - master.l) < Math.abs(CHROMATIC_LIGHTNESS[best]! - master.l) ? s : best,
+    )
+    brand.set(brandStep, master)
   }
+
+  // Roles name scales by job; this maps each job to the token scale that carries it.
+  const tokenScale: Record<Scale, string> = {
+    neutral: "neutral",
+    accent: "brand",
+    danger: color.status.danger,
+    warning: color.status.warning,
+    success: color.status.success,
+    info: color.status.info,
+  }
+  const all: Record<string, Map<number, Oklch>> = { neutral, brand, ...palette }
+  const scales = Object.fromEntries(Object.entries(tokenScale).map(([role, name]) => [role, all[name]!])) as Record<
+    Scale,
+    Map<number, Oklch>
+  >
+
   const colorTree: Tree = { $type: "color" }
-  for (const [name, steps] of Object.entries(scales)) {
+  for (const [name, steps] of Object.entries(all)) {
     colorTree[name] = Object.fromEntries([...steps].map(([step, c]) => [String(step), colorValue(c)]))
+  }
+  if (brandStep !== undefined) {
+    const t = (colorTree.brand as Tree)[String(brandStep)] as Tree
+    t.$description = "The master colour, exactly"
   }
   colorTree["scrim"] = { $value: { colorSpace: "srgb", components: [0, 0, 0], alpha: 0.5, hex: "#000000" } }
   colorTree["scrim-strong"] = { $value: { colorSpace: "srgb", components: [0, 0, 0], alpha: 0.6, hex: "#000000" } }
@@ -249,7 +319,7 @@ export function generateTheme(input: ThemeParamsInput): GeneratedTheme {
 
     const tree: Tree = { color: { $type: "color" } }
     for (const [role, ref] of resolved) {
-      const value = ref === "alpha" ? (mode === "dark" ? "{color.scrim-strong}" : "{color.scrim}") : `{color.${ref[0]}.${ref[1]}}`
+      const value = ref === "alpha" ? (mode === "dark" ? "{color.scrim-strong}" : "{color.scrim}") : `{color.${tokenScale[ref[0]]}.${ref[1]}}`
       setPath(tree.color as Tree, role.split("."), { $value: value })
     }
     modes[mode] = tree

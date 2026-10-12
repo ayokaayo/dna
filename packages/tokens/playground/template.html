@@ -64,6 +64,14 @@ section.ui-sec h2 { font-size: 13px; margin: 0 0 8px; }
 .strip { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); border-radius: 4px; overflow: hidden; }
 .chip { height: 34px; display: flex; align-items: end; padding: 2px 3px; font-size: 9px; font-variant-numeric: tabular-nums; }
 .chip span { opacity: 0.75; }
+.chip.exact { box-shadow: inset 0 0 0 2px currentColor; }
+.chip.exact span::after { content: " master"; }
+.master-row { display: flex; gap: 10px; align-items: center; }
+.master-row input[type="color"] { width: 44px; height: 28px; padding: 0; border: 1px solid var(--ui-line); border-radius: 6px; background: none; }
+.check { display: flex; gap: 6px; align-items: center; font-weight: 400; }
+.ctl-label { font-weight: 500; }
+.status-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+.status-grid .hint { display: block; margin-bottom: 2px; text-transform: capitalize; }
 .table-wrap { overflow-x: auto; }
 table { border-collapse: collapse; width: 100%; font-size: 12px; }
 th, td { text-align: left; padding: 4px 8px 4px 0; border-bottom: 1px solid var(--ui-line); white-space: nowrap; }
@@ -131,7 +139,7 @@ details summary { cursor: pointer; font-weight: 600; font-size: 13px; }
 .m-checkrow { display: flex; gap: var(--dna-space-xs); align-items: center; }
 .m-status { display: flex; gap: var(--dna-space-xs); align-items: baseline; }
 .m-dot { width: 8px; height: 8px; border-radius: var(--dna-radius-full); background: currentColor; flex: none; transform: translateY(-1px); }
-.ok { color: var(--dna-color-fg-success); } .warn { color: var(--dna-color-fg-warning); } .bad { color: var(--dna-color-fg-danger); } .acc { color: var(--dna-color-fg-accent); }
+.ok { color: var(--dna-color-fg-success); } .warn { color: var(--dna-color-fg-warning); } .bad { color: var(--dna-color-fg-danger); } .info { color: var(--dna-color-fg-info); } .acc { color: var(--dna-color-fg-accent); }
 .m-sunken { background: var(--dna-color-bg-sunken); border-radius: var(--dna-radius-md); padding: var(--dna-space-sm) var(--dna-space-md); }
 .m-list { display: grid; border: 1px solid var(--dna-color-border-default); border-radius: var(--dna-radius-md); overflow: hidden; }
 .m-list > div { display: flex; justify-content: space-between; gap: var(--dna-space-md); padding: var(--dna-space-sm) var(--dna-space-md); background: var(--dna-color-bg-surface); }
@@ -141,6 +149,10 @@ details summary { cursor: pointer; font-weight: 600; font-size: 13px; }
 .ruler i { display: block; height: 6px; background: var(--dna-color-bg-accent); border-radius: 1px; }
 .shapes { display: flex; flex-wrap: wrap; gap: var(--dna-space-md); }
 .shape { width: 56px; height: 56px; background: var(--dna-color-bg-raised); border: 1px solid var(--dna-color-border-default); display: grid; place-content: center; font-size: 11px; color: var(--dna-color-fg-muted); }
+.m-tag { font: var(--dna-text-label-sm-font-weight) var(--dna-text-label-sm-font-size)/1 var(--dna-text-label-sm-font-family); padding: var(--dna-space-2xs) var(--dna-space-xs); border-radius: var(--dna-radius-sm); background: var(--h-bg); color: var(--h-fg); }
+.pv-dark .m-tag { background: var(--h-bg-d); color: var(--h-fg-d); }
+.m-chart { display: flex; align-items: end; gap: var(--dna-space-2xs); height: 72px; border-bottom: 1px solid var(--dna-color-border-default); }
+.m-chart i { flex: 1; border-radius: var(--dna-radius-sm) var(--dna-radius-sm) 0 0; }
 .mock-scrim { position: absolute; inset: 0; background: var(--dna-color-overlay-scrim); display: grid; place-items: center; padding: var(--dna-space-lg); z-index: 2; }
 .mock-dialog { background: var(--dna-color-bg-raised); border-radius: var(--dna-radius-xl); box-shadow: var(--dna-shadow-overlay); padding: var(--dna-space-xl); width: min(100%, 340px); display: grid; gap: var(--dna-space-md); }
 @media (prefers-reduced-motion: reduce) { .m-btn { transition: none; } }
@@ -175,7 +187,8 @@ details summary { cursor: pointer; font-weight: 600; font-size: 13px; }
     </div>
 
     <section class="ui-sec">
-      <h2>Scales</h2>
+      <h2>Palette</h2>
+      <p class="note">Greys, the brand scale (your master colour), and nine calibrated colours from 100 (lightest) to 700 (darkest), with 400 as the centre. A step looks equally light in every colour.</p>
       <div id="palette"></div>
     </section>
 
@@ -263,10 +276,17 @@ details summary { cursor: pointer; font-weight: 600; font-size: 13px; }
       </div>
     </div>
 
+    <div class="stack">
+      <span class="t-label-sm subtle">Palette in use: tags and a chart</span>
+      <div class="row"><span class="m-tag" style="--h-bg:var(--dna-color-red-200);--h-fg:var(--dna-color-red-700);--h-bg-d:var(--dna-color-red-700);--h-fg-d:var(--dna-color-red-200)">red</span><span class="m-tag" style="--h-bg:var(--dna-color-orange-200);--h-fg:var(--dna-color-orange-700);--h-bg-d:var(--dna-color-orange-700);--h-fg-d:var(--dna-color-orange-200)">orange</span><span class="m-tag" style="--h-bg:var(--dna-color-yellow-200);--h-fg:var(--dna-color-yellow-700);--h-bg-d:var(--dna-color-yellow-700);--h-fg-d:var(--dna-color-yellow-200)">yellow</span><span class="m-tag" style="--h-bg:var(--dna-color-green-200);--h-fg:var(--dna-color-green-700);--h-bg-d:var(--dna-color-green-700);--h-fg-d:var(--dna-color-green-200)">green</span><span class="m-tag" style="--h-bg:var(--dna-color-teal-200);--h-fg:var(--dna-color-teal-700);--h-bg-d:var(--dna-color-teal-700);--h-fg-d:var(--dna-color-teal-200)">teal</span><span class="m-tag" style="--h-bg:var(--dna-color-blue-200);--h-fg:var(--dna-color-blue-700);--h-bg-d:var(--dna-color-blue-700);--h-fg-d:var(--dna-color-blue-200)">blue</span><span class="m-tag" style="--h-bg:var(--dna-color-purple-200);--h-fg:var(--dna-color-purple-700);--h-bg-d:var(--dna-color-purple-700);--h-fg-d:var(--dna-color-purple-200)">purple</span><span class="m-tag" style="--h-bg:var(--dna-color-pink-200);--h-fg:var(--dna-color-pink-700);--h-bg-d:var(--dna-color-pink-700);--h-fg-d:var(--dna-color-pink-200)">pink</span><span class="m-tag" style="--h-bg:var(--dna-color-brown-200);--h-fg:var(--dna-color-brown-700);--h-bg-d:var(--dna-color-brown-700);--h-fg-d:var(--dna-color-brown-200)">brown</span></div>
+      <div class="m-chart"><i style="background:var(--dna-color-red-400);height:30%"></i><i style="background:var(--dna-color-orange-400);height:67%"></i><i style="background:var(--dna-color-yellow-400);height:44%"></i><i style="background:var(--dna-color-green-400);height:81%"></i><i style="background:var(--dna-color-teal-400);height:58%"></i><i style="background:var(--dna-color-blue-400);height:35%"></i><i style="background:var(--dna-color-purple-400);height:72%"></i><i style="background:var(--dna-color-pink-400);height:49%"></i><i style="background:var(--dna-color-brown-400);height:86%"></i></div>
+    </div>
+
     <div class="m-list t-body-sm">
       <div><span class="m-status ok"><span class="m-dot"></span>Payments API</span><span class="muted">Operational</span></div>
       <div><span class="m-status warn"><span class="m-dot"></span>Search index</span><span class="muted">Degraded</span></div>
       <div><span class="m-status bad"><span class="m-dot"></span>Email delivery</span><span class="muted">Outage</span></div>
+      <div><span class="m-status info"><span class="m-dot"></span>Billing</span><span class="muted">Maintenance at 22:00</span></div>
     </div>
 
     <div class="stack">

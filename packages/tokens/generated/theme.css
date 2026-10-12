@@ -21,6 +21,7 @@
   --color-fg-danger: var(--dna-color-fg-danger);
   --color-fg-success: var(--dna-color-fg-success);
   --color-fg-warning: var(--dna-color-fg-warning);
+  --color-fg-info: var(--dna-color-fg-info);
   --color-border-default: var(--dna-color-border-default);
   --color-border-strong: var(--dna-color-border-strong);
   --color-border-focus: var(--dna-color-border-focus);

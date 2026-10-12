@@ -5,7 +5,11 @@
 import { z } from "zod"
 
 const hue = z.number().min(0).max(360)
-const chroma = z.number().min(0).max(0.37)
+
+/** The calibrated palette. Order is the colour wheel, brown last. */
+export const PALETTE = ["red", "orange", "yellow", "green", "teal", "blue", "purple", "pink", "brown"] as const
+export const PaletteHue = z.enum(PALETTE)
+export type PaletteHue = (typeof PALETTE)[number]
 
 export const ThemeParams = z
   .object({
@@ -15,12 +19,19 @@ export const ThemeParams = z
       .object({
         neutralHue: hue.describe("Hue the greys lean towards"),
         neutralChroma: z.number().min(0).max(0.05).describe("How tinted the greys are; 0 is pure grey"),
-        accentHue: hue,
-        accentChroma: chroma.describe("Accent saturation; 0 makes the accent a neutral"),
-        dangerHue: hue.default(25),
-        successHue: hue.default(150),
-        warningHue: hue.default(75),
-        statusChroma: chroma.default(0.16),
+        master: z
+          .string()
+          .regex(/^#[0-9a-fA-F]{6}$/)
+          .nullable()
+          .default(null)
+          .describe("Master colour as #rrggbb. Becomes the brand scale and pulls the palette towards it; null keeps the accent grey"),
+        harmony: z.number().min(0).max(1).default(0.6).describe("How strongly the palette adapts to the master colour; 0 is off"),
+        vividness: z.number().min(0).max(1.5).default(1).describe("Multiplies the saturation of every palette colour"),
+        status: z
+          .object({ danger: PaletteHue, warning: PaletteHue, success: PaletteHue, info: PaletteHue })
+          .strict()
+          .default({ danger: "red", warning: "orange", success: "green", info: "blue" })
+          .describe("Which palette colour carries each status"),
         minContrast: z.number().min(3).max(7).default(4.5).describe("WCAG ratio every text role must meet"),
       })
       .strict(),

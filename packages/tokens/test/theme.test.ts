@@ -1,7 +1,7 @@
 import { readFileSync } from "node:fs"
 import { describe, expect, it } from "vitest"
-import { contrast, toSrgb } from "../build/theme/color.ts"
-import { generateTheme, ThemeError } from "../build/theme/generate.ts"
+import { contrast, fromHex, toHex, toSrgb } from "../build/theme/color.ts"
+import { generateTheme, harmonise, PALETTE_BASE, ThemeError } from "../build/theme/generate.ts"
 import type { ThemeParamsInput } from "../build/theme/schema.ts"
 
 const zero = JSON.parse(readFileSync(new URL("../src/themes/zero.theme.json", import.meta.url), "utf8")) as ThemeParamsInput
@@ -49,8 +49,9 @@ describe("theme generator", () => {
         color: {
           neutralHue: next() * 360,
           neutralChroma: next() * 0.03,
-          accentHue: next() * 360,
-          accentChroma: next() * 0.25,
+          master: next() < 0.2 ? null : `#${Math.floor(next() * 0xffffff).toString(16).padStart(6, "0")}`,
+          harmony: next(),
+          vividness: next() * 1.5,
           minContrast: 4.5,
         },
         type: { ...zero.type, baseSize: 13 + Math.round(next() * 5), ratio: 1.1 + next() * 0.3 },
@@ -77,11 +78,11 @@ describe("theme generator", () => {
   it("applies overrides and rejects ones that name nothing", () => {
     const theme = generateTheme({
       ...zero,
-      overrides: { "radius.md": { value: 2, unit: "px" }, "color.bg.accent@dark": "{color.accent.400}" },
+      overrides: { "radius.md": { value: 2, unit: "px" }, "color.bg.accent@dark": "{color.brand.400}" },
     })
     expect((theme.shared.radius as Record<string, { $value: unknown }>).md!.$value).toEqual({ value: 2, unit: "px" })
     const darkBg = (theme.modes.dark.color as Record<string, Record<string, { $value: unknown }>>).bg!
-    expect(darkBg.accent!.$value).toBe("{color.accent.400}")
+    expect(darkBg.accent!.$value).toBe("{color.brand.400}")
     expect(() => generateTheme({ ...zero, overrides: { "radius.huge": 1 } })).toThrow(/does not name/)
   })
 
@@ -95,5 +96,39 @@ describe("theme generator", () => {
 
   it("rejects out-of-range parameters", () => {
     expect(() => generateTheme({ ...zero, space: { base: 50 } })).toThrow()
+  })
+})
+
+describe("master colour", () => {
+  const sage = "#9caf88"
+  const step = (theme: ReturnType<typeof generateTheme>, scale: string, n: number) =>
+    ((theme.shared.color as Record<string, Record<string, { $value: { hex: string } }>>)[scale]![String(n)]!.$value.hex)
+
+  it("round-trips hex through OKLCH", () => {
+    for (const hex of ["#9caf88", "#ff0000", "#123456", "#ffffff"]) expect(toHex(toSrgb(fromHex(hex)))).toBe(hex)
+  })
+
+  it("puts the exact master colour in the brand scale", () => {
+    const theme = generateTheme({ ...zero, color: { ...zero.color, master: sage } })
+    const brand = Object.values((theme.shared.color as Record<string, Record<string, { $value: { hex: string } }>>).brand!)
+    expect(brand.map((t) => t.$value.hex)).toContain(sage)
+  })
+
+  it("mutes the palette for a muted master and leaves it alone at harmony 0", () => {
+    const plain = generateTheme(zero)
+    const muted = generateTheme({ ...zero, color: { ...zero.color, master: sage, harmony: 1 } })
+    const off = generateTheme({ ...zero, color: { ...zero.color, master: sage, harmony: 0 } })
+    const chroma = (hex: string) => fromHex(hex).c
+    for (const name of Object.keys(PALETTE_BASE)) {
+      expect(chroma(step(muted, name, 400))).toBeLessThan(chroma(step(plain, name, 400)))
+      expect(step(off, name, 400)).toBe(step(plain, name, 400))
+    }
+  })
+
+  it("never turns a hue more than 15 degrees", () => {
+    for (const h of [0, 90, 180, 270]) {
+      const out = harmonise(PALETTE_BASE.red, { l: 0.6, c: 0.2, h }, 1)
+      expect(Math.abs(((out.h - PALETTE_BASE.red.h + 540) % 360) - 180)).toBeLessThanOrEqual(15)
+    }
   })
 })

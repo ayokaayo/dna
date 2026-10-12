@@ -4,8 +4,7 @@
   "color": {
     "neutralHue": 0,
     "neutralChroma": 0,
-    "accentHue": 0,
-    "accentChroma": 0,
+    "master": null,
     "minContrast": 4.5
   },
   "type": {

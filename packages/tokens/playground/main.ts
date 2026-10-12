@@ -6,13 +6,13 @@
 import { flatten, resolveAll, type ResolvedToken } from "../build/dtcg.ts"
 import { cssValue, modeDecls, sharedDecls, type Color } from "../build/css.ts"
 import { CHROMATIC_STEPS, NEUTRAL_STEPS, generateTheme, type GeneratedTheme } from "../build/theme/generate.ts"
-import type { ThemeParamsInput } from "../build/theme/schema.ts"
+import { PALETTE, type ThemeParamsInput } from "../build/theme/schema.ts"
 import zero from "../src/themes/zero.theme.json"
 
 type Params = {
   name: string
   description?: string
-  color: Record<string, number>
+  color: Record<string, unknown> & { master: string | null; status: Record<string, string> }
   type: { text: string[]; heading: string[]; code: string[]; baseSize: number; ratio: number; weights: Record<string, number> }
   space: Record<string, number>
   shape: Record<string, number>
@@ -22,12 +22,12 @@ type Params = {
 
 const ZERO: Params = {
   ...(zero as unknown as Params),
-  color: { dangerHue: 25, successHue: 150, warningHue: 75, statusChroma: 0.16, ...zero.color },
+  color: { harmony: 0.6, vividness: 1, status: { danger: "red", warning: "orange", success: "green", info: "blue" }, ...zero.color, master: null },
   type: { weights: { regular: 400, medium: 500, semibold: 600, bold: 700 }, ...zero.type },
   overrides: {},
 }
 
-const STORE = "dna-playground-params-v3"
+const STORE = "dna-playground-params-v4"
 const clone = <T>(x: T): T => JSON.parse(JSON.stringify(x)) as T
 
 function load(): Params {
@@ -76,12 +76,8 @@ const SLIDERS: Array<{ title: string; items: Slider[] }> = [
     items: [
       { group: "color", key: "neutralHue", label: "Grey hue", min: 0, max: 360, step: 1, unit: "°", hue: true, hint: "Which hue the greys lean towards. Only visible when grey tint is above 0." },
       { group: "color", key: "neutralChroma", label: "Grey tint", min: 0, max: 0.05, step: 0.001, hint: "0 is pure grey." },
-      { group: "color", key: "accentHue", label: "Accent hue", min: 0, max: 360, step: 1, unit: "°", hue: true, hint: "Only visible when accent strength is above 0." },
-      { group: "color", key: "accentChroma", label: "Accent strength", min: 0, max: 0.37, step: 0.005, hint: "0 makes the accent another grey." },
-      { group: "color", key: "dangerHue", label: "Danger hue", min: 0, max: 360, step: 1, unit: "°", hue: true, hint: "Errors and destructive actions." },
-      { group: "color", key: "successHue", label: "Success hue", min: 0, max: 360, step: 1, unit: "°", hue: true, hint: "" },
-      { group: "color", key: "warningHue", label: "Warning hue", min: 0, max: 360, step: 1, unit: "°", hue: true, hint: "" },
-      { group: "color", key: "statusChroma", label: "Status strength", min: 0, max: 0.37, step: 0.005, hint: "Saturation of danger, success and warning." },
+      { group: "color", key: "harmony", label: "Harmony", min: 0, max: 1, step: 0.05, hint: "How strongly the palette adapts to the master colour. 0 is off." },
+      { group: "color", key: "vividness", label: "Vividness", min: 0, max: 1.5, step: 0.05, unit: "×", hint: "Saturation of every palette colour." },
       { group: "color", key: "minContrast", label: "Minimum text contrast", min: 3, max: 7, step: 0.1, unit: ":1", hint: "4.5 is WCAG AA, 7 is AAA. Every text role must meet it or the theme fails." },
     ],
   },
@@ -187,6 +183,8 @@ function buildControls(): void {
       })
       fs.append(row)
     }
+    if (section.title === "Colour") fs.prepend(masterPicker())
+    if (section.title === "Colour") fs.append(statusPicker())
     if (section.title === "Type") fs.prepend(fontPicker("text", "Text font", FONTS), fontPicker("heading", "Heading font", FONTS), fontPicker("code", "Code font", CODE_FONTS))
     host.append(fs)
   }
@@ -234,6 +232,52 @@ function fontPicker(key: "text" | "heading" | "code", label: string, options: Fo
     schedule()
   })
   custom.addEventListener("change", applyCustom)
+  return row
+}
+
+function masterPicker(): HTMLElement {
+  const row = document.createElement("div")
+  row.className = "ctl"
+  row.innerHTML = `
+    <div class="ctl-head"><label for="c-master">Master colour</label><output for="c-master"></output></div>
+    <div class="master-row">
+      <input type="color" id="c-master">
+      <label class="check"><input type="checkbox" id="c-master-on"> Use a master colour</label>
+    </div>
+    <p class="hint">Becomes the accent and pulls every palette colour towards it. Off keeps the accent grey.</p>`
+  const color = $<HTMLInputElement>("#c-master", row)
+  const on = $<HTMLInputElement>("#c-master-on", row)
+  const out = $<HTMLOutputElement>("output", row)
+  const sync = () => {
+    params.color.master = on.checked ? color.value : null
+    color.disabled = !on.checked
+    out.textContent = params.color.master ?? "none"
+  }
+  color.value = params.color.master ?? "#9caf88"
+  on.checked = params.color.master !== null
+  sync()
+  color.addEventListener("input", () => (sync(), schedule()))
+  on.addEventListener("change", () => (sync(), schedule()))
+  return row
+}
+
+function statusPicker(): HTMLElement {
+  const row = document.createElement("div")
+  row.className = "ctl"
+  row.innerHTML = `<div class="ctl-head"><span class="ctl-label">Status colours</span></div><div class="status-grid"></div>`
+  const grid = $(".status-grid", row)
+  for (const key of ["danger", "warning", "success", "info"]) {
+    const id = `c-status-${key}`
+    const cell = document.createElement("div")
+    cell.innerHTML = `<label for="${id}" class="hint">${key}</label><select id="${id}">${PALETTE.map((p) => `<option>${p}</option>`).join("")}</select>`
+    const sel = $<HTMLSelectElement>("select", cell)
+    sel.value = params.color.status[key]!
+    sel.addEventListener("change", () => {
+      params.color.status[key] = sel.value
+      schedule()
+    })
+    grid.append(cell)
+  }
   return row
 }
 
@@ -322,10 +366,8 @@ function renderPalette({ shared }: Built): void {
   host.replaceChildren()
   const scales: Array<[string, readonly number[]]> = [
     ["neutral", NEUTRAL_STEPS],
-    ["accent", CHROMATIC_STEPS],
-    ["danger", CHROMATIC_STEPS],
-    ["success", CHROMATIC_STEPS],
-    ["warning", CHROMATIC_STEPS],
+    ["brand", CHROMATIC_STEPS],
+    ...PALETTE.map((p): [string, readonly number[]] => [p, CHROMATIC_STEPS]),
   ]
   const byName = new Map(shared.map((t) => [t.name, t]))
   for (const [scale, steps] of scales) {
@@ -334,6 +376,7 @@ function renderPalette({ shared }: Built): void {
     row.innerHTML = `<span class="scale-name">${scale}</span>`
     const strip = document.createElement("div")
     strip.className = "strip"
+    strip.style.gridTemplateColumns = `repeat(${steps.length}, minmax(0, 1fr))`
     for (const step of steps) {
       const t = byName.get(`color.${scale}.${step}`)!
       const chip = document.createElement("span")
@@ -342,6 +385,7 @@ function renderPalette({ shared }: Built): void {
       chip.title = `color.${scale}.${step}  ${hexOf(t)}`
       chip.innerHTML = `<span>${step}</span>`
       chip.style.color = step >= 500 ? "#fff" : "#000"
+      if (t.description) chip.classList.add("exact")
       strip.append(chip)
     }
     row.append(strip)

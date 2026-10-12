@@ -125,10 +125,10 @@ export const nativeThemes = {
           "sunken": "#f2f2f2",
           "neutral": "#f2f2f2",
           "neutral-hover": "#e5e5e5",
-          "accent": "#636363",
-          "accent-hover": "#4d4d4d",
-          "danger": "#a43a38",
-          "danger-hover": "#832b29"
+          "accent": "#606060",
+          "accent-hover": "#454545",
+          "danger": "#a13735",
+          "danger-hover": "#772423"
         },
         "fg": {
           "default": "#1d1d1d",
@@ -137,16 +137,17 @@ export const nativeThemes = {
           "disabled": "#a8a8a8",
           "on-accent": "#ffffff",
           "on-danger": "#ffffff",
-          "accent": "#636363",
-          "danger": "#a43a38",
-          "success": "#155c2d",
-          "warning": "#694500"
+          "accent": "#606060",
+          "danger": "#a13735",
+          "success": "#2e7133",
+          "warning": "#934a00",
+          "info": "#2d61a1"
         },
         "border": {
           "default": "#e5e5e5",
           "strong": "#808080",
-          "focus": "#808080",
-          "danger": "#cc534f"
+          "focus": "#7d7d7d",
+          "danger": "#ce4a47"
         },
         "overlay": {
           "scrim": "rgba(0, 0, 0, 0.5)"
@@ -160,10 +161,10 @@ export const nativeThemes = {
           "sunken": "#0d0d0d",
           "neutral": "#303030",
           "neutral-hover": "#4d4d4d",
-          "accent": "#808080",
-          "accent-hover": "#a8a8a8",
-          "danger": "#cc534f",
-          "danger-hover": "#eb8780"
+          "accent": "#9e9e9e",
+          "accent-hover": "#c1c1c1",
+          "danger": "#eb7770",
+          "danger-hover": "#ffa59e"
         },
         "fg": {
           "default": "#f9f9f9",
@@ -172,16 +173,17 @@ export const nativeThemes = {
           "disabled": "#636363",
           "on-accent": "#0d0d0d",
           "on-danger": "#0d0d0d",
-          "accent": "#d1d1d1",
-          "danger": "#ffbeb8",
-          "success": "#ade0b6",
-          "warning": "#f2ca93"
+          "accent": "#c1c1c1",
+          "danger": "#ffa59e",
+          "success": "#9ad29b",
+          "warning": "#f5af80",
+          "info": "#97c4fe"
         },
         "border": {
           "default": "#303030",
           "strong": "#808080",
-          "focus": "#a8a8a8",
-          "danger": "#eb8780"
+          "focus": "#9e9e9e",
+          "danger": "#eb7770"
         },
         "overlay": {
           "scrim": "rgba(0, 0, 0, 0.6)"

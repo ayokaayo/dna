@@ -7,7 +7,11 @@
  * fail the build with the role that could not be satisfied.
  */
 
-export type Scale = "neutral" | "accent" | "danger" | "success" | "warning"
+/**
+ * Scales a role can point at. "accent" is the brand scale (the master colour, or grey without one);
+ * the status scales are whichever palette colours the theme assigns to them.
+ */
+export type Scale = "neutral" | "accent" | "danger" | "success" | "warning" | "info"
 export type Ref = readonly [Scale, number]
 
 /** "text" means the theme's minContrast; "ui" is the WCAG 3:1 minimum for borders and focus rings. */
@@ -48,8 +52,9 @@ export const ROLES: Record<Mode, Record<string, RoleRule>> = {
     "fg.on-danger": { pick: [["neutral", 0], ["neutral", 950]], against: "bg.danger", min: "text" },
     "fg.accent": { ref: ["accent", 600], against: "bg.canvas", min: "text" },
     "fg.danger": { ref: ["danger", 600], against: "bg.canvas", min: "text" },
-    "fg.success": { ref: ["success", 700], against: "bg.canvas", min: "text" },
-    "fg.warning": { ref: ["warning", 700], against: "bg.canvas", min: "text" },
+    "fg.success": { ref: ["success", 600], against: "bg.canvas", min: "text" },
+    "fg.warning": { ref: ["warning", 600], against: "bg.canvas", min: "text" },
+    "fg.info": { ref: ["info", 600], against: "bg.canvas", min: "text" },
     "border.default": { ref: ["neutral", 200] },
     "border.strong": { ref: ["neutral", 500], against: "bg.surface", min: "ui" },
     "border.focus": { ref: ["accent", 500], against: "bg.surface", min: "ui" },
@@ -63,9 +68,9 @@ export const ROLES: Record<Mode, Record<string, RoleRule>> = {
     "bg.sunken": { ref: ["neutral", 950] },
     "bg.neutral": { ref: ["neutral", 800] },
     "bg.neutral-hover": { shift: "bg.neutral", by: -1 },
-    "bg.accent": { ref: ["accent", 500], against: "bg.surface", min: "ui", carriesText: true },
+    "bg.accent": { ref: ["accent", 400], against: "bg.surface", min: "ui", carriesText: true },
     "bg.accent-hover": { shift: "bg.accent", by: -1 },
-    "bg.danger": { ref: ["danger", 500], against: "bg.surface", min: "ui", carriesText: true },
+    "bg.danger": { ref: ["danger", 400], against: "bg.surface", min: "ui", carriesText: true },
     "bg.danger-hover": { shift: "bg.danger", by: -1 },
     "fg.default": { ref: ["neutral", 50], against: "bg.raised", min: "text" },
     "fg.muted": { ref: ["neutral", 300], against: "bg.raised", min: "text" },
@@ -77,6 +82,7 @@ export const ROLES: Record<Mode, Record<string, RoleRule>> = {
     "fg.danger": { ref: ["danger", 300], against: "bg.raised", min: "text" },
     "fg.success": { ref: ["success", 300], against: "bg.raised", min: "text" },
     "fg.warning": { ref: ["warning", 300], against: "bg.raised", min: "text" },
+    "fg.info": { ref: ["info", 300], against: "bg.raised", min: "text" },
     "border.default": { ref: ["neutral", 800] },
     "border.strong": { ref: ["neutral", 500], against: "bg.surface", min: "ui" },
     "border.focus": { ref: ["accent", 400], against: "bg.surface", min: "ui" },
