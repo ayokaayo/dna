@@ -277,6 +277,22 @@
   &[data-disabled], &[aria-disabled="true"] { color: var(--dna-color-fg-disabled); background-color: transparent; cursor: default; }
 }
 
+/*
+ * Divider patterns. The line is a filled box in the stroke colour, cut by a mask tile measured in stroke
+ * widths, so every pattern follows the theme's stroke width and colour. Dotted and dashed stay one stroke
+ * thick; wave and zigzag swing across six.
+ */
+@utility divider-pattern {
+  &[data-pattern="dotted"][data-orientation="horizontal"] { mask: url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 2 1%22%3E%3Crect width=%221%22 height=%221%22/%3E%3C/svg%3E") 0 0 / calc(2 * var(--dna-border-width-default)) calc(1 * var(--dna-border-width-default)) repeat-x; height: calc(1 * var(--dna-border-width-default)); }
+  &[data-pattern="dashed"][data-orientation="horizontal"] { mask: url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 6 1%22%3E%3Crect width=%224%22 height=%221%22/%3E%3C/svg%3E") 0 0 / calc(6 * var(--dna-border-width-default)) calc(1 * var(--dna-border-width-default)) repeat-x; height: calc(1 * var(--dna-border-width-default)); }
+  &[data-pattern="zigzag"][data-orientation="horizontal"] { mask: url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 8 6%22%3E%3Cpath d=%22M0 5.25L4 0.75L8 5.25%22 fill=%22none%22 stroke=%22black%22 stroke-width=%221%22/%3E%3C/svg%3E") 0 0 / calc(8 * var(--dna-border-width-default)) calc(6 * var(--dna-border-width-default)) repeat-x; height: calc(6 * var(--dna-border-width-default)); }
+  &[data-pattern="wave"][data-orientation="horizontal"] { mask: url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 12 6%22%3E%3Cpath d=%22M0 3C2 0.5 4 0.5 6 3S10 5.5 12 3%22 fill=%22none%22 stroke=%22black%22 stroke-width=%221%22/%3E%3C/svg%3E") 0 0 / calc(12 * var(--dna-border-width-default)) calc(6 * var(--dna-border-width-default)) repeat-x; height: calc(6 * var(--dna-border-width-default)); }
+  &[data-pattern="dotted"][data-orientation="vertical"] { mask: url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 1 2%22%3E%3Crect width=%221%22 height=%221%22/%3E%3C/svg%3E") 0 0 / calc(1 * var(--dna-border-width-default)) calc(2 * var(--dna-border-width-default)) repeat-y; width: calc(1 * var(--dna-border-width-default)); }
+  &[data-pattern="dashed"][data-orientation="vertical"] { mask: url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 1 6%22%3E%3Crect width=%221%22 height=%224%22/%3E%3C/svg%3E") 0 0 / calc(1 * var(--dna-border-width-default)) calc(6 * var(--dna-border-width-default)) repeat-y; width: calc(1 * var(--dna-border-width-default)); }
+  &[data-pattern="zigzag"][data-orientation="vertical"] { mask: url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 6 8%22%3E%3Cpath d=%22M5.25 0L0.75 4L5.25 8%22 fill=%22none%22 stroke=%22black%22 stroke-width=%221%22/%3E%3C/svg%3E") 0 0 / calc(6 * var(--dna-border-width-default)) calc(8 * var(--dna-border-width-default)) repeat-y; width: calc(6 * var(--dna-border-width-default)); }
+  &[data-pattern="wave"][data-orientation="vertical"] { mask: url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 6 12%22%3E%3Cpath d=%22M3 0C0.5 2 0.5 4 3 6S5.5 10 3 12%22 fill=%22none%22 stroke=%22black%22 stroke-width=%221%22/%3E%3C/svg%3E") 0 0 / calc(6 * var(--dna-border-width-default)) calc(12 * var(--dna-border-width-default)) repeat-y; width: calc(6 * var(--dna-border-width-default)); }
+}
+
 @utility tab-panel {
   outline: none;
   &[data-focus-visible] { outline: var(--dna-border-width-focus) solid var(--dna-color-border-focus); outline-offset: 2px; }

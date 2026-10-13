@@ -106,6 +106,19 @@ describe("Divider", () => {
     expect(down?.className).toContain("bg-border-strong")
     expect(screen.getAllByRole("separator")).toHaveLength(2)
   })
+
+  it("draws every pattern in both orientations from the stylesheet", () => {
+    for (const pattern of ["dotted", "dashed", "wave", "zigzag"]) {
+      for (const orientation of ["horizontal", "vertical"]) {
+        expect(css, `${pattern} ${orientation}`).toContain(`[data-pattern="${pattern}"][data-orientation="${orientation}"]`)
+      }
+    }
+    render(<Divider pattern="wave" orientation="vertical" />)
+    const line = screen.getByRole("separator")
+    expect(line.dataset.pattern).toBe("wave")
+    expect(line.dataset.orientation).toBe("vertical")
+    expect(missingClasses()).toEqual([])
+  })
 })
 
 describe("pending buttons", () => {

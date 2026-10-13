@@ -93,6 +93,18 @@ describe("Divider", () => {
     expect(decorative?.props.role).toBeUndefined()
     expect(decorative?.props.accessibilityElementsHidden).toBe(true)
   })
+
+  it("draws patterns along its measured length; wave and zigzag take six stroke widths", async () => {
+    await render(<><Divider pattern="wave" /><Divider pattern="dotted" orientation="vertical" /></>)
+    const [wave, dotted] = screen.getAllByTestId("dna:Divider")
+    expect(wave!.props.style.height).toBe(6)
+    expect(dotted!.props.style.width).toBe(1)
+    await fireEvent(wave!, "layout", { nativeEvent: { layout: { width: 120, height: 6 } } })
+    await fireEvent(dotted!, "layout", { nativeEvent: { layout: { width: 1, height: 10 } } })
+    const html = JSON.stringify(screen.toJSON())
+    expect(html).toMatch(/"d":"M0 3C/)
+    expect(html.match(/"width":1,"height":1/g)?.length ?? 0).toBeGreaterThanOrEqual(5)
+  })
 })
 
 describe("pending buttons", () => {
