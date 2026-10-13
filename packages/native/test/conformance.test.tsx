@@ -8,12 +8,12 @@ import { catalog, type Contract, type ExampleNode } from "@dna/contracts"
 import { fireEvent, render, screen } from "@testing-library/react-native"
 import { nativeTheme } from "@dna/tokens/native"
 import { act } from "react"
-import { AppShell, Popover, SearchBar, Sidebar, TopNav, Button, Card, Table, Checkbox, List, ListItem, Counter, Menu, PageHeader, Tabs, Toast, ToastRegion, Tooltip, showToast, Dialog, DialogTrigger, Divider, Grid, Kbd, Metric, RadioGroup, Select, Ghost, Switch, Text, TextArea, TextField, components, renderSpec } from "../src/index.ts"
+import { AppShell, CommandPalette, Popover, SearchBar, Sidebar, TopNav, Button, Card, Table, Checkbox, List, ListItem, Counter, Menu, PageHeader, Tabs, Toast, ToastRegion, Tooltip, showToast, Dialog, DialogTrigger, Divider, Grid, Kbd, Metric, RadioGroup, Select, Ghost, Switch, Text, TextArea, TextField, components, renderSpec } from "../src/index.ts"
 
 function caseNode(name: string, ex: { props: unknown; slots?: ExampleNode["slots"] }): ExampleNode {
   const node: ExampleNode = { type: name, props: ex.props as Record<string, unknown>, ...(ex.slots && { slots: ex.slots }) }
   // A popover's panel, which carries its role, shows only when open.
-  if (name === "Popover") return { ...node, props: { ...node.props, defaultOpen: true } }
+  if (name === "Popover" || name === "CommandPalette") return { ...node, props: { ...node.props, defaultOpen: true } }
   if (name !== "Dialog") return node
   return { type: "DialogTrigger", props: { defaultOpen: true }, slots: { default: [{ type: "Button", props: { label: "Open" } }, node] } }
 }
@@ -75,6 +75,10 @@ function findByContract(role: string, name: string) {
       if (screen.queryByTestId("dna:PopoverPanel")) {
         const panel = screen.getByTestId("dna:PopoverPanel")
         return panel.props.role === "dialog" && panel.props.accessibilityLabel === name ? panel : null
+      }
+      if (screen.queryByTestId("dna:CommandPalette")) {
+        const palette = screen.getByTestId("dna:CommandPalette")
+        return palette.props.role === "dialog" && palette.props.accessibilityLabel === name ? palette : null
       }
       return screen.getByRole("heading", { name })
     default:
@@ -141,6 +145,30 @@ describe("navigation", () => {
     expect(screen.getByRole("link", { name: "Files" })).toBeTruthy()
   })
 
+  it("with rememberAs and a storage, a later visit starts as the user left it", async () => {
+    const saved = new Map<string, string>()
+    const storage = { getItem: async (k: string) => saved.get(k) ?? null, setItem: async (k: string, v: string) => void saved.set(k, v) }
+    const first = await render(<Sidebar groups={groups} rememberAs="main" storage={storage} />)
+    await fireEvent.press(screen.getByRole("button", { name: "Collapse sidebar" }))
+    expect(saved.get("dna.sidebar.main")).toBe("collapsed")
+    await first.unmount()
+    await render(<Sidebar groups={groups} rememberAs="main" storage={storage} />)
+    expect(await screen.findByRole("button", { name: "Expand sidebar" })).toBeTruthy()
+  })
+
+  it("collapsed, a long press on an icon shows its label beside the rail for a moment", async () => {
+    jest.useFakeTimers()
+    await render(<Sidebar groups={groups} defaultCollapsed />)
+    expect(screen.queryByTestId("dna:SidebarTip")).toBeNull()
+    await fireEvent(screen.getByRole("link", { name: "Inbox, 3" }), "longPress", { nativeEvent: { pageX: 20, pageY: 120, locationX: 8, locationY: 9 } })
+    const tip = screen.getByTestId("dna:SidebarTip", { includeHiddenElements: true })
+    expect(tip.props.style.left).toBe(12 + nativeTheme.navSize.md + nativeTheme.space.sm)
+    expect(screen.getByText("Inbox", { includeHiddenElements: true })).toBeTruthy()
+    await act(() => jest.advanceTimersByTime(1600))
+    expect(screen.queryByTestId("dna:SidebarTip", { includeHiddenElements: true })).toBeNull()
+    jest.useRealTimers()
+  })
+
   it("a top bar moves its links to a scrolling row below the medium size class", async () => {
     await render(<TopNav brand={{ name: "Northwind", href: "#home" }} items={items} current="home" />)
     expect(screen.queryByTestId("dna:TopNavItems")).toBeNull()
@@ -190,10 +218,53 @@ describe("Popover", () => {
     expect(screen.queryByTestId("dna:PopoverPanel")).toBeNull()
   })
 
+  it("an action with items shows its submenu in the sheet, with a Back row", async () => {
+    const onAction = jest.fn()
+    await render(
+      <Popover
+        label="Project actions"
+        actions={[{ id: "rename", label: "Rename" }, { id: "move", label: "Move to", items: [{ id: "move-atlas", label: "Atlas" }] }]}
+        trigger={<Button label="Actions" />}
+        onAction={onAction}
+      />,
+    )
+    await fireEvent.press(screen.getByRole("button", { name: "Actions" }))
+    await fireEvent.press(screen.getByRole("menuitem", { name: "Move to" }))
+    expect(onAction).not.toHaveBeenCalled()
+    expect(screen.queryByRole("menuitem", { name: "Rename" })).toBeNull()
+    await fireEvent.press(screen.getByRole("button", { name: "Back from Move to" }))
+    expect(screen.getByRole("menuitem", { name: "Rename" })).toBeTruthy()
+    await fireEvent.press(screen.getByRole("menuitem", { name: "Move to" }))
+    await fireEvent.press(screen.getByRole("menuitem", { name: "Atlas" }))
+    expect(onAction).toHaveBeenLastCalledWith("move-atlas")
+  })
+
   it("as a context menu or rich tooltip, a long press opens it", async () => {
     await render(<Popover label="Project actions" openOn="context" actions={[{ id: "rename", label: "Rename" }]} trigger={<Button label="Northwind" />} />)
     await fireEvent(screen.getByRole("button", { name: "Northwind" }), "longPress")
     expect(screen.getByRole("menuitem", { name: "Rename" })).toBeTruthy()
+  })
+})
+
+describe("CommandPalette", () => {
+  const groups = [
+    { label: "Pages", items: [{ id: "invoices", label: "Invoices", href: "#invoices", keywords: ["billing"] }, { id: "projects", label: "Projects", href: "#projects" }] },
+    { label: "Actions", items: [{ id: "new", label: "New project" }] },
+  ]
+
+  it("opens full screen from its SearchBar, filters by label and keyword, and runs a command", async () => {
+    const onRun = jest.fn()
+    const onNavigate = jest.fn()
+    await render(<CommandPalette groups={groups} trigger={<SearchBar label="Quick search" />} onRun={onRun} onNavigate={onNavigate} />)
+    expect(screen.queryByRole("searchbox", { name: "Quick search" })).toBeNull()
+    await fireEvent.press(screen.getByRole("button", { name: "Quick search" }))
+    await fireEvent.changeText(screen.getByRole("searchbox"), "bill")
+    expect(screen.queryByRole("menuitem", { name: "Projects" })).toBeNull()
+    await fireEvent.press(screen.getByRole("menuitem", { name: "Invoices" }))
+    expect(onNavigate).toHaveBeenLastCalledWith("invoices")
+    await fireEvent.press(screen.getByRole("button", { name: "Quick search" }))
+    await fireEvent.press(screen.getByRole("menuitem", { name: "New project" }))
+    expect(onRun).toHaveBeenLastCalledWith("new")
   })
 })
 

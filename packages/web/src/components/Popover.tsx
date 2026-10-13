@@ -12,6 +12,7 @@ import {
   DialogTrigger,
   SearchField,
   Separator,
+  SubmenuTrigger,
   useFilter,
 } from "react-aria-components"
 import { parseProps } from "../lib/contract.ts"
@@ -69,6 +70,7 @@ export function Popover(props: PopoverProps) {
   }
   const Check = ICONS.check
   const Glass = ICONS.search
+  const Chevron = ICONS["chevron-right"]
 
   const optionsMenu = p.options && p.options.length > 0 && (
     <AriaMenu
@@ -132,11 +134,39 @@ export function Popover(props: PopoverProps) {
             >
               {p.actions.map((a) => {
                 const Glyph = a.icon ? ICONS[a.icon] : null
-                return (
+                const item = (
                   <MenuItem key={a.id} id={a.id} textValue={a.label} isDisabled={a.isDisabled} className={`${row} ${a.variant === "danger" ? "text-fg-danger" : ""}`}>
                     {Glyph && <Glyph aria-hidden className="size-icon-md shrink-0" size="1em" />}
                     <span className="flex-1 truncate">{a.label}</span>
+                    {a.items && <Chevron aria-hidden className="size-icon-sm shrink-0 text-fg-muted" size="1em" />}
                   </MenuItem>
+                )
+                if (!a.items) return item
+                // A submenu opens beside its action, on hover, Right arrow or Enter.
+                return (
+                  <SubmenuTrigger key={a.id}>
+                    {item}
+                    <AriaPopover offset={-4} className="motion-pop bg-bg-raised stroke border-border-default rounded-lg shadow-overlay outline-none min-w-(--trigger-width) max-w-dialog-sm">
+                      <AriaMenu
+                        aria-label={a.label}
+                        onAction={(key) => {
+                          props.onAction?.(String(key))
+                          setOpen(false)
+                        }}
+                        className="flex flex-col gap-3xs p-xs max-h-dialog-sm overflow-y-auto outline-none"
+                      >
+                        {a.items.map((sub) => {
+                          const SubGlyph = sub.icon ? ICONS[sub.icon] : null
+                          return (
+                            <MenuItem key={sub.id} id={sub.id} textValue={sub.label} isDisabled={sub.isDisabled} className={row}>
+                              {SubGlyph && <SubGlyph aria-hidden className="size-icon-md shrink-0" size="1em" />}
+                              <span className="flex-1 truncate">{sub.label}</span>
+                            </MenuItem>
+                          )
+                        })}
+                      </AriaMenu>
+                    </AriaPopover>
+                  </SubmenuTrigger>
                 )
               })}
             </AriaMenu>

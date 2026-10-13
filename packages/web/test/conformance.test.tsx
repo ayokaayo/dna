@@ -13,7 +13,7 @@ import axe from "axe-core"
 import { readFileSync, readdirSync } from "node:fs"
 import { join } from "node:path"
 import { afterEach, describe, expect, it, vi } from "vitest"
-import { AppShell, Avatar, Button, Popover, SearchBar, Sidebar, TopNav, Card, Table, Checkbox, EmptyState, List, ListItem, Dialog, DialogTrigger, Divider, Ghost, Grid, Icon, IconStyle, Counter, Kbd, Menu, Metric, PageHeader, RadioGroup, Section, Select, Tabs, Toast, ToastRegion, Tooltip, showToast, Switch, Text, TextArea, TextField, components, renderSpec } from "../src/index.ts"
+import { AppShell, Avatar, Button, CommandPalette, Popover, SearchBar, Sidebar, TopNav, Card, Table, Checkbox, EmptyState, List, ListItem, Dialog, DialogTrigger, Divider, Ghost, Grid, Icon, IconStyle, Counter, Kbd, Menu, Metric, PageHeader, RadioGroup, Section, Select, Tabs, Toast, ToastRegion, Tooltip, showToast, Switch, Text, TextArea, TextField, components, renderSpec } from "../src/index.ts"
 
 afterEach(cleanup)
 
@@ -41,7 +41,7 @@ async function axeViolations(): Promise<string[]> {
 function caseNode(name: string, ex: { props: unknown; slots?: ExampleNode["slots"] }): ExampleNode {
   const node: ExampleNode = { type: name, props: ex.props as Record<string, unknown>, ...(ex.slots && { slots: ex.slots }) }
   // A popover's panel, which carries its role, shows only when open.
-  if (name === "Popover") return { ...node, props: { ...node.props, defaultOpen: true } }
+  if (name === "Popover" || name === "CommandPalette") return { ...node, props: { ...node.props, defaultOpen: true } }
   if (name !== "Dialog") return node
   return { type: "DialogTrigger", props: { defaultOpen: true }, slots: { default: [{ type: "Button", props: { label: "Open" } }, node] } }
 }
@@ -455,6 +455,28 @@ describe("navigation", () => {
     expect(screen.getByRole("link", { name: "Files" }).getAttribute("aria-current")).toBe("page")
   })
 
+  it("with rememberAs, a later visit starts as the user left it; without storage it still works", async () => {
+    const user = userEvent.setup()
+    window.localStorage.clear()
+    const first = render(<Sidebar groups={groups} rememberAs="main" />)
+    await user.click(screen.getByRole("button", { name: "Collapse sidebar" }))
+    expect(window.localStorage.getItem("dna.sidebar.main")).toBe("collapsed")
+    first.unmount()
+    const second = render(<Sidebar groups={groups} rememberAs="main" />)
+    expect(screen.getByRole("navigation").hasAttribute("data-collapsed")).toBe(true)
+    second.unmount()
+    // Without rememberAs nothing is read or written.
+    render(<Sidebar groups={groups} />)
+    expect(screen.getByRole("navigation").hasAttribute("data-collapsed")).toBe(false)
+    const refuse = vi.spyOn(Storage.prototype, "getItem").mockImplementation(() => {
+      throw new Error("blocked")
+    })
+    cleanup()
+    render(<Sidebar groups={groups} rememberAs="main" />)
+    expect(screen.getByRole("navigation").hasAttribute("data-collapsed")).toBe(false)
+    refuse.mockRestore()
+  })
+
   it("collapses to a rail and back; collapsed, a section's icon opens the sidebar on it", async () => {
     const user = userEvent.setup()
     const onCollapsedChange = vi.fn()
@@ -590,6 +612,36 @@ describe("Popover", () => {
     expect(await screen.findByRole("menuitem", { name: "Rename" })).toBeTruthy()
   })
 
+  it("an action with items opens a submenu from the keyboard; its picks fire action", async () => {
+    const user = userEvent.setup()
+    const onAction = vi.fn()
+    render(
+      <Popover
+        label="Project actions"
+        actions={[{ id: "rename", label: "Rename" }, { id: "move", label: "Move to", items: [{ id: "move-atlas", label: "Atlas" }, { id: "move-archive", label: "Archive" }] }]}
+        trigger={<Button label="Actions" />}
+        onAction={onAction}
+      />,
+    )
+    await user.click(screen.getByRole("button", { name: "Actions" }))
+    const move = await screen.findByRole("menuitem", { name: "Move to" })
+    expect(move.getAttribute("aria-haspopup")).toBe("menu")
+    await user.keyboard("{ArrowDown}{ArrowRight}")
+    const submenu = await screen.findByRole("menu", { name: "Move to" })
+    await user.click(within(submenu).getByRole("menuitem", { name: "Archive" }))
+    expect(onAction).toHaveBeenLastCalledWith("move-archive")
+    await waitFor(() => expect(screen.queryByRole("dialog")).toBeNull())
+  })
+
+  it("without a search, typing a letter jumps to the next option starting with it", async () => {
+    const user = userEvent.setup()
+    render(<Popover label="Switch account" options={options} trigger={<Button label="Accounts" />} />)
+    await user.click(screen.getByRole("button", { name: "Accounts" }))
+    await screen.findByRole("dialog")
+    await user.keyboard("a")
+    expect(document.activeElement).toBe(screen.getByRole("menuitemradio", { name: "Atlas" }))
+  })
+
   it("as a rich tooltip: opens on focus at once, and after a rest on hover", async () => {
     vi.useFakeTimers({ shouldAdvanceTime: true })
     const user = userEvent.setup({ advanceTimers: vi.advanceTimersByTime })
@@ -603,6 +655,48 @@ describe("Popover", () => {
     vi.advanceTimersByTime(700)
     expect(await screen.findByRole("dialog", { name: "Class A operations" })).toBeTruthy()
     vi.useRealTimers()
+  })
+})
+
+describe("CommandPalette", () => {
+  const groups = [
+    { label: "Pages", items: [{ id: "invoices", label: "Invoices", href: "#invoices", keywords: ["billing"] }, { id: "projects", label: "Projects", href: "#projects" }] },
+    { label: "Actions", items: [{ id: "new", label: "New project", shortcut: ["N"] }] },
+  ]
+
+  it("⌘K opens it over the page with focus in the field; keywords find commands; Enter runs one", async () => {
+    const user = userEvent.setup()
+    const onRun = vi.fn()
+    render(<CommandPalette groups={groups} trigger={<SearchBar label="Quick search" />} onRun={onRun} />)
+    // Its SearchBar is a button that opens the palette, not a field of its own.
+    expect(screen.queryByRole("searchbox", { name: "Quick search" })).toBeNull()
+    expect(screen.getByRole("button", { name: "Quick search" }).getAttribute("aria-haspopup")).toBe("dialog")
+    await user.keyboard("{Meta>}k{/Meta}")
+    const palette = await screen.findByRole("dialog", { name: "Command palette" })
+    expect(document.activeElement).toBe(within(palette).getByRole("searchbox"))
+    expect(within(palette).getByRole("group", { name: "Pages" })).toBeTruthy()
+    await user.keyboard("bill")
+    expect(within(palette).getByRole("menuitem", { name: "Invoices" })).toBeTruthy()
+    expect(within(palette).queryByRole("menuitem", { name: "Projects" })).toBeNull()
+    await user.clear(within(palette).getByRole("searchbox"))
+    await user.keyboard("new{ArrowDown}{Enter}")
+    expect(onRun).toHaveBeenLastCalledWith("new")
+    await waitFor(() => expect(screen.queryByRole("dialog")).toBeNull())
+    expect(missingClasses()).toEqual([])
+  })
+
+  it("opens from its SearchBar, routes pages through onNavigate, and ⌘K closes it again", async () => {
+    const user = userEvent.setup()
+    const onNavigate = vi.fn()
+    render(<CommandPalette groups={groups} trigger={<SearchBar label="Quick search" />} onNavigate={onNavigate} />)
+    await user.click(screen.getByRole("button", { name: "Quick search" }))
+    const palette = await screen.findByRole("dialog")
+    await user.click(within(palette).getByRole("menuitem", { name: "Projects" }))
+    expect(onNavigate).toHaveBeenLastCalledWith("projects")
+    await user.keyboard("{Control>}k{/Control}")
+    expect(await screen.findByRole("dialog")).toBeTruthy()
+    await user.keyboard("{Control>}k{/Control}")
+    await waitFor(() => expect(screen.queryByRole("dialog")).toBeNull())
   })
 })
 

@@ -21,6 +21,7 @@ import { SectionContract } from "./contracts/section.contract.ts"
 import { SidebarContract } from "./contracts/sidebar.contract.ts"
 import { SearchBarContract } from "./contracts/search-bar.contract.ts"
 import { PopoverContract } from "./contracts/popover.contract.ts"
+import { CommandPaletteContract } from "./contracts/command-palette.contract.ts"
 import { TopNavContract } from "./contracts/top-nav.contract.ts"
 import { AppShellContract } from "./contracts/app-shell.contract.ts"
 import { TableContract } from "./contracts/table.contract.ts"
@@ -79,6 +80,7 @@ export const catalog = {
   Sidebar: SidebarContract,
   SearchBar: SearchBarContract,
   Popover: PopoverContract,
+  CommandPalette: CommandPaletteContract,
   TopNav: TopNavContract,
   AppShell: AppShellContract,
 } as const

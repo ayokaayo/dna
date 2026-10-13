@@ -29,6 +29,7 @@ import { Metric } from "./components/Metric.tsx"
 import { Sidebar } from "./components/Sidebar.tsx"
 import { SearchBar } from "./components/SearchBar.tsx"
 import { Popover } from "./components/Popover.tsx"
+import { CommandPalette } from "./components/CommandPalette.tsx"
 import { TopNav } from "./components/TopNav.tsx"
 import { AppShell } from "./components/AppShell.tsx"
 import { RadioGroup } from "./components/RadioGroup.tsx"
@@ -51,7 +52,7 @@ export type CatalogName = keyof typeof catalog
 
 /** Every catalog entry must have a web component; the Record type enforces it. */
 export const components: Record<CatalogName, ComponentType<never>> = {
-  Stack, Grid, Surface, Text, Icon, Divider, Link, Spinner, Skeleton, Avatar, Kbd, Badge, Counter, StatusDot, Button, TextField, TextArea, Checkbox, RadioGroup, Select, Switch, ListItem, Card, Dialog, DialogTrigger, Menu, Tabs, Tooltip, Toast, List, Table, EmptyState, PageHeader, Section, Metric, Sidebar, SearchBar, Popover, TopNav, AppShell,
+  Stack, Grid, Surface, Text, Icon, Divider, Link, Spinner, Skeleton, Avatar, Kbd, Badge, Counter, StatusDot, Button, TextField, TextArea, Checkbox, RadioGroup, Select, Switch, ListItem, Card, Dialog, DialogTrigger, Menu, Tabs, Tooltip, Toast, List, Table, EmptyState, PageHeader, Section, Metric, Sidebar, SearchBar, Popover, CommandPalette, TopNav, AppShell,
 }
 
 export type SpecNode = ExampleNode

@@ -69,12 +69,15 @@ See `deploy.md`. Every push to `prototype/milestone-1` deploys to https://dna.mi
 - StatusDot (2026-10-13): always two colours, the tone's fill inside a 1px ring two scale steps darker (`border.mark-<tone>` roles, both modes), per Miguel.
 - Bars (2026-10-13): `size.bar.md` and `size.bar.sm` include the bar's 1px line, on the top nav as on the sidebar header and footer, so the sidebar and top nav lines meet (Miguel caught a 1px step).
 - Placeholder people in demos, screens and tests come from Miguel's list: Miguel Ferreira, Vinna Garciano, Catalin Sendresc, Ciprian Secara, Ushabel Areopagita, Norma Torres, Leonito Jensen, Purita Otadoy, André Carvalho, Tiago Gonçalves, Bruno Costa, Horatiu Caprar, Oviviu Stan, Mihai Craciunescu, Raul Ianosiga, Mihai Jurumoni, Robert Simofi. Use these for any new example.
+- CommandPalette (2026-10-13), an organism: ⌘K (Ctrl+K) opens a field over the page with results in groups (pages, actions); labels and `keywords` both match; Up/Down, Enter; Escape clears then closes; ⌘K again closes. Pages with an href are followed (or routed through onNavigate), others fire run. Its trigger slot takes the app's SearchBar, which then becomes a button that opens the palette and leaves ⌘K to it; collapsed, the sidebar magnifier opens the palette directly. Native opens it full screen with Cancel, no shortcut. Kumo has no palette, so this is DNA's own design (Linear/Raycast pattern). The workspace screen's quick search uses it, with every sidebar page and three actions.
+- Sidebar `rememberAs` (2026-10-13): keeps collapsed or expanded between visits under a key (web: localStorage, wrapped so blocked storage just forgets; native: the `storage` prop, any AsyncStorage-like store). The workspace uses `rememberAs: "workspace"`. Native rail: a long press on a collapsed icon shows its label beside the rail for 1.5s, in a Modal so the rail doesn't clip it.
+- Popover actions take `items`: a one-level submenu (web: opens beside, Right/Left arrows; native: replaces the sheet with a Back row). Without a search, typing a letter jumps to the next matching option (React Aria's type-ahead).
 
 ## Open list
 
 1. Grid `compactColumns: 2` keeps two columns on phones for small cells (the dashboard's metrics). Built on the recommended option of a decision card; if Miguel picks a scrolling row or keeping them stacked, change it.
-2. Navigation follow-ups: a ⌘K command palette behind the SearchBar; remembering the collapsed state between visits (Kumo doesn't); native tooltips on the rail. Native tests print act() warnings from the width animation.
+2. Navigation: native tests print act() warnings from the width animation. The palette has no recent items or async results yet.
 3. Native Table has no sort control.
 4. Library redesign later, per `library-vision.md`.
 5. Native device check; promote saved themes into the repo.
-6. Popover: submenus and keyboard type-ahead for long option lists are not built; the context mode has no native equivalent beyond long press.
+6. Popover: submenus are one level deep; the context mode has no native equivalent beyond long press.

@@ -30,14 +30,22 @@ export function Popover(props: PopoverProps) {
   const { tokens, color } = useTheme()
   const [open, setOpenState] = useState(p.defaultOpen)
   const [query, setQuery] = useState("")
+  // The action whose submenu fills the sheet, with a Back row; null shows the panel itself.
+  const [sub, setSub] = useState<string | null>(null)
   const enter = useEnter(open)
   const setOpen = (next: boolean) => {
     setOpenState(next)
-    if (!next) setQuery("")
+    if (!next) {
+      setQuery("")
+      setSub(null)
+    }
     props.onOpenChange?.(next)
   }
   const t = (name: "label.sm" | "body.md") => ({ ...tokens.text[name], fontWeight: tokens.text[name].fontWeight as "400" })
   const Check = ICONS.check
+  const Chevron = ICONS["chevron-right"]
+  const Back = ICONS["chevron-left"]
+  const openSub = sub ? p.actions?.find((a) => a.id === sub && a.items) : undefined
   const Glass = ICONS.search
   const shown = (p.options ?? []).filter((o) => o.label.toLocaleLowerCase().includes(query.trim().toLocaleLowerCase()))
   const [child] = Children.toArray(props.trigger)
@@ -101,6 +109,36 @@ export function Popover(props: PopoverProps) {
             }}
           >
             <EnclosedContext value>
+              {openSub ? (
+                <View style={{ paddingVertical: tokens.space.xs, gap: tokens.space["3xs"] }}>
+                  <Pressable role="button" accessibilityLabel={`Back from ${openSub.label}`} onPress={() => setSub(null)} style={({ pressed }) => row(pressed)}>
+                    <Back size={tokens.iconSize.md} color={color.fg.muted} />
+                    <Text role="heading" style={{ ...t("body.md"), flex: 1, color: color.fg.muted }}>{openSub.label}</Text>
+                  </Pressable>
+                  {openSub.items!.map((x) => {
+                    const Glyph = x.icon ? ICONS[x.icon] : null
+                    const fg = x.isDisabled ? color.fg.disabled : color.fg.default
+                    return (
+                      <Pressable
+                        key={x.id}
+                        role="menuitem"
+                        accessibilityLabel={x.label}
+                        accessibilityState={{ disabled: x.isDisabled }}
+                        disabled={x.isDisabled}
+                        onPress={() => {
+                          setOpen(false)
+                          props.onAction?.(x.id)
+                        }}
+                        style={({ pressed }) => row(pressed)}
+                      >
+                        {Glyph && <Glyph size={tokens.iconSize.md} color={fg} />}
+                        <Text style={{ ...t("body.md"), flex: 1, color: fg }}>{x.label}</Text>
+                      </Pressable>
+                    )
+                  })}
+                </View>
+              ) : (
+                <>
               {props.children && <View style={{ gap: tokens.space.xs, padding: tokens.space.lg }}>{props.children}</View>}
               {p.search && (
                 <View style={{ flexDirection: "row", alignItems: "center", gap: tokens.space.xs, height: tokens.controlSize.lg, paddingHorizontal: tokens.space.lg, borderBottomWidth: tokens.borderWidth.default, borderBottomColor: color.border.default }}>
@@ -159,7 +197,9 @@ export function Popover(props: PopoverProps) {
                           accessibilityLabel={a.label}
                           accessibilityState={{ disabled: a.isDisabled }}
                           disabled={a.isDisabled}
+                          {...(a.items && { accessibilityHint: "Opens a submenu" })}
                           onPress={() => {
+                            if (a.items) return setSub(a.id)
                             setOpen(false)
                             props.onAction?.(a.id)
                           }}
@@ -167,10 +207,13 @@ export function Popover(props: PopoverProps) {
                         >
                           {Glyph && <Glyph size={tokens.iconSize.md} color={fg} />}
                           <Text style={{ ...t("body.md"), flex: 1, color: fg }}>{a.label}</Text>
+                          {a.items && <Chevron size={tokens.iconSize.sm} color={color.fg.muted} />}
                         </Pressable>
                       )
                     })}
                   </View>
+                </>
+              )}
                 </>
               )}
             </EnclosedContext>
