@@ -18,7 +18,7 @@ const MenuItem = z
 export const MenuContract = defineContract({
   id: "dna.menu",
   name: "Menu",
-  layer: "component",
+  layer: "compound",
   status: "experimental",
   since: "0.3.0",
   platforms: ["web", "native"],

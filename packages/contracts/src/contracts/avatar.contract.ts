@@ -5,7 +5,7 @@ import { ControlSize } from "../tokens.ts"
 export const AvatarContract = defineContract({
   id: "dna.avatar",
   name: "Avatar",
-  layer: "primitive",
+  layer: "atom",
   status: "experimental",
   since: "0.2.0",
   platforms: ["web", "native"],

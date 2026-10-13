@@ -6,7 +6,7 @@ import { FieldMessage } from "../tokens.ts"
 export const TextAreaContract = defineContract({
   id: "dna.text-area",
   name: "TextArea",
-  layer: "component",
+  layer: "molecule",
   status: "experimental",
   since: "0.2.0",
   platforms: ["web", "native"],

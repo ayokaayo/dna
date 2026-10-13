@@ -16,7 +16,7 @@ export const TOAST_SPOKEN: Record<ToastTone, string> = { neutral: "", success: "
 export const ToastContract = defineContract({
   id: "dna.toast",
   name: "Toast",
-  layer: "component",
+  layer: "compound",
   status: "experimental",
   since: "0.3.0",
   platforms: ["web", "native"],

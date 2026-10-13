@@ -5,7 +5,7 @@ import { IconName, Tone } from "../tokens.ts"
 export const BadgeContract = defineContract({
   id: "dna.badge",
   name: "Badge",
-  layer: "primitive",
+  layer: "atom",
   status: "experimental",
   since: "0.2.0",
   platforms: ["web", "native"],

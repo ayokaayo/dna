@@ -4,7 +4,7 @@ import { defineContract } from "../define.ts"
 export const CounterContract = defineContract({
   id: "dna.counter",
   name: "Counter",
-  layer: "primitive",
+  layer: "atom",
   status: "experimental",
   since: "0.3.0",
   platforms: ["web", "native"],

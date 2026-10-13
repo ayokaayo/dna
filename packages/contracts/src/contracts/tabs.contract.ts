@@ -16,7 +16,7 @@ const Tab = z
 export const TabsContract = defineContract({
   id: "dna.tabs",
   name: "Tabs",
-  layer: "component",
+  layer: "compound",
   status: "experimental",
   since: "0.3.0",
   platforms: ["web", "native"],

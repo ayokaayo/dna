@@ -69,7 +69,7 @@ describe("catalog", () => {
       defineContract({
         id: "dna.bad",
         name: "Bad",
-        layer: "primitive",
+        layer: "atom",
         ghost: () => ({ kind: "none" }),
         status: "experimental",
         since: "0.1.0",

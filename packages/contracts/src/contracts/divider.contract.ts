@@ -4,7 +4,7 @@ import { defineContract } from "../define.ts"
 export const DividerContract = defineContract({
   id: "dna.divider",
   name: "Divider",
-  layer: "primitive",
+  layer: "atom",
   status: "experimental",
   since: "0.2.0",
   platforms: ["web", "native"],

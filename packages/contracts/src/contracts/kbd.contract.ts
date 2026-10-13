@@ -25,7 +25,7 @@ export const keySpoken = (key: string) => (key in KEY_GLYPHS ? KEY_GLYPHS[key as
 export const KbdContract = defineContract({
   id: "dna.kbd",
   name: "Kbd",
-  layer: "primitive",
+  layer: "atom",
   status: "experimental",
   since: "0.2.0",
   platforms: ["web", "native"],

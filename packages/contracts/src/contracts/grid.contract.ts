@@ -5,7 +5,7 @@ import { Space } from "../tokens.ts"
 export const GridContract = defineContract({
   id: "dna.grid",
   name: "Grid",
-  layer: "primitive",
+  layer: "atom",
   status: "experimental",
   since: "0.1.0",
   platforms: ["web", "native"],

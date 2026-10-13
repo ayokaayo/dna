@@ -5,7 +5,7 @@ import { FgColor, IconSize } from "../tokens.ts"
 export const SpinnerContract = defineContract({
   id: "dna.spinner",
   name: "Spinner",
-  layer: "primitive",
+  layer: "atom",
   status: "experimental",
   since: "0.2.0",
   platforms: ["web", "native"],

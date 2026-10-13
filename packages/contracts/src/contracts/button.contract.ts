@@ -6,7 +6,7 @@ import { ControlSize, IconProps } from "../tokens.ts"
 export const ButtonContract = defineContract({
   id: "dna.button",
   name: "Button",
-  layer: "component",
+  layer: "molecule",
   status: "stable",
   since: "0.1.0",
   platforms: ["web", "native"],

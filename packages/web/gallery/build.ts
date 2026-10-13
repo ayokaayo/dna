@@ -5,6 +5,7 @@ import { dirname, join } from "node:path"
 import { fileURLToPath } from "node:url"
 import { foundationsCss } from "./foundations.tsx"
 import { libraryCss } from "./library.tsx"
+import { reactionsCss } from "./reactions.tsx"
 import { themesCss } from "./themes.tsx"
 
 const here = dirname(fileURLToPath(import.meta.url))
@@ -29,10 +30,9 @@ body { background: var(--dna-color-bg-canvas); }
 ${foundationsCss}
 ${themesCss}
 ${libraryCss}
+${reactionsCss}
 .theme-pick { display: inline-flex; max-inline-size: 12rem; }
-.st-grid { display: grid; grid-template-columns: 6rem repeat(5, minmax(0, 1fr)); gap: var(--dna-space-sm); align-items: end; overflow-x: auto; padding-block: var(--dna-space-xs); }
 .ex-ghost { max-width: 28rem; min-width: 0; }
-.msg-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(14rem, 1fr)); gap: var(--dna-space-lg); }
 </style>
 <div id="root"></div>
 <script>${js}</script>

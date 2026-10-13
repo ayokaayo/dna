@@ -5,7 +5,7 @@ import { BgColor, Radius, Shadow, Space } from "../tokens.ts"
 export const SurfaceContract = defineContract({
   id: "dna.surface",
   name: "Surface",
-  layer: "primitive",
+  layer: "atom",
   status: "stable",
   since: "0.1.0",
   platforms: ["web", "native"],

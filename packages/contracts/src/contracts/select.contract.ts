@@ -14,7 +14,7 @@ const Option = z
 export const SelectContract = defineContract({
   id: "dna.select",
   name: "Select",
-  layer: "component",
+  layer: "molecule",
   status: "experimental",
   since: "0.2.0",
   platforms: ["web", "native"],

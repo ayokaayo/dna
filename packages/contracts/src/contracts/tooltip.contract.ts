@@ -4,7 +4,7 @@ import { defineContract } from "../define.ts"
 export const TooltipContract = defineContract({
   id: "dna.tooltip",
   name: "Tooltip",
-  layer: "component",
+  layer: "molecule",
   status: "experimental",
   since: "0.3.0",
   platforms: ["web", "native"],

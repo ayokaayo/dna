@@ -2,7 +2,7 @@ import { IconContract, parseProps, type IconNameValue, type InputPropsOf } from 
 import {
   ArrowClockwise, ArrowDown, ArrowLeft, ArrowRight, ArrowSquareOut, ArrowUp, Bell, Calendar, Camera, CaretDown,
   CaretLeft, CaretRight, CaretUp, Check, CheckCircle, Clock, Copy, DotsThree, DotsThreeVertical, DownloadSimple,
-  Envelope, Eye, EyeSlash, File, Folder, Funnel, Gear, Globe, Heart, House, Image, Info, Link, List, Lock, LockOpen,
+  Envelope, Eye, Moon, Sun, EyeSlash, File, Folder, Funnel, Gear, Globe, Heart, House, Image, Info, Link, List, Lock, LockOpen,
   MagnifyingGlass, MapPin, Minus, PencilSimple, Phone, Plus, Question, ShareNetwork, SignOut, SlidersHorizontal,
   SortAscending, SquaresFour, Star, Trash, UploadSimple, User, Users, Warning, WarningCircle, X, XCircle,
   type IconProps as PhosphorProps,
@@ -44,7 +44,7 @@ const GLYPHS: Record<IconNameValue, ComponentType<PhosphorProps>> = {
   user: User, users: Users, lock: Lock, unlock: LockOpen, eye: Eye, "eye-off": EyeSlash, "sign-out": SignOut,
   home: House, folder: Folder, file: File, image: Image, camera: Camera,
   mail: Envelope, phone: Phone, bell: Bell, calendar: Calendar, clock: Clock, "map-pin": MapPin, globe: Globe,
-  star: Star, heart: Heart,
+  star: Star, heart: Heart, sun: Sun, moon: Moon,
 }
 
 export const ICONS = Object.fromEntries(Object.entries(GLYPHS).map(([k, g]) => [k, styled(g)])) as Record<IconNameValue, ComponentType<PhosphorProps>>

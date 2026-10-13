@@ -3,176 +3,37 @@
  * example rendered by the web renderer. It doubles as the page visual
  * snapshots are taken from.
  */
-import type { ExampleNode } from "@dna/contracts"
-import { Fragment, StrictMode, useEffect, useMemo, useRef, useState, type ReactNode } from "react"
+import { StrictMode, useEffect, useMemo, useState } from "react"
 import { createRoot } from "react-dom/client"
-import accountSettings from "../../../examples/screens/account-settings.json"
-import { Button, Checkbox, IconStyle, ToastRegion, Link, RadioGroup, Select, Switch, Stack, Surface, Text, TextArea, TextField, renderSpec } from "../src/index.ts"
+import { Button, IconStyle, Select, Stack, Text, ToastRegion, type CatalogName } from "../src/index.ts"
 import { Foundations, themes as builtThemes, type ThemeFile } from "./foundations.tsx"
 import { localStore, openThemeStore, type SavedTheme, type ThemeStore } from "./theme-store.ts"
-import { ComponentPage, GUIDES, Overview, Sidebar, hashOf, routeFromHash, type Route } from "./library.tsx"
+import { Catalog, ComponentPage, OrganismPage, Sidebar, hashOf, routeFromHash, type Route } from "./library.tsx"
+import { REACTIONS, ReactionsGuide } from "./reactions.tsx"
 import { Themes, ZERO, tryCompile, useFonts, withDefaults, type Params } from "./themes.tsx"
 
-/**
- * Every interaction state side by side. The renderer sets these data attributes
- * itself on real interaction; here they are pinned so each state can be seen at once.
- */
-const STATES = [
-  { name: "idle", attrs: [] },
-  { name: "hover", attrs: ["data-hovered"] },
-  { name: "pressed", attrs: ["data-hovered", "data-pressed"] },
-  { name: "focus", attrs: ["data-focus-visible", "data-focus-within"] },
-  { name: "disabled", attrs: ["data-disabled"] },
-] as const
-
-function Pinned({ attrs, children }: { attrs: readonly string[]; children: ReactNode }) {
-  const ref = useRef<HTMLDivElement>(null)
-  useEffect(() => {
-    const target = ref.current?.querySelector("button, a, .stroke-control, .check-control")
-    for (const a of attrs) target?.setAttribute(a, "true")
-  })
-  return <div ref={ref}>{children}</div>
-}
-
-function States() {
-  const variants = ["primary", "secondary", "tertiary", "danger"] as const
+function PageHead({ title, about }: { title: string; about: string }) {
   return (
-    <Surface border padding="lg" radius="md">
-      <Stack gap="lg">
-        <Stack gap="2xs">
-          <Text style="heading.md" level={2}>States</Text>
-          <Text style="body.sm" color="muted">
-            Idle, hover, pressed, focus and disabled for every button variant, the text field, checkboxes, radios, switches, selects and links. Links have no disabled state: a link that goes nowhere should not be shown. Stroked controls show focus by thickening their one stroke.
-          </Text>
-        </Stack>
-        <div className="st-grid">
-          <span />
-          {STATES.map((s) => <Text key={s.name} style="label.sm" color="muted">{s.name}</Text>)}
-          {variants.map((v) => (
-            <Fragment key={v}>
-              <Text style="code.md">{v}</Text>
-              {STATES.map((s) => (
-                <Pinned key={s.name} attrs={s.attrs}>
-                  <Button label="Save" variant={v} isDisabled={s.name === "disabled"} />
-                </Pinned>
-              ))}
-            </Fragment>
-          ))}
-          <Text style="code.md">field</Text>
-          {STATES.filter((s) => s.name !== "pressed").map((s) => (
-            <Pinned key={s.name} attrs={s.attrs}>
-              <TextField label={s.name} defaultValue="Ana" isDisabled={s.name === "disabled"} />
-            </Pinned>
-          ))}
-          <span />
-          {([["checkbox", false], ["checked", true]] as const).map(([row, selected]) => (
-            <Fragment key={row}>
-              <Text style="code.md">{row}</Text>
-              {STATES.map((s) => (
-                <Pinned key={s.name} attrs={s.attrs}>
-                  <Checkbox label="Remember" defaultSelected={selected} isDisabled={s.name === "disabled"} />
-                </Pinned>
-              ))}
-            </Fragment>
-          ))}
-          {([["radio", undefined], ["radio on", "a"]] as const).map(([row, value]) => (
-            <Fragment key={row}>
-              <Text style="code.md">{row}</Text>
-              {STATES.map((s) => (
-                <Pinned key={s.name} attrs={s.attrs}>
-                  <RadioGroup label={row} options={[{ value: "a", label: "Daily" }, { value: "b", label: "Weekly" }]} {...(value && { defaultValue: value })} isDisabled={s.name === "disabled"} />
-                </Pinned>
-              ))}
-            </Fragment>
-          ))}
-          {([["switch", false], ["switch on", true]] as const).map(([row, selected]) => (
-            <Fragment key={row}>
-              <Text style="code.md">{row}</Text>
-              {STATES.map((s) => (
-                <Pinned key={s.name} attrs={s.attrs}>
-                  <Switch label="Sync" defaultSelected={selected} isDisabled={s.name === "disabled"} />
-                </Pinned>
-              ))}
-            </Fragment>
-          ))}
-          <Text style="code.md">select</Text>
-          {STATES.map((s) => (
-            <Pinned key={s.name} attrs={s.attrs}>
-              <Select label="Region" hideLabel options={[{ value: "eu", label: "Europe" }, { value: "us", label: "United States" }]} defaultValue="eu" isDisabled={s.name === "disabled"} />
-            </Pinned>
-          ))}
-          <Text style="code.md">link</Text>
-          {STATES.map((s) =>
-            s.name === "disabled" ? (
-              <Text key={s.name} style="body.sm" color="subtle">none</Text>
-            ) : (
-              <Pinned key={s.name} attrs={s.attrs}>
-                <Link label="Billing" href="#components" />
-              </Pinned>
-            ),
-          )}
-        </div>
-      </Stack>
-    </Surface>
+    <Stack gap="2xs">
+      <Text style="heading.lg" level={2}>{title}</Text>
+      <Text style="body.md" color="muted">{about}</Text>
+    </Stack>
   )
 }
 
-const TONES = [
-  { tone: "error", email: "Enter a valid email address", notes: "Keep it under 200 characters", plan: "Pick a plan to continue", updates: "Required to finish signing up", billing: "Choose how often to pay" },
-  { tone: "success", email: "Email verified", notes: "Draft saved", plan: "Plan available in your region", updates: "Subscribed", billing: "Yearly saves two months" },
-  { tone: "info", email: "We only use this for receipts", notes: "Markdown is supported", plan: "You can change this later", updates: "About one email a month", billing: "Billed on the first of the month" },
-] as const
-
-function Messages() {
-  const plans = [{ value: "free", label: "Free" }, { value: "pro", label: "Pro" }]
-  return (
-    <Surface border padding="lg" radius="md">
-      <Stack gap="lg">
-        <Stack gap="2xs">
-          <Text style="heading.md" level={2}>Messages</Text>
-          <Text style="body.sm" color="muted">
-            Every field takes one message: error (red, marks the field invalid), success (green) or info (blue). Its icon comes before the text, and it replaces the description while shown. Only an error turns the stroke red.
-          </Text>
-        </Stack>
-        <div className="msg-grid">
-          {TONES.map((t) => (
-            <Stack key={t.tone} gap="md">
-              <Text style="label.sm" color="muted">{t.tone}</Text>
-              <TextField label="Email" defaultValue="ana@example" message={{ tone: t.tone, text: t.email }} />
-              <TextArea label="Notes" rows={2} maxLength={200} message={{ tone: t.tone, text: t.notes }} />
-              <Select label="Plan" options={plans} message={{ tone: t.tone, text: t.plan }} />
-              <Checkbox label="Email me updates" message={{ tone: t.tone, text: t.updates }} />
-              <RadioGroup label="Billing" options={[{ value: "m", label: "Monthly" }, { value: "y", label: "Yearly" }]} message={{ tone: t.tone, text: t.billing }} />
-            </Stack>
-          ))}
-        </div>
-      </Stack>
-    </Surface>
-  )
-}
-
-function Composed() {
-  const [loading, setLoading] = useState(false)
-  return (
-    <Surface border padding="lg" radius="md" shadow="raised" background="raised">
-      <Stack gap="lg">
-        <Stack gap="2xs">
-          <Text style="heading.md" level={2}>Composed: a screen spec</Text>
-          <Text style="body.sm" color="muted">
-            Rendered from examples/screens/account-settings.json, the same JSON that dna validate checks and the native renderer draws. Loading draws the same spec as ghosts: content at generic sizes, structure for real.
-          </Text>
-        </Stack>
-        <Switch label="Loading" onChange={setLoading} />
-        {renderSpec(accountSettings.root as ExampleNode, { loading })}
-      </Stack>
-    </Surface>
-  )
-}
+// Light by default, whatever the system says; the sun and moon button switches.
+if (!document.documentElement.dataset.theme) document.documentElement.dataset.theme = "light"
 
 function Gallery() {
   const [dark, setDark] = useState(() => document.documentElement.dataset.theme === "dark")
   const [route, setRoute] = useState<Route>(() => routeFromHash(location.hash))
   const [navOpen, setNavOpen] = useState(false)
+  // Back, forward and pasted links change the hash; in-page navigation replaces it without an event.
+  useEffect(() => {
+    const follow = () => setRoute(routeFromHash(location.hash))
+    addEventListener("hashchange", follow)
+    return () => removeEventListener("hashchange", follow)
+  }, [])
   const [store, setStore] = useState<ThemeStore>(localStore)
   const [saved, setSaved] = useState<SavedTheme[]>([])
   const [active, setActive] = useState("zero")
@@ -224,7 +85,6 @@ function Gallery() {
     setDraftState(p)
     setRevision((r) => r + 1)
   }
-  const guide = route.kind === "guide" ? GUIDES.find((g) => g.id === route.id) : undefined
   return (
     <IconStyle weight={activeParams.icons.weight}>
       <div className="lib" {...(navOpen && { "data-nav-open": "" })}>
@@ -248,15 +108,22 @@ function Gallery() {
                 onChange={setActive}
               />
             </span>
-            <Button label={dark ? "Light mode" : "Dark mode"} hideLabel size="sm" iconStart={dark ? "eye" : "eye-off"} onPress={toggle} />
+            <Button label={dark ? "Switch to light" : "Switch to dark"} hideLabel size="sm" iconStart={dark ? "sun" : "moon"} onPress={toggle} />
           </span>
         </header>
         <aside className="lib-side">
           <Sidebar route={route} go={go} />
         </aside>
         <main className="lib-main">
-          {route.kind === "foundations" && <Foundations t={foundation} mode={dark ? "dark" : "light"} />}
-          {route.kind === "themes" && (
+          {route.kind === "elements" && (
+            <Stack gap="xl">
+              <PageHead title="Elements" about="The periodic table DNA builds from: every token, the smallest values everything else is made of. Change them through a mutation, never by hand." />
+              <Foundations t={foundation} mode={dark ? "dark" : "light"} />
+            </Stack>
+          )}
+          {route.kind === "mutations" && (
+            <Stack gap="xl">
+              <PageHead title="Mutations" about="Macro controls that rewrite the elements, so every atom, molecule and compound changes at once. Save a mutation, then let the whole library live in it." />
             <Themes
               store={store}
               saved={saved}
@@ -267,12 +134,22 @@ function Gallery() {
               revision={revision}
               load={load}
             />
+            </Stack>
           )}
-          {route.kind === "overview" && <Overview go={go} />}
-          {route.kind === "component" && <ComponentPage key={route.name} name={route.name} go={go} />}
-          {guide?.id === "states" && <States />}
-          {guide?.id === "messages" && <Messages />}
-          {guide?.id === "composed" && <Composed />}
+          {route.kind === "catalog" && <Catalog go={go} />}
+          {route.kind === "reactions" && (
+            <ReactionsGuide
+              componentLinks={
+                <Stack direction="row" gap="xs" wrap>
+                  {(Object.keys(REACTIONS) as CatalogName[]).map((name) => (
+                    <Button key={name} label={name} size="sm" onPress={() => go({ kind: "component", name, sub: "reactions" })} />
+                  ))}
+                </Stack>
+              }
+            />
+          )}
+          {route.kind === "component" && <ComponentPage key={route.name} name={route.name} sub={route.sub} go={go} />}
+          {route.kind === "organism" && <OrganismPage key={route.id} id={route.id} />}
         </main>
         <ToastRegion />
         {activeLive && <style>{activeLive.css}</style>}

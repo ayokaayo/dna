@@ -9,11 +9,20 @@
 import { z } from "zod"
 import type { Ghost } from "./ghost.ts"
 
-export const LAYERS = ["primitive", "component", "pattern", "shell"] as const
+/**
+ * DNA's layers, from chemistry to biology. Tokens are the elements; DNA is the
+ * code that turns them into living things.
+ * - atom: one indivisible piece, built only from tokens (Text, Icon, Stack, Badge).
+ * - molecule: atoms bonded into one working control (Button, TextField, Select).
+ * - compound: molecules combined into a larger behaviour (Dialog, Menu, Tabs, Toast).
+ * - organism: a whole region or screen that lives on its own (a settings page, a sign-in screen).
+ * - ecosystem: organisms living together as a product: its screens, flows and theme.
+ */
+export const LAYERS = ["atom", "molecule", "compound", "organism", "ecosystem"] as const
 export type Layer = (typeof LAYERS)[number]
 
 /** Layer order. A contract may only reference contracts in its own or a lower layer. */
-export const LAYER_RANK: Record<Layer, number> = { primitive: 1, component: 2, pattern: 3, shell: 4 }
+export const LAYER_RANK: Record<Layer, number> = { atom: 1, molecule: 2, compound: 3, organism: 4, ecosystem: 5 }
 
 export const STATUSES = ["experimental", "stable", "deprecated"] as const
 export type Status = (typeof STATUSES)[number]

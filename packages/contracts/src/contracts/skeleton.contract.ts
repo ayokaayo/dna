@@ -6,7 +6,7 @@ import { ControlSize, TextStyle } from "../tokens.ts"
 export const SkeletonContract = defineContract({
   id: "dna.skeleton",
   name: "Skeleton",
-  layer: "primitive",
+  layer: "atom",
   status: "experimental",
   since: "0.3.0",
   platforms: ["web", "native"],

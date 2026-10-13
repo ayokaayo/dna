@@ -6,7 +6,7 @@ import { FgColor, TextStyle } from "../tokens.ts"
 export const TextContract = defineContract({
   id: "dna.text",
   name: "Text",
-  layer: "primitive",
+  layer: "atom",
   status: "stable",
   since: "0.1.0",
   platforms: ["web", "native"],

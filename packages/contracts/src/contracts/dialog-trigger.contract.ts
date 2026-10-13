@@ -4,7 +4,7 @@ import { defineContract } from "../define.ts"
 export const DialogTriggerContract = defineContract({
   id: "dna.dialog-trigger",
   name: "DialogTrigger",
-  layer: "component",
+  layer: "compound",
   status: "stable",
   since: "0.1.0",
   platforms: ["web", "native"],

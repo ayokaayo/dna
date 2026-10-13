@@ -5,7 +5,7 @@ import { Space } from "../tokens.ts"
 export const StackContract = defineContract({
   id: "dna.stack",
   name: "Stack",
-  layer: "primitive",
+  layer: "atom",
   status: "stable",
   since: "0.1.0",
   platforms: ["web", "native"],

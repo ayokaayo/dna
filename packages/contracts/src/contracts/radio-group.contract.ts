@@ -15,7 +15,7 @@ const RadioOption = z
 export const RadioGroupContract = defineContract({
   id: "dna.radio-group",
   name: "RadioGroup",
-  layer: "component",
+  layer: "molecule",
   status: "experimental",
   since: "0.2.0",
   platforms: ["web", "native"],

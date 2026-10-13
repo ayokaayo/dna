@@ -5,7 +5,7 @@ import { choiceGhost } from "../ghost.ts"
 export const SwitchContract = defineContract({
   id: "dna.switch",
   name: "Switch",
-  layer: "component",
+  layer: "molecule",
   status: "experimental",
   since: "0.2.0",
   platforms: ["web", "native"],

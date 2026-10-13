@@ -4,7 +4,7 @@ import { defineContract } from "../define.ts"
 export const DialogContract = defineContract({
   id: "dna.dialog",
   name: "Dialog",
-  layer: "component",
+  layer: "compound",
   status: "stable",
   since: "0.1.0",
   platforms: ["web", "native"],

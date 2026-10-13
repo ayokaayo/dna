@@ -6,7 +6,7 @@ import { FieldMessage, IconName, IconProps } from "../tokens.ts"
 export const TextFieldContract = defineContract({
   id: "dna.text-field",
   name: "TextField",
-  layer: "component",
+  layer: "molecule",
   status: "stable",
   since: "0.1.0",
   platforms: ["web", "native"],

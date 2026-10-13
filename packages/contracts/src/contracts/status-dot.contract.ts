@@ -5,7 +5,7 @@ import { Tone } from "../tokens.ts"
 export const StatusDotContract = defineContract({
   id: "dna.status-dot",
   name: "StatusDot",
-  layer: "primitive",
+  layer: "atom",
   status: "experimental",
   since: "0.2.0",
   platforms: ["web", "native"],

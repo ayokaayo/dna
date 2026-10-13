@@ -34,7 +34,7 @@ export const ICON_NAMES = [
   "user", "users", "lock", "unlock", "eye", "eye-off", "sign-out",
   "home", "folder", "file", "image", "camera",
   "mail", "phone", "bell", "calendar", "clock", "map-pin", "globe",
-  "star", "heart",
+  "star", "heart", "sun", "moon",
 ] as const
 export const IconName = z.enum(ICON_NAMES).describe("Icon name from the DNA icon set")
 export type IconNameValue = (typeof ICON_NAMES)[number]

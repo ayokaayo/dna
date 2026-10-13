@@ -6,7 +6,7 @@ import { FieldMessage } from "../tokens.ts"
 export const CheckboxContract = defineContract({
   id: "dna.checkbox",
   name: "Checkbox",
-  layer: "component",
+  layer: "molecule",
   status: "experimental",
   since: "0.2.0",
   platforms: ["web", "native"],

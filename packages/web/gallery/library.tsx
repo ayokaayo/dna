@@ -1,53 +1,73 @@
 /**
- * The component library: a sidebar to every page, and one page per component
- * with its examples, its loading ghost and everything its contract declares.
+ * The library, organised like life: elements (tokens) bond into atoms,
+ * molecules and compounds, which live as organisms in an ecosystem. A sidebar
+ * reaches every page; each component has its own sub pages.
  */
-import { ICON_NAMES, catalog, propsJsonSchema, type Contract, type ExampleNode, type Ghost } from "@dna/contracts"
+import { ICON_NAMES, LAYERS, catalog, propsJsonSchema, type Contract, type ExampleNode, type Ghost, type Layer } from "@dna/contracts"
 import { useMemo, useState, type ReactNode } from "react"
-import { Badge, Button, Stack, Tabs, Text, TextField, renderSpec, showToast, type CatalogName } from "../src/index.ts"
+import accountSettings from "../../../examples/screens/account-settings.json"
+import { Badge, Button, Stack, Switch, Tabs, Text, TextField, renderSpec, showToast, type CatalogName } from "../src/index.ts"
+import { REACTIONS, ReactionTable } from "./reactions.tsx"
+
+export type Sub = "overview" | "examples" | "reactions" | "contract" | "loading"
+export const ORGANISMS = [{ id: "account-settings", title: "Account settings", spec: accountSettings }] as const
+type OrganismId = (typeof ORGANISMS)[number]["id"]
 
 export type Route =
-  | { kind: "overview" }
-  | { kind: "foundations" }
-  | { kind: "themes" }
-  | { kind: "guide"; id: GuideId }
-  | { kind: "component"; name: CatalogName }
+  | { kind: "catalog" }
+  | { kind: "elements" }
+  | { kind: "mutations" }
+  | { kind: "reactions" }
+  | { kind: "component"; name: CatalogName; sub: Sub }
+  | { kind: "organism"; id: OrganismId }
 
-export type GuideId = "states" | "messages" | "composed"
-export const GUIDES: Array<{ id: GuideId; title: string }> = [
-  { id: "states", title: "States" },
-  { id: "messages", title: "Messages" },
-  { id: "composed", title: "Composed screen" },
-]
+export const LAYER_INFO: Record<Layer, { title: string; about: string }> = {
+  atom: { title: "Atoms", about: "Indivisible pieces built only from elements: text, icons, layout, badges." },
+  molecule: { title: "Molecules", about: "Atoms bonded into one working control: a button, a field, a switch." },
+  compound: { title: "Compounds", about: "Molecules combined into a larger behaviour: dialogs, menus, tabs, toasts." },
+  organism: { title: "Organisms", about: "Whole regions and screens that live on their own, written as specs." },
+  ecosystem: { title: "Ecosystems", about: "Organisms living together as a product: its screens, flows and mutation." },
+}
+
+const subsOf = (name: CatalogName): Sub[] => ["overview", "examples", ...(REACTIONS[name] ? (["reactions"] as const) : []), "contract", "loading"]
+const SUB_TITLES: Record<Sub, string> = { overview: "Overview", examples: "Examples", reactions: "Reactions", contract: "Contract", loading: "Loading" }
 
 /** Hashes stay plain tokens (letters, digits, dashes), so a link straight to a page survives the artifact viewer. */
 export function hashOf(r: Route): string {
-  if (r.kind === "guide") return `#guide-${r.id}`
-  if (r.kind === "component") return `#c-${r.name}`
-  return r.kind === "overview" ? "#components" : `#${r.kind}`
+  if (r.kind === "component") return r.sub === "overview" ? `#c-${r.name}` : `#c-${r.name}-${r.sub}`
+  if (r.kind === "organism") return `#o-${r.id}`
+  return `#${r.kind}`
 }
 
 export function routeFromHash(hash: string): Route {
   const h = hash.replace(/^#/, "")
-  if (h === "foundations" || h === "themes") return { kind: h }
-  if (h.startsWith("guide-")) {
-    const id = GUIDES.find((g) => g.id === h.slice(6))?.id
-    if (id) return { kind: "guide", id }
+  if (h === "elements" || h === "foundations") return { kind: "elements" }
+  if (h === "mutations" || h === "themes") return { kind: "mutations" }
+  if (h === "reactions") return { kind: "reactions" }
+  if (h.startsWith("o-")) {
+    const o = ORGANISMS.find((x) => x.id === h.slice(2))
+    if (o) return { kind: "organism", id: o.id }
   }
-  if (h.startsWith("c-") && h.slice(2) in catalog) return { kind: "component", name: h.slice(2) as CatalogName }
-  return h === "components" ? { kind: "overview" } : { kind: "foundations" }
+  if (h.startsWith("c-")) {
+    const [name, sub] = h.slice(2).split("-") as [string, string | undefined]
+    if (name in catalog) {
+      const subs = subsOf(name as CatalogName)
+      return { kind: "component", name: name as CatalogName, sub: subs.find((x) => x === sub) ?? "overview" }
+    }
+  }
+  return { kind: "catalog" }
 }
 
-const sameRoute = (a: Route, b: Route) => hashOf(a) === hashOf(b)
 const entries = Object.entries(catalog) as Array<[CatalogName, Contract]>
-const LAYER_TITLES: Record<string, string> = { primitive: "Primitives", component: "Components", pattern: "Patterns", shell: "Shells" }
+const statusTone = (s: Contract["status"]) => (s === "stable" ? "success" : s === "deprecated" ? "danger" : "neutral")
 
-function NavItem({ route, current, go, children, meta }: { route: Route; current: Route; go: (r: Route) => void; children: ReactNode; meta?: ReactNode }) {
-  const selected = sameRoute(route, current)
+function NavItem({ route, current, go, children, meta, depth = 0 }: { route: Route; current: Route; go: (r: Route) => void; children: ReactNode; meta?: ReactNode; depth?: number }) {
+  const selected = hashOf(route) === hashOf(current)
   return (
     <a
       href={hashOf(route)}
       className="lib-nav-item"
+      data-depth={depth}
       aria-current={selected ? "page" : undefined}
       onClick={(e) => {
         e.preventDefault()
@@ -60,41 +80,70 @@ function NavItem({ route, current, go, children, meta }: { route: Route; current
   )
 }
 
-/** Every page in one list: the library's pages, the guides, then every component by layer, filtered by a search. */
+/** Every page in one list: the elements, mutations and reactions, then every component by layer, filtered by a search. */
 export function Sidebar({ route, go }: { route: Route; go: (r: Route) => void }) {
   const [query, setQuery] = useState("")
   const q = query.trim().toLowerCase()
   const match = (name: string, c: Contract) => !q || name.toLowerCase().includes(q) || c.intent.purpose.toLowerCase().includes(q) || c.id.includes(q)
-  const layers = [...new Set(entries.map(([, c]) => c.layer))]
   return (
     <nav className="lib-nav" aria-label="Library">
       <TextField label="Find" iconStart="search" type="search" placeholder="Name or purpose" onChange={setQuery} />
       {!q && (
         <div className="lib-nav-group">
-          <NavItem route={{ kind: "foundations" }} current={route} go={go}>Foundations</NavItem>
-          <NavItem route={{ kind: "themes" }} current={route} go={go}>Themes</NavItem>
-          <NavItem route={{ kind: "overview" }} current={route} go={go}>All components</NavItem>
+          <NavItem route={{ kind: "catalog" }} current={route} go={go}>Catalog</NavItem>
+          <NavItem route={{ kind: "elements" }} current={route} go={go}>Elements</NavItem>
+          <NavItem route={{ kind: "mutations" }} current={route} go={go}>Mutations</NavItem>
+          <NavItem route={{ kind: "reactions" }} current={route} go={go}>Reactions</NavItem>
         </div>
       )}
-      {!q && (
-        <div className="lib-nav-group">
-          <span className="lib-nav-heading">Guides</span>
-          {GUIDES.map((g) => (
-            <NavItem key={g.id} route={{ kind: "guide", id: g.id }} current={route} go={go}>{g.title}</NavItem>
-          ))}
-        </div>
-      )}
-      {layers.map((layer) => {
+      {LAYERS.map((layer) => {
+        if (layer === "organism") {
+          if (q) return null
+          return (
+            <div key={layer} className="lib-nav-group">
+              <span className="lib-nav-heading">{`${LAYER_INFO[layer].title} · ${ORGANISMS.length}`}</span>
+              {ORGANISMS.map((o) => (
+                <NavItem key={o.id} route={{ kind: "organism", id: o.id }} current={route} go={go}>{o.title}</NavItem>
+              ))}
+            </div>
+          )
+        }
         const items = entries.filter(([n, c]) => c.layer === layer && match(n, c))
-        if (items.length === 0) return null
+        if (items.length === 0) {
+          if (q) return null
+          return (
+            <div key={layer} className="lib-nav-group">
+              <span className="lib-nav-heading">{`${LAYER_INFO[layer].title} · 0`}</span>
+              <span className="lib-nav-empty">None yet</span>
+            </div>
+          )
+        }
         return (
           <div key={layer} className="lib-nav-group">
-            <span className="lib-nav-heading">{`${LAYER_TITLES[layer] ?? layer} · ${items.length}`}</span>
-            {items.map(([name, c]) => (
-              <NavItem key={name} route={{ kind: "component", name }} current={route} go={go} meta={c.status !== "stable" ? <span className="lib-nav-meta">{c.status === "experimental" ? "exp" : c.status}</span> : undefined}>
-                {name}
-              </NavItem>
-            ))}
+            <span className="lib-nav-heading">{`${LAYER_INFO[layer].title} · ${items.length}`}</span>
+            {items.map(([name, c]) => {
+              const open = route.kind === "component" && route.name === name
+              return (
+                <div key={name} className="lib-nav-tree">
+                  <NavItem
+                    route={{ kind: "component", name, sub: "overview" }}
+                    current={open ? { kind: "component", name, sub: "overview" } : route}
+                    go={go}
+                    meta={c.status !== "stable" ? <span className="lib-nav-meta">{c.status === "experimental" ? "exp" : c.status}</span> : undefined}
+                  >
+                    {name}
+                  </NavItem>
+                  {open &&
+                    subsOf(name)
+                      .filter((s) => s !== "overview")
+                      .map((s) => (
+                        <NavItem key={s} depth={1} route={{ kind: "component", name, sub: s }} current={route} go={go}>
+                          {SUB_TITLES[s]}
+                        </NavItem>
+                      ))}
+                </div>
+              )
+            })}
           </div>
         )
       })}
@@ -103,33 +152,92 @@ export function Sidebar({ route, go }: { route: Route; go: (r: Route) => void })
   )
 }
 
-/** A card per component: name, status and purpose, linking to its page. */
-export function Overview({ go }: { go: (r: Route) => void }) {
+function Card({ name, c, go }: { name: CatalogName; c: Contract; go: (r: Route) => void }) {
+  return (
+    <a
+      className="lib-card"
+      href={hashOf({ kind: "component", name, sub: "overview" })}
+      onClick={(e) => {
+        e.preventDefault()
+        go({ kind: "component", name, sub: "overview" })
+      }}
+    >
+      <span className="lib-card-head">
+        <Text style="heading.sm">{name}</Text>
+        <Badge label={c.status} tone={statusTone(c.status)} />
+      </span>
+      <Text style="body.sm" color="muted">{c.intent.purpose}</Text>
+    </a>
+  )
+}
+
+/** Every layer, from atoms up, with a card per component. */
+export function Catalog({ go }: { go: (r: Route) => void }) {
+  return (
+    <Stack gap="xl">
+      <Stack gap="2xs">
+        <Text style="heading.lg" level={2}>Catalog</Text>
+        <Text style="body.md" color="muted">
+          Elements (the tokens) bond into atoms, atoms into molecules, molecules into compounds, and those live together as organisms and ecosystems. DNA is the code that brings them to life: it renders them on every platform, mutates them through themes and reproduces them from specs.
+        </Text>
+      </Stack>
+      {LAYERS.map((layer) => {
+        const items = entries.filter(([, c]) => c.layer === layer)
+        return (
+          <section key={layer} className="lib-section">
+            <Stack gap="2xs">
+              <Text style="heading.md" level={3}>{`${LAYER_INFO[layer].title} · ${layer === "organism" ? ORGANISMS.length : items.length}`}</Text>
+              <Text style="body.sm" color="muted">{LAYER_INFO[layer].about}</Text>
+            </Stack>
+            {layer === "organism" ? (
+              <div className="lib-cards">
+                {ORGANISMS.map((o) => (
+                  <a
+                    key={o.id}
+                    className="lib-card"
+                    href={hashOf({ kind: "organism", id: o.id })}
+                    onClick={(e) => {
+                      e.preventDefault()
+                      go({ kind: "organism", id: o.id })
+                    }}
+                  >
+                    <Text style="heading.sm">{o.title}</Text>
+                    <Text style="body.sm" color="muted">A screen spec, rendered by the same JSON on web and native.</Text>
+                  </a>
+                ))}
+              </div>
+            ) : items.length > 0 ? (
+              <div className="lib-cards">
+                {items.map(([name, c]) => <Card key={name} name={name} c={c} go={go} />)}
+              </div>
+            ) : (
+              <Text style="body.sm" color="subtle">None yet.</Text>
+            )}
+          </section>
+        )
+      })}
+    </Stack>
+  )
+}
+
+/** A screen spec, live or loading. */
+export function OrganismPage({ id }: { id: OrganismId }) {
+  const o = ORGANISMS.find((x) => x.id === id)!
+  const [loading, setLoading] = useState(false)
   return (
     <Stack gap="lg">
       <Stack gap="2xs">
-        <Text style="heading.lg" level={2}>All components</Text>
-        <Text style="body.sm" color="muted">{`${entries.length} contracts. Each page shows its examples, its loading ghost and everything its contract declares.`}</Text>
+        <Text style="heading.lg" level={2}>{o.title}</Text>
+        <Text style="body.md" color="muted">
+          An organism: a whole screen written as a spec (examples/screens/{id}.json). The same JSON is checked by dna validate and drawn by the native renderer. Loading draws it as ghosts.
+        </Text>
       </Stack>
-      <div className="lib-cards">
-        {entries.map(([name, c]) => (
-          <a
-            key={name}
-            className="lib-card"
-            href={hashOf({ kind: "component", name })}
-            onClick={(e) => {
-              e.preventDefault()
-              go({ kind: "component", name })
-            }}
-          >
-            <span className="lib-card-head">
-              <Text style="heading.sm">{name}</Text>
-              <Badge label={c.status} tone={c.status === "stable" ? "success" : c.status === "deprecated" ? "danger" : "neutral"} />
-            </span>
-            <Text style="body.sm" color="muted">{c.intent.purpose}</Text>
-          </a>
-        ))}
-      </div>
+      <Switch label="Loading" onChange={setLoading} />
+      <div className="lib-stage">{renderSpec(o.spec.root as ExampleNode, { loading })}</div>
+      <details className="lib-details">
+        <summary>Spec</summary>
+        <Code value={o.spec} />
+      </details>
     </Stack>
   )
 }
@@ -188,44 +296,97 @@ const GHOST_SUMMARY: Partial<Record<Ghost["kind"], string>> = {
   slot: "Draws only its child's ghost while loading.",
 }
 
-export function ComponentPage({ name, go }: { name: CatalogName; go: (r: Route) => void }) {
+export function ComponentPage({ name, sub, go }: { name: CatalogName; sub: Sub; go: (r: Route) => void }) {
   const c = catalog[name] as Contract
-  const ghost = ghostOf(c)
+  const subs = subsOf(name)
   return (
     <Stack gap="lg">
       <Stack gap="xs">
+        <Text style="label.sm" color="subtle">{LAYER_INFO[c.layer].title.replace(/s$/, "")}</Text>
         <span className="lib-title-row">
           <Text style="heading.lg" level={2}>{name}</Text>
-          <Badge label={c.status} tone={c.status === "stable" ? "success" : c.status === "deprecated" ? "danger" : "neutral"} />
+          <Badge label={c.status} tone={statusTone(c.status)} />
         </span>
         <Text style="body.md" color="muted">{c.intent.purpose}</Text>
-        <dl className="lib-meta">
-          <div><dt>id</dt><dd>{c.id}</dd></div>
-          <div><dt>layer</dt><dd>{c.layer}</dd></div>
-          <div><dt>since</dt><dd>{c.since}</dd></div>
-          <div><dt>platforms</dt><dd>{c.platforms.join(", ")}</dd></div>
-          <div><dt>examples</dt><dd>{c.examples.length}</dd></div>
-        </dl>
       </Stack>
       <Tabs
-        key={name}
-        label={`${name} sections`}
+        key={`${name}-${sub}`}
+        label={`${name} pages`}
         variant="index"
-        tabs={[
-          { id: "examples", label: "Examples", icon: "grid", count: c.examples.length },
-          { id: "contract", label: "Contract", icon: "file" },
-          { id: "loading", label: "Loading", icon: "clock" },
-        ]}
-      >
-        <Examples name={name} c={c} />
-        <Inspector c={c} go={go} />
-        <Stack gap="md">
-          <Text style="body.sm" color="muted">{GHOST_SUMMARY[ghost.kind] ?? "Draws a ghost at a generic size while loading: the same ghost whatever the text, so loading screens keep one rhythm."}</Text>
-          {!GHOST_SUMMARY[ghost.kind] && <div className="lib-ghost">{renderSpec(exampleNode(name, c.examples[0]!), { loading: true })}</div>}
-          <Code value={ghost} />
+        defaultValue={sub}
+        onChange={(s) => go({ kind: "component", name, sub: s as Sub })}
+        tabs={subs.map((s) => ({
+          id: s,
+          label: SUB_TITLES[s],
+          icon: ({ overview: "info", examples: "grid", reactions: "sliders", contract: "file", loading: "clock" } as const)[s],
+          ...(s === "examples" && { count: c.examples.length }),
+        }))}
+      />
+      {sub === "overview" && <OverviewSub name={name} c={c} go={go} />}
+      {sub === "examples" && <Examples name={name} c={c} />}
+      {sub === "reactions" && REACTIONS[name] && (
+        <Stack gap="sm">
+          <Text style="body.sm" color="muted">Each state pinned side by side; the renderer sets the same attributes on real interaction. The rules behind them are on the Reactions page.</Text>
+          <ReactionTable rows={REACTIONS[name]!} />
         </Stack>
-      </Tabs>
+      )}
+      {sub === "contract" && <Inspector c={c} go={go} />}
+      {sub === "loading" && <LoadingSub name={name} c={c} />}
     </Stack>
+  )
+}
+
+function OverviewSub({ name, c, go }: { name: CatalogName; c: Contract; go: (r: Route) => void }) {
+  const first = c.examples[0]!
+  return (
+    <Stack gap="xl">
+      <div className="lib-stage lib-hero">{renderSpec(exampleNode(name, first))}</div>
+      <Intent c={c} go={go} />
+      <dl className="lib-meta">
+        <div><dt>id</dt><dd>{c.id}</dd></div>
+        <div><dt>layer</dt><dd>{c.layer}</dd></div>
+        <div><dt>since</dt><dd>{c.since}</dd></div>
+        <div><dt>platforms</dt><dd>{c.platforms.join(", ")}</dd></div>
+        <div><dt>props</dt><dd>{Object.keys(c.props.shape).length}</dd></div>
+        <div><dt>events</dt><dd>{Object.keys(c.events ?? {}).length}</dd></div>
+        <div><dt>examples</dt><dd>{c.examples.length}</dd></div>
+      </dl>
+    </Stack>
+  )
+}
+
+function LoadingSub({ name, c }: { name: CatalogName; c: Contract }) {
+  const ghost = ghostOf(c)
+  return (
+    <Stack gap="md">
+      <Text style="body.sm" color="muted">{GHOST_SUMMARY[ghost.kind] ?? "Draws a ghost at a generic size while loading: the same ghost whatever the text, so loading screens keep one rhythm."}</Text>
+      {!GHOST_SUMMARY[ghost.kind] && <div className="lib-ghost">{renderSpec(exampleNode(name, c.examples[0]!), { loading: true })}</div>}
+      <Code value={ghost} />
+    </Stack>
+  )
+}
+
+function Intent({ c, go }: { c: Contract; go: (r: Route) => void }) {
+  return (
+    <div className="lib-intent">
+      <Stack gap="xs">
+        <Text style="label.sm" color="muted">Use when</Text>
+        <ul className="lib-list">{c.intent.useWhen.map((u) => <li key={u}>{u}</li>)}</ul>
+      </Stack>
+      {c.intent.avoidWhen.length > 0 && (
+        <Stack gap="xs">
+          <Text style="label.sm" color="muted">Avoid when</Text>
+          <ul className="lib-list">
+            {c.intent.avoidWhen.map((a) => (
+              <li key={a.case}>
+                {`${a.case}: use `}
+                <ContractLink id={a.use} go={go} />
+              </li>
+            ))}
+          </ul>
+        </Stack>
+      )}
+    </div>
   )
 }
 
@@ -345,10 +506,10 @@ function ContractLink({ id, go }: { id: string; go: (r: Route) => void }) {
   return (
     <a
       className="lib-link"
-      href={hashOf({ kind: "component", name: hit[0] })}
+      href={hashOf({ kind: "component", name: hit[0], sub: "overview" })}
       onClick={(e) => {
         e.preventDefault()
-        go({ kind: "component", name: hit[0] })
+        go({ kind: "component", name: hit[0], sub: "overview" })
       }}
     >
       {hit[0]}
@@ -363,28 +524,6 @@ export function Inspector({ c, go }: { c: Contract; go: (r: Route) => void }) {
   const [raw, setRaw] = useState(false)
   return (
     <Stack gap="xl">
-      <Section title="Intent">
-        <div className="lib-intent">
-          <Stack gap="xs">
-            <Text style="label.sm" color="muted">Use when</Text>
-            <ul className="lib-list">{c.intent.useWhen.map((u) => <li key={u}>{u}</li>)}</ul>
-          </Stack>
-          {c.intent.avoidWhen.length > 0 && (
-            <Stack gap="xs">
-              <Text style="label.sm" color="muted">Avoid when</Text>
-              <ul className="lib-list">
-                {c.intent.avoidWhen.map((a) => (
-                  <li key={a.case}>
-                    {`${a.case}: use `}
-                    <ContractLink id={a.use} go={go} />
-                  </li>
-                ))}
-              </ul>
-            </Stack>
-          )}
-        </div>
-      </Section>
-
       <Section title="Props" count={rows.filter((r) => r.depth === 0).length}>
         <div className="lib-table-wrap">
           <table className="lib-table">
@@ -520,6 +659,9 @@ export const libraryCss = `
 .lib-nav-group { display: flex; flex-direction: column; gap: 1px; }
 .lib-nav-heading { ${font("label-sm")} color: var(--dna-color-fg-subtle); text-transform: uppercase; letter-spacing: 0.06em; padding: 0 var(--dna-space-xs) var(--dna-space-2xs); }
 .lib-nav-item { display: flex; align-items: center; justify-content: space-between; gap: var(--dna-space-xs); padding: var(--dna-space-2xs) var(--dna-space-xs); border-radius: var(--dna-radius-sm); ${font("label-md")} color: var(--dna-color-fg-muted); text-decoration: none; outline: none; }
+.lib-nav-item[data-depth="1"] { padding-inline-start: var(--dna-space-lg); }
+.lib-nav-empty { ${font("label-sm")} color: var(--dna-color-fg-subtle); padding: var(--dna-space-2xs) var(--dna-space-xs); }
+.lib-hero { padding: var(--dna-space-2xl); display: flex; justify-content: center; }
 .lib-nav-item:hover { background: var(--dna-color-bg-neutral); color: var(--dna-color-fg-default); }
 .lib-nav-item:focus-visible { box-shadow: inset 0 0 0 var(--dna-border-width-focus) var(--dna-color-border-focus); color: var(--dna-color-fg-default); }
 .lib-nav-item[aria-current="page"] { background: var(--dna-color-bg-neutral); color: var(--dna-color-fg-default); box-shadow: inset var(--dna-border-width-focus) 0 0 var(--dna-color-fg-default); }
@@ -527,6 +669,7 @@ export const libraryCss = `
 .lib-nav-meta { ${font("label-sm")} color: var(--dna-color-fg-subtle); }
 .lib-cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(15rem, 1fr)); gap: var(--dna-space-sm); }
 .lib-card { display: flex; flex-direction: column; gap: var(--dna-space-xs); padding: var(--dna-space-md); background: var(--dna-color-bg-surface); border: var(--dna-border-width-default) solid var(--dna-color-border-default); border-radius: var(--dna-radius-md); color: inherit; text-decoration: none; outline: none; }
+.lib-card > :last-child { display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
 .lib-card:hover { border-color: var(--dna-color-border-control-hover); }
 .lib-card:focus-visible { border-color: var(--dna-color-border-focus); box-shadow: inset 0 0 0 var(--dna-stroke-focus-extra) var(--dna-color-border-focus); }
 .lib-card-head, .lib-title-row { display: flex; align-items: center; justify-content: space-between; gap: var(--dna-space-sm); }

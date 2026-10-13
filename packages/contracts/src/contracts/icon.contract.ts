@@ -5,7 +5,7 @@ import { FgColor, IconName, IconSize } from "../tokens.ts"
 export const IconContract = defineContract({
   id: "dna.icon",
   name: "Icon",
-  layer: "primitive",
+  layer: "atom",
   status: "stable",
   since: "0.1.0",
   platforms: ["web", "native"],

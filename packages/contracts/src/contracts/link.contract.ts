@@ -6,7 +6,7 @@ import { IconProps, TextStyle } from "../tokens.ts"
 export const LinkContract = defineContract({
   id: "dna.link",
   name: "Link",
-  layer: "primitive",
+  layer: "atom",
   status: "experimental",
   since: "0.2.0",
   platforms: ["web", "native"],
