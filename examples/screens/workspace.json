@@ -140,7 +140,8 @@
                   }
                 ]
               }
-            ]
+            ],
+            "rememberAs": "workspace"
           },
           "slots": {
             "header": [
@@ -191,10 +192,137 @@
             ],
             "search": [
               {
-                "type": "SearchBar",
+                "type": "CommandPalette",
                 "props": {
-                  "label": "Quick search",
-                  "placeholder": "Quick search..."
+                  "groups": [
+                    {
+                      "label": "Pages",
+                      "items": [
+                        {
+                          "id": "go-dashboard",
+                          "label": "Dashboard",
+                          "icon": "home",
+                          "href": "#dashboard"
+                        },
+                        {
+                          "id": "go-recents",
+                          "label": "Recents",
+                          "icon": "clock",
+                          "href": "#recents"
+                        },
+                        {
+                          "id": "go-inbox",
+                          "label": "Inbox",
+                          "icon": "mail",
+                          "href": "#inbox"
+                        },
+                        {
+                          "id": "go-insights",
+                          "label": "Insights",
+                          "icon": "eye",
+                          "href": "#insights"
+                        },
+                        {
+                          "id": "go-projects",
+                          "label": "Projects",
+                          "icon": "folder",
+                          "href": "#projects"
+                        },
+                        {
+                          "id": "go-files",
+                          "label": "Files",
+                          "description": "Storage & databases",
+                          "icon": "database",
+                          "href": "#files"
+                        },
+                        {
+                          "id": "go-tables",
+                          "label": "Tables",
+                          "description": "Storage & databases",
+                          "icon": "database",
+                          "href": "#tables"
+                        },
+                        {
+                          "id": "go-backups",
+                          "label": "Backups",
+                          "description": "Storage & databases",
+                          "icon": "database",
+                          "href": "#backups"
+                        },
+                        {
+                          "id": "go-calendar",
+                          "label": "Calendar",
+                          "icon": "calendar",
+                          "href": "#calendar"
+                        },
+                        {
+                          "id": "go-team",
+                          "label": "Team",
+                          "icon": "users",
+                          "href": "#team",
+                          "keywords": [
+                            "people",
+                            "members"
+                          ]
+                        },
+                        {
+                          "id": "go-invoices",
+                          "label": "Invoices",
+                          "icon": "file",
+                          "href": "#invoices",
+                          "keywords": [
+                            "billing",
+                            "payments"
+                          ]
+                        },
+                        {
+                          "id": "go-settings",
+                          "label": "Settings",
+                          "icon": "settings",
+                          "href": "#settings",
+                          "keywords": [
+                            "preferences",
+                            "account"
+                          ]
+                        }
+                      ]
+                    },
+                    {
+                      "label": "Actions",
+                      "items": [
+                        {
+                          "id": "new-project",
+                          "label": "New project",
+                          "icon": "plus",
+                          "shortcut": [
+                            "N"
+                          ]
+                        },
+                        {
+                          "id": "invite",
+                          "label": "Invite people",
+                          "icon": "users",
+                          "description": "Add someone to Northwind studio"
+                        },
+                        {
+                          "id": "ask-ai",
+                          "label": "Ask AI",
+                          "icon": "sparkle"
+                        }
+                      ]
+                    }
+                  ]
+                },
+                "slots": {
+                  "trigger": [
+                    {
+                      "type": "SearchBar",
+                      "props": {
+                        "label": "Quick search",
+                        "placeholder": "Quick search..."
+                      }
+                    }
+                  ]
                 }
               }
             ],

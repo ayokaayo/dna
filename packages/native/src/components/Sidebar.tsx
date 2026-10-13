@@ -1,6 +1,6 @@
 import { parseProps, SidebarContract, type InputPropsOf, type PropsOf } from "@dna/contracts"
-import { use, useState, type ReactNode } from "react"
-import { Animated, Pressable, ScrollView, Text, View } from "react-native"
+import { use, useEffect, useState, type ReactNode } from "react"
+import { Animated, Modal, Pressable, ScrollView, Text, View, type GestureResponderEvent } from "react-native"
 import { EnclosedContext } from "../lib/enclosure.ts"
 import { useLayoutWidth } from "../lib/motion.ts"
 import { NavFace, NavLink, NavRow, navName } from "../lib/nav.tsx"
@@ -21,7 +21,18 @@ export type SidebarProps = InputPropsOf<typeof SidebarContract> & {
   /** Controlled collapsed state. */
   collapsed?: boolean
   onCollapsedChange?: (collapsed: boolean) => void
+  /** Where rememberAs keeps the state, such as AsyncStorage. Without it nothing is remembered. */
+  storage?: SidebarStorage
 }
+
+/** The part of AsyncStorage (or any key-value store) the sidebar needs; sync or async both work. */
+export interface SidebarStorage {
+  getItem: (key: string) => Promise<string | null> | string | null
+  setItem: (key: string, value: string) => Promise<void> | void
+}
+
+/** How long a rail label stays after a long press, as for Tooltip. */
+const TIP_MS = 1500
 
 type Row = PropsOf<typeof SidebarContract>["groups"][number]["items"][number]
 
@@ -29,7 +40,7 @@ type Row = PropsOf<typeof SidebarContract>["groups"][number]["items"][number]
  * An app's navigation down the side, as on @dna/web: a header bar, an optional search, groups of rows,
  * sections that open along a guide line, and a bottom bar with the collapse button and quick actions.
  * Collapsed, it is a rail of icons; its width moves over duration.layout on the layout easing. Touch has no
- * hover, so there is no peek and no tooltip: each icon keeps its label as its accessible name.
+ * hover, so there is no peek, and a long press on an icon shows its label beside the rail for a moment.
  */
 export function Sidebar(props: SidebarProps) {
   const p = parseProps(SidebarContract, props)
@@ -39,9 +50,33 @@ export function Sidebar(props: SidebarProps) {
   const canCollapse = p.collapsible && !shell?.inDrawer
   const collapsed = canCollapse && (props.collapsed ?? ownCollapsed)
   const width = useLayoutWidth(shell?.inDrawer ? tokens.sidebarSize.md : collapsed ? tokens.sidebarSize.rail : tokens.sidebarSize.md)
+  const storeKey = p.rememberAs && `dna.sidebar.${p.rememberAs}`
   const setCollapsed = (next: boolean) => {
     setOwnCollapsed(next)
     props.onCollapsedChange?.(next)
+    if (storeKey) void Promise.resolve(props.storage?.setItem(storeKey, next ? "collapsed" : "expanded")).catch(() => {})
+  }
+  // The remembered state arrives after the first frame from async storage; until then it starts as defaultCollapsed.
+  useEffect(() => {
+    if (!storeKey || !props.storage) return
+    let live = true
+    void Promise.resolve(props.storage.getItem(storeKey))
+      .then((v) => live && (v === "collapsed" || v === "expanded") && setOwnCollapsed(v === "collapsed"))
+      .catch(() => {})
+    return () => {
+      live = false
+    }
+  }, [storeKey, props.storage])
+  const [tip, setTip] = useState<{ label: string; x: number; y: number } | null>(null)
+  useEffect(() => {
+    if (!tip) return
+    const t = setTimeout(() => setTip(null), TIP_MS)
+    return () => clearTimeout(t)
+  }, [tip])
+  // The label sits beside the pressed row, read from the press itself: the row starts at pageX - locationX.
+  const showTip = (label: string, e: GestureResponderEvent) => {
+    const { pageX, pageY, locationX, locationY } = e.nativeEvent
+    setTip({ label, x: pageX - locationX + tokens.navSize.md + tokens.space.sm, y: pageY - locationY + tokens.navSize.md / 2 })
   }
   const [open, setOpen] = useState<Set<string>>(
     () => new Set(p.groups.flatMap((g) => g.items.filter((i) => i.items && (i.defaultOpen || i.items.some((s) => s.id === p.current))).map((i) => i.id))),
@@ -62,6 +97,7 @@ export function Sidebar(props: SidebarProps) {
           bare={collapsed}
           onNavigate={props.onNavigate}
           onFollow={shell?.closeNav}
+          {...(collapsed && { onLongPress: (e: GestureResponderEvent) => showTip(item.label, e) })}
         />
       )
     }
@@ -73,6 +109,7 @@ export function Sidebar(props: SidebarProps) {
           accessibilityLabel={navName(item)}
           accessibilityState={{ expanded: isOpen, disabled: item.isDisabled }}
           disabled={item.isDisabled}
+          {...(collapsed && { onLongPress: (e: GestureResponderEvent) => showTip(item.label, e) })}
           onPress={() => {
             if (collapsed) {
               setCollapsed(false)
@@ -105,7 +142,7 @@ export function Sidebar(props: SidebarProps) {
   }
 
   return (
-    <SidebarContext value={{ collapsed, expand: () => setCollapsed(false) }}>
+    <SidebarContext value={{ collapsed, expand: () => setCollapsed(false), tip: showTip }}>
       <Animated.View
         testID="dna:Sidebar"
         role="navigation"
@@ -155,6 +192,33 @@ export function Sidebar(props: SidebarProps) {
           )}
         </EnclosedContext>
       </Animated.View>
+      {/* A Modal, so the label is not clipped by the rail; a tap anywhere dismisses it. */}
+      <Modal visible={tip !== null} transparent animationType="fade" onRequestClose={() => setTip(null)}>
+        <Pressable accessible={false} style={{ flex: 1 }} onPress={() => setTip(null)}>
+          {tip && (
+            <View
+              testID="dna:SidebarTip"
+              accessibilityElementsHidden
+              importantForAccessibility="no-hide-descendants"
+              style={{
+                position: "absolute",
+                left: tip.x,
+                top: tip.y - (small.lineHeight + tokens.space["3xs"] * 2) / 2,
+                paddingHorizontal: tokens.space.xs,
+                paddingVertical: tokens.space["3xs"],
+                backgroundColor: color.bg.raised,
+                borderWidth: tokens.borderWidth.default,
+                borderColor: color.border.default,
+                boxShadow: tokens.shadow.overlay,
+              }}
+            >
+              <Text numberOfLines={1} style={{ ...small, fontWeight: small.fontWeight as "500", color: color.fg.default }}>
+                {tip.label}
+              </Text>
+            </View>
+          )}
+        </Pressable>
+      </Modal>
     </SidebarContext>
   )
 }

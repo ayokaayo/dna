@@ -24,6 +24,23 @@ export type SidebarProps = InputPropsOf<typeof SidebarContract> & {
 type Parsed = PropsOf<typeof SidebarContract>
 type Row = Parsed["groups"][number]["items"][number]
 
+// The browser's storage can be missing or refuse (private windows, blocked site data): then nothing is remembered.
+const recall = (key: string) => {
+  try {
+    const v = window.localStorage.getItem(key)
+    return v === "collapsed" || v === "expanded" ? v : null
+  } catch {
+    return null
+  }
+}
+const keep = (key: string, value: string) => {
+  try {
+    window.localStorage.setItem(key, value)
+  } catch {
+    // Not remembered; the sidebar still works.
+  }
+}
+
 const row = "sidebar-row nav-link motion-colors flex w-full items-center gap-sm h-nav-md min-w-none rounded-md font-text text-label-md whitespace-nowrap"
 
 /**
@@ -36,7 +53,11 @@ export function Sidebar(props: SidebarProps) {
   const p = parseProps(SidebarContract, props)
   const id = useId()
   const shell = use(ShellContext)
-  const [ownCollapsed, setOwnCollapsed] = useState(p.defaultCollapsed)
+  const storeKey = p.rememberAs && `dna.sidebar.${p.rememberAs}`
+  const [ownCollapsed, setOwnCollapsed] = useState(() => {
+    const saved = storeKey ? recall(storeKey) : null
+    return saved === null ? p.defaultCollapsed : saved === "collapsed"
+  })
   const [peeking, setPeeking] = useState(false)
   // In the drawer the sidebar is always open; the drawer itself is what closes.
   const canCollapse = p.collapsible && !shell?.inDrawer
@@ -46,6 +67,7 @@ export function Sidebar(props: SidebarProps) {
     setOwnCollapsed(next)
     setPeeking(false)
     props.onCollapsedChange?.(next)
+    if (storeKey) keep(storeKey, next ? "collapsed" : "expanded")
   }
   // A section starts open when asked to, or when it holds the current page.
   const [open, setOpen] = useState<Set<string>>(

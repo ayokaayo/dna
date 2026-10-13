@@ -12,6 +12,15 @@ const Option = z
   })
   .strict()
 
+const SubAction = z
+  .object({
+    id: z.string().min(1).max(40),
+    label: z.string().min(1).max(40),
+    icon: IconName.optional(),
+    isDisabled: z.boolean().default(false),
+  })
+  .strict()
+
 const Action = z
   .object({
     id: z.string().min(1).max(40),
@@ -19,6 +28,7 @@ const Action = z
     icon: IconName.optional(),
     variant: z.enum(["default", "danger"]).default("default"),
     isDisabled: z.boolean().default(false),
+    items: z.array(SubAction).min(1).max(12).optional().describe("A submenu, such as Move to and its places; the action itself then only opens it"),
   })
   .strict()
 
@@ -63,8 +73,11 @@ export const PopoverContract = defineContract({
     })
     .refine((p) => p.search === undefined || (p.options?.length ?? 0) > 0, { message: "search filters options; give options too", path: ["search"] })
     .refine((p) => p.selected === undefined || (p.options ?? []).some((o) => o.id === p.selected), { message: "selected must be an option id", path: ["selected"] })
-    .refine((p) => new Set([...(p.options ?? []), ...(p.actions ?? [])].map((x) => x.id)).size === (p.options?.length ?? 0) + (p.actions?.length ?? 0), {
-      message: "Option and action ids must be unique",
+    .refine((p) => {
+      const ids = [...(p.options ?? []), ...(p.actions ?? []), ...(p.actions ?? []).flatMap((a) => a.items ?? [])].map((x) => x.id)
+      return new Set(ids).size === ids.length
+    }, {
+      message: "Option, action and submenu ids must be unique",
       path: ["options"],
     })
     .refine((p) => p.openOn !== "hover" || (!p.search && !p.options?.length && !p.actions?.length), {
@@ -77,7 +90,7 @@ export const PopoverContract = defineContract({
   },
   events: {
     select: { description: "The user picked an option", payload: "string (the option id)" },
-    action: { description: "The user picked an action", payload: "string (the action id)" },
+    action: { description: "The user picked an action, or an action in a submenu", payload: "string (the action id)" },
     openChange: { description: "The panel opened or closed", payload: "boolean" },
   },
   // The trigger draws as its own ghost; the closed panel draws nothing.
@@ -90,10 +103,12 @@ export const PopoverContract = defineContract({
       "Shift+F10 or the context-menu key": "open (context)",
       "Up and Down": "move through the options, also from the search field",
       Enter: "pick the highlighted option",
+      "Right / Left": "open a submenu, and back out of it",
+      "A letter": "jump to the next option starting with it, when there is no search",
       Escape: "close and return focus to the trigger",
     },
     notes: [
-      "The panel is a non-modal dialog named by label. Options are a menu of radio items, so the checked one is announced; actions are a second menu.",
+      "The panel is a non-modal dialog named by label. Options are a menu of radio items, so the checked one is announced; actions are a second menu. An action with items opens a submenu beside it; on mobile the sheet shows the submenu with a Back row.",
       "Hover opens after the pointer rests, and focus opens at once; the panel stays while the pointer moves into it. Touch opens it with a long press.",
       "A context trigger listens for the context-menu key on whatever inside it has focus, so it must hold something focusable, such as a card with an href.",
     ],
@@ -123,6 +138,16 @@ export const PopoverContract = defineContract({
         actions: [
           { id: "rename", label: "Rename", icon: "pencil" },
           { id: "share", label: "Share", icon: "share" },
+          {
+            id: "move",
+            label: "Move to",
+            icon: "folder",
+            items: [
+              { id: "move-studio", label: "Northwind studio" },
+              { id: "move-atlas", label: "Atlas" },
+              { id: "move-archive", label: "Archive", icon: "folder" },
+            ],
+          },
           { id: "delete", label: "Delete", icon: "trash", variant: "danger" },
         ],
       },

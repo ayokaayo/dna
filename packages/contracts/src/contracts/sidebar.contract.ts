@@ -37,7 +37,12 @@ export const SidebarContract = defineContract({
       groups: z.array(Group).min(1).max(6),
       current: z.string().optional().describe("The id of the link or page shown; its section opens"),
       collapsible: z.boolean().default(true).describe("A button in the bottom bar collapses the sidebar to a rail of icons"),
-      defaultCollapsed: z.boolean().default(false),
+      defaultCollapsed: z.boolean().default(false).describe("How it starts on a first visit; with rememberAs, later visits start as the user left it"),
+      rememberAs: z
+        .string()
+        .regex(/^[a-z0-9-]{1,40}$/)
+        .optional()
+        .describe("Remembers collapsed or expanded between visits under this key, such as main-sidebar. Web keeps it in the browser; native in the storage the app hands in"),
       peek: z.boolean().default(false).describe("Collapsed, hovering the rail opens it over the page until the pointer leaves"),
     })
     .refine((p) => navItemRules.unique(sidebarIds(p.groups)), { message: "Item ids must be unique", path: ["groups"] })
@@ -48,7 +53,7 @@ export const SidebarContract = defineContract({
     }),
   slots: {
     header: { description: "The bar at the top, as tall as the top bar: the account or workspace switcher", accepts: ["dna.popover", "dna.menu", "dna.button", "dna.avatar", "dna.text"], max: 2 },
-    search: { description: "Above the groups: the app's quick search. Collapsed, it shows as a magnifier that opens the sidebar", accepts: ["dna.search-bar"], max: 1 },
+    search: { description: "Above the groups: the app's quick search, alone or as the trigger of a CommandPalette. Collapsed, it shows as a magnifier", accepts: ["dna.search-bar", "dna.command-palette"], max: 1 },
     footer: {
       description: "The bottom bar beside the collapse button: quick actions and short status, such as an icon button, a menu or a status dot. Hidden while collapsed",
       accepts: ["dna.button", "dna.menu", "dna.link", "dna.status-dot", "dna.badge", "dna.counter", "dna.avatar"],

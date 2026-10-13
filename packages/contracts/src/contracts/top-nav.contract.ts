@@ -31,7 +31,7 @@ export const TopNavContract = defineContract({
     .refine((p) => navItemRules.unique(p.items.map((i) => i.id)), { message: "Item ids must be unique", path: ["items"] })
     .refine((p) => navItemRules.current(p.items.map((i) => i.id), p.current), { message: "current must be an item id", path: ["current"] }),
   slots: {
-    actions: { description: "At the end of the bar: icon buttons, a menu, an avatar", accepts: ["dna.button", "dna.menu", "dna.avatar"], max: 4 },
+    actions: { description: "At the end of the bar: icon buttons, a menu, an avatar", accepts: ["dna.button", "dna.menu", "dna.avatar", "dna.command-palette"], max: 4 },
   },
   events: { navigate: { description: "The user picked an item; the app routes instead of following href", payload: "string (the item id)" } },
   // The name and one bar per link; links are not drawn while the page loads.

@@ -1,6 +1,6 @@
 import type { PropsOf, TopNavContract } from "@dna/contracts"
 import type { ReactNode } from "react"
-import { Pressable, Text, View } from "react-native"
+import { Pressable, Text, View, type GestureResponderEvent } from "react-native"
 import { CounterMark } from "../components/Counter.tsx"
 import { ICONS } from "../components/Icon.tsx"
 import { useTheme } from "../theme.tsx"
@@ -47,17 +47,19 @@ export function NavFace({ item, filled, bare = false, end }: { item: Face; fille
  * One destination of a Sidebar (a row that fills when current) or a TopNav (a line tab, underlined when
  * current), as on @dna/web. The current item reads as selected.
  */
-export function NavLink({ item, isCurrent, look, bare, onNavigate, onFollow }: {
+export function NavLink({ item, isCurrent, look, bare, onNavigate, onFollow, onLongPress }: {
   item: Pick<Item, "id" | "href" | "isDisabled"> & Face
   isCurrent: boolean
   look: "row" | "tab"
   bare?: boolean
   onNavigate?: ((id: string) => void) | undefined
   onFollow?: (() => void) | undefined
+  onLongPress?: ((e: GestureResponderEvent) => void) | undefined
 }) {
   return (
     <Pressable
       testID="dna:NavLink"
+      {...(onLongPress && { onLongPress })}
       role="link"
       accessibilityLabel={navName(item)}
       accessibilityState={{ selected: isCurrent, disabled: item.isDisabled }}
