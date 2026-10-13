@@ -1,4 +1,5 @@
 import { MetricContract, parseProps, type InputPropsOf } from "@dna/contracts"
+import { useState } from "react"
 import { Text, View } from "react-native"
 import { useTheme } from "../theme.tsx"
 import { ICONS } from "./Icon.tsx"
@@ -11,7 +12,8 @@ const TREND = { up: { icon: "arrow-up", word: "up" }, down: { icon: "arrow-down"
 export function Metric(props: MetricProps) {
   const p = parseProps(MetricContract, props)
   const { tokens, color } = useTheme()
-  const t = (name: "label.md" | "display.md" | "label.sm") => ({ ...tokens.text[name], fontWeight: tokens.text[name].fontWeight as "400" })
+  const [width, setWidth] = useState<number | undefined>(undefined)
+  const t = (name: "label.md" | "display.md" | "heading.md" | "label.sm") => ({ ...tokens.text[name], fontWeight: tokens.text[name].fontWeight as "400" })
   const tone = p.change ? { positive: color.fg.success, negative: color.fg.danger, neutral: color.fg.muted }[p.change.sentiment] : color.fg.muted
   const Arrow = p.change ? ICONS[TREND[p.change.direction].icon] : null
   const spoken = `${p.label}, ${p.value}${p.change ? `, ${TREND[p.change.direction].word}, ${p.change.label}` : ""}`
@@ -20,6 +22,7 @@ export function Metric(props: MetricProps) {
       testID="dna:Metric"
       accessible
       accessibilityLabel={spoken}
+      onLayout={(e) => setWidth(e.nativeEvent.layout.width)}
       style={{
         gap: tokens.space["2xs"],
         minWidth: 0,
@@ -33,7 +36,8 @@ export function Metric(props: MetricProps) {
       }}
     >
       <Text style={{ ...t("label.md"), color: color.fg.muted }}>{p.label}</Text>
-      <Text style={{ ...t("display.md"), color: color.fg.default, fontVariant: ["tabular-nums"] }}>{p.value}</Text>
+      {/* In a narrow cell (two to a phone row) the value steps down to heading.md, as on @dna/web (10rem). */}
+      <Text style={{ ...t(width !== undefined && width < 160 ? "heading.md" : "display.md"), color: color.fg.default, fontVariant: ["tabular-nums"] }}>{p.value}</Text>
       {p.change && Arrow && (
         <View style={{ flexDirection: "row", alignItems: "center", gap: tokens.space["2xs"] }}>
           <Arrow size={tokens.iconSize.sm} color={tone} />

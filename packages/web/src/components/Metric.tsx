@@ -13,11 +13,11 @@ export function Metric(props: MetricProps) {
   const Arrow = p.change ? ICONS[TREND[p.change.direction].icon] : null
   return (
     <div
-      className={`flex flex-col gap-2xs min-w-none text-fg-default ${p.boxed ? "p-md bg-bg-surface stroke border-border-default rounded-md" : ""}`}
+      className={`metric flex flex-col gap-2xs min-w-none text-fg-default ${p.boxed ? "p-md bg-bg-surface stroke border-border-default rounded-md" : ""}`}
       data-dna="Metric"
     >
       <p className="font-text text-label-md text-fg-muted">{p.label}</p>
-      <p className="font-heading text-display-md tabular-nums">{p.value}</p>
+      <p className="metric-value font-heading text-display-md tabular-nums">{p.value}</p>
       {p.change && Arrow && (
         <p className={`inline-flex items-center gap-2xs font-text text-label-sm tabular-nums ${SENTIMENT[p.change.sentiment]}`}>
           <Arrow aria-hidden className="size-icon-sm shrink-0" size="1em" />

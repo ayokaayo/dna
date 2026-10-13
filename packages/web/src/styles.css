@@ -387,13 +387,25 @@
   }
 }
 
-/* A reflowing grid measures its container: at most two columns below expanded, one below medium. */
+/* A reflowing grid measures its container: at most two columns below expanded, one below medium (two for small cells). */
 @utility grid-reflow {
   container: dna-grid / inline-size;
   @container dna-grid (width < 840px) {
     & > [data-reflow="wide"] { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   }
   @container dna-grid (width < 600px) {
-    & > [data-reflow] { grid-template-columns: minmax(0, 1fr); }
+    & > [data-reflow]:not([data-compact="two"]) { grid-template-columns: minmax(0, 1fr); }
+  }
+}
+
+/* A metric in a narrow cell (two to a phone row) steps its value down to heading.md, so a long figure still fits. */
+@utility metric {
+  container: dna-metric / inline-size;
+  @container dna-metric (width < 10rem) {
+    & .metric-value {
+      font-size: var(--dna-text-heading-md-font-size);
+      line-height: var(--dna-text-heading-md-line-height);
+      letter-spacing: var(--dna-text-heading-md-letter-spacing);
+    }
   }
 }

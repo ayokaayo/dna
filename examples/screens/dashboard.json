@@ -38,7 +38,8 @@
           "type": "Grid",
           "props": {
             "columns": 4,
-            "gap": "md"
+            "gap": "md",
+            "compactColumns": 2
           },
           "slots": {
             "default": [

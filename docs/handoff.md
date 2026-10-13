@@ -61,7 +61,7 @@ See `deploy.md`. Every push to `prototype/milestone-1` deploys to https://dna.mi
 
 ## Open list
 
-1. On phones the dashboard's four metrics stack one per row, which is tall. Options: let Grid reflow to two columns for small cells, or a metric row that scrolls. Needs a call.
+1. Grid `compactColumns: 2` keeps two columns on phones for small cells (the dashboard's metrics). Built on the recommended option of a decision card; if Miguel picks a scrolling row or keeping them stacked, change it.
 2. App shell (sidebar or top navigation) to hold screens; the first step toward ecosystems.
 3. Native Table has no sort control.
 4. Library redesign later, per `library-vision.md`.

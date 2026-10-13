@@ -499,6 +499,12 @@ describe("Grid", () => {
     expect(await rowsAt(nativeTheme.breakpoint.medium - 1)).toBe(3)
     expect(await rowsAt(nativeTheme.breakpoint.expanded)).toBe(1)
   })
+
+  it("keeps two columns below medium for small cells", async () => {
+    await render(<Grid columns={4} compactColumns={2}>{["a", "b", "c", "d"].map((c) => <Text key={c}>{c}</Text>)}</Grid>)
+    await fireEvent(screen.getByTestId("dna:Grid"), "layout", { nativeEvent: { layout: { width: 360, height: 100, x: 0, y: 0 } } })
+    expect(screen.getByTestId("dna:Grid").props.children).toHaveLength(2)
+  })
 })
 
 describe("PageHeader", () => {

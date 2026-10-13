@@ -398,6 +398,7 @@ describe("Grid", () => {
     expect(reflowing!.className).toContain("grid-reflow")
     expect(reflowing!.firstElementChild!.getAttribute("data-reflow")).toBe("wide")
     expect(fixed!.hasAttribute("data-reflow")).toBe(false)
+    expect(css).toContain('[data-reflow]:not([data-compact="two"])')
     expect(missingClasses()).toEqual([])
   })
 })
