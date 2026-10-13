@@ -25,7 +25,7 @@ export const LAYER_INFO: Record<Layer, { title: string; about: string }> = {
   atom: { title: "Atoms", about: "Indivisible pieces built only from elements: text, icons, layout, badges." },
   molecule: { title: "Molecules", about: "Atoms bonded into one working control: a button, a field, a switch." },
   compound: { title: "Compounds", about: "Molecules combined into a larger behaviour: dialogs, menus, tabs, toasts." },
-  organism: { title: "Organisms", about: "Whole regions and screens that live on their own, written as specs." },
+  organism: { title: "Organisms", about: "Self-contained regions that can hold anything below them, such as a card, and whole screens written as specs." },
   ecosystem: { title: "Ecosystems", about: "Organisms living together as a product: its screens, flows and mutation." },
 }
 
@@ -97,19 +97,9 @@ export function Sidebar({ route, go }: { route: Route; go: (r: Route) => void })
         </div>
       )}
       {LAYERS.map((layer) => {
-        if (layer === "organism") {
-          if (q) return null
-          return (
-            <div key={layer} className="lib-nav-group">
-              <span className="lib-nav-heading">{`${LAYER_INFO[layer].title} · ${ORGANISMS.length}`}</span>
-              {ORGANISMS.map((o) => (
-                <NavItem key={o.id} route={{ kind: "organism", id: o.id }} current={route} go={go}>{o.title}</NavItem>
-              ))}
-            </div>
-          )
-        }
         const items = entries.filter(([n, c]) => c.layer === layer && match(n, c))
-        if (items.length === 0) {
+        const specs = layer === "organism" && !q ? ORGANISMS : []
+        if (items.length === 0 && specs.length === 0) {
           if (q) return null
           return (
             <div key={layer} className="lib-nav-group">
@@ -120,7 +110,7 @@ export function Sidebar({ route, go }: { route: Route; go: (r: Route) => void })
         }
         return (
           <div key={layer} className="lib-nav-group">
-            <span className="lib-nav-heading">{`${LAYER_INFO[layer].title} · ${items.length}`}</span>
+            <span className="lib-nav-heading">{`${LAYER_INFO[layer].title} · ${items.length + specs.length}`}</span>
             {items.map(([name, c]) => {
               const open = route.kind === "component" && route.name === name
               return (
@@ -144,6 +134,9 @@ export function Sidebar({ route, go }: { route: Route; go: (r: Route) => void })
                 </div>
               )
             })}
+            {specs.map((o) => (
+              <NavItem key={o.id} route={{ kind: "organism", id: o.id }} current={route} go={go}>{o.title}</NavItem>
+            ))}
           </div>
         )
       })}
@@ -186,29 +179,27 @@ export function Catalog({ go }: { go: (r: Route) => void }) {
         return (
           <section key={layer} className="lib-section">
             <Stack gap="2xs">
-              <Text style="heading.md" level={3}>{`${LAYER_INFO[layer].title} · ${layer === "organism" ? ORGANISMS.length : items.length}`}</Text>
+              <Text style="heading.md" level={3}>{`${LAYER_INFO[layer].title} · ${items.length + (layer === "organism" ? ORGANISMS.length : 0)}`}</Text>
               <Text style="body.sm" color="muted">{LAYER_INFO[layer].about}</Text>
             </Stack>
-            {layer === "organism" ? (
-              <div className="lib-cards">
-                {ORGANISMS.map((o) => (
-                  <a
-                    key={o.id}
-                    className="lib-card"
-                    href={hashOf({ kind: "organism", id: o.id })}
-                    onClick={(e) => {
-                      e.preventDefault()
-                      go({ kind: "organism", id: o.id })
-                    }}
-                  >
-                    <Text style="heading.sm">{o.title}</Text>
-                    <Text style="body.sm" color="muted">A screen spec, rendered by the same JSON on web and native.</Text>
-                  </a>
-                ))}
-              </div>
-            ) : items.length > 0 ? (
+            {items.length > 0 || layer === "organism" ? (
               <div className="lib-cards">
                 {items.map(([name, c]) => <Card key={name} name={name} c={c} go={go} />)}
+                {layer === "organism" &&
+                  ORGANISMS.map((o) => (
+                    <a
+                      key={o.id}
+                      className="lib-card"
+                      href={hashOf({ kind: "organism", id: o.id })}
+                      onClick={(e) => {
+                        e.preventDefault()
+                        go({ kind: "organism", id: o.id })
+                      }}
+                    >
+                      <Text style="heading.sm">{o.title}</Text>
+                      <Text style="body.sm" color="muted">A screen spec, rendered by the same JSON on web and native.</Text>
+                    </a>
+                  ))}
               </div>
             ) : (
               <Text style="body.sm" color="subtle">None yet.</Text>

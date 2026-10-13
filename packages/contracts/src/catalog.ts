@@ -54,7 +54,6 @@ export const catalog = {
   Select: SelectContract,
   Switch: SwitchContract,
   ListItem: ListItemContract,
-  Card: CardContract,
   Dialog: DialogContract,
   DialogTrigger: DialogTriggerContract,
   Menu: MenuContract,
@@ -63,4 +62,5 @@ export const catalog = {
   Toast: ToastContract,
   List: ListContract,
   EmptyState: EmptyStateContract,
+  Card: CardContract,
 } as const

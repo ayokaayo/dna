@@ -4,7 +4,7 @@ import { defineContract } from "../define.ts"
 export const CardContract = defineContract({
   id: "dna.card",
   name: "Card",
-  layer: "molecule",
+  layer: "organism",
   status: "experimental",
   since: "0.4.0",
   platforms: ["web", "native"],
@@ -27,7 +27,7 @@ export const CardContract = defineContract({
   slots: {
     default: { description: "The card's content, under the description", accepts: "any" },
     meta: { description: "Status beside the title: a badge, counter or status dot", accepts: ["dna.badge", "dna.counter", "dna.status-dot"], max: 2 },
-    actions: { description: "Buttons along the bottom, primary last", accepts: ["dna.button"], max: 3 },
+    actions: { description: "Buttons along the bottom, primary last, and a menu for the rest", accepts: ["dna.button", "dna.menu"], max: 3 },
   },
   composition: [
     { kind: "maxMatching", description: "A card has at most one primary action", slot: "actions", match: { type: "dna.button", prop: "variant", equals: "primary" }, max: 1 },
@@ -64,6 +64,20 @@ export const CardContract = defineContract({
       slots: {
         meta: [{ type: "Badge", props: { label: "On track", tone: "success" } }],
         actions: [
+          {
+            type: "Menu",
+            props: {
+              label: "More actions",
+              hideLabel: true,
+              iconStart: "more-horizontal",
+              variant: "tertiary",
+              items: [
+                { id: "rename", label: "Rename", icon: "pencil" },
+                { id: "archive", label: "Archive", icon: "folder" },
+                { id: "delete", label: "Delete", icon: "trash", variant: "danger", separatorBefore: true },
+              ],
+            },
+          },
           { type: "Button", props: { label: "Share", iconStart: "share" } },
           { type: "Button", props: { label: "Open", variant: "primary" } },
         ],
