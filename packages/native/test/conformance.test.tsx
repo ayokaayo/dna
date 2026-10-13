@@ -8,10 +8,12 @@ import { catalog, type Contract, type ExampleNode } from "@dna/contracts"
 import { fireEvent, render, screen } from "@testing-library/react-native"
 import { nativeTheme } from "@dna/tokens/native"
 import { act } from "react"
-import { AppShell, SearchBar, Sidebar, TopNav, Button, Card, Table, Checkbox, List, ListItem, Counter, Menu, PageHeader, Tabs, Toast, ToastRegion, Tooltip, showToast, Dialog, DialogTrigger, Divider, Grid, Kbd, Metric, RadioGroup, Select, Ghost, Switch, Text, TextArea, TextField, components, renderSpec } from "../src/index.ts"
+import { AppShell, Popover, SearchBar, Sidebar, TopNav, Button, Card, Table, Checkbox, List, ListItem, Counter, Menu, PageHeader, Tabs, Toast, ToastRegion, Tooltip, showToast, Dialog, DialogTrigger, Divider, Grid, Kbd, Metric, RadioGroup, Select, Ghost, Switch, Text, TextArea, TextField, components, renderSpec } from "../src/index.ts"
 
 function caseNode(name: string, ex: { props: unknown; slots?: ExampleNode["slots"] }): ExampleNode {
   const node: ExampleNode = { type: name, props: ex.props as Record<string, unknown>, ...(ex.slots && { slots: ex.slots }) }
+  // A popover's panel, which carries its role, shows only when open.
+  if (name === "Popover") return { ...node, props: { ...node.props, defaultOpen: true } }
   if (name !== "Dialog") return node
   return { type: "DialogTrigger", props: { defaultOpen: true }, slots: { default: [{ type: "Button", props: { label: "Open" } }, node] } }
 }
@@ -69,6 +71,11 @@ function findByContract(role: string, name: string) {
       return navs.find((n) => n.props.role === "navigation" && n.props.accessibilityLabel === name) ?? null
     }
     case "dialog":
+      // A popover's panel has no heading; it carries the dialog role and its label itself.
+      if (screen.queryByTestId("dna:PopoverPanel")) {
+        const panel = screen.getByTestId("dna:PopoverPanel")
+        return panel.props.role === "dialog" && panel.props.accessibilityLabel === name ? panel : null
+      }
       return screen.getByRole("heading", { name })
     default:
       throw new Error(`No native mapping for role "${role}"`)
@@ -162,6 +169,31 @@ describe("navigation", () => {
     await fireEvent(screen.getByTestId("dna:AppShell"), "layout", { nativeEvent: { layout: { width: nativeTheme.breakpoint.expanded, height: 800 } } })
     expect(screen.getByTestId("dna:AppShellSidebar")).toBeTruthy()
     expect(screen.queryByRole("button", { name: "Open navigation" })).toBeNull()
+  })
+})
+
+describe("Popover", () => {
+  const options = [
+    { id: "miguel", label: "Miguel Ferreira" },
+    { id: "atlas", label: "Atlas" },
+  ]
+
+  it("opens as a sheet on press, filters, checks the current option and picks", async () => {
+    const onSelect = jest.fn()
+    await render(<Popover label="Switch account" search={{ placeholder: "Search accounts..." }} options={options} selected="miguel" trigger={<Button label="Miguel Ferreira" />} onSelect={onSelect} />)
+    await fireEvent.press(screen.getByRole("button", { name: "Miguel Ferreira" }))
+    expect(screen.getByRole("menuitem", { name: "Miguel Ferreira" }).props.accessibilityState.checked).toBe(true)
+    await fireEvent.changeText(screen.getByRole("searchbox"), "atl")
+    expect(screen.queryByRole("menuitem", { name: "Miguel Ferreira" })).toBeNull()
+    await fireEvent.press(screen.getByRole("menuitem", { name: "Atlas" }))
+    expect(onSelect).toHaveBeenLastCalledWith("atlas")
+    expect(screen.queryByTestId("dna:PopoverPanel")).toBeNull()
+  })
+
+  it("as a context menu or rich tooltip, a long press opens it", async () => {
+    await render(<Popover label="Project actions" openOn="context" actions={[{ id: "rename", label: "Rename" }]} trigger={<Button label="Northwind" />} />)
+    await fireEvent(screen.getByRole("button", { name: "Northwind" }), "longPress")
+    expect(screen.getByRole("menuitem", { name: "Rename" })).toBeTruthy()
   })
 })
 

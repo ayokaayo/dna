@@ -47,7 +47,7 @@ export const SidebarContract = defineContract({
       path: ["groups"],
     }),
   slots: {
-    header: { description: "The bar at the top, as tall as the top bar: the account or workspace switcher", accepts: ["dna.menu", "dna.button", "dna.avatar", "dna.text"], max: 2 },
+    header: { description: "The bar at the top, as tall as the top bar: the account or workspace switcher", accepts: ["dna.popover", "dna.menu", "dna.button", "dna.avatar", "dna.text"], max: 2 },
     search: { description: "Above the groups: the app's quick search. Collapsed, it shows as a magnifier that opens the sidebar", accepts: ["dna.search-bar"], max: 1 },
     footer: {
       description: "The bottom bar beside the collapse button: quick actions and short status, such as an icon button, a menu or a status dot. Hidden while collapsed",

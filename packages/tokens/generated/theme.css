@@ -31,6 +31,12 @@
   --color-fg-success: var(--dna-color-fg-success);
   --color-fg-warning: var(--dna-color-fg-warning);
   --color-fg-info: var(--dna-color-fg-info);
+  --color-border-mark-neutral: var(--dna-color-border-mark-neutral);
+  --color-border-mark-accent: var(--dna-color-border-mark-accent);
+  --color-border-mark-danger: var(--dna-color-border-mark-danger);
+  --color-border-mark-success: var(--dna-color-border-mark-success);
+  --color-border-mark-warning: var(--dna-color-border-mark-warning);
+  --color-border-mark-info: var(--dna-color-border-mark-info);
   --color-border-default: var(--dna-color-border-default);
   --color-border-strong: var(--dna-color-border-strong);
   --color-border-control: var(--dna-color-border-control);

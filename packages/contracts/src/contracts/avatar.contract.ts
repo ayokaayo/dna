@@ -33,7 +33,7 @@ export const AvatarContract = defineContract({
     notes: ["The name prop is the accessible name. Initials are never read on their own."],
   },
   examples: [
-    { name: "Initials", props: { name: "Ana Costa" } },
+    { name: "Initials", props: { name: "Vinna Garciano" } },
     { name: "One name", props: { name: "Miguel", size: "sm" } },
     { name: "Large", props: { name: "Northwind Design Team", size: "lg" } },
   ],

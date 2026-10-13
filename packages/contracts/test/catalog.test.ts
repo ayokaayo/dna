@@ -97,7 +97,7 @@ describe("catalog", () => {
 
 describe("initialsOf", () => {
   it("takes the first letters of the first and last words", () => {
-    expect(initialsOf("Ana Costa")).toBe("AC")
+    expect(initialsOf("Vinna Garciano")).toBe("VG")
     expect(initialsOf("Northwind Design Team")).toBe("NT")
     expect(initialsOf("miguel")).toBe("M")
     expect(initialsOf("  ana   costa ")).toBe("AC")

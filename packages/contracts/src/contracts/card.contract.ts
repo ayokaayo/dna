@@ -96,7 +96,7 @@ export const CardContract = defineContract({
           {
             type: "Stack",
             props: { direction: "row", gap: "2xs" },
-            slots: { default: [{ type: "Avatar", props: { name: "Ana Costa", size: "sm" } }, { type: "Avatar", props: { name: "Miguel", size: "sm" } }, { type: "Avatar", props: { name: "Rui Lopes", size: "sm" } }] },
+            slots: { default: [{ type: "Avatar", props: { name: "Vinna Garciano", size: "sm" } }, { type: "Avatar", props: { name: "Miguel Ferreira", size: "sm" } }, { type: "Avatar", props: { name: "Catalin Sendresc", size: "sm" } }] },
           },
         ],
       },

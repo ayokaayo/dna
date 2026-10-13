@@ -3630,6 +3630,96 @@
             "aliasOf": "color.blue.600"
           },
           {
+            "name": "color.border.mark-neutral",
+            "type": "color",
+            "source": "zero/light",
+            "value": {
+              "colorSpace": "srgb",
+              "components": [
+                0.3017,
+                0.3017,
+                0.3017
+              ],
+              "hex": "#4d4d4d"
+            },
+            "aliasOf": "color.neutral.700"
+          },
+          {
+            "name": "color.border.mark-accent",
+            "type": "color",
+            "source": "zero/light",
+            "value": {
+              "colorSpace": "srgb",
+              "components": [
+                0.189,
+                0.189,
+                0.189
+              ],
+              "hex": "#303030"
+            },
+            "aliasOf": "color.neutral.800"
+          },
+          {
+            "name": "color.border.mark-danger",
+            "type": "color",
+            "source": "zero/light",
+            "value": {
+              "colorSpace": "srgb",
+              "components": [
+                0.4673,
+                0.1413,
+                0.1369
+              ],
+              "hex": "#772423"
+            },
+            "aliasOf": "color.red.700"
+          },
+          {
+            "name": "color.border.mark-success",
+            "type": "color",
+            "source": "zero/light",
+            "value": {
+              "colorSpace": "srgb",
+              "components": [
+                0.1133,
+                0.3211,
+                0.1317
+              ],
+              "hex": "#1d5222"
+            },
+            "aliasOf": "color.green.700"
+          },
+          {
+            "name": "color.border.mark-warning",
+            "type": "color",
+            "source": "zero/light",
+            "value": {
+              "colorSpace": "srgb",
+              "components": [
+                0.4195,
+                0.2038,
+                0
+              ],
+              "hex": "#6b3400"
+            },
+            "aliasOf": "color.orange.700"
+          },
+          {
+            "name": "color.border.mark-info",
+            "type": "color",
+            "source": "zero/light",
+            "value": {
+              "colorSpace": "srgb",
+              "components": [
+                0.1125,
+                0.2721,
+                0.4664
+              ],
+              "hex": "#1d4577"
+            },
+            "aliasOf": "color.blue.700"
+          },
+          {
             "name": "color.border.default",
             "type": "color",
             "source": "zero/light",
@@ -4201,6 +4291,96 @@
               "hex": "#97c4fe"
             },
             "aliasOf": "color.blue.300"
+          },
+          {
+            "name": "color.border.mark-neutral",
+            "type": "color",
+            "source": "zero/dark",
+            "value": {
+              "colorSpace": "srgb",
+              "components": [
+                0.5021,
+                0.5021,
+                0.5021
+              ],
+              "hex": "#808080"
+            },
+            "aliasOf": "color.neutral.500"
+          },
+          {
+            "name": "color.border.mark-accent",
+            "type": "color",
+            "source": "zero/dark",
+            "value": {
+              "colorSpace": "srgb",
+              "components": [
+                0.5785,
+                0.5785,
+                0.5785
+              ],
+              "hex": "#949494"
+            },
+            "aliasOf": "color.neutral.450"
+          },
+          {
+            "name": "color.border.mark-danger",
+            "type": "color",
+            "source": "zero/dark",
+            "value": {
+              "colorSpace": "srgb",
+              "components": [
+                0.8075,
+                0.2918,
+                0.28
+              ],
+              "hex": "#ce4a47"
+            },
+            "aliasOf": "color.red.500"
+          },
+          {
+            "name": "color.border.mark-success",
+            "type": "color",
+            "source": "zero/dark",
+            "value": {
+              "colorSpace": "srgb",
+              "components": [
+                0.2477,
+                0.5724,
+                0.2729
+              ],
+              "hex": "#3f9246"
+            },
+            "aliasOf": "color.green.500"
+          },
+          {
+            "name": "color.border.mark-warning",
+            "type": "color",
+            "source": "zero/dark",
+            "value": {
+              "colorSpace": "srgb",
+              "components": [
+                0.7411,
+                0.3792,
+                0
+              ],
+              "hex": "#bd6100"
+            },
+            "aliasOf": "color.orange.500"
+          },
+          {
+            "name": "color.border.mark-info",
+            "type": "color",
+            "source": "zero/dark",
+            "value": {
+              "colorSpace": "srgb",
+              "components": [
+                0.244,
+                0.495,
+                0.8041
+              ],
+              "hex": "#3e7ecd"
+            },
+            "aliasOf": "color.blue.500"
           },
           {
             "name": "color.border.default",

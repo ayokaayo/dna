@@ -10,7 +10,7 @@ export const StatusDotContract = defineContract({
   since: "0.2.0",
   platforms: ["web", "native"],
   intent: {
-    purpose: "A small round dot that shows a state next to a label, such as a check that is running or failed.",
+    purpose: "A small round dot that shows a state next to a label, such as a check that is running or failed. Always two colours: the tone's mark inside a darker 1px ring.",
     useWhen: ["live or build state beside a name", "presence"],
     avoidWhen: [{ case: "a state that needs words on screen", use: "dna.badge" }],
   },

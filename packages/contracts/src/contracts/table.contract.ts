@@ -122,9 +122,9 @@ export const TableContract = defineContract({
           { id: "seats", header: "Seats", kind: "number", allowsSorting: true },
         ],
         rows: [
-          { id: "ana", cells: { name: "Ana Costa", role: "Admin", seats: 4 } },
-          { id: "rui", cells: { name: "Rui Lopes", role: "Editor", seats: 2 } },
-          { id: "ines", cells: { name: "Inês Faria", role: "Viewer", seats: 1 }, isDisabled: true },
+          { id: "ana", cells: { name: "Vinna Garciano", role: "Admin", seats: 4 } },
+          { id: "rui", cells: { name: "Catalin Sendresc", role: "Editor", seats: 2 } },
+          { id: "ines", cells: { name: "Ushabel Areopagita", role: "Viewer", seats: 1 }, isDisabled: true },
         ],
       },
     },

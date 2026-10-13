@@ -35,7 +35,7 @@ export const AppShellContract = defineContract({
       name: "Shell",
       props: {},
       slots: {
-        header: [{ type: "TopNav", props: { brand: { name: "Northwind", href: "#home" } }, slots: { actions: [{ type: "Avatar", props: { name: "Miguel", size: "sm" } }] } }],
+        header: [{ type: "TopNav", props: { brand: { name: "Northwind", href: "#home" } }, slots: { actions: [{ type: "Avatar", props: { name: "Miguel Ferreira", size: "sm" } }] } }],
         sidebar: [
           {
             type: "Sidebar",

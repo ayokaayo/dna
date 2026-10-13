@@ -215,6 +215,12 @@ export const nativeThemes = {
           "info": "#2d61a1"
         },
         "border": {
+          "mark-neutral": "#4d4d4d",
+          "mark-accent": "#303030",
+          "mark-danger": "#772423",
+          "mark-success": "#1d5222",
+          "mark-warning": "#6b3400",
+          "mark-info": "#1d4577",
           "default": "#e5e5e5",
           "strong": "#808080",
           "control": "#949494",
@@ -263,6 +269,12 @@ export const nativeThemes = {
           "info": "#97c4fe"
         },
         "border": {
+          "mark-neutral": "#808080",
+          "mark-accent": "#949494",
+          "mark-danger": "#ce4a47",
+          "mark-success": "#3f9246",
+          "mark-warning": "#bd6100",
+          "mark-info": "#3e7ecd",
           "default": "#303030",
           "strong": "#808080",
           "control": "#808080",

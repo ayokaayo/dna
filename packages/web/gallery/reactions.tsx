@@ -42,7 +42,7 @@ export const REACTIONS: Partial<Record<CatalogName, Row[]>> = {
     render: (d: boolean) => <Button label="Save" variant={v} isDisabled={d} />,
   })),
   Menu: [{ label: "trigger", render: (d) => <Button label="Sort" iconEnd="chevron-down" isDisabled={d} /> }],
-  TextField: [{ label: "field", states: ["idle", "hover", "focus", "disabled"], render: (d) => <TextField label="Name" defaultValue="Ana" isDisabled={d} /> }],
+  TextField: [{ label: "field", states: ["idle", "hover", "focus", "disabled"], render: (d) => <TextField label="Name" defaultValue="Vinna" isDisabled={d} /> }],
   TextArea: [{ label: "field", states: ["idle", "hover", "focus", "disabled"], render: (d) => <TextArea label="Notes" rows={2} defaultValue="Ships Friday" isDisabled={d} /> }],
   Select: [{ label: "field", states: ["idle", "hover", "focus", "disabled"], render: (d) => <Select label="Region" options={opts} defaultValue="eu" isDisabled={d} /> }],
   Checkbox: [
@@ -130,7 +130,7 @@ export function ReactionsGuide({ componentLinks }: { componentLinks: ReactNode }
       </Rule>
       <Rule n={2} title="One stroke, never two" demo={
         <div className="rx-row">
-          <Pinned attrs={["data-focus-visible", "data-focus-within"]}><TextField label="Name" defaultValue="Ana" /></Pinned>
+          <Pinned attrs={["data-focus-visible", "data-focus-within"]}><TextField label="Name" defaultValue="Vinna" /></Pinned>
           <Pinned attrs={["data-focus-visible"]}><Button label="Save" /></Pinned>
         </div>
       }>

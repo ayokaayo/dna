@@ -63,6 +63,13 @@ export const ROLES: Record<Mode, Record<string, RoleRule>> = {
     "fg.success": { ref: ["success", 600], against: "bg.canvas", min: "text" },
     "fg.warning": { ref: ["warning", 600], against: "bg.canvas", min: "text" },
     "fg.info": { ref: ["info", 600], against: "bg.canvas", min: "text" },
+    // Status dots carry two colours: the tone's mark and a 1px ring two steps darker, in both modes.
+    "border.mark-neutral": { shift: "fg.subtle", by: 2 },
+    "border.mark-accent": { shift: "fg.accent", by: 2 },
+    "border.mark-danger": { shift: "fg.danger", by: 2 },
+    "border.mark-success": { shift: "fg.success", by: 2 },
+    "border.mark-warning": { shift: "fg.warning", by: 2 },
+    "border.mark-info": { shift: "fg.info", by: 2 },
     // Faint tinted fills for badges and similar: walked so the tone's text keeps the text minimum on them.
     "bg.accent-subtle": { ref: ["accent", 100], against: "fg.accent", min: "text", fallback: ["neutral", 0] },
     "bg.danger-subtle": { ref: ["danger", 100], against: "fg.danger", min: "text", fallback: ["neutral", 0] },
@@ -106,6 +113,13 @@ export const ROLES: Record<Mode, Record<string, RoleRule>> = {
     "fg.success": { ref: ["success", 300], against: "bg.raised", min: "text" },
     "fg.warning": { ref: ["warning", 300], against: "bg.raised", min: "text" },
     "fg.info": { ref: ["info", 300], against: "bg.raised", min: "text" },
+    // Status dots carry two colours: the tone's mark and a 1px ring two steps darker, in both modes.
+    "border.mark-neutral": { shift: "fg.subtle", by: 2 },
+    "border.mark-accent": { shift: "fg.accent", by: 2 },
+    "border.mark-danger": { shift: "fg.danger", by: 2 },
+    "border.mark-success": { shift: "fg.success", by: 2 },
+    "border.mark-warning": { shift: "fg.warning", by: 2 },
+    "border.mark-info": { shift: "fg.info", by: 2 },
     // Faint tinted fills for badges and similar: walked so the tone's text keeps the text minimum on them.
     "bg.accent-subtle": { ref: ["accent", 700], against: "fg.accent", min: "text", fallback: ["neutral", 950] },
     "bg.danger-subtle": { ref: ["danger", 700], against: "fg.danger", min: "text", fallback: ["neutral", 950] },

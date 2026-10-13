@@ -32,7 +32,7 @@
               {
                 "type": "Avatar",
                 "props": {
-                  "name": "Miguel",
+                  "name": "Miguel Ferreira",
                   "size": "sm"
                 }
               }
@@ -145,12 +145,13 @@
           "slots": {
             "header": [
               {
-                "type": "Menu",
+                "type": "Popover",
                 "props": {
-                  "label": "Northwind studio",
-                  "iconStart": "users",
-                  "variant": "tertiary",
-                  "items": [
+                  "label": "Switch account",
+                  "search": {
+                    "placeholder": "Search accounts..."
+                  },
+                  "options": [
                     {
                       "id": "northwind",
                       "label": "Northwind studio"
@@ -160,10 +161,29 @@
                       "label": "Atlas"
                     },
                     {
-                      "id": "new",
-                      "label": "New workspace",
-                      "icon": "plus",
-                      "separatorBefore": true
+                      "id": "miguel",
+                      "label": "Miguel Ferreira"
+                    }
+                  ],
+                  "selected": "northwind",
+                  "actions": [
+                    {
+                      "id": "create",
+                      "label": "Create account",
+                      "icon": "plus"
+                    }
+                  ]
+                },
+                "slots": {
+                  "trigger": [
+                    {
+                      "type": "Button",
+                      "props": {
+                        "label": "Northwind studio",
+                        "iconStart": "users",
+                        "iconEnd": "chevron-down",
+                        "variant": "tertiary"
+                      }
                     }
                   ]
                 }
@@ -246,7 +266,7 @@
                       "type": "Metric",
                       "props": {
                         "label": "Revenue",
-                        "value": "\u20ac48,200",
+                        "value": "€48,200",
                         "change": {
                           "label": "+12% vs last month",
                           "direction": "up",
@@ -282,9 +302,9 @@
                       "type": "Metric",
                       "props": {
                         "label": "Cloud costs",
-                        "value": "\u20ac3,120",
+                        "value": "€3,120",
                         "change": {
-                          "label": "\u22128%",
+                          "label": "−8%",
                           "direction": "down",
                           "sentiment": "positive"
                         }
@@ -399,7 +419,7 @@
                                 },
                                 {
                                   "id": "amount",
-                                  "header": "Amount (\u20ac)",
+                                  "header": "Amount (€)",
                                   "kind": "number"
                                 }
                               ],
@@ -464,8 +484,8 @@
                           {
                             "type": "Card",
                             "props": {
-                              "title": "Ana Costa",
-                              "description": "Design lead \u00b7 3 projects",
+                              "title": "Vinna Garciano",
+                              "description": "Design lead · 3 projects",
                               "level": 3
                             },
                             "slots": {
@@ -483,8 +503,8 @@
                           {
                             "type": "Card",
                             "props": {
-                              "title": "Rui Lopes",
-                              "description": "Engineer \u00b7 5 projects",
+                              "title": "Catalin Sendresc",
+                              "description": "Engineer · 5 projects",
                               "level": 3
                             },
                             "slots": {
@@ -502,8 +522,8 @@
                           {
                             "type": "Card",
                             "props": {
-                              "title": "Miguel",
-                              "description": "Founder \u00b7 14 projects",
+                              "title": "Miguel Ferreira",
+                              "description": "Founder · 14 projects",
                               "level": 3
                             },
                             "slots": {
