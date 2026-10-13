@@ -6,14 +6,14 @@
  */
 import { catalog, type Contract, type ExampleNode } from "@dna/contracts"
 import { defaultIconWeight } from "@dna/tokens"
-import { cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react"
+import { cleanup, fireEvent, render, screen, waitFor, within } from "@testing-library/react"
 import type { ReactElement } from "react"
 import userEvent from "@testing-library/user-event"
 import axe from "axe-core"
 import { readFileSync, readdirSync } from "node:fs"
 import { join } from "node:path"
 import { afterEach, describe, expect, it, vi } from "vitest"
-import { Avatar, Button, Card, Table, Checkbox, EmptyState, List, ListItem, Dialog, DialogTrigger, Divider, Ghost, Grid, Icon, IconStyle, Counter, Kbd, Menu, PageHeader, RadioGroup, Select, Tabs, Toast, ToastRegion, Tooltip, showToast, Switch, Text, TextArea, TextField, components, renderSpec } from "../src/index.ts"
+import { AppShell, Avatar, Button, SearchBar, Sidebar, TopNav, Card, Table, Checkbox, EmptyState, List, ListItem, Dialog, DialogTrigger, Divider, Ghost, Grid, Icon, IconStyle, Counter, Kbd, Menu, Metric, PageHeader, RadioGroup, Section, Select, Tabs, Toast, ToastRegion, Tooltip, showToast, Switch, Text, TextArea, TextField, components, renderSpec } from "../src/index.ts"
 
 afterEach(cleanup)
 
@@ -398,6 +398,148 @@ describe("Grid", () => {
     expect(reflowing!.className).toContain("grid-reflow")
     expect(reflowing!.firstElementChild!.getAttribute("data-reflow")).toBe("wide")
     expect(fixed!.hasAttribute("data-reflow")).toBe(false)
+    expect(css).toContain('[data-reflow]:not([data-compact="two"])')
+    expect(missingClasses()).toEqual([])
+  })
+})
+
+describe("Metric", () => {
+  it("says the change's direction in words, in the sentiment's colour", () => {
+    render(<Metric label="Cloud costs" value="€3,120" change={{ label: "−8%", direction: "down", sentiment: "positive" }} />)
+    const el = document.querySelector("[data-dna=Metric]")!
+    expect(el.textContent).toBe("Cloud costs€3,120down, −8%")
+    expect(el.querySelector(".text-fg-success")).not.toBeNull()
+    expect(missingClasses()).toEqual([])
+  })
+})
+
+describe("navigation", () => {
+  const groups = [
+    { items: [{ id: "home", label: "Home", icon: "home" as const, href: "#home" }, { id: "inbox", label: "Inbox", icon: "mail" as const, href: "#inbox", count: 3 }] },
+    {
+      label: "Studio",
+      items: [
+        { id: "team", label: "Team", icon: "users" as const, href: "#team", badge: "New" },
+        { id: "storage", label: "Storage", icon: "database" as const, items: [{ id: "files", label: "Files", href: "#files" }, { id: "backups", label: "Backups", href: "#backups", badge: "Beta" }] },
+        { id: "old", label: "Archive", icon: "folder" as const, href: "#old", isDisabled: true },
+      ],
+    },
+  ]
+
+  it("a sidebar marks the current page, names each group's list and reads counts and tags after labels", () => {
+    render(<Sidebar groups={groups} current="inbox" footer={<Button label="New project" hideLabel iconStart="plus" variant="tertiary" />} />)
+    const nav = screen.getByRole("navigation", { name: "Main" })
+    expect(screen.getByRole("link", { name: "Inbox, 3" }).getAttribute("aria-current")).toBe("page")
+    expect(screen.getByRole("link", { name: "Home" }).hasAttribute("aria-current")).toBe(false)
+    expect(screen.getByRole("link", { name: "Team, New" })).toBeTruthy()
+    expect(screen.getByRole("list", { name: "Studio" })).toBeTruthy()
+    expect(screen.getByRole("link", { name: "Archive" }).getAttribute("aria-disabled")).toBe("true")
+    expect(nav.contains(screen.getByRole("button", { name: "New project" }))).toBe(true)
+    expect(missingClasses()).toEqual([])
+  })
+
+  it("a section opens and closes its pages, and starts open when it holds the current page", async () => {
+    const user = userEvent.setup()
+    const { unmount } = render(<Sidebar groups={groups} />)
+    const section = screen.getByRole("button", { name: "Storage" })
+    expect(section.getAttribute("aria-expanded")).toBe("false")
+    expect(screen.queryByRole("link", { name: "Files" })).toBeNull()
+    await user.click(section)
+    expect(section.getAttribute("aria-expanded")).toBe("true")
+    expect(screen.getByRole("link", { name: "Backups, Beta" })).toBeTruthy()
+    unmount()
+    render(<Sidebar groups={groups} current="files" />)
+    expect(screen.getByRole("button", { name: "Storage" }).getAttribute("aria-expanded")).toBe("true")
+    expect(screen.getByRole("link", { name: "Files" }).getAttribute("aria-current")).toBe("page")
+  })
+
+  it("collapses to a rail and back; collapsed, a section's icon opens the sidebar on it", async () => {
+    const user = userEvent.setup()
+    const onCollapsedChange = vi.fn()
+    render(<Sidebar groups={groups} onCollapsedChange={onCollapsedChange} search={<SearchBar label="Quick search" />} />)
+    const nav = screen.getByRole("navigation", { name: "Main" })
+    await user.click(screen.getByRole("button", { name: "Collapse sidebar" }))
+    expect(onCollapsedChange).toHaveBeenLastCalledWith(true)
+    expect(nav.hasAttribute("data-collapsed")).toBe(true)
+    // Rows keep their labels as names; the search is a magnifier button.
+    expect(screen.getByRole("link", { name: "Inbox, 3" })).toBeTruthy()
+    expect(screen.queryByRole("searchbox")).toBeNull()
+    await user.click(screen.getByRole("button", { name: "Storage" }))
+    expect(nav.hasAttribute("data-collapsed")).toBe(false)
+    expect(screen.getByRole("button", { name: "Storage" }).getAttribute("aria-expanded")).toBe("true")
+    await user.click(screen.getByRole("button", { name: "Collapse sidebar" }))
+    await user.click(screen.getByRole("button", { name: "Quick search" }))
+    expect(nav.hasAttribute("data-collapsed")).toBe(false)
+    await waitFor(() => expect(document.activeElement).toBe(screen.getByRole("searchbox", { name: "Quick search" })))
+    expect(css).toContain("--dna-easing-layout")
+    expect(missingClasses()).toEqual([])
+  })
+
+  it("the search answers ⌘K from anywhere, and Escape clears then leaves it", async () => {
+    const user = userEvent.setup()
+    const onSubmit = vi.fn()
+    render(<><button>Elsewhere</button><SearchBar size="lg" onSubmit={onSubmit} /></>)
+    const box = screen.getByRole("searchbox", { name: "Search" })
+    expect(box.getAttribute("aria-keyshortcuts")).toMatch(/\+K$/)
+    screen.getByRole("button", { name: "Elsewhere" }).focus()
+    await user.keyboard("{Meta>}k{/Meta}")
+    expect(document.activeElement).toBe(box)
+    await user.keyboard("invoices{Enter}")
+    expect(onSubmit).toHaveBeenLastCalledWith("invoices")
+    await user.keyboard("{Escape}")
+    expect((box as HTMLInputElement).value).toBe("")
+    await user.keyboard("{Escape}")
+    expect(document.activeElement).not.toBe(box)
+    expect(missingClasses()).toEqual([])
+  })
+
+  it("routes through onNavigate instead of following the href", async () => {
+    const user = userEvent.setup()
+    const onNavigate = vi.fn()
+    render(<TopNav brand={{ name: "Northwind", href: "#home" }} items={groups[0]!.items as { id: string; label: string; href: string }[]} current="home" onNavigate={onNavigate} />)
+    expect(screen.getByRole("link", { name: "Northwind" }).getAttribute("href")).toBe("#home")
+    expect(screen.getByRole("link", { name: "Home" }).getAttribute("aria-current")).toBe("page")
+    await user.click(screen.getByRole("link", { name: "Inbox, 3" }))
+    expect(onNavigate).toHaveBeenLastCalledWith("inbox")
+    expect(window.location.hash).not.toBe("#inbox")
+    expect(missingClasses()).toEqual([])
+  })
+
+  it("a shell puts the screen in main, and a narrow one opens the sidebar as a drawer that closes on a pick", async () => {
+    const user = userEvent.setup()
+    render(
+      <AppShell header={<TopNav title="Dashboard" />} sidebar={<Sidebar groups={groups} current="home" onNavigate={() => {}} />}>
+        <p>Screen</p>
+      </AppShell>,
+    )
+    expect(screen.getByRole("main", { name: "Content" }).textContent).toBe("Screen")
+    // jsdom has no container queries: the CSS hides the button above the expanded size class.
+    await user.click(screen.getByRole("button", { name: "Open navigation" }))
+    const drawer = await screen.findByRole("dialog", { name: "Navigation" })
+    // In the drawer the sidebar is always open, so it has no collapse button.
+    expect(within(drawer).queryByRole("button", { name: "Collapse sidebar" })).toBeNull()
+    await user.click(within(drawer).getByRole("link", { name: "Team, New" }))
+    await waitFor(() => expect(screen.queryByRole("dialog")).toBeNull())
+    await user.click(screen.getByRole("button", { name: "Open navigation" }))
+    await user.click(await screen.findByRole("button", { name: "Close navigation" }))
+    await waitFor(() => expect(screen.queryByRole("dialog")).toBeNull())
+    expect(missingClasses()).toEqual([])
+  })
+
+  it("has no Menu button without a sidebar, and switches layout at the size classes", () => {
+    render(<AppShell header={<TopNav brand={{ name: "Northwind", href: "#home" }} />}><p>Screen</p></AppShell>)
+    expect(screen.queryByRole("button", { name: "Open navigation" })).toBeNull()
+    expect(css).toContain(`@container dna-shell (width < ${breakpoint("expanded")})`)
+    expect(css).toContain(`@container dna-top-nav (width < ${breakpoint("medium")})`)
+  })
+})
+
+describe("Section", () => {
+  it("is a region named by its heading, with its actions beside the heading", () => {
+    render(<Section title="Members" level={3} actions={<Button label="Invite" />}><p>Body</p></Section>)
+    const region = screen.getByRole("region", { name: "Members" })
+    expect(screen.getByRole("heading", { level: 3, name: "Members" })).toBeTruthy()
+    expect(region.contains(screen.getByRole("button", { name: "Invite" }))).toBe(true)
     expect(missingClasses()).toEqual([])
   })
 })

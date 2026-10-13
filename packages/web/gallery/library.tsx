@@ -7,11 +7,15 @@ import { ICON_NAMES, LAYERS, catalog, propsJsonSchema, type Contract, type Examp
 import { useMemo, useState, type ReactNode } from "react"
 import accountSettings from "../../../examples/screens/account-settings.json"
 import projectDetail from "../../../examples/screens/project-detail.json"
+import dashboard from "../../../examples/screens/dashboard.json"
+import workspace from "../../../examples/screens/workspace.json"
 import { Badge, Button, Stack, Switch, Tabs, Text, TextField, renderSpec, showToast, type CatalogName } from "../src/index.ts"
 import { REACTIONS, ReactionTable } from "./reactions.tsx"
 
 export type Sub = "overview" | "examples" | "reactions" | "contract" | "loading"
 export const ORGANISMS = [
+  { id: "workspace", title: "Workspace", spec: workspace },
+  { id: "dashboard", title: "Dashboard", spec: dashboard },
   { id: "project-detail", title: "Project detail", spec: projectDetail },
   { id: "account-settings", title: "Account settings", spec: accountSettings },
 ] as const
@@ -228,7 +232,7 @@ export function OrganismPage({ id }: { id: OrganismId }) {
         </Text>
       </Stack>
       <Switch label="Loading" onChange={setLoading} />
-      <div className="lib-stage">{renderSpec(o.spec.root as ExampleNode, { loading })}</div>
+      <div className="lib-stage" {...(o.spec.root.type === "AppShell" && { "data-frame": "" })}>{renderSpec(o.spec.root as ExampleNode, { loading })}</div>
       <details className="lib-details">
         <summary>Spec</summary>
         <Code value={o.spec} />
@@ -394,7 +398,7 @@ function Examples({ name, c }: { name: CatalogName; c: Contract }) {
             <Text style="label.md">{ex.name}</Text>
             {ex.description && <Text style="body.sm" color="muted">{ex.description}</Text>}
           </Stack>
-          <div className="lib-stage" data-example={`${name}/${ex.name}`}>{renderSpec(exampleNode(name, ex))}</div>
+          <div className="lib-stage" data-example={`${name}/${ex.name}`} {...(name === "AppShell" && { "data-frame": "" })}>{renderSpec(exampleNode(name, ex))}</div>
           <details className="lib-details">
             <summary>Spec</summary>
             <Code value={{ type: name, props: ex.props, ...(ex.slots && { slots: ex.slots }) }} />
@@ -675,6 +679,8 @@ export const libraryCss = `
 .lib-meta dd { ${font("code-md")} margin: 0; }
 .lib-example { display: flex; flex-direction: column; gap: var(--dna-space-sm); padding-bottom: var(--dna-space-lg); border-bottom: var(--dna-border-width-default) solid var(--dna-color-border-default); }
 .lib-stage { padding: var(--dna-space-lg); background: var(--dna-color-bg-surface); border: var(--dna-border-width-default) solid var(--dna-color-border-default); border-radius: var(--dna-radius-md); min-width: 0; }
+/* An app shell fills its parent's height, so its stage is a window onto a screen: bounded, unpadded. */
+.lib-stage[data-frame] { padding: 0; height: min(80vh, 760px); overflow: hidden; }
 .lib-ghost { max-width: 28rem; padding: var(--dna-space-lg); background: var(--dna-color-bg-surface); border: var(--dna-border-width-default) solid var(--dna-color-border-default); border-radius: var(--dna-radius-md); }
 .lib-details summary { ${font("label-sm")} color: var(--dna-color-fg-muted); cursor: default; width: fit-content; }
 .lib-details summary:focus-visible { outline: var(--dna-border-width-focus) solid var(--dna-color-border-focus); outline-offset: 2px; }
@@ -708,6 +714,7 @@ export const libraryCss = `
   .lib[data-nav-open] .lib-side { display: block; }
   .lib-main { padding-inline: 16px; }
   .lib-stage { padding: var(--dna-space-md); }
+  .lib-stage[data-frame] { padding: 0; }
   /* Notes keep a readable measure; the table scrolls inside its frame instead of crushing them. */
   .lib-table td:last-child { min-width: 14rem; }
 }

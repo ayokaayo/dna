@@ -56,10 +56,19 @@ See `deploy.md`. Every push to `prototype/milestone-1` deploys to https://dna.mi
 - Screens live in `examples/screens/*.json`; every one is rendered, axe-checked and loaded as ghosts by the web tests. `project-detail.json` is PageHeader with sections (cards, activity list, files table, settings form).
 - Lint works again: `eslint.config.js` (typescript-eslint recommended). `pnpm run ci` passes end to end.
 
+- Section (organism): a titled, unboxed part of a page, a region named by its heading (h2 by default), with up to two actions beside the heading (link, button or menu, never a primary). Metric (molecule): label, large value, optional change with direction and sentiment (down can be good news); the direction is spoken in words. Both web and native.
+- Screens now: workspace, dashboard, project detail, account settings.
+
+- Navigation (2026-10-13), rebuilt after Cloudflare's dashboard at Miguel's request. The dashboard itself needs his login and is blocked from the cloud container, so the values come from Cloudflare's open-source component library, Kumo (`@cloudflare/kumo` 2.14.0, MIT), which the dashboard is built with. Colours and fonts stay the DNA theme's; sizes and motion are Cloudflare's, as tokens: `size.sidebar.md` 260px, `size.sidebar.rail` 57px, `size.bar.md` 58px (top bar and sidebar header, so their lines meet), `size.bar.sm` 48px (sidebar bottom bar), `size.nav.md` 34px rows, `duration.layout` 250ms, `easing.layout` cubic-bezier(.77,0,.175,1).
+  - Sidebar: header slot (account switcher), search slot, groups with small labels, rows with muted icons, counts and dashed New/Beta tags, sections with a chevron that open their pages along a guide line (open by themselves when they hold the current page), and a bottom bar with the collapse button plus an optional footer slot for quick actions and short status (no placeholder text, per Miguel). Collapsed: a 57px icon rail, labels clipped, group labels become dividers, tags/counts/chevrons/footer hide, labels show in tooltips, a section's icon reopens the sidebar on it, the search becomes a magnifier that reopens it and focuses the field. `peek` (off by default, as in Kumo) opens the rail over the page on hover. Rows keep their icons fixed while collapsing.
+  - TopNav: optional brand, optional `title` (the section), links, actions; 58px.
+  - AppShell `layout`: `beside` (default, Cloudflare: sidebar full height, top bar beside it, so collapsing slides the bar and screen) or `across`. The shell fills its parent's height and the screen scrolls on its own; the gallery gives shell stages a bounded height. Below 840px the sidebar is a drawer (always expanded there, no collapse button). Cloudflare switches at 768px; DNA keeps its own expanded size class.
+  - SearchBar (molecule): magnifier, field, ⌘K keycaps (Ctrl K off Apple). ⌘K focuses it from anywhere; Escape clears then leaves. `lg` is the large search on a soft ring. Native has no keycaps or shortcut. Kumo has no command palette wiring either; a palette is a follow-up.
+
 ## Open list
 
-1. More screens: a dashboard next. The project page showed that a titled page section (heading, optional action, content) is missing; "Recent activity" is a bare Text for now.
-2. App shell (sidebar or top navigation) to hold screens; the first step toward ecosystems.
+1. Grid `compactColumns: 2` keeps two columns on phones for small cells (the dashboard's metrics). Built on the recommended option of a decision card; if Miguel picks a scrolling row or keeping them stacked, change it.
+2. Navigation follow-ups: a ⌘K command palette behind the SearchBar; remembering the collapsed state between visits (Kumo doesn't); native tooltips on the rail. Native tests print act() warnings from the width animation.
 3. Native Table has no sort control.
 4. Library redesign later, per `library-vision.md`.
 5. Native device check; promote saved themes into the repo.

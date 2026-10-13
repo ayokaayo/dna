@@ -19,7 +19,9 @@ export function Grid(props: GridProps) {
   const cells = (
     <div
       className={`grid min-w-none ${columns[p.columns]} ${gap[p.gap]} ${padding[p.padding]}`}
-      {...(p.reflow ? { "data-reflow": p.columns > 2 ? "wide" : p.columns === 2 ? "two" : "one" } : { "data-dna": "Grid" })}
+      {...(p.reflow
+        ? { "data-reflow": p.columns > 2 ? "wide" : p.columns === 2 ? "two" : "one", ...(p.compactColumns === 2 && p.columns > 1 && { "data-compact": "two" }) }
+        : { "data-dna": "Grid" })}
     >
       {props.children}
     </div>

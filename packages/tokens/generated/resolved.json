@@ -2786,6 +2786,60 @@
           }
         },
         {
+          "name": "size.sidebar.md",
+          "type": "dimension",
+          "source": "zero/shared",
+          "value": {
+            "value": 260,
+            "unit": "px"
+          }
+        },
+        {
+          "name": "size.sidebar.rail",
+          "type": "dimension",
+          "source": "zero/shared",
+          "value": {
+            "value": 57,
+            "unit": "px"
+          }
+        },
+        {
+          "name": "size.bar.md",
+          "type": "dimension",
+          "source": "zero/shared",
+          "value": {
+            "value": 58,
+            "unit": "px"
+          }
+        },
+        {
+          "name": "size.bar.sm",
+          "type": "dimension",
+          "source": "zero/shared",
+          "value": {
+            "value": 48,
+            "unit": "px"
+          }
+        },
+        {
+          "name": "size.nav.sm",
+          "type": "dimension",
+          "source": "zero/shared",
+          "value": {
+            "value": 28,
+            "unit": "px"
+          }
+        },
+        {
+          "name": "size.nav.md",
+          "type": "dimension",
+          "source": "zero/shared",
+          "value": {
+            "value": 34,
+            "unit": "px"
+          }
+        },
+        {
           "name": "radius.none",
           "type": "dimension",
           "source": "zero/shared",
@@ -3013,6 +3067,15 @@
           }
         },
         {
+          "name": "duration.layout",
+          "type": "duration",
+          "source": "zero/shared",
+          "value": {
+            "value": 250,
+            "unit": "ms"
+          }
+        },
+        {
           "name": "duration.slow",
           "type": "duration",
           "source": "zero/shared",
@@ -3054,6 +3117,18 @@
             0.4,
             0,
             1,
+            1
+          ]
+        },
+        {
+          "name": "easing.layout",
+          "type": "cubicBezier",
+          "source": "zero/shared",
+          "description": "Layout that resizes, such as a sidebar collapsing: slow at both ends",
+          "value": [
+            0.77,
+            0,
+            0.175,
             1
           ]
         },

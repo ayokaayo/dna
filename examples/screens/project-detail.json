@@ -165,22 +165,22 @@
                 }
               },
               {
-                "type": "Stack",
+                "type": "Section",
                 "props": {
-                  "gap": "sm"
+                  "title": "Recent activity"
                 },
                 "slots": {
-                  "default": [
+                  "actions": [
                     {
-                      "type": "Text",
+                      "type": "Link",
                       "props": {
-                        "style": "heading.sm",
-                        "level": 2
-                      },
-                      "slots": {
-                        "default": "Recent activity"
+                        "label": "View all",
+                        "href": "#activity",
+                        "style": "label.md"
                       }
-                    },
+                    }
+                  ],
+                  "default": [
                     {
                       "type": "List",
                       "props": {

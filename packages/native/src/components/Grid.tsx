@@ -15,7 +15,7 @@ export function Grid(props: GridProps) {
   const [width, setWidth] = useState<number | undefined>(undefined)
   const gap = tokens.space[p.gap]
   const columns =
-    !p.reflow || width === undefined ? p.columns : width < tokens.breakpoint.medium ? 1 : width < tokens.breakpoint.expanded ? Math.min(p.columns, 2) : p.columns
+    !p.reflow || width === undefined ? p.columns : width < tokens.breakpoint.medium ? Math.min(p.columns, p.compactColumns) : width < tokens.breakpoint.expanded ? Math.min(p.columns, 2) : p.columns
   const cells = Children.toArray(props.children)
   const rows: ReactNode[][] = []
   for (let i = 0; i < cells.length; i += columns) rows.push(cells.slice(i, i + columns))

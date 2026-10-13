@@ -178,6 +178,12 @@
   --dna-size-dialog-sm: 336px;
   --dna-size-dialog-md: 448px;
   --dna-size-dialog-lg: 616px;
+  --dna-size-sidebar-md: 260px;
+  --dna-size-sidebar-rail: 57px;
+  --dna-size-bar-md: 58px;
+  --dna-size-bar-sm: 48px;
+  --dna-size-nav-sm: 28px;
+  --dna-size-nav-md: 34px;
   --dna-radius-none: 0;
   --dna-radius-sm: 0;
   --dna-radius-md: 0;
@@ -191,10 +197,12 @@
   --dna-duration-instant: 0ms;
   --dna-duration-fast: 120ms;
   --dna-duration-normal: 200ms;
+  --dna-duration-layout: 250ms;
   --dna-duration-slow: 320ms;
   --dna-easing-standard: cubic-bezier(0.2, 0, 0, 1);
   --dna-easing-enter: cubic-bezier(0, 0, 0.2, 1);
   --dna-easing-exit: cubic-bezier(0.4, 0, 1, 1);
+  --dna-easing-layout: cubic-bezier(0.77, 0, 0.175, 1);
   --dna-motion-press-scale: 0.97;
   --dna-motion-enter-scale: 0.96;
   --dna-motion-enter-offset: 8px;

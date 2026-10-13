@@ -41,6 +41,18 @@ export const nativeThemes = {
       "md": 448,
       "lg": 616
     },
+    "sidebarSize": {
+      "md": 260,
+      "rail": 57
+    },
+    "barSize": {
+      "md": 58,
+      "sm": 48
+    },
+    "navSize": {
+      "sm": 28,
+      "md": 34
+    },
     "blur": {
       "overlay": 8
     },
@@ -60,6 +72,7 @@ export const nativeThemes = {
       "instant": 0,
       "fast": 120,
       "normal": 200,
+      "layout": 250,
       "slow": 320
     },
     "easing": {
@@ -79,6 +92,12 @@ export const nativeThemes = {
         0.4,
         0,
         1,
+        1
+      ],
+      "layout": [
+        0.77,
+        0,
+        0.175,
         1
       ]
     },

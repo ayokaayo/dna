@@ -1,7 +1,7 @@
 import { IconContract, type IconNameValue, type InputPropsOf } from "@dna/contracts"
 import {
   ArrowClockwise, ArrowDown, ArrowLeft, ArrowRight, ArrowSquareOut, ArrowUp, Bell, Calendar, Camera, CaretDown,
-  CaretLeft, CaretRight, CaretUp, Check, CheckCircle, Clock, Copy, DotsThree, DotsThreeVertical, DownloadSimple,
+  CaretLeft, CaretRight, CaretUp, Check, Database, SidebarSimple, Sparkle, CheckCircle, Clock, Copy, DotsThree, DotsThreeVertical, DownloadSimple,
   Envelope, Eye, Moon, Sun, EyeSlash, File, Folder, Funnel, Gear, Globe, Heart, House, Image, Info, Link, List, Lock, LockOpen,
   MagnifyingGlass, MapPin, Minus, PencilSimple, Phone, Plus, Question, ShareNetwork, SignOut, SlidersHorizontal,
   SortAscending, SquaresFour, Star, Trash, UploadSimple, User, Users, Warning, WarningCircle, X, XCircle,
@@ -42,7 +42,7 @@ const GLYPHS: Record<IconNameValue, PhosphorIcon> = {
   "arrow-up": ArrowUp, "arrow-down": ArrowDown, "arrow-left": ArrowLeft, "arrow-right": ArrowRight,
   "external-link": ArrowSquareOut,
   search: MagnifyingGlass, filter: Funnel, sort: SortAscending, sliders: SlidersHorizontal, refresh: ArrowClockwise,
-  settings: Gear, menu: List, "more-horizontal": DotsThree, "more-vertical": DotsThreeVertical, grid: SquaresFour,
+  settings: Gear, menu: List, sidebar: SidebarSimple, database: Database, sparkle: Sparkle, "more-horizontal": DotsThree, "more-vertical": DotsThreeVertical, grid: SquaresFour,
   trash: Trash, pencil: PencilSimple, copy: Copy, link: Link, share: ShareNetwork, download: DownloadSimple,
   upload: UploadSimple,
   info: Info, help: Question, "alert-triangle": Warning, "alert-circle": WarningCircle, "check-circle": CheckCircle,

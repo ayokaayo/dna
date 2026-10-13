@@ -1,0 +1,119 @@
+import { SearchBarContract, type InputPropsOf } from "@dna/contracts"
+import { use, useEffect, useRef, useState } from "react"
+import { Group, Input, SearchField } from "react-aria-components"
+import { defined, parseProps } from "../lib/contract.ts"
+import { RailTooltip } from "../lib/nav.tsx"
+import { SidebarContext } from "../lib/shell.ts"
+import { tv } from "../lib/tv.ts"
+import { ICONS } from "./Icon.tsx"
+import { Kbd } from "./Kbd.tsx"
+
+export type SearchBarProps = InputPropsOf<typeof SearchBarContract> & {
+  onChange?: (value: string) => void
+  onSubmit?: (value: string) => void
+}
+
+const field = tv({
+  base: "stroke-control motion-colors flex items-center w-full min-w-none bg-bg-surface text-fg-default cursor-text",
+  variants: {
+    size: {
+      md: "h-control-md gap-xs px-sm rounded-md",
+      lg: "h-control-lg gap-sm px-md rounded-lg shadow-raised",
+    },
+  },
+})
+
+const isApple = () => typeof navigator !== "undefined" && /Mac|iPhone|iPad/.test(navigator.platform || navigator.userAgent)
+
+/**
+ * The app's search: a magnifier, the field and the ⌘K keycaps. ⌘K (Ctrl+K off Apple) focuses it from anywhere;
+ * Escape clears it, then leaves it. lg sits on a soft ring for the top of a page. In a collapsed sidebar it is a
+ * magnifier that opens the sidebar and puts the cursor in the field.
+ */
+export function SearchBar(props: SearchBarProps) {
+  const p = parseProps(SearchBarContract, props)
+  const input = useRef<HTMLInputElement>(null)
+  const sidebar = use(SidebarContext)
+  const [focusNext, setFocusNext] = useState(false)
+  const [apple, setApple] = useState(true)
+  const Glass = ICONS.search
+
+  useEffect(() => setApple(isApple()), [])
+  useEffect(() => {
+    if (!p.shortcut) return
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key.toLowerCase() !== "k" || !(e.metaKey || e.ctrlKey) || e.altKey || e.shiftKey) return
+      e.preventDefault()
+      if (sidebar?.collapsed) {
+        sidebar.expand()
+        setFocusNext(true)
+      } else input.current?.focus()
+    }
+    window.addEventListener("keydown", onKey)
+    return () => window.removeEventListener("keydown", onKey)
+  }, [p.shortcut, sidebar])
+  // After the sidebar opens, the field exists again: put the cursor in it.
+  useEffect(() => {
+    if (focusNext && !sidebar?.collapsed) {
+      input.current?.focus()
+      setFocusNext(false)
+    }
+  }, [focusNext, sidebar?.collapsed])
+
+  if (sidebar?.collapsed) {
+    return (
+      <RailTooltip label={p.label} show>
+        <button
+          type="button"
+          aria-label={p.label}
+          onClick={() => {
+            sidebar.expand()
+            setFocusNext(true)
+          }}
+          className="sidebar-row nav-link motion-colors flex w-full items-center h-nav-md rounded-md"
+          data-dna="SearchBar"
+        >
+          <Glass aria-hidden data-nav-icon="" className="size-icon-md shrink-0" size="1em" />
+        </button>
+      </RailTooltip>
+    )
+  }
+
+  const keys = p.shortcut ? (apple ? ["cmd", "K"] : ["ctrl", "K"]) : null
+  const control = (
+    <SearchField
+      aria-label={p.label}
+      className="w-full min-w-none"
+      {...defined({ defaultValue: p.defaultValue })}
+      {...(props.onChange && { onChange: props.onChange })}
+      {...(props.onSubmit && { onSubmit: props.onSubmit })}
+      onKeyDown={(e) => {
+        // RAC clears on the first Escape; on an empty field Escape leaves it.
+        if (e.key === "Escape" && input.current?.value === "") input.current.blur()
+      }}
+      data-dna={p.size === "lg" ? undefined : "SearchBar"}
+    >
+      <Group className={field({ size: p.size })} onClick={() => input.current?.focus()}>
+        <Glass aria-hidden className={`${p.size === "lg" ? "size-icon-lg" : "size-icon-md"} shrink-0 text-fg-muted`} size="1em" />
+        <Input
+          ref={input}
+          placeholder={p.placeholder ?? p.label}
+          {...(keys && { "aria-keyshortcuts": apple ? "Meta+K" : "Control+K" })}
+          className={`flex-1 min-w-none h-full bg-transparent outline-none border-none placeholder:text-fg-muted ${p.size === "lg" ? "font-text text-body-md" : "font-text text-label-md"}`}
+        />
+        {keys && (
+          <span aria-hidden className="shrink-0">
+            <Kbd keys={keys} />
+          </span>
+        )}
+      </Group>
+    </SearchField>
+  )
+  if (p.size !== "lg") return control
+  // The large search sits on a soft ring: a quiet band around the raised field.
+  return (
+    <div className="flex w-full min-w-none p-2xs rounded-xl bg-bg-neutral stroke border-border-default" data-dna="SearchBar">
+      {control}
+    </div>
+  )
+}
