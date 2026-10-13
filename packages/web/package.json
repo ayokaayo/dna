@@ -12,7 +12,8 @@
     "build": "tailwindcss -i src/styles.css -o dist/styles.css",
     "typecheck": "tsc -p tsconfig.json",
     "test": "pnpm build && vitest run",
-    "gallery": "pnpm build && tsx gallery/build.ts"
+    "gallery": "pnpm build && tsx gallery/build.ts",
+    "gallery:site": "pnpm build && tsx gallery/build.ts"
   },
   "peerDependencies": {
     "react": "^19.0.0",

@@ -15,6 +15,7 @@ import { LinkContract } from "./contracts/link.contract.ts"
 import { ListItemContract } from "./contracts/list-item.contract.ts"
 import { ListContract } from "./contracts/list.contract.ts"
 import { MenuContract } from "./contracts/menu.contract.ts"
+import { TableContract } from "./contracts/table.contract.ts"
 import { TabsContract } from "./contracts/tabs.contract.ts"
 import { ToastContract } from "./contracts/toast.contract.ts"
 import { TooltipContract } from "./contracts/tooltip.contract.ts"
@@ -61,6 +62,7 @@ export const catalog = {
   Tooltip: TooltipContract,
   Toast: ToastContract,
   List: ListContract,
+  Table: TableContract,
   EmptyState: EmptyStateContract,
   Card: CardContract,
 } as const

@@ -13,7 +13,7 @@ import axe from "axe-core"
 import { readFileSync, readdirSync } from "node:fs"
 import { join } from "node:path"
 import { afterEach, describe, expect, it, vi } from "vitest"
-import { Avatar, Button, Card, Checkbox, EmptyState, List, ListItem, Dialog, DialogTrigger, Divider, Ghost, Icon, IconStyle, Counter, Kbd, Menu, RadioGroup, Select, Tabs, Toast, ToastRegion, Tooltip, showToast, Switch, Text, TextArea, TextField, components, renderSpec } from "../src/index.ts"
+import { Avatar, Button, Card, Table, Checkbox, EmptyState, List, ListItem, Dialog, DialogTrigger, Divider, Ghost, Icon, IconStyle, Counter, Kbd, Menu, RadioGroup, Select, Tabs, Toast, ToastRegion, Tooltip, showToast, Switch, Text, TextArea, TextField, components, renderSpec } from "../src/index.ts"
 
 afterEach(cleanup)
 
@@ -412,6 +412,53 @@ describe("EmptyState", () => {
     expect(screen.getByRole("heading", { name: "No files yet" })).toBeTruthy()
     expect(document.querySelector("[data-dna=EmptyState] > svg")?.getAttribute("aria-hidden")).toBe("true")
     expect(missingClasses()).toEqual([])
+  })
+})
+
+describe("Table", () => {
+  const columns = [
+    { id: "name", header: "Name", allowsSorting: true },
+    { id: "amount", header: "Amount", kind: "number" as const, allowsSorting: true },
+    { id: "status", header: "Status", kind: "badge" as const },
+  ]
+  const rows = [
+    { id: "a", cells: { name: "Beta", amount: 20, status: { label: "Paid", tone: "success" as const } } },
+    { id: "b", cells: { name: "Alpha", amount: 3 } },
+    { id: "c", cells: { name: "Gamma", amount: 100 } },
+  ]
+  const names = () => screen.getAllByRole("rowheader").map((c) => c.textContent)
+
+  it("sorts numbers by value and text by letter, and says the direction", async () => {
+    const user = userEvent.setup()
+    const onSortChange = vi.fn()
+    render(<Table label="Invoices" columns={columns} rows={rows} onSortChange={onSortChange} />)
+    expect(names()).toEqual(["Beta", "Alpha", "Gamma"])
+    await user.click(screen.getByRole("columnheader", { name: /Amount/ }))
+    expect(names()).toEqual(["Alpha", "Beta", "Gamma"])
+    expect(screen.getByRole("columnheader", { name: /Amount/ }).getAttribute("aria-sort")).toBe("ascending")
+    await user.click(screen.getByRole("columnheader", { name: /Amount/ }))
+    expect(names()).toEqual(["Gamma", "Beta", "Alpha"])
+    expect(onSortChange).toHaveBeenLastCalledWith({ column: "amount", direction: "descending" })
+    expect(missingClasses()).toEqual([])
+    expect(await axeViolations()).toEqual([])
+  })
+
+  it("selects rows with their boxes and skips disabled rows", async () => {
+    const user = userEvent.setup()
+    const onSelectionChange = vi.fn()
+    render(
+      <Table label="Team" selectionMode="multiple" columns={columns} rows={[...rows, { id: "d", cells: { name: "Delta" }, isDisabled: true }]} onSelectionChange={onSelectionChange} />,
+    )
+    await user.click(screen.getByRole("checkbox", { name: "Select Alpha" }))
+    expect(onSelectionChange).toHaveBeenLastCalledWith(["b"])
+    await user.click(screen.getByRole("checkbox", { name: "Select all" }))
+    expect(onSelectionChange.mock.lastCall![0].sort()).toEqual(["a", "b", "c"])
+    expect(await axeViolations()).toEqual([])
+  })
+
+  it("shows its empty label when there are no rows", () => {
+    render(<Table label="Deploys" columns={columns} rows={[]} emptyLabel="No deploys yet" />)
+    expect(screen.getByText("No deploys yet")).toBeTruthy()
   })
 })
 

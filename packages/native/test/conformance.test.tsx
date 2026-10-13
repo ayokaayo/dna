@@ -8,7 +8,7 @@ import { catalog, type Contract, type ExampleNode } from "@dna/contracts"
 import { fireEvent, render, screen } from "@testing-library/react-native"
 import { nativeTheme } from "@dna/tokens/native"
 import { act } from "react"
-import { Button, Card, Checkbox, List, ListItem, Counter, Menu, Tabs, Toast, ToastRegion, Tooltip, showToast, Dialog, DialogTrigger, Divider, Kbd, RadioGroup, Select, Ghost, Switch, Text, TextArea, TextField, components, renderSpec } from "../src/index.ts"
+import { Button, Card, Table, Checkbox, List, ListItem, Counter, Menu, Tabs, Toast, ToastRegion, Tooltip, showToast, Dialog, DialogTrigger, Divider, Kbd, RadioGroup, Select, Ghost, Switch, Text, TextArea, TextField, components, renderSpec } from "../src/index.ts"
 
 function caseNode(name: string, ex: { props: unknown; slots?: ExampleNode["slots"] }): ExampleNode {
   const node: ExampleNode = { type: name, props: ex.props as Record<string, unknown>, ...(ex.slots && { slots: ex.slots }) }
@@ -41,6 +41,11 @@ function findByContract(role: string, name: string) {
       return screen.getByRole("link", { name: new RegExp(`^${escape(name)}(, opens in your browser)?$`) })
     case "textbox":
       return screen.getByLabelText(name)
+    case "grid": {
+      // Columns do not fit a phone, so a table is a list of row blocks named by the table's label.
+      const table = screen.getByTestId("dna:Table")
+      return table.props.accessibilityLabel === name ? table : null
+    }
     case "list": {
       // A list is a container, so RNTL's getByRole does not find it; the List carries its role and label itself.
       const list = screen.getByTestId("dna:List")
@@ -464,5 +469,27 @@ describe("content", () => {
     await fireEvent.press(screen.getByRole("link", { name: "Billing" }))
     expect(open).toHaveBeenCalledTimes(1)
     expect(screen.getByRole("heading", { name: "Billing", includeHiddenElements: true })).toBeTruthy()
+  })
+})
+
+describe("Table", () => {
+  it("reads each row as its header and values, sorted by default, and toggles selection", async () => {
+    const onSelectionChange = jest.fn()
+    await render(
+      <Table
+        label="Invoices"
+        selectionMode="multiple"
+        defaultSort={{ column: "amount", direction: "descending" }}
+        columns={[{ id: "name", header: "Name" }, { id: "amount", header: "Amount", kind: "number", allowsSorting: true }]}
+        rows={[{ id: "a", cells: { name: "Alpha", amount: 3 } }, { id: "b", cells: { name: "Beta", amount: 20 } }, { id: "c", cells: { name: "Gone" }, isDisabled: true }]}
+        onSelectionChange={onSelectionChange}
+      />,
+    )
+    const rows = screen.getAllByRole("checkbox")
+    expect(rows.map((r) => r.props.accessibilityLabel)).toEqual(["Beta, Amount 20", "Alpha, Amount 3", "Gone, Amount "])
+    await fireEvent.press(rows[1]!)
+    await fireEvent.press(rows[2]!)
+    expect(onSelectionChange).toHaveBeenCalledTimes(1)
+    expect(onSelectionChange).toHaveBeenLastCalledWith(["a"])
   })
 })
