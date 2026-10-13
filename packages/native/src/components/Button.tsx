@@ -4,6 +4,7 @@ import { Animated, Pressable, Text } from "react-native"
 import { EnclosedContext } from "../lib/enclosure.ts"
 import { DialogActionContext, DialogOpenContext } from "../lib/dialog.ts"
 import { usePressScale } from "../lib/motion.ts"
+import { TooltipContext } from "../lib/tooltip.ts"
 import { useTheme } from "../theme.tsx"
 import { ICONS } from "./Icon.tsx"
 import { SpinnerGlyph } from "./Spinner.tsx"
@@ -18,6 +19,7 @@ export function Button(props: ButtonProps) {
   const press = usePressScale()
   const openDialog = use(DialogOpenContext)
   const closeDialog = use(DialogActionContext)
+  const tooltip = use(TooltipContext)
   const Start = p.iconStart ? ICONS[p.iconStart] : null
   const End = p.iconEnd && !p.hideLabel ? ICONS[p.iconEnd] : null
 
@@ -68,6 +70,7 @@ export function Button(props: ButtonProps) {
         role="button"
         accessibilityLabel={p.label}
         accessibilityState={{ disabled: p.isDisabled, busy: p.isPending }}
+        {...(tooltip && { accessibilityHint: tooltip.hint, onLongPress: tooltip.show })}
         disabled={p.isDisabled}
         onPressIn={press.onPressIn}
         onPressOut={press.onPressOut}

@@ -30,8 +30,8 @@ export type Ghost =
   | { kind: "row" | "column"; gap: SpaceName; align?: "start" | "center"; indent?: GhostLength; children: readonly Ghost[] }
   /** Layout and decoration (stacks, surfaces, dividers): drawn for real, with its children as ghosts. */
   | { kind: "frame" }
-  /** Only the ghosts of the first `take` default-slot children, such as a dialog trigger's button. */
-  | { kind: "slot"; take: number }
+  /** Only the ghosts of `take` default-slot children starting at `from` (0), such as a dialog trigger's button or a tab's panel. */
+  | { kind: "slot"; take: number; from?: number }
   /** Nothing while loading, such as a closed dialog. */
   | { kind: "none" }
 

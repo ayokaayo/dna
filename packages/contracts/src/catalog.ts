@@ -9,6 +9,10 @@ import { GridContract } from "./contracts/grid.contract.ts"
 import { IconContract } from "./contracts/icon.contract.ts"
 import { KbdContract } from "./contracts/kbd.contract.ts"
 import { LinkContract } from "./contracts/link.contract.ts"
+import { MenuContract } from "./contracts/menu.contract.ts"
+import { TabsContract } from "./contracts/tabs.contract.ts"
+import { ToastContract } from "./contracts/toast.contract.ts"
+import { TooltipContract } from "./contracts/tooltip.contract.ts"
 import { RadioGroupContract } from "./contracts/radio-group.contract.ts"
 import { SelectContract } from "./contracts/select.contract.ts"
 import { SkeletonContract } from "./contracts/skeleton.contract.ts"
@@ -45,4 +49,8 @@ export const catalog = {
   Switch: SwitchContract,
   Dialog: DialogContract,
   DialogTrigger: DialogTriggerContract,
+  Menu: MenuContract,
+  Tabs: TabsContract,
+  Tooltip: TooltipContract,
+  Toast: ToastContract,
 } as const

@@ -7,7 +7,7 @@ import { catalog, type Contract, type ExampleNode } from "@dna/contracts"
 import { Fragment, StrictMode, useEffect, useMemo, useRef, useState, type ReactNode } from "react"
 import { createRoot } from "react-dom/client"
 import accountSettings from "../../../examples/screens/account-settings.json"
-import { Button, Checkbox, IconStyle, Link, RadioGroup, Select, Switch, Stack, Surface, Text, TextArea, TextField, renderSpec } from "../src/index.ts"
+import { Button, Checkbox, IconStyle, ToastRegion, showToast, Link, RadioGroup, Select, Switch, Stack, Surface, Text, TextArea, TextField, renderSpec } from "../src/index.ts"
 import { Foundations, themes as builtThemes, type ThemeFile } from "./foundations.tsx"
 import { localStore, openThemeStore, type SavedTheme, type ThemeStore } from "./theme-store.ts"
 import { Themes, ZERO, tryCompile, useFonts, withDefaults, type Params } from "./themes.tsx"
@@ -38,6 +38,24 @@ function exampleNode(name: string, ex: Contract["examples"][number]): ExampleNod
   return { type: "DialogTrigger", props: {}, slots: { default: [{ type: "Button", props: { label: `Open "${ex.name}"` } }, node] } }
 }
 
+/** Live toasts, through the app API: showToast with the one ToastRegion on the page. */
+function LiveToasts() {
+  return (
+    <Stack gap="xs">
+      <Text style="label.sm" color="subtle">Live</Text>
+      <Stack direction="row" gap="xs" wrap>
+        <Button label="Show saved" size="sm" onPress={() => showToast({ title: "Changes saved", tone: "success" })} />
+        <Button label="Show undo" size="sm" onPress={() => showToast({ title: "Moved to trash", description: "3 files", actionLabel: "Undo" })} />
+        <Button
+          label="Show error"
+          size="sm"
+          onPress={() => showToast({ title: "Couldn't upload", description: "The connection dropped before the file finished.", tone: "danger", actionLabel: "Retry" })}
+        />
+      </Stack>
+    </Stack>
+  )
+}
+
 function Entry({ name, contract }: { name: string; contract: Contract }) {
   return (
     <Surface border padding="lg" radius="md">
@@ -55,6 +73,7 @@ function Entry({ name, contract }: { name: string; contract: Contract }) {
             </div>
           </Stack>
         ))}
+        {name === "Toast" && <LiveToasts />}
       </Stack>
     </Surface>
   )
@@ -328,6 +347,7 @@ function Gallery() {
           />
         )}
       </Stack>
+      <ToastRegion />
       {activeLive && <style>{activeLive.css}</style>}
     </div>
     </IconStyle>

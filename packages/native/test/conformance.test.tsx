@@ -7,7 +7,8 @@
 import { catalog, type Contract, type ExampleNode } from "@dna/contracts"
 import { fireEvent, render, screen } from "@testing-library/react-native"
 import { nativeTheme } from "@dna/tokens/native"
-import { Button, Checkbox, Dialog, DialogTrigger, Divider, Kbd, RadioGroup, Select, Ghost, Switch, Text, TextArea, TextField, components, renderSpec } from "../src/index.ts"
+import { act } from "react"
+import { Button, Checkbox, Menu, Tabs, Toast, ToastRegion, Tooltip, showToast, Dialog, DialogTrigger, Divider, Kbd, RadioGroup, Select, Ghost, Switch, Text, TextArea, TextField, components, renderSpec } from "../src/index.ts"
 
 function caseNode(name: string, ex: { props: unknown; slots?: ExampleNode["slots"] }): ExampleNode {
   const node: ExampleNode = { type: name, props: ex.props as Record<string, unknown>, ...(ex.slots && { slots: ex.slots }) }
@@ -40,6 +41,11 @@ function findByContract(role: string, name: string) {
       return screen.getByRole("link", { name: new RegExp(`^${escape(name)}(, opens in your browser)?$`) })
     case "textbox":
       return screen.getByLabelText(name)
+    case "tablist": {
+      // Like a radio group, the list stays a container so each tab stays reachable.
+      const list = screen.getByTestId("dna:TabList")
+      return list.props.role === "tablist" && list.props.accessibilityLabel === name ? list : null
+    }
     case "dialog":
       return screen.getByRole("heading", { name })
     default:
@@ -92,6 +98,91 @@ describe("pending buttons", () => {
     expect(button.props.accessibilityState.busy).toBe(true)
     await fireEvent.press(button)
     expect(onPress).not.toHaveBeenCalled()
+  })
+})
+
+describe("Menu", () => {
+  it("opens a sheet of actions, runs one and closes", async () => {
+    const onAction = jest.fn()
+    await render(
+      <Menu
+        label="Actions"
+        items={[
+          { id: "edit", label: "Edit", shortcut: "⌘E" },
+          { id: "share", label: "Share", isDisabled: true },
+          { id: "delete", label: "Delete", variant: "danger", separatorBefore: true },
+        ]}
+        onAction={onAction}
+      />,
+    )
+    await fireEvent.press(screen.getByRole("button", { name: "Actions" }))
+    expect(screen.getByRole("menuitem", { name: "Edit, ⌘E" })).toBeTruthy()
+    expect(screen.getByRole("menuitem", { name: "Share" }).props.accessibilityState.disabled).toBe(true)
+    expect(screen.getAllByTestId("dna:MenuSeparator", { includeHiddenElements: true })).toHaveLength(1)
+    expect(screen.getByText("Delete").props.style.color).toBe(nativeTheme.color.light.fg.danger)
+    await fireEvent.press(screen.getByRole("menuitem", { name: "Delete" }))
+    expect(onAction).toHaveBeenCalledWith("delete")
+    expect(screen.queryByRole("menuitem", { name: "Delete" })).toBeNull()
+  })
+})
+
+describe("Tabs", () => {
+  it("selects a tab, shows its panel and skips disabled ones", async () => {
+    const onChange = jest.fn()
+    const tabs = [
+      { id: "overview", label: "Overview" },
+      { id: "activity", label: "Activity", count: 12 },
+      { id: "archived", label: "Archived", isDisabled: true },
+    ]
+    await render(
+      <Tabs label="Project" tabs={tabs} onChange={onChange}>
+        <Text>Overview panel</Text>
+        <Text>Activity panel</Text>
+        <Text>Archived panel</Text>
+      </Tabs>,
+    )
+    expect(screen.getByText("Overview panel")).toBeTruthy()
+    await fireEvent.press(screen.getByRole("tab", { name: "Activity, 12" }))
+    expect(onChange).toHaveBeenCalledWith("activity")
+    expect(screen.getByText("Activity panel")).toBeTruthy()
+    expect(screen.queryByText("Overview panel")).toBeNull()
+    await fireEvent.press(screen.getByRole("tab", { name: "Archived" }))
+    expect(onChange).toHaveBeenCalledTimes(1)
+  })
+})
+
+describe("Tooltip", () => {
+  it("is the button's hint, and a long press shows it", async () => {
+    await render(
+      <Tooltip text="Copy link">
+        <Button label="Copy" iconStart="copy" hideLabel />
+      </Tooltip>,
+    )
+    const button = screen.getByRole("button", { name: "Copy" })
+    expect(button.props.accessibilityHint).toBe("Copy link")
+    expect(screen.queryByTestId("dna:TooltipBubble", { includeHiddenElements: true })).toBeNull()
+    await fireEvent(button, "longPress")
+    expect(screen.getByTestId("dna:TooltipBubble", { includeHiddenElements: true })).toBeTruthy()
+  })
+})
+
+describe("Toast", () => {
+  it("says its tone before the title, and danger is an alert", async () => {
+    await render(<Toast title="Couldn't upload" tone="danger" />)
+    expect(screen.getByLabelText("Error: Couldn't upload")).toBeTruthy()
+    expect(screen.getByTestId("dna:Toast").props.role).toBe("alert")
+  })
+
+  it("showToast puts a toast in the region; its action runs and closes it", async () => {
+    const onAction = jest.fn()
+    await render(<ToastRegion />)
+    await act(async () => {
+      showToast({ title: "Moved to trash", actionLabel: "Undo", onAction })
+    })
+    expect(screen.getByLabelText("Moved to trash")).toBeTruthy()
+    await fireEvent.press(screen.getByRole("button", { name: "Undo" }))
+    expect(onAction).toHaveBeenCalledTimes(1)
+    expect(screen.queryByLabelText("Moved to trash")).toBeNull()
   })
 })
 

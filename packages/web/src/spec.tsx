@@ -17,6 +17,7 @@ import { Grid } from "./components/Grid.tsx"
 import { Icon } from "./components/Icon.tsx"
 import { Kbd } from "./components/Kbd.tsx"
 import { Link } from "./components/Link.tsx"
+import { Menu } from "./components/Menu.tsx"
 import { RadioGroup } from "./components/RadioGroup.tsx"
 import { Select } from "./components/Select.tsx"
 import { Skeleton } from "./components/Skeleton.tsx"
@@ -25,15 +26,18 @@ import { Stack } from "./components/Stack.tsx"
 import { StatusDot } from "./components/StatusDot.tsx"
 import { Switch } from "./components/Switch.tsx"
 import { Surface } from "./components/Surface.tsx"
+import { Tabs } from "./components/Tabs.tsx"
 import { Text } from "./components/Text.tsx"
 import { TextArea } from "./components/TextArea.tsx"
 import { TextField } from "./components/TextField.tsx"
+import { Toast } from "./components/Toast.tsx"
+import { Tooltip } from "./components/Tooltip.tsx"
 
 export type CatalogName = keyof typeof catalog
 
 /** Every catalog entry must have a web component; the Record type enforces it. */
 export const components: Record<CatalogName, ComponentType<never>> = {
-  Stack, Grid, Surface, Text, Icon, Divider, Link, Spinner, Skeleton, Avatar, Kbd, Badge, StatusDot, Button, TextField, TextArea, Checkbox, RadioGroup, Select, Switch, Dialog, DialogTrigger,
+  Stack, Grid, Surface, Text, Icon, Divider, Link, Spinner, Skeleton, Avatar, Kbd, Badge, StatusDot, Button, TextField, TextArea, Checkbox, RadioGroup, Select, Switch, Dialog, DialogTrigger, Menu, Tabs, Tooltip, Toast,
 }
 
 export type SpecNode = ExampleNode
@@ -60,7 +64,7 @@ function render(node: SpecNode, key: number | undefined, loading: boolean): Reac
         <GhostView
           key={key}
           ghost={ghost}
-          frame={(g) => (g.kind === "slot" ? kids.slice(0, g.take).map((n, i) => render(n, i, true)) : null)}
+          frame={(g) => (g.kind === "slot" ? kids.slice(g.from ?? 0, (g.from ?? 0) + g.take).map((n, i) => render(n, i, true)) : null)}
         />
       )
     }

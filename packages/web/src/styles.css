@@ -185,6 +185,32 @@
   &[data-focus-visible] { outline: var(--dna-border-width-focus) solid var(--dna-color-border-focus); outline-offset: 2px; }
 }
 
+/*
+ * Tabs. The list draws one quiet line along its bottom; the selected tab covers it with a thicker line in the
+ * text colour, so the selected spot shows one line, never two. Focus is one inset outline around the tab.
+ */
+@utility tab-list {
+  box-shadow: inset 0 calc(-1 * var(--dna-border-width-default)) 0 var(--dna-color-border-default);
+}
+@utility tab {
+  outline: none;
+  color: var(--dna-color-fg-muted);
+  &[data-hovered], &[data-pressed] { color: var(--dna-color-fg-default); }
+  &[data-selected] {
+    color: var(--dna-color-fg-default);
+    box-shadow: inset 0 calc(-1 * var(--dna-border-width-focus)) 0 var(--dna-color-fg-default);
+  }
+  &[data-focus-visible] {
+    outline: var(--dna-border-width-focus) solid var(--dna-color-border-focus);
+    outline-offset: calc(-1 * var(--dna-border-width-focus));
+  }
+  &[data-disabled] { color: var(--dna-color-fg-disabled); box-shadow: none; }
+}
+@utility tab-panel {
+  outline: none;
+  &[data-focus-visible] { outline: var(--dna-border-width-focus) solid var(--dna-color-border-focus); outline-offset: 2px; }
+}
+
 @layer base {
   /* How much focus thickens a stroke: border.width.focus minus the resting width, drawn inward. */
   :root, [data-dna-theme] { --dna-stroke-focus-extra: calc(var(--dna-border-width-focus) - var(--dna-border-width-default)); }

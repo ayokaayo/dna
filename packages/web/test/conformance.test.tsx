@@ -13,7 +13,7 @@ import axe from "axe-core"
 import { readFileSync, readdirSync } from "node:fs"
 import { join } from "node:path"
 import { afterEach, describe, expect, it, vi } from "vitest"
-import { Avatar, Button, Checkbox, Dialog, DialogTrigger, Divider, Ghost, Icon, IconStyle, Kbd, RadioGroup, Select, Switch, Text, TextArea, TextField, components, renderSpec } from "../src/index.ts"
+import { Avatar, Button, Checkbox, Dialog, DialogTrigger, Divider, Ghost, Icon, IconStyle, Kbd, Menu, RadioGroup, Select, Tabs, Toast, ToastRegion, Tooltip, showToast, Switch, Text, TextArea, TextField, components, renderSpec } from "../src/index.ts"
 
 afterEach(cleanup)
 
@@ -67,7 +67,8 @@ for (const [name, contract] of Object.entries(catalog) as Array<[string, Contrac
       it(`example "${ex.name}" renders, passes axe and meets its a11y contract`, async () => {
         render(<>{renderSpec(caseNode(name, ex))}</>)
         // DialogTrigger renders no element of its own; its Button is its visible part.
-        const root = name === "DialogTrigger" ? "Button" : name
+        // DialogTrigger and Tooltip render no element of their own until opened; their Button is their visible part.
+        const root = name === "DialogTrigger" || name === "Tooltip" ? "Button" : name === "Menu" ? "Button" : name
         expect(document.querySelector(`[data-dna="${root}"]`), "renders its root").not.toBeNull()
         expect(await axeViolations()).toEqual([])
         expect(missingClasses(), "classes missing from dist/styles.css").toEqual([])
@@ -244,6 +245,125 @@ describe("Select", () => {
     await user.click(await screen.findByRole("option", { name: "United States" }))
     expect(onChange).toHaveBeenCalledWith("us")
     expect(trigger.textContent).toContain("United States")
+  })
+})
+
+describe("Menu", () => {
+  it("opens from its button, runs an item, skips disabled ones and marks danger", async () => {
+    const user = userEvent.setup()
+    const onAction = vi.fn()
+    render(
+      <Menu
+        label="Actions"
+        items={[
+          { id: "edit", label: "Edit", shortcut: "⌘E" },
+          { id: "share", label: "Share", isDisabled: true },
+          { id: "delete", label: "Delete", variant: "danger", separatorBefore: true },
+        ]}
+        onAction={onAction}
+      />,
+    )
+    const trigger = screen.getByRole("button", { name: "Actions" })
+    expect(trigger.getAttribute("aria-haspopup")).toBe("true")
+    await user.click(trigger)
+    const menu = await screen.findByRole("menu")
+    expect(missingClasses()).toEqual([])
+    expect(screen.getAllByRole("separator")).toHaveLength(1)
+    expect(screen.getByRole("menuitem", { name: /Share/ }).getAttribute("aria-disabled")).toBe("true")
+    expect(screen.getByRole("menuitem", { name: /Delete/ }).className).toContain("text-fg-danger")
+    expect(menu.textContent).toContain("⌘E")
+    expect(await axeViolations()).toEqual([])
+    await user.click(screen.getByRole("menuitem", { name: /Delete/ }))
+    expect(onAction).toHaveBeenCalledWith("delete")
+    await waitFor(() => expect(screen.queryByRole("menu")).toBeNull())
+  })
+
+  it("does not close the dialog it sits in", async () => {
+    const user = userEvent.setup()
+    render(
+      <DialogTrigger defaultOpen>
+        <Button label="Open" />
+        <Dialog title="Row" actions={<Menu label="More" items={[{ id: "a", label: "A" }]} />}>body</Dialog>
+      </DialogTrigger>,
+    )
+    await user.click(screen.getByRole("button", { name: "More" }))
+    expect(await screen.findByRole("menu")).toBeTruthy()
+    expect(screen.getByRole("dialog")).toBeTruthy()
+  })
+})
+
+describe("Tabs", () => {
+  const tabs = [
+    { id: "overview", label: "Overview" },
+    { id: "activity", label: "Activity", count: 12 },
+    { id: "archived", label: "Archived", isDisabled: true },
+  ]
+
+  it("shows the selected panel, moves with arrow keys and skips disabled tabs", async () => {
+    const user = userEvent.setup()
+    const onChange = vi.fn()
+    render(
+      <Tabs label="Project" tabs={tabs} onChange={onChange}>
+        <p>Overview panel</p>
+        <p>Activity panel</p>
+        <p>Archived panel</p>
+      </Tabs>,
+    )
+    expect(screen.getByRole("tablist", { name: "Project" })).toBeTruthy()
+    expect(screen.getByRole("tabpanel").textContent).toBe("Overview panel")
+    await user.tab()
+    await user.keyboard("{ArrowRight}")
+    expect(onChange).toHaveBeenLastCalledWith("activity")
+    expect(screen.getByRole("tabpanel").textContent).toBe("Activity panel")
+    await user.keyboard("{ArrowRight}")
+    expect(screen.getByRole("tab", { name: /Overview/ }).getAttribute("aria-selected")).toBe("true")
+  })
+
+  it("rejects a panel count that does not match the tabs", () => {
+    vi.spyOn(console, "error").mockImplementation(() => {})
+    expect(() => render(<Tabs label="Project" tabs={tabs}><p>Only one</p></Tabs>)).toThrow(/one panel per tab/)
+  })
+})
+
+describe("Tooltip", () => {
+  it("describes its button on keyboard focus, without replacing its name", async () => {
+    const user = userEvent.setup()
+    render(
+      <Tooltip text="Copy link">
+        <Button label="Copy" iconStart="copy" hideLabel />
+      </Tooltip>,
+    )
+    await user.tab()
+    const tip = await screen.findByRole("tooltip")
+    expect(tip.textContent).toBe("Copy link")
+    const button = screen.getByRole("button", { name: "Copy" })
+    expect(button.getAttribute("aria-describedby")).toBe(tip.id)
+    expect(missingClasses()).toEqual([])
+  })
+})
+
+describe("Toast", () => {
+  it("draws a tone's icon and says the tone before the title", () => {
+    render(<Toast title="Couldn't upload" tone="danger" />)
+    const toast = screen.getByRole("alert")
+    expect(toast.querySelector("svg")).not.toBeNull()
+    expect(toast.textContent).toContain("Error: Couldn't upload")
+    cleanup()
+    render(<Toast title="Moved to trash" isDismissable={false} />)
+    expect(screen.getByRole("status").querySelector("svg")).toBeNull()
+  })
+
+  it("showToast puts a toast in the region; its action runs and closes it", async () => {
+    const user = userEvent.setup()
+    const onAction = vi.fn()
+    render(<ToastRegion />)
+    showToast({ title: "Moved to trash", actionLabel: "Undo", onAction })
+    const region = await screen.findByRole("region")
+    await waitFor(() => expect(region.textContent).toContain("Moved to trash"))
+    expect(missingClasses()).toEqual([])
+    await user.click(screen.getByRole("button", { name: "Undo" }))
+    expect(onAction).toHaveBeenCalledOnce()
+    await waitFor(() => expect(screen.queryByText("Moved to trash")).toBeNull())
   })
 })
 
