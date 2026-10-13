@@ -1,8 +1,0 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 112 60" width="112" height="60" fill="none">
-<title>DNA mark 3: recombined</title>
-<circle cx="18" cy="38" r="10" stroke="currentColor" stroke-width="8"/>
-<rect x="28" y="8" width="8" height="44" fill="currentColor"/>
-<path d="M42 52V40A16 16 0 0 1 74 40V52H66V40A8 8 0 0 0 50 40V52Z" fill="currentColor"/>
-<circle cx="90" cy="38" r="10" stroke="currentColor" stroke-width="8"/>
-<rect x="100" y="24" width="8" height="28" fill="currentColor"/>
-</svg>
