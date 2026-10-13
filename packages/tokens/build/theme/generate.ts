@@ -218,8 +218,11 @@ export function generateTheme(input: ThemeParamsInput): GeneratedTheme {
     icon: { sm: { $value: px(type.baseSize * 0.875) }, md: { $value: px(type.baseSize) }, lg: { $value: px(type.baseSize * 1.25) } },
     // Widths of modal panels, in body-text ems so they scale with the type.
     dialog: { sm: { $value: px(type.baseSize * 24) }, md: { $value: px(type.baseSize * 32) }, lg: { $value: px(type.baseSize * 44) } },
-    // The width of an app's side navigation, in body-text ems.
-    sidebar: { md: { $value: px(type.baseSize * 17) } },
+    // App navigation, at the sizes of Cloudflare's dashboard (its open-source Kumo library): the sidebar open
+    // and as an icon rail, the bars that line up across it (top bar and sidebar header; sidebar footer), and a nav row.
+    sidebar: { md: { $value: px(260) }, rail: { $value: px(57) } },
+    bar: { md: { $value: px(58) }, sm: { $value: px(48) } },
+    nav: { sm: { $value: px(28) }, md: { $value: px(34) } },
   }
 
   // Shape
@@ -249,12 +252,13 @@ export function generateTheme(input: ThemeParamsInput): GeneratedTheme {
 
   // Motion: speed 0 turns animation off
   const ms = (base: number) => ({ $value: { value: motion.speed === 0 ? 0 : Math.round(base / motion.speed), unit: "ms" } })
-  const duration = { $type: "duration", instant: ms(0), fast: ms(120), normal: ms(200), slow: ms(320) }
+  const duration = { $type: "duration", instant: ms(0), fast: ms(120), normal: ms(200), layout: ms(250), slow: ms(320) }
   const easing = {
     $type: "cubicBezier",
     standard: { $value: [0.2, 0, 0, 1], $description: "Things that change in place: colour, size, position" },
     enter: { $value: [0, 0, 0.2, 1], $description: "Things arriving: starts fast, settles gently" },
     exit: { $value: [0.4, 0, 1, 1], $description: "Things leaving: starts gently, ends fast" },
+    layout: { $value: [0.77, 0, 0.175, 1], $description: "Layout that resizes, such as a sidebar collapsing: slow at both ends" },
   }
   // Micro-interactions: one place for how far things move. Intensity 0 leaves fades only.
   const away = (amount: number) => Math.round((1 - amount * motion.intensity) * 1000) / 1000

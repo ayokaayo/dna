@@ -28,6 +28,7 @@ export function TopNav(props: TopNavProps) {
   const [width, setWidth] = useState<number | undefined>(undefined)
   const narrow = width !== undefined && width < tokens.breakpoint.medium
   const brand = tokens.text["heading.sm"]
+  const body = tokens.text["body.md"]
   const links = p.items.map((item) => <NavLink key={item.id} item={item} isCurrent={item.id === p.current} look="tab" onNavigate={props.onNavigate} />)
   return (
     <View
@@ -38,14 +39,21 @@ export function TopNav(props: TopNavProps) {
       style={{ backgroundColor: color.bg.surface, borderBottomWidth: tokens.borderWidth.default, borderBottomColor: color.border.default, paddingHorizontal: tokens.space.md }}
     >
       <EnclosedContext value>
-        <View style={{ flexDirection: "row", alignItems: "center", gap: tokens.space.md, minHeight: tokens.controlSize.lg }}>
+        <View style={{ flexDirection: "row", alignItems: "center", gap: tokens.space.md, minHeight: tokens.barSize.md }}>
           <View style={{ flexDirection: "row", alignItems: "center", gap: tokens.space.xs, flexShrink: 1 }}>
             {shell?.narrow && <Button label="Open navigation" hideLabel iconStart="menu" variant="tertiary" onPress={shell.openNav} />}
-            <Pressable role="link" accessibilityLabel={p.brand.name} onPress={() => follow(p.brand.href, props.onHome)} style={{ flexShrink: 1 }}>
-              <Text numberOfLines={1} style={{ ...brand, fontWeight: brand.fontWeight as "400", color: color.fg.default }}>
-                {p.brand.name}
+            {p.brand && (
+              <Pressable role="link" accessibilityLabel={p.brand.name} onPress={() => follow(p.brand!.href, props.onHome)} style={{ flexShrink: 1 }}>
+                <Text numberOfLines={1} style={{ ...brand, fontWeight: brand.fontWeight as "400", color: color.fg.default }}>
+                  {p.brand.name}
+                </Text>
+              </Pressable>
+            )}
+            {p.title && (
+              <Text numberOfLines={1} style={{ ...body, fontWeight: body.fontWeight as "400", color: color.fg.default, flexShrink: 1 }}>
+                {p.title}
               </Text>
-            </Pressable>
+            )}
           </View>
           <View style={{ flex: 1, flexDirection: "row" }}>{!narrow && links}</View>
           {props.actions && <View style={{ flexDirection: "row", alignItems: "center", gap: tokens.space["2xs"] }}>{props.actions}</View>}

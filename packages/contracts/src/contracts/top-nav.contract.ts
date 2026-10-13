@@ -13,7 +13,7 @@ export const TopNavContract = defineContract({
   encloses: true,
   intent: {
     purpose:
-      "The bar across the top of an app: the product's name, up to five top-level links with the current one underlined, and actions at the end such as search, notifications and the account. On narrow screens the links move to a row that scrolls.",
+      "The bar along the top of an app, as tall as a sidebar's header so their lines meet: the product's name or the current section's title, up to five top-level links with the current one underlined, and actions at the end such as Ask AI, support and the account. On narrow screens the links move to a row that scrolls.",
     useWhen: ["the top of every screen in an app", "five or fewer top-level sections"],
     avoidWhen: [
       { case: "many sections, or sections in groups", use: "dna.sidebar" },
@@ -23,7 +23,8 @@ export const TopNavContract = defineContract({
   props: z
     .object({
       label: z.string().min(1).max(40).default("Main").describe("Names the navigation landmark for screen readers"),
-      brand: z.object({ name: z.string().min(1).max(32), href: z.string().min(1) }).strict().describe("The product's name, linking home"),
+      brand: z.object({ name: z.string().min(1).max(32), href: z.string().min(1) }).strict().optional().describe("The product's name, linking home. Beside a sidebar the sidebar's header usually carries it instead"),
+      title: z.string().min(1).max(60).optional().describe("The section the user is in, such as R2 Object Storage; plain text, not a heading"),
       items: z.array(NavItem).max(5).default([]),
       current: z.string().optional().describe("The id of the item for the page shown"),
     })
@@ -39,8 +40,8 @@ export const TopNavContract = defineContract({
     gap: "md",
     align: "center",
     inset: { x: "md", y: "none" },
-    minHeight: { control: "lg" },
-    children: [{ kind: "text", style: "heading.sm", width: "short" }, ...p.items.map(() => ({ kind: "text", style: "label.md", width: "word" }) as const)],
+    minHeight: { control: "lg", plus: "sm" },
+    children: [...(p.brand || p.title ? [{ kind: "text", style: p.brand ? "heading.sm" : "body.md", width: "short" } as const] : []), ...p.items.map(() => ({ kind: "text", style: "label.md", width: "word" }) as const)],
   }),
   a11y: {
     role: "navigation",
@@ -68,6 +69,18 @@ export const TopNavContract = defineContract({
         ],
       },
     },
-    { name: "Brand only", description: "With a sidebar, the bar keeps only the name and the actions.", props: { brand: { name: "Northwind", href: "#home" } } },
+    { name: "Brand only", description: "With a sidebar across the top, the bar keeps only the name and the actions.", props: { brand: { name: "Northwind", href: "#home" } } },
+    {
+      name: "Beside a sidebar",
+      description: "Cloudflare's arrangement: the section's title and the app's actions.",
+      props: { title: "R2 Object Storage" },
+      slots: {
+        actions: [
+          { type: "Button", props: { label: "Ask AI", iconStart: "star", variant: "tertiary" } },
+          { type: "Button", props: { label: "Support", iconStart: "help", variant: "tertiary" } },
+          { type: "Avatar", props: { name: "Miguel", size: "sm" } },
+        ],
+      },
+    },
   ],
 })

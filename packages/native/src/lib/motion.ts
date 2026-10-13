@@ -117,3 +117,21 @@ export function useGhostPulse() {
   }, [opacity, tokens])
   return { opacity }
 }
+
+/**
+ * A width that moves between two values over duration.layout on the layout easing, as a sidebar collapses.
+ * Width is layout, so it runs on the JS driver; reduced motion jumps.
+ */
+export function useLayoutWidth(width: number) {
+  const { tokens } = useTheme()
+  const reduced = useReducedMotion()
+  const value = useRef(new Animated.Value(width)).current
+  useEffect(() => {
+    if (reduced) {
+      value.setValue(width)
+      return
+    }
+    Animated.timing(value, { toValue: width, duration: tokens.duration.layout, easing: curve(tokens.easing.layout), useNativeDriver: false }).start()
+  }, [width, reduced, value, tokens])
+  return value
+}

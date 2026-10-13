@@ -19,6 +19,7 @@ import { MetricContract } from "./contracts/metric.contract.ts"
 import { PageHeaderContract } from "./contracts/page-header.contract.ts"
 import { SectionContract } from "./contracts/section.contract.ts"
 import { SidebarContract } from "./contracts/sidebar.contract.ts"
+import { SearchBarContract } from "./contracts/search-bar.contract.ts"
 import { TopNavContract } from "./contracts/top-nav.contract.ts"
 import { AppShellContract } from "./contracts/app-shell.contract.ts"
 import { TableContract } from "./contracts/table.contract.ts"
@@ -75,6 +76,7 @@ export const catalog = {
   PageHeader: PageHeaderContract,
   Section: SectionContract,
   Sidebar: SidebarContract,
+  SearchBar: SearchBarContract,
   TopNav: TopNavContract,
   AppShell: AppShellContract,
 } as const

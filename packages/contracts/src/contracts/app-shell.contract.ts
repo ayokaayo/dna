@@ -10,12 +10,13 @@ export const AppShellContract = defineContract({
   platforms: ["web", "native"],
   intent: {
     purpose:
-      "The frame every screen of an app lives in: a top bar across, a sidebar down the side and the screen in the rest. Below the expanded size class the sidebar leaves the page and opens as a drawer from a Menu button in the top bar.",
+      "The frame every screen of an app lives in. Beside (Cloudflare's arrangement): the sidebar runs the full height and the top bar sits beside it, their lines meeting; collapsing the sidebar slides the top bar and the screen with it. Across: the top bar spans the top and the sidebar sits under it. Below the expanded size class the sidebar leaves the page and opens as a drawer from a Menu button in the top bar. The shell fills its parent's height; the screen scrolls on its own.",
     useWhen: ["the outermost layout of an app", "showing a screen as it sits in the product"],
     avoidWhen: [{ case: "a page inside the content area", use: "dna.page-header" }],
   },
   props: z.object({
     contentLabel: z.string().min(1).max(40).default("Content").describe("Names the main landmark for screen readers"),
+    layout: z.enum(["beside", "across"]).default("beside").describe("beside: the sidebar runs the full height and the top bar sits beside it. across: the top bar spans the top"),
   }),
   slots: {
     header: { description: "The top bar", accepts: ["dna.top-nav"], max: 1 },

@@ -9,28 +9,23 @@
         {
           "type": "TopNav",
           "props": {
-            "brand": {
-              "name": "Northwind",
-              "href": "#home"
-            }
+            "title": "Dashboard"
           },
           "slots": {
             "actions": [
               {
                 "type": "Button",
                 "props": {
-                  "label": "Search",
-                  "hideLabel": true,
-                  "iconStart": "search",
+                  "label": "Ask AI",
+                  "iconStart": "sparkle",
                   "variant": "tertiary"
                 }
               },
               {
                 "type": "Button",
                 "props": {
-                  "label": "Notifications",
-                  "hideLabel": true,
-                  "iconStart": "bell",
+                  "label": "Support",
+                  "iconStart": "help",
                   "variant": "tertiary"
                 }
               },
@@ -56,9 +51,34 @@
                   {
                     "id": "dashboard",
                     "label": "Dashboard",
-                    "icon": "grid",
+                    "icon": "home",
                     "href": "#dashboard"
                   },
+                  {
+                    "id": "recents",
+                    "label": "Recents",
+                    "icon": "clock",
+                    "href": "#recents"
+                  },
+                  {
+                    "id": "inbox",
+                    "label": "Inbox",
+                    "icon": "mail",
+                    "href": "#inbox",
+                    "count": 3
+                  },
+                  {
+                    "id": "insights",
+                    "label": "Insights",
+                    "icon": "eye",
+                    "href": "#insights",
+                    "badge": "New"
+                  }
+                ]
+              },
+              {
+                "label": "Build",
+                "items": [
                   {
                     "id": "projects",
                     "label": "Projects",
@@ -67,11 +87,27 @@
                     "count": 14
                   },
                   {
-                    "id": "inbox",
-                    "label": "Inbox",
-                    "icon": "mail",
-                    "href": "#inbox",
-                    "count": 3
+                    "id": "storage",
+                    "label": "Storage & databases",
+                    "icon": "database",
+                    "items": [
+                      {
+                        "id": "files",
+                        "label": "Files",
+                        "href": "#files"
+                      },
+                      {
+                        "id": "tables",
+                        "label": "Tables",
+                        "href": "#tables"
+                      },
+                      {
+                        "id": "backups",
+                        "label": "Backups",
+                        "href": "#backups",
+                        "badge": "Beta"
+                      }
+                    ]
                   },
                   {
                     "id": "calendar",
@@ -107,16 +143,56 @@
             ]
           },
           "slots": {
+            "header": [
+              {
+                "type": "Menu",
+                "props": {
+                  "label": "Northwind studio",
+                  "iconStart": "users",
+                  "variant": "tertiary",
+                  "items": [
+                    {
+                      "id": "northwind",
+                      "label": "Northwind studio"
+                    },
+                    {
+                      "id": "atlas",
+                      "label": "Atlas"
+                    },
+                    {
+                      "id": "new",
+                      "label": "New workspace",
+                      "icon": "plus",
+                      "separatorBefore": true
+                    }
+                  ]
+                }
+              }
+            ],
+            "search": [
+              {
+                "type": "SearchBar",
+                "props": {
+                  "label": "Quick search",
+                  "placeholder": "Quick search..."
+                }
+              }
+            ],
             "footer": [
               {
-                "type": "ListItem",
+                "type": "StatusDot",
                 "props": {
-                  "avatar": {
-                    "name": "Miguel"
-                  },
-                  "title": "Miguel",
-                  "description": "Founder",
-                  "href": "#account"
+                  "label": "All systems normal",
+                  "tone": "success"
+                }
+              },
+              {
+                "type": "Button",
+                "props": {
+                  "label": "New project",
+                  "hideLabel": true,
+                  "iconStart": "plus",
+                  "variant": "tertiary"
                 }
               }
             ]

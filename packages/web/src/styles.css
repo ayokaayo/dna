@@ -348,24 +348,100 @@
 @utility rule-end { border-inline-end: var(--dna-border-width-default) solid var(--dna-color-border-default); }
 
 /*
- * Navigation links. A sidebar row fills on hover; the current page stays filled with a bar at its start. A top
- * bar link is a line tab: the current page is underlined. Focus is one inset outline; disabled greys the text.
+ * Navigation, after Cloudflare's dashboard (its open-source Kumo library). A sidebar row fills on hover and
+ * stays filled when it is the current page; its icon is muted. A top bar link is a line tab: the current page is
+ * underlined. Focus is one inset outline; disabled greys the text.
  */
 @utility nav-link {
   outline: none;
   text-decoration: none;
-  color: var(--dna-color-fg-muted);
-  &:hover { color: var(--dna-color-fg-default); background-color: var(--dna-color-bg-neutral); }
-  &[aria-current="page"] {
-    color: var(--dna-color-fg-default);
-    background-color: var(--dna-color-bg-neutral);
-    box-shadow: inset var(--dna-border-width-focus) 0 0 var(--dna-color-fg-default);
-  }
+  color: var(--dna-color-fg-default);
+  & [data-nav-icon] { color: var(--dna-color-fg-muted); }
+  &:hover, &[aria-current="page"] { background-color: var(--dna-color-bg-neutral); }
   &:focus-visible { outline: var(--dna-border-width-focus) solid var(--dna-color-border-focus); outline-offset: calc(-1 * var(--dna-border-width-focus)); }
   &[aria-disabled="true"] { color: var(--dna-color-fg-disabled); background-color: transparent; }
+  &[aria-disabled="true"] [data-nav-icon] { color: var(--dna-color-fg-disabled); }
   /* On the grey fill a count's circle turns white, so it still shows. */
   &:hover [data-counter], &[aria-current="page"] [data-counter] { background-color: var(--dna-color-bg-surface); }
+  /* A section's chevron is faint until its row is hovered, and turns a quarter when open. */
+  & [data-nav-chevron] { opacity: 0.4; transition: transform var(--dna-duration-normal) var(--dna-easing-standard), opacity var(--dna-duration-normal) var(--dna-easing-standard); }
+  &:hover [data-nav-chevron] { opacity: 1; }
+  &[aria-expanded="true"] [data-nav-chevron] { transform: rotate(90deg); }
 }
+/* A tag after a label, such as New or Beta: a pill with a dashed edge. */
+@utility nav-badge {
+  border: var(--dna-border-width-default) dashed var(--dna-color-border-default);
+  border-radius: var(--dna-radius-full);
+  padding: 0 var(--dna-space-2xs);
+  color: var(--dna-color-fg-default);
+  white-space: nowrap;
+}
+
+/*
+ * The sidebar. Its width moves between sidebar.md and the rail over duration.layout on the layout easing; the
+ * rows keep their icons where they are, so collapsing only clips the labels. Collapsed, group labels become
+ * dividers, tags, counts and chevrons hide, and sections close. Peeking, the panel opens over the page while the
+ * sidebar keeps the rail's room, so nothing beside it moves.
+ */
+@utility sidebar {
+  --sidebar-pad: calc((var(--dna-size-sidebar-rail) - var(--dna-border-width-default) - var(--dna-size-nav-md)) / 2);
+  --sidebar-row-pad: calc((var(--dna-size-nav-md) - var(--dna-size-icon-md)) / 2);
+  position: relative;
+  flex-shrink: 0;
+  height: 100%;
+  width: var(--dna-size-sidebar-md);
+  transition: width var(--dna-duration-layout) var(--dna-easing-layout);
+  &[data-collapsed] { width: var(--dna-size-sidebar-rail); }
+  /* The panel stays in the flow; peeking, it grows wider than the sidebar and spills over the page. */
+  & .sidebar-panel {
+    position: relative;
+    height: 100%;
+    width: 100%;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    background-color: var(--dna-color-bg-surface);
+    border-inline-end: var(--dna-border-width-default) solid var(--dna-color-border-default);
+    transition: width var(--dna-duration-layout) var(--dna-easing-layout), box-shadow var(--dna-duration-layout) var(--dna-easing-layout);
+  }
+  &[data-peeking] .sidebar-panel { width: var(--dna-size-sidebar-md); z-index: var(--dna-layer-overlay); box-shadow: var(--dna-shadow-overlay); }
+  & .sidebar-scroll { padding-inline: var(--sidebar-pad); }
+  /* The collapse button sits centred in the rail. */
+  & .sidebar-foot { padding-inline: calc((var(--dna-size-sidebar-rail) - var(--dna-border-width-default) - var(--dna-size-control-md)) / 2); }
+  & .sidebar-row { padding-inline: var(--sidebar-row-pad) var(--dna-space-sm); }
+  & .sidebar-label {
+    display: grid;
+    grid-template-rows: 1fr;
+    margin-block: var(--dna-space-md) var(--dna-space-xs);
+    padding-inline: var(--sidebar-row-pad);
+    border-bottom: var(--dna-border-width-default) solid transparent;
+    transition: grid-template-rows var(--dna-duration-layout) var(--dna-easing-layout), margin var(--dna-duration-layout) var(--dna-easing-layout), border-color var(--dna-duration-layout) var(--dna-easing-layout);
+  }
+  & .sidebar-sub { display: grid; grid-template-rows: 0fr; transition: grid-template-rows var(--dna-duration-layout) var(--dna-easing-layout); }
+  & .sidebar-sub[data-open] { grid-template-rows: 1fr; }
+  /* The guide line runs under the section's icon. */
+  & .sidebar-sub-list { position: relative; padding-inline-start: calc(var(--dna-size-icon-md) + var(--dna-space-sm)); }
+  & .sidebar-sub-list::before {
+    content: "";
+    position: absolute;
+    inset-block: 1px;
+    inset-inline-start: calc(var(--sidebar-row-pad) + var(--dna-size-icon-md) / 2);
+    width: var(--dna-border-width-default);
+    background-color: var(--dna-color-border-default);
+  }
+  & .sidebar-extra { transition: opacity var(--dna-duration-fast) var(--dna-easing-standard); }
+  &[data-collapsed]:not([data-peeking]) {
+    & .sidebar-label { grid-template-rows: 0fr; margin-block: var(--dna-space-sm); border-bottom-color: var(--dna-color-border-default); }
+    & .sidebar-group:first-child .sidebar-label { border-bottom-color: transparent; margin-block: 0; }
+    & .sidebar-extra { opacity: 0; pointer-events: none; }
+    & .sidebar-sub { grid-template-rows: 0fr; }
+    & .sidebar-scroll { scrollbar-width: none; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    &, & .sidebar-panel, & .sidebar-label, & .sidebar-sub { transition: none; }
+  }
+}
+
 @utility top-nav-link {
   outline: none;
   text-decoration: none;
@@ -467,25 +543,20 @@
   @container dna-top-nav (width < 600px) {
     & .top-nav-items { order: 1; flex-basis: 100%; overflow-x: auto; margin-inline: calc(-1 * var(--dna-space-md)); padding-inline: var(--dna-space-xs); }
     & .top-nav-items:empty { display: none; }
+    /* The name or title gives way first, so the actions stay on the first row. */
+    & .top-nav-lead { flex: 1 1 0; }
   }
 }
 
 /*
- * An app shell: the top bar across, the sidebar down the side and the screen in the rest. Below the expanded
- * size class the sidebar leaves the page and the top bar's Menu button opens it as a drawer.
+ * An app shell. Below the expanded size class the sidebar leaves the page and the top bar's Menu button, which
+ * shows only then, opens it as a drawer.
  */
 @utility app-shell {
   container: dna-shell / inline-size;
-  & .app-shell-grid { display: grid; min-height: 100%; grid-template-columns: minmax(0, 1fr); grid-template-rows: auto 1fr; grid-template-areas: "header" "main"; }
-  & .app-shell-grid[data-sidebar] { grid-template-columns: var(--dna-size-sidebar-md) minmax(0, 1fr); grid-template-areas: "header header" "sidebar main"; }
-  & .app-shell-header { grid-area: header; }
-  & .app-shell-sidebar { grid-area: sidebar; }
-  & .app-shell-main { grid-area: main; }
   & .app-shell-menu { display: none; }
   @container dna-shell (width < 840px) {
-    & .app-shell-grid[data-sidebar] { grid-template-columns: minmax(0, 1fr); grid-template-areas: "header" "main"; }
     & .app-shell-sidebar { display: none; }
     & .app-shell-menu { display: contents; }
   }
 }
-

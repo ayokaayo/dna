@@ -13,7 +13,7 @@ import axe from "axe-core"
 import { readFileSync, readdirSync } from "node:fs"
 import { join } from "node:path"
 import { afterEach, describe, expect, it, vi } from "vitest"
-import { AppShell, Avatar, Button, Sidebar, TopNav, Card, Table, Checkbox, EmptyState, List, ListItem, Dialog, DialogTrigger, Divider, Ghost, Grid, Icon, IconStyle, Counter, Kbd, Menu, Metric, PageHeader, RadioGroup, Section, Select, Tabs, Toast, ToastRegion, Tooltip, showToast, Switch, Text, TextArea, TextField, components, renderSpec } from "../src/index.ts"
+import { AppShell, Avatar, Button, SearchBar, Sidebar, TopNav, Card, Table, Checkbox, EmptyState, List, ListItem, Dialog, DialogTrigger, Divider, Ghost, Grid, Icon, IconStyle, Counter, Kbd, Menu, Metric, PageHeader, RadioGroup, Section, Select, Tabs, Toast, ToastRegion, Tooltip, showToast, Switch, Text, TextArea, TextField, components, renderSpec } from "../src/index.ts"
 
 afterEach(cleanup)
 
@@ -415,26 +415,88 @@ describe("Metric", () => {
 
 describe("navigation", () => {
   const groups = [
-    { items: [{ id: "home", label: "Home", icon: "home" as const, href: "#home" }, { id: "inbox", label: "Inbox", href: "#inbox", count: 3 }] },
-    { label: "Studio", items: [{ id: "team", label: "Team", href: "#team" }, { id: "old", label: "Archive", href: "#old", isDisabled: true }] },
+    { items: [{ id: "home", label: "Home", icon: "home" as const, href: "#home" }, { id: "inbox", label: "Inbox", icon: "mail" as const, href: "#inbox", count: 3 }] },
+    {
+      label: "Studio",
+      items: [
+        { id: "team", label: "Team", icon: "users" as const, href: "#team", badge: "New" },
+        { id: "storage", label: "Storage", icon: "database" as const, items: [{ id: "files", label: "Files", href: "#files" }, { id: "backups", label: "Backups", href: "#backups", badge: "Beta" }] },
+        { id: "old", label: "Archive", icon: "folder" as const, href: "#old", isDisabled: true },
+      ],
+    },
   ]
 
-  it("a sidebar marks the current page, names each group's list and reads counts after labels", () => {
-    render(<Sidebar groups={groups} current="inbox" footer={<Button label="Help" />} />)
+  it("a sidebar marks the current page, names each group's list and reads counts and tags after labels", () => {
+    render(<Sidebar groups={groups} current="inbox" footer={<Button label="New project" hideLabel iconStart="plus" variant="tertiary" />} />)
     const nav = screen.getByRole("navigation", { name: "Main" })
     expect(screen.getByRole("link", { name: "Inbox, 3" }).getAttribute("aria-current")).toBe("page")
     expect(screen.getByRole("link", { name: "Home" }).hasAttribute("aria-current")).toBe(false)
+    expect(screen.getByRole("link", { name: "Team, New" })).toBeTruthy()
     expect(screen.getByRole("list", { name: "Studio" })).toBeTruthy()
     expect(screen.getByRole("link", { name: "Archive" }).getAttribute("aria-disabled")).toBe("true")
-    expect(screen.getByRole("link", { name: "Archive" }).hasAttribute("href")).toBe(false)
-    expect(nav.contains(screen.getByRole("button", { name: "Help" }))).toBe(true)
+    expect(nav.contains(screen.getByRole("button", { name: "New project" }))).toBe(true)
+    expect(missingClasses()).toEqual([])
+  })
+
+  it("a section opens and closes its pages, and starts open when it holds the current page", async () => {
+    const user = userEvent.setup()
+    const { unmount } = render(<Sidebar groups={groups} />)
+    const section = screen.getByRole("button", { name: "Storage" })
+    expect(section.getAttribute("aria-expanded")).toBe("false")
+    expect(screen.queryByRole("link", { name: "Files" })).toBeNull()
+    await user.click(section)
+    expect(section.getAttribute("aria-expanded")).toBe("true")
+    expect(screen.getByRole("link", { name: "Backups, Beta" })).toBeTruthy()
+    unmount()
+    render(<Sidebar groups={groups} current="files" />)
+    expect(screen.getByRole("button", { name: "Storage" }).getAttribute("aria-expanded")).toBe("true")
+    expect(screen.getByRole("link", { name: "Files" }).getAttribute("aria-current")).toBe("page")
+  })
+
+  it("collapses to a rail and back; collapsed, a section's icon opens the sidebar on it", async () => {
+    const user = userEvent.setup()
+    const onCollapsedChange = vi.fn()
+    render(<Sidebar groups={groups} onCollapsedChange={onCollapsedChange} search={<SearchBar label="Quick search" />} />)
+    const nav = screen.getByRole("navigation", { name: "Main" })
+    await user.click(screen.getByRole("button", { name: "Collapse sidebar" }))
+    expect(onCollapsedChange).toHaveBeenLastCalledWith(true)
+    expect(nav.hasAttribute("data-collapsed")).toBe(true)
+    // Rows keep their labels as names; the search is a magnifier button.
+    expect(screen.getByRole("link", { name: "Inbox, 3" })).toBeTruthy()
+    expect(screen.queryByRole("searchbox")).toBeNull()
+    await user.click(screen.getByRole("button", { name: "Storage" }))
+    expect(nav.hasAttribute("data-collapsed")).toBe(false)
+    expect(screen.getByRole("button", { name: "Storage" }).getAttribute("aria-expanded")).toBe("true")
+    await user.click(screen.getByRole("button", { name: "Collapse sidebar" }))
+    await user.click(screen.getByRole("button", { name: "Quick search" }))
+    expect(nav.hasAttribute("data-collapsed")).toBe(false)
+    await waitFor(() => expect(document.activeElement).toBe(screen.getByRole("searchbox", { name: "Quick search" })))
+    expect(css).toContain("--dna-easing-layout")
+    expect(missingClasses()).toEqual([])
+  })
+
+  it("the search answers ⌘K from anywhere, and Escape clears then leaves it", async () => {
+    const user = userEvent.setup()
+    const onSubmit = vi.fn()
+    render(<><button>Elsewhere</button><SearchBar size="lg" onSubmit={onSubmit} /></>)
+    const box = screen.getByRole("searchbox", { name: "Search" })
+    expect(box.getAttribute("aria-keyshortcuts")).toMatch(/\+K$/)
+    screen.getByRole("button", { name: "Elsewhere" }).focus()
+    await user.keyboard("{Meta>}k{/Meta}")
+    expect(document.activeElement).toBe(box)
+    await user.keyboard("invoices{Enter}")
+    expect(onSubmit).toHaveBeenLastCalledWith("invoices")
+    await user.keyboard("{Escape}")
+    expect((box as HTMLInputElement).value).toBe("")
+    await user.keyboard("{Escape}")
+    expect(document.activeElement).not.toBe(box)
     expect(missingClasses()).toEqual([])
   })
 
   it("routes through onNavigate instead of following the href", async () => {
     const user = userEvent.setup()
     const onNavigate = vi.fn()
-    render(<TopNav brand={{ name: "Northwind", href: "#home" }} items={groups[0]!.items} current="home" onNavigate={onNavigate} />)
+    render(<TopNav brand={{ name: "Northwind", href: "#home" }} items={groups[0]!.items as { id: string; label: string; href: string }[]} current="home" onNavigate={onNavigate} />)
     expect(screen.getByRole("link", { name: "Northwind" }).getAttribute("href")).toBe("#home")
     expect(screen.getByRole("link", { name: "Home" }).getAttribute("aria-current")).toBe("page")
     await user.click(screen.getByRole("link", { name: "Inbox, 3" }))
@@ -446,7 +508,7 @@ describe("navigation", () => {
   it("a shell puts the screen in main, and a narrow one opens the sidebar as a drawer that closes on a pick", async () => {
     const user = userEvent.setup()
     render(
-      <AppShell header={<TopNav brand={{ name: "Northwind", href: "#home" }} />} sidebar={<Sidebar groups={groups} current="home" onNavigate={() => {}} />}>
+      <AppShell header={<TopNav title="Dashboard" />} sidebar={<Sidebar groups={groups} current="home" onNavigate={() => {}} />}>
         <p>Screen</p>
       </AppShell>,
     )
@@ -454,7 +516,9 @@ describe("navigation", () => {
     // jsdom has no container queries: the CSS hides the button above the expanded size class.
     await user.click(screen.getByRole("button", { name: "Open navigation" }))
     const drawer = await screen.findByRole("dialog", { name: "Navigation" })
-    await user.click(within(drawer).getByRole("link", { name: "Team" }))
+    // In the drawer the sidebar is always open, so it has no collapse button.
+    expect(within(drawer).queryByRole("button", { name: "Collapse sidebar" })).toBeNull()
+    await user.click(within(drawer).getByRole("link", { name: "Team, New" }))
     await waitFor(() => expect(screen.queryByRole("dialog")).toBeNull())
     await user.click(screen.getByRole("button", { name: "Open navigation" }))
     await user.click(await screen.findByRole("button", { name: "Close navigation" }))

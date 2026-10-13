@@ -18,7 +18,7 @@ export type TextStyleToken = (typeof textStyleTokens)[number]
 export const layerTokens = ["base","raised","dropdown","overlay","modal","toast"] as const
 export type LayerToken = (typeof layerTokens)[number]
 
-export const durationTokens = ["instant","fast","normal","slow"] as const
+export const durationTokens = ["instant","fast","normal","layout","slow"] as const
 export type DurationToken = (typeof durationTokens)[number]
 
 export const shadowTokens = ["raised","overlay"] as const

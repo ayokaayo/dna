@@ -101,6 +101,11 @@
   --spacing-dialog-md: var(--dna-size-dialog-md);
   --spacing-dialog-lg: var(--dna-size-dialog-lg);
   --spacing-sidebar-md: var(--dna-size-sidebar-md);
+  --spacing-sidebar-rail: var(--dna-size-sidebar-rail);
+  --spacing-bar-md: var(--dna-size-bar-md);
+  --spacing-bar-sm: var(--dna-size-bar-sm);
+  --spacing-nav-sm: var(--dna-size-nav-sm);
+  --spacing-nav-md: var(--dna-size-nav-md);
   --radius-none: var(--dna-radius-none);
   --radius-sm: var(--dna-radius-sm);
   --radius-md: var(--dna-radius-md);
@@ -112,5 +117,6 @@
   --ease-standard: var(--dna-easing-standard);
   --ease-enter: var(--dna-easing-enter);
   --ease-exit: var(--dna-easing-exit);
+  --ease-layout: var(--dna-easing-layout);
   --blur-overlay: var(--dna-blur-overlay);
 }
