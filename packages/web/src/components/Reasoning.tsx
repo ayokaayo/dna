@@ -3,8 +3,8 @@ import { useId, useState } from "react"
 import { Button as AriaButton } from "react-aria-components"
 import { paragraphs } from "../lib/agent.tsx"
 import { parseProps } from "../lib/contract.ts"
-import { ICONS } from "./Icon.tsx"
-import { disclosure } from "./ToolCall.tsx"
+import { ICONS, LineIcons } from "./Icon.tsx"
+import { disclosure, fold } from "./ToolCall.tsx"
 
 export type ReasoningProps = InputPropsOf<typeof ReasoningContract> & { onToggle?: (open: boolean) => void }
 
@@ -19,26 +19,28 @@ export function Reasoning(props: ReasoningProps) {
   const line = thinking ? "Thinking" : p.duration ? `Thought for ${p.duration}` : "Thought"
   const paras = paragraphs(p.text)
   return (
-    <div className="flex flex-col gap-xs min-w-none" data-dna="Reasoning">
-      <AriaButton
-        className={disclosure}
-        aria-expanded={open}
-        {...(open && { "aria-controls": panel })}
-        isDisabled={paras.length === 0}
-        onPress={() => {
-          setOpen(!open)
-          props.onToggle?.(!open)
-        }}
-      >
-        <Brain aria-hidden className={`size-icon-sm shrink-0 ${thinking ? "motion-ghost" : ""}`} size="1em" />
-        <span role={thinking ? "status" : undefined}>{line}</span>
-        {paras.length > 0 && <Chevron aria-hidden data-chevron="" className="size-icon-sm shrink-0" size="1em" />}
-      </AriaButton>
-      {open && paras.length > 0 && (
-        <div id={panel} className="flex flex-col gap-sm min-w-none ps-md ms-2xs rule-start font-text text-body-sm text-fg-muted whitespace-pre-line">
-          {paras.map((para, i) => <p key={i}>{para}</p>)}
-        </div>
-      )}
-    </div>
+    <LineIcons>
+      <div className="flex flex-col gap-xs min-w-none" data-dna="Reasoning">
+        <AriaButton
+          className={disclosure}
+          aria-expanded={open}
+          {...(open && { "aria-controls": panel })}
+          isDisabled={paras.length === 0}
+          onPress={() => {
+            setOpen(!open)
+            props.onToggle?.(!open)
+          }}
+        >
+          <Brain aria-hidden className={`size-icon-sm shrink-0 ${thinking ? "motion-ghost" : ""}`} size="1em" />
+          <span role={thinking ? "status" : undefined}>{line}</span>
+          {paras.length > 0 && <Chevron aria-hidden data-chevron="" className="size-icon-sm shrink-0" size="1em" />}
+        </AriaButton>
+        {open && paras.length > 0 && (
+          <div id={panel} className={`${fold} font-text text-body-sm text-fg-muted whitespace-pre-line`}>
+            {paras.map((para, i) => <p key={i}>{para}</p>)}
+          </div>
+        )}
+      </div>
+    </LineIcons>
   )
 }

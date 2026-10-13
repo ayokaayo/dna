@@ -144,10 +144,11 @@ describe("ApprovalRequest", () => {
     expect(screen.getByRole("status").textContent).toBe("Approved")
   })
 
-  it("a high risk asks with a danger button and a red edge; a decided one names who decided", () => {
+  it("a high risk asks with a danger button while the box stays light; a decided one names who decided", () => {
     const { unmount } = render(<ApprovalRequest title="Delete staging" risk="high" approveLabel="Delete" />)
     expect(screen.getByRole("button", { name: "Delete" }).className).toContain("bg-bg-danger")
-    expect(screen.getByRole("group").className).toContain("border-border-danger")
+    expect(screen.getByText("High risk")).toBeTruthy()
+    expect(screen.getByRole("group").className).toContain("border-border-default")
     unmount()
     render(<ApprovalRequest title="Merge" status="denied" decidedBy="Vinna Garciano" />)
     expect(screen.getByRole("status").textContent).toBe("Denied by Vinna Garciano")

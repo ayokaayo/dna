@@ -4,7 +4,7 @@ import { Text, View } from "react-native"
 import { paragraphs } from "../lib/agent.tsx"
 import { useTheme } from "../theme.tsx"
 import { ICONS } from "./Icon.tsx"
-import { DisclosureLine } from "./ToolCall.tsx"
+import { DisclosureLine, useFold } from "./ToolCall.tsx"
 
 export type ReasoningProps = InputPropsOf<typeof ReasoningContract> & { onToggle?: (open: boolean) => void }
 
@@ -19,6 +19,7 @@ export function Reasoning(props: ReasoningProps) {
   const label = tokens.text["label.md"]
   const body = tokens.text["body.sm"]
   const Brain = ICONS.brain
+  const fold = useFold()
   return (
     <View testID="dna:Reasoning" style={{ gap: tokens.space.xs, minWidth: 0 }}>
       <DisclosureLine
@@ -34,7 +35,7 @@ export function Reasoning(props: ReasoningProps) {
         <Text {...(thinking && { accessibilityLiveRegion: "polite" as const })} style={{ ...label, fontWeight: label.fontWeight as "500", color: open ? color.fg.default : color.fg.muted }}>{line}</Text>
       </DisclosureLine>
       {open && paras.length > 0 && (
-        <View style={{ gap: tokens.space.sm, paddingLeft: tokens.space.md, marginLeft: tokens.space["2xs"], borderLeftWidth: tokens.borderWidth.default, borderLeftColor: color.border.default }}>
+        <View style={fold}>
           {paras.map((para, i) => (
             <Text key={i} style={{ ...body, fontWeight: body.fontWeight as "400", color: color.fg.muted }}>{para}</Text>
           ))}

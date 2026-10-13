@@ -523,6 +523,15 @@
   &[aria-expanded="true"] [data-chevron] { transform: rotate(90deg); }
 }
 
+/*
+ * An icon action in an agent's toolbar (copy, retry, rate): the glyph rests muted and darkens on hover, press,
+ * focus or while on, so a row of them stays quiet under the answer.
+ */
+@utility icon-action {
+  & svg { color: var(--dna-color-fg-muted); transition: color var(--dna-duration-fast) var(--dna-easing-standard); }
+  &[data-hovered] svg, &[data-pressed] svg, &[data-selected] svg, &[data-focus-visible] svg { color: var(--dna-color-fg-default); }
+}
+
 @utility tab-panel {
   outline: none;
   &[data-focus-visible] { outline: var(--dna-border-width-focus) solid var(--dna-color-border-focus); outline-offset: 2px; }

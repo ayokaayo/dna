@@ -33,7 +33,6 @@ export function Attachment(props: AttachmentProps) {
         paddingLeft: tokens.space.sm,
         paddingRight: tokens.space["2xs"],
         paddingVertical: tokens.space["2xs"],
-        backgroundColor: color.bg.surface,
         borderWidth: tokens.borderWidth.default,
         borderColor: error ? color.border.danger : color.border.default,
         borderRadius: tokens.radius.md,

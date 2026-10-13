@@ -1,10 +1,9 @@
 import { parseProps, PlanContract, type InputPropsOf } from "@dna/contracts"
 import { Text, View } from "react-native"
-import { StateMark, STATE_WORDS, useBox } from "../lib/agent.tsx"
+import { RequestHead, StateMark, STATE_WORDS, useBox } from "../lib/agent.tsx"
 import { EnclosedContext } from "../lib/enclosure.ts"
 import { useTheme } from "../theme.tsx"
 import { Button } from "./Button.tsx"
-import { ICONS } from "./Icon.tsx"
 
 export type PlanProps = InputPropsOf<typeof PlanContract> & { onRun?: () => void; onEdit?: () => void }
 
@@ -15,21 +14,18 @@ export function Plan(props: PlanProps) {
   const box = useBox()
   const done = p.steps.filter((s) => s.status === "done").length
   const t = (name: "heading.sm" | "body.sm" | "body.md" | "label.sm") => ({ ...tokens.text[name], fontWeight: tokens.text[name].fontWeight as "400" })
-  const Glyph = ICONS["list-checks"]
   return (
-    <View testID="dna:Plan" role="group" accessibilityLabel={p.title} {...(!p.isDraft && { accessibilityHint: `${done} of ${p.steps.length} done` })} style={{ ...box, gap: tokens.space.sm }}>
+    <View testID="dna:Plan" role="group" accessibilityLabel={p.title} {...(!p.isDraft && { accessibilityHint: `${done} of ${p.steps.length} done` })} style={{ ...box, gap: tokens.space.md }}>
       <EnclosedContext value>
-        <View style={{ flexDirection: "row", alignItems: "center", gap: tokens.space.sm }}>
-          <View aria-hidden>
-            <Glyph size={tokens.iconSize.md} color={color.fg.muted} />
-          </View>
-          <Text role="heading" style={{ ...t("heading.sm"), color: color.fg.default, flex: 1 }}>{p.title}</Text>
-          {!p.isDraft && <Text style={{ ...t("label.sm"), color: color.fg.muted, fontVariant: ["tabular-nums"] }}>{`${done} of ${p.steps.length} done`}</Text>}
-        </View>
-        <View role="list" style={{ gap: tokens.space.xs }}>
+        <RequestHead
+          icon="list-checks"
+          title={p.title}
+          end={!p.isDraft && <Text style={{ ...t("label.sm"), color: color.fg.muted, fontVariant: ["tabular-nums"] }}>{`${done} of ${p.steps.length} done`}</Text>}
+        />
+        <View role="list" style={{ gap: tokens.space.sm }}>
           {p.steps.map((s) => (
-            <View key={s.id} role="listitem" accessible accessibilityLabel={`${STATE_WORDS[s.status]}: ${s.label}${s.description ? `. ${s.description}` : ""}`} style={{ flexDirection: "row", gap: tokens.space.sm }}>
-              <View style={{ height: tokens.text["body.md"].lineHeight, justifyContent: "center" }}>
+            <View key={s.id} role="listitem" accessible accessibilityLabel={`${STATE_WORDS[s.status]}: ${s.label}${s.description ? `. ${s.description}` : ""}`} style={{ flexDirection: "row", gap: tokens.space.xs }}>
+              <View style={{ width: tokens.iconSize.md, height: tokens.text["body.md"].lineHeight, alignItems: "center", justifyContent: "center" }}>
                 <StateMark state={s.status} />
               </View>
               <View style={{ flex: 1, gap: tokens.space["3xs"] }}>
@@ -41,8 +37,8 @@ export function Plan(props: PlanProps) {
         </View>
         {p.isDraft && (
           <View style={{ flexDirection: "row", justifyContent: "flex-end", gap: tokens.space.xs }}>
-            <Button label="Edit" iconStart="pencil" onPress={() => props.onEdit?.()} />
-            <Button label={p.runLabel} iconStart="play" variant="primary" onPress={() => props.onRun?.()} />
+            <Button label="Edit" size="sm" onPress={() => props.onEdit?.()} />
+            <Button label={p.runLabel} iconStart="play" variant="primary" size="sm" onPress={() => props.onRun?.()} />
           </View>
         )}
       </EnclosedContext>

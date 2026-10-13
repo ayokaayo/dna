@@ -17,7 +17,7 @@ This doc is the plan and the record for that set. `handoff.md` stays the general
 
 Levels follow `LAYER_RANK`: a slot only takes its own level or below, so the chat pieces are compounds and the transcript that holds them is an organism.
 
-Status: phases 1 and 2 are built on web and native (branch `claude/ai-native-components-ae7s7a`, PR #7). Phase 3 is planned.
+Status: phases 1 and 2 are built on web and native (branch `claude/ai-native-components-ae7s7a`; phase 1 merged in PR #7, phase 2 and the polish pass in PR #8). Phase 3 is planned.
 
 | Piece | Level | What it is | Phase |
 |---|---|---|---|
@@ -56,11 +56,19 @@ Status: phases 1 and 2 are built on web and native (branch `claude/ai-native-com
 - Copy: the web writes the clipboard itself. Native has no clipboard of its own, so it calls `onCopy` and the app writes it (for example with expo-clipboard). Both say Copied for 2s.
 - PromptInput: Enter sends and Shift+Enter breaks the line by default. `submitOn: "mod-enter"` is for long prompts. ⌘/Ctrl+Enter always sends. Escape stops while streaming. On a phone the return key breaks the line, so only Send sends.
 - Conversation keeps to the newest message while the person is within 48px of the bottom. Scrolled up, it stays put and shows Jump to latest. Transcript and composer share `size.content.md` (48 body ems, 672px in theme zero).
-- ApprovalRequest: risk is said in words (a Badge) and in colour. High risk draws a red edge and makes Approve a danger button. After a press it shows the outcome straight away, before the app updates `status`.
+- ApprovalRequest: risk is said in words (a Badge) and in colour (the icon). High risk makes Approve a danger button; the box itself stays light (see the polish pass). After a press it shows the outcome straight away, before the app updates `status`.
 - AgentQuestion: a single choice answers on one press, so each option is a button. With `multiple`, the options are toggles and Send sends them. "Something else" takes free text. At most one option is marked Recommended.
 - Plan and ToolCall say each step's state in words (Done, Running, Failed, Skipped, To do). The marks are a ring, a spinner, a check, a cross or a dash, and are drawn only.
 - Motion: `motion-thinking` (the dots brighten in turn, opacity only) and `motion-caret` (blinks, and stays lit under reduced motion), both timed by the spin period. Native uses `useThinkingDots` and `useBlink`.
 - Agent icons added: send, stop, paperclip, mic, thumbs-up, thumbs-down, bot, brain, wrench, terminal, code, play, pause, quote, book, list-checks, hand, shield, lightbulb, chat.
+
+- 2026-10-13 Polish pass, after Miguel's review ("surfaces don't all need fills and strong strokes, icons look weird, icon and text misaligned, spacing rough"):
+  - Agent chrome draws icons in line form (`LineIcons`: fill and duotone become regular, other weights stay). This covers message toolbars, code copy, work lines, state marks and request heads. Under fill, a row of copy, retry and thumbs mixed solid shapes with strokes. AiMark keeps the theme's weight. A rating that is on turns to fill.
+  - Toolbar icons (`IconActions`) are 14px, muted until hovered, and pulled back by half a small button's padding so the first glyph lines up with the text edge (the end edge for the person's turn).
+  - Requests (Plan, ApprovalRequest, AgentQuestion) share one box: a light stroke, no fill, and nothing inside boxed again. A head (`RequestHead`) centres its icon and end piece on the title's first line. Question options are hairline rows running to the box's edges, not outlined boxes. The answer field and Send share a row. Actions are small buttons.
+  - CodeBlock sits on the sunken fill with no stroke, so it nests in an approval or tool call without double lines.
+  - Sources: plain subtle numbers in a fixed column, no chips. The site is in the subtle colour.
+  - Rhythm: a message's parts are 12px apart (sm), its work lines 4px (2xs), a request's parts 16px (md). A fold's rule runs down the middle of its line's mark, and its content starts where the line's words start.
 
 ## Open list
 

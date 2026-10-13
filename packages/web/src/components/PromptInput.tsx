@@ -4,6 +4,7 @@ import { Group, TextArea as AriaTextArea, TextField as AriaTextField } from "rea
 import { defined, parseProps } from "../lib/contract.ts"
 import { EnclosedContext } from "../lib/enclosure.ts"
 import { Button } from "./Button.tsx"
+import { LineIcons } from "./Icon.tsx"
 
 export type PromptInputProps = InputPropsOf<typeof PromptInputContract> & {
   /** Attachments added to the prompt, above the field. */
@@ -82,7 +83,11 @@ export function PromptInput(props: PromptInputProps) {
             <div className="flex items-center gap-2xs min-w-none">
               {props.tools && <div className="flex items-center gap-2xs min-w-none">{props.tools}</div>}
               <span className="flex-1" />
-              {p.allowAttachments && <Button label="Attach files" iconStart="paperclip" hideLabel variant="tertiary" size="sm" isDisabled={p.isDisabled} onPress={() => props.onAttach?.()} />}
+              {p.allowAttachments && (
+                <LineIcons>
+                  <Button label="Attach files" iconStart="paperclip" hideLabel variant="tertiary" size="sm" isDisabled={p.isDisabled} onPress={() => props.onAttach?.()} />
+                </LineIcons>
+              )}
               {p.isStreaming ? (
                 <Button label="Stop" iconStart="stop" hideLabel size="sm" isDisabled={p.isDisabled} onPress={() => props.onStop?.()} />
               ) : (

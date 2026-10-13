@@ -4,7 +4,7 @@ import { Pressable, Text, View } from "react-native"
 import { StateMark, STATE_WORDS } from "../lib/agent.tsx"
 import { useTheme } from "../theme.tsx"
 import { CodeBlock } from "./CodeBlock.tsx"
-import { ICONS } from "./Icon.tsx"
+import { ICONS, LineIcons } from "./Icon.tsx"
 
 export type ToolCallProps = InputPropsOf<typeof ToolCallContract> & { onToggle?: (open: boolean) => void }
 
@@ -21,14 +21,30 @@ export function DisclosureLine({ label, open, onPress, disabled, children }: { l
       onPress={onPress}
       style={{ flexDirection: "row", alignItems: "center", gap: tokens.space.xs, paddingVertical: tokens.space["3xs"], alignSelf: "flex-start", maxWidth: "100%" }}
     >
-      {children}
-      {!disabled && (
-        <View style={{ transform: [{ rotate: open ? "90deg" : "0deg" }] }}>
-          <Chevron size={tokens.iconSize.sm} color={open ? color.fg.default : color.fg.muted} />
-        </View>
-      )}
+      <LineIcons>
+        {children}
+        {!disabled && (
+          <View style={{ transform: [{ rotate: open ? "90deg" : "0deg" }] }}>
+            <Chevron size={tokens.iconSize.sm} color={open ? color.fg.default : color.fg.muted} />
+          </View>
+        )}
+      </LineIcons>
     </Pressable>
   )
+}
+
+/** What a disclosure line opens, as on @dna/web: a rule down the middle of the line's mark, content where its words start. */
+export function useFold() {
+  const { tokens, color } = useTheme()
+  const border = tokens.borderWidth.default
+  const mark = tokens.iconSize.sm
+  return {
+    gap: tokens.space.xs,
+    marginLeft: (mark - border) / 2,
+    paddingLeft: mark / 2 + tokens.space.xs - border / 2,
+    borderLeftWidth: border,
+    borderLeftColor: color.border.default,
+  }
 }
 
 /** One tool call in a line, as on @dna/web; opened, its input and output. */
@@ -40,6 +56,7 @@ export function ToolCall(props: ToolCallProps) {
   const name = p.title ?? p.name
   const label = tokens.text["label.md"]
   const code = tokens.text["code.md"]
+  const fold = useFold()
   const face = (
     <>
       <StateMark state={p.status} />
@@ -69,7 +86,7 @@ export function ToolCall(props: ToolCallProps) {
         </View>
       )}
       {open && hasDetail && (
-        <View style={{ gap: tokens.space.xs, paddingLeft: tokens.space.md, marginLeft: tokens.space["2xs"], borderLeftWidth: tokens.borderWidth.default, borderLeftColor: color.border.default }}>
+        <View style={{ ...fold, paddingBottom: tokens.space["2xs"] }}>
           {p.input ? <CodeBlock language="Input" code={p.input} wrap /> : null}
           {p.error && <Text style={{ ...tokens.text["body.sm"], fontWeight: "400", color: color.fg.danger }}>{p.error}</Text>}
           {p.output ? <CodeBlock language="Output" code={p.output} wrap /> : null}

@@ -22,6 +22,16 @@ export function IconStyle({ weight, children }: { weight: IconWeightToken; child
   return <IconStyleContext value={weight}>{children}</IconStyleContext>
 }
 
+/** The line form of the current style: fill and duotone draw regular, other weights stay. Same as @dna/web. */
+const LINE: Partial<Record<IconWeightToken, IconWeightToken>> = { fill: "regular", duotone: "regular" }
+
+/** Agent chrome (toolbars, work lines, state marks) draws in line form. Same as @dna/web. */
+export function LineIcons({ children }: { children: ReactNode }) {
+  const { tokens } = useTheme()
+  const weight = use(IconStyleContext) ?? tokens.iconWeight
+  return <IconStyleContext value={LINE[weight] ?? weight}>{children}</IconStyleContext>
+}
+
 /** Glyphs whose fill weight is a solid shape with the mark cut out (a pill for dots); under fill they draw bold. Same as @dna/web. */
 const OPEN_UNDER_FILL = new Set(["more-horizontal", "more-vertical"])
 

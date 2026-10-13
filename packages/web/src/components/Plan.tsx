@@ -1,11 +1,9 @@
 import { PlanContract, type InputPropsOf } from "@dna/contracts"
 import { useId } from "react"
-import { StateMark, STATE_WORDS } from "../lib/agent.tsx"
+import { RequestHead, requestBox, StateMark, STATE_WORDS } from "../lib/agent.tsx"
 import { parseProps } from "../lib/contract.ts"
 import { EnclosedContext } from "../lib/enclosure.ts"
-import { textStyle } from "../lib/text.ts"
 import { Button } from "./Button.tsx"
-import { ICONS } from "./Icon.tsx"
 
 export type PlanProps = InputPropsOf<typeof PlanContract> & { onRun?: () => void; onEdit?: () => void }
 
@@ -17,25 +15,23 @@ export function Plan(props: PlanProps) {
   const p = parseProps(PlanContract, props)
   const id = useId()
   const done = p.steps.filter((s) => s.status === "done").length
-  const Glyph = ICONS["list-checks"]
   return (
-    <div role="group" aria-labelledby={id} {...(!p.isDraft && { "aria-describedby": `${id}-count` })} className="flex flex-col gap-sm min-w-none p-md bg-bg-surface stroke border-border-default rounded-md text-fg-default" data-dna="Plan">
+    <div role="group" aria-labelledby={id} {...(!p.isDraft && { "aria-describedby": `${id}-count` })} className={requestBox} data-dna="Plan">
       <EnclosedContext value>
-        <div className="flex items-center gap-sm">
-          <Glyph aria-hidden className="size-icon-md shrink-0 text-fg-muted" size="1em" />
-          <p id={id} className={`${textStyle["heading.sm"]} flex-1 min-w-none`}>
-            {p.title}
-          </p>
-          {!p.isDraft && (
-            <span id={`${id}-count`} className="font-text text-label-sm text-fg-muted tabular-nums shrink-0">
+        <RequestHead
+          id={id}
+          icon="list-checks"
+          title={p.title}
+          end={!p.isDraft && (
+            <span id={`${id}-count`} className="font-text text-label-sm text-fg-muted tabular-nums">
               {`${done} of ${p.steps.length} done`}
             </span>
           )}
-        </div>
-        <ol className="flex flex-col gap-xs m-none p-none list-none">
+        />
+        <ol className="flex flex-col gap-sm m-none p-none list-none">
           {p.steps.map((s) => (
-            <li key={s.id} className="flex items-start gap-sm min-w-none" data-status={s.status}>
-              <span className="flex items-center h-[1lh] font-text text-body-md shrink-0">
+            <li key={s.id} className="flex items-start gap-xs min-w-none" data-status={s.status}>
+              <span className="flex items-center justify-center w-icon-md h-[1lh] font-text text-body-md shrink-0">
                 <StateMark state={s.status} />
               </span>
               <span className="flex flex-col gap-3xs min-w-none">
@@ -50,8 +46,8 @@ export function Plan(props: PlanProps) {
         </ol>
         {p.isDraft && (
           <div className="flex flex-wrap items-center justify-end gap-xs">
-            <Button label="Edit" iconStart="pencil" onPress={() => props.onEdit?.()} />
-            <Button label={p.runLabel} iconStart="play" variant="primary" onPress={() => props.onRun?.()} />
+            <Button label="Edit" size="sm" onPress={() => props.onEdit?.()} />
+            <Button label={p.runLabel} iconStart="play" variant="primary" size="sm" onPress={() => props.onRun?.()} />
           </div>
         )}
       </EnclosedContext>

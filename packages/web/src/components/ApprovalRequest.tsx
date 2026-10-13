@@ -2,11 +2,11 @@ import { ApprovalRequestContract, type InputPropsOf } from "@dna/contracts"
 import { useId, useState, type ReactNode } from "react"
 import { parseProps } from "../lib/contract.ts"
 import { EnclosedContext } from "../lib/enclosure.ts"
-import { textStyle } from "../lib/text.ts"
+import { RequestHead, requestBox } from "../lib/agent.tsx"
 import { Badge } from "./Badge.tsx"
 import { Button } from "./Button.tsx"
 import { Checkbox } from "./Checkbox.tsx"
-import { ICONS } from "./Icon.tsx"
+import { ICONS, LineIcons } from "./Icon.tsx"
 
 export type ApprovalRequestProps = InputPropsOf<typeof ApprovalRequestContract> & {
   /** A preview of what will happen: the command, the message, the rows. */
@@ -28,8 +28,9 @@ const OUTCOME = {
 } as const
 
 /**
- * An agent asks before it acts. A box with the action, its risk in words and colour, the facts and a preview,
- * then Deny and Approve (a danger button when the risk is high). Once decided, the buttons give way to the outcome.
+ * An agent asks before it acts. A box with the action, its risk in words and colour (the icon, a badge, and a
+ * danger button when high; the box itself stays light), the facts and a preview, then Deny and Approve. Once
+ * decided, the buttons give way to the outcome.
  */
 export function ApprovalRequest(props: ApprovalRequestProps) {
   const p = parseProps(ApprovalRequestContract, props)
@@ -38,28 +39,21 @@ export function ApprovalRequest(props: ApprovalRequestProps) {
   const [remember, setRemember] = useState(false)
   const status = decided ?? p.status
   const risk = RISK[p.risk]
-  const Glyph = ICONS[risk.icon]
   const outcome = status === "pending" ? null : OUTCOME[status]
   const Done = outcome ? ICONS[outcome.icon] : null
   return (
-    <div
-      role="group"
-      aria-labelledby={id}
-      className={`flex flex-col gap-md min-w-none p-md bg-bg-surface stroke rounded-md text-fg-default ${p.risk === "high" && status === "pending" ? "border-border-danger" : "border-border-default"}`}
-      data-dna="ApprovalRequest"
-      data-status={status}
-    >
+    <div role="group" aria-labelledby={id} className={requestBox} data-dna="ApprovalRequest" data-status={status}>
       <EnclosedContext value>
-        <div className="flex items-start gap-sm min-w-none">
-          <Glyph aria-hidden className={`size-icon-md shrink-0 ${risk.text}`} size="1em" />
-          <div className="flex flex-col gap-2xs flex-1 min-w-none">
-            <p id={id} className={textStyle["heading.sm"]}>{p.title}</p>
-            {p.description && <p className="font-text text-body-sm text-fg-muted">{p.description}</p>}
-          </div>
-          <Badge label={risk.word} tone={risk.tone} />
-        </div>
+        <RequestHead
+          id={id}
+          icon={risk.icon}
+          iconClass={risk.text}
+          title={p.title}
+          description={p.description}
+          end={<Badge label={risk.word} tone={risk.tone} />}
+        />
         {p.details && p.details.length > 0 && (
-          <dl className="grid grid-cols-[auto_minmax(0,1fr)] gap-2xs font-text text-body-sm">
+          <dl className="grid grid-cols-[auto_minmax(0,1fr)] gap-2xs m-none font-text text-body-sm">
             {p.details.map((d) => (
               <div key={d.label} className="contents">
                 <dt className="pe-md text-fg-muted">{d.label}</dt>
@@ -70,8 +64,10 @@ export function ApprovalRequest(props: ApprovalRequestProps) {
         )}
         {props.children && <div className="flex flex-col gap-sm min-w-none">{props.children}</div>}
         {outcome && Done ? (
-          <p role="status" className={`flex items-center gap-2xs font-text text-label-md ${outcome.text}`}>
-            <Done aria-hidden className="size-icon-sm shrink-0" size="1em" />
+          <p role="status" className={`flex items-center gap-xs font-text text-label-md ${outcome.text}`}>
+            <LineIcons>
+              <Done aria-hidden className="size-icon-sm shrink-0" size="1em" />
+            </LineIcons>
             {p.decidedBy ? `${outcome.word} by ${p.decidedBy}` : outcome.word}
           </p>
         ) : (
@@ -80,6 +76,7 @@ export function ApprovalRequest(props: ApprovalRequestProps) {
             <div className="flex flex-wrap items-center gap-xs">
               <Button
                 label={p.denyLabel}
+                size="sm"
                 onPress={() => {
                   setDecided("denied")
                   props.onDeny?.()
@@ -87,6 +84,7 @@ export function ApprovalRequest(props: ApprovalRequestProps) {
               />
               <Button
                 label={p.approveLabel}
+                size="sm"
                 variant={p.risk === "high" ? "danger" : "primary"}
                 onPress={() => {
                   setDecided("approved")

@@ -4,6 +4,7 @@ import { Text, TextInput, View } from "react-native"
 import { EnclosedContext } from "../lib/enclosure.ts"
 import { useTheme } from "../theme.tsx"
 import { Button } from "./Button.tsx"
+import { LineIcons } from "./Icon.tsx"
 
 export type PromptInputProps = InputPropsOf<typeof PromptInputContract> & {
   attachments?: ReactNode
@@ -72,7 +73,11 @@ export function PromptInput(props: PromptInputProps) {
           <View style={{ flexDirection: "row", alignItems: "center", gap: tokens.space["2xs"] }}>
             {props.tools && <View style={{ flexDirection: "row", alignItems: "center", gap: tokens.space["2xs"], flexShrink: 1 }}>{props.tools}</View>}
             <View style={{ flex: 1 }} />
-            {p.allowAttachments && <Button label="Attach files" iconStart="paperclip" hideLabel variant="tertiary" size="sm" isDisabled={p.isDisabled} onPress={() => props.onAttach?.()} />}
+            {p.allowAttachments && (
+              <LineIcons>
+                <Button label="Attach files" iconStart="paperclip" hideLabel variant="tertiary" size="sm" isDisabled={p.isDisabled} onPress={() => props.onAttach?.()} />
+              </LineIcons>
+            )}
             {p.isStreaming ? (
               <Button label="Stop" iconStart="stop" hideLabel size="sm" isDisabled={p.isDisabled} onPress={() => props.onStop?.()} />
             ) : (
