@@ -6,6 +6,7 @@ import { useTheme } from "../theme.tsx"
 import { Button } from "./Button.tsx"
 
 export type PromptInputProps = InputPropsOf<typeof PromptInputContract> & {
+  attachments?: ReactNode
   tools?: ReactNode
   onSubmit?: (text: string) => void
   onStop?: () => void
@@ -47,6 +48,7 @@ export function PromptInput(props: PromptInputProps) {
           backgroundColor: p.isDisabled ? color.bg.sunken : color.bg.surface,
         }}
       >
+        {props.attachments && <View style={{ flexDirection: "row", flexWrap: "wrap", gap: tokens.space.xs, padding: tokens.space["2xs"] }}>{props.attachments}</View>}
         <TextInput
           multiline
           accessibilityLabel={p.label}

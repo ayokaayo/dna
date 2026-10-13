@@ -10,6 +10,7 @@ import projectDetail from "../../../examples/screens/project-detail.json"
 import dashboard from "../../../examples/screens/dashboard.json"
 import workspace from "../../../examples/screens/workspace.json"
 import assistant from "../../../examples/screens/assistant.json"
+import agentRun from "../../../examples/screens/agent-run.json"
 import { Badge, Button, Stack, Switch, Tabs, Text, TextField, renderSpec, showToast, type CatalogName } from "../src/index.ts"
 import { REACTIONS, ReactionTable } from "./reactions.tsx"
 
@@ -17,6 +18,7 @@ export type Sub = "overview" | "examples" | "reactions" | "contract" | "loading"
 export const ORGANISMS = [
   { id: "workspace", title: "Workspace", spec: workspace },
   { id: "assistant", title: "Assistant", spec: assistant },
+  { id: "agent-run", title: "Agent run", spec: agentRun },
   { id: "dashboard", title: "Dashboard", spec: dashboard },
   { id: "project-detail", title: "Project detail", spec: projectDetail },
   { id: "account-settings", title: "Account settings", spec: accountSettings },
@@ -237,7 +239,7 @@ export function OrganismPage({ id }: { id: OrganismId }) {
         </Text>
       </Stack>
       <Switch label="Loading" onChange={setLoading} />
-      <div className="lib-stage" {...(o.spec.root.type === "AppShell" && { "data-frame": "" })}>{renderSpec(o.spec.root as ExampleNode, { loading })}</div>
+      <div className="lib-stage" {...(FRAMED.has(o.spec.root.type) && { "data-frame": "" })}>{renderSpec(o.spec.root as ExampleNode, { loading })}</div>
       <details className="lib-details">
         <summary>Spec</summary>
         <Code value={o.spec} />

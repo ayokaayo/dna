@@ -5,6 +5,13 @@ import { SuggestionsContract } from "./contracts/suggestions.contract.ts"
 import { MessageContract } from "./contracts/message.contract.ts"
 import { PromptInputContract } from "./contracts/prompt-input.contract.ts"
 import { ConversationContract } from "./contracts/conversation.contract.ts"
+import { ApprovalRequestContract } from "./contracts/approval-request.contract.ts"
+import { AgentQuestionContract } from "./contracts/agent-question.contract.ts"
+import { PlanContract } from "./contracts/plan.contract.ts"
+import { ToolCallContract } from "./contracts/tool-call.contract.ts"
+import { ReasoningContract } from "./contracts/reasoning.contract.ts"
+import { SourcesContract } from "./contracts/sources.contract.ts"
+import { AttachmentContract } from "./contracts/attachment.contract.ts"
 import { AvatarContract } from "./contracts/avatar.contract.ts"
 import { BadgeContract } from "./contracts/badge.contract.ts"
 import { ButtonContract } from "./contracts/button.contract.ts"
@@ -98,4 +105,11 @@ export const catalog = {
   Message: MessageContract,
   PromptInput: PromptInputContract,
   Conversation: ConversationContract,
+  ApprovalRequest: ApprovalRequestContract,
+  AgentQuestion: AgentQuestionContract,
+  Plan: PlanContract,
+  ToolCall: ToolCallContract,
+  Reasoning: ReasoningContract,
+  Sources: SourcesContract,
+  Attachment: AttachmentContract,
 } as const

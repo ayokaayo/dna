@@ -22,6 +22,7 @@ An AI-first, platform-agnostic design system for web and React Native/Expo, owne
 - `packages/native`: React Native 0.86 + react-native-svg. Same contracts, same names.
 - `packages/web/gallery`: the library site. `pnpm --filter @dna/web gallery:site` builds `gallery/dist/site/index.html`.
 - `examples/screens`: organism specs (JSON) rendered by both platforms.
+- AI-native components (chat, human in the loop): plan, decisions and open list in `ai-native.md`.
 
 ## Commands and gotchas
 

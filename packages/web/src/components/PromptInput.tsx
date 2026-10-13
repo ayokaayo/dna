@@ -6,6 +6,8 @@ import { EnclosedContext } from "../lib/enclosure.ts"
 import { Button } from "./Button.tsx"
 
 export type PromptInputProps = InputPropsOf<typeof PromptInputContract> & {
+  /** Attachments added to the prompt, above the field. */
+  attachments?: ReactNode
   /** A model Select, a Menu of tools, a toggle: at the start of the toolbar. */
   tools?: ReactNode
   onSubmit?: (text: string) => void
@@ -64,6 +66,11 @@ export function PromptInput(props: PromptInputProps) {
         }}
       >
         <Group className="stroke-control motion-colors flex flex-col gap-2xs min-w-none p-2xs rounded-md bg-bg-surface data-disabled:bg-bg-sunken" isDisabled={p.isDisabled}>
+          {props.attachments && (
+            <EnclosedContext value>
+              <div className="flex flex-wrap gap-xs min-w-none p-2xs">{props.attachments}</div>
+            </EnclosedContext>
+          )}
           <AriaTextArea
             ref={field}
             rows={1}

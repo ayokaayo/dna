@@ -34,6 +34,7 @@ export const PromptInputContract = defineContract({
     attach: { description: "Attach pressed" },
   },
   slots: {
+    attachments: { description: "Files added to the prompt, above the field", accepts: ["dna.attachment"], max: 10 },
     tools: { description: "Controls at the start of the toolbar: a model Select, a Menu of tools, a toggle", accepts: ["dna.button", "dna.menu", "dna.select", "dna.switch"], max: 3 },
   },
   encloses: true,
@@ -47,6 +48,11 @@ export const PromptInputContract = defineContract({
   examples: [
     { name: "Empty", props: {} },
     { name: "With tools", props: { allowAttachments: true, hint: "Agents can make mistakes. Check important details." }, slots: { tools: [{ type: "Select", props: { label: "Model", hideLabel: true, size: "sm", defaultValue: "fast", options: [{ value: "fast", label: "Fast" }, { value: "deep", label: "Deep" }] } }] } },
+    {
+      name: "With files",
+      props: { allowAttachments: true, defaultValue: "Summarise these" },
+      slots: { attachments: [{ type: "Attachment", props: { name: "Q3-report.pdf", size: "1.2 MB", removable: true } }, { type: "Attachment", props: { name: "chart.png", kind: "image", status: "uploading", progress: 60, removable: true } }] },
+    },
     { name: "Streaming", props: { isStreaming: true, placeholder: "Reply to DNA" } },
   ],
 })

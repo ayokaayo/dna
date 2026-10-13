@@ -39,6 +39,13 @@ import { Suggestions } from "./components/Suggestions.tsx"
 import { Message } from "./components/Message.tsx"
 import { PromptInput } from "./components/PromptInput.tsx"
 import { Conversation } from "./components/Conversation.tsx"
+import { ApprovalRequest } from "./components/ApprovalRequest.tsx"
+import { AgentQuestion } from "./components/AgentQuestion.tsx"
+import { Plan } from "./components/Plan.tsx"
+import { ToolCall } from "./components/ToolCall.tsx"
+import { Reasoning } from "./components/Reasoning.tsx"
+import { Sources } from "./components/Sources.tsx"
+import { Attachment } from "./components/Attachment.tsx"
 import { RadioGroup } from "./components/RadioGroup.tsx"
 import { Select } from "./components/Select.tsx"
 import { Skeleton } from "./components/Skeleton.tsx"
@@ -61,6 +68,7 @@ export type CatalogName = keyof typeof catalog
 export const components: Record<CatalogName, ComponentType<never>> = {
   Stack, Grid, Surface, Text, Icon, Divider, Link, Spinner, Skeleton, Avatar, Kbd, Badge, Counter, StatusDot, Button, TextField, TextArea, Checkbox, RadioGroup, Select, Switch, ListItem, Card, Dialog, DialogTrigger, Menu, Tabs, Tooltip, Toast, List, Table, EmptyState, PageHeader, Section, Metric, Sidebar, SearchBar, Popover, CommandPalette, TopNav, AppShell,
   AiMark, ThinkingIndicator, CodeBlock, Suggestions, Message, PromptInput, Conversation,
+  ApprovalRequest, AgentQuestion, Plan, ToolCall, Reasoning, Sources, Attachment,
 }
 
 export type SpecNode = ExampleNode
