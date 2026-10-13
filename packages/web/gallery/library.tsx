@@ -681,7 +681,7 @@ export const libraryCss = `
 .lib-list { margin: 0; padding-inline-start: var(--dna-space-lg); ${font("body-sm")} display: flex; flex-direction: column; gap: var(--dna-space-2xs); }
 .lib-link { color: var(--dna-color-fg-default); text-decoration: underline; text-decoration-color: var(--dna-color-border-control); text-underline-offset: 0.25em; }
 .lib-link:hover { text-decoration-color: currentColor; }
-.lib-table-wrap { overflow-x: auto; border: var(--dna-border-width-default) solid var(--dna-color-border-default); border-radius: var(--dna-radius-md); }
+.lib-table-wrap { max-width: 100%; overflow-x: auto; border: var(--dna-border-width-default) solid var(--dna-color-border-default); border-radius: var(--dna-radius-md); }
 .lib-table { width: 100%; border-collapse: collapse; ${font("body-sm")} }
 .lib-table th { ${font("label-sm")} color: var(--dna-color-fg-muted); text-align: start; padding: var(--dna-space-xs) var(--dna-space-sm); background: var(--dna-color-bg-sunken); white-space: nowrap; }
 .lib-table td { padding: var(--dna-space-xs) var(--dna-space-sm); border-top: var(--dna-border-width-default) solid var(--dna-color-border-default); vertical-align: top; }
@@ -703,5 +703,8 @@ export const libraryCss = `
   .lib-side { display: none; position: static; height: auto; border-right: 0; border-bottom: var(--dna-border-width-default) solid var(--dna-color-border-default); padding-inline: 16px; }
   .lib[data-nav-open] .lib-side { display: block; }
   .lib-main { padding-inline: 16px; }
+  .lib-stage { padding: var(--dna-space-md); }
+  /* Notes keep a readable measure; the table scrolls inside its frame instead of crushing them. */
+  .lib-table td:last-child { min-width: 14rem; }
 }
 `

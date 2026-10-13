@@ -31,6 +31,10 @@ export function Tabs(props: TabsProps) {
   }
   const [selected, setSelected] = useState(p.defaultValue ?? p.tabs[0]!.id)
   const [widths, setWidths] = useState<Record<string, number>>({})
+  const [rowWidth, setRowWidth] = useState<number | undefined>(undefined)
+  // As on web: on a narrow row the current step takes the room the others give up,
+  // and a step too narrow for its label shows only its marker (the label stays in its accessible name).
+  const narrowRow = rowWidth !== undefined && rowWidth <= 480
   const index = p.tabs.findIndex((t) => t.id === selected)
   const label = tokens.text["label.md"]
   const arrow = tokens.space.sm
@@ -93,7 +97,7 @@ export function Tabs(props: TabsProps) {
             backgroundColor: isSelected ? color.bg.surface : "transparent",
           }),
           ...(p.variant === "progress" && {
-            flex: 1,
+            flex: narrowRow && isSelected ? 3.5 : 1,
             minWidth: 0,
             paddingStart: first ? tokens.space.md : arrow + tokens.space.sm,
             paddingEnd: arrow + tokens.space.sm,
@@ -112,9 +116,11 @@ export function Tabs(props: TabsProps) {
           />
         )}
         {marker}
+        {!(p.variant === "progress" && !isSelected && widths[t.id] !== undefined && widths[t.id]! - (first ? tokens.space.md : arrow + tokens.space.sm) - arrow - tokens.space.sm < 72) && (
         <Text numberOfLines={1} style={{ ...label, fontWeight: label.fontWeight as "500", color: fg, flexShrink: 1 }}>
           {t.label}
         </Text>
+        )}
         {t.count !== undefined && <CounterMark value={t.count} tone={counterTone} />}
       </Pressable>
     )
@@ -132,16 +138,25 @@ export function Tabs(props: TabsProps) {
           {tabs}
         </View>
       </ScrollView>
+    ) : p.variant === "index" ? (
+      // A tray wider than the screen scrolls instead of overflowing, as on web.
+      <ScrollView horizontal showsHorizontalScrollIndicator={false} style={{ flexGrow: 0, alignSelf: "flex-start", maxWidth: "100%" }}>
+        <View
+          testID="dna:TabList"
+          role="tablist"
+          accessibilityLabel={p.label}
+          style={{ flexDirection: "row", padding: tokens.space["3xs"], gap: tokens.space["3xs"], borderRadius: tokens.radius.md, backgroundColor: color.bg.neutral }}
+        >
+          {tabs}
+        </View>
+      </ScrollView>
     ) : (
       <View
         testID="dna:TabList"
         role="tablist"
         accessibilityLabel={p.label}
-        style={
-          p.variant === "index"
-            ? { flexDirection: "row", alignSelf: "flex-start", padding: tokens.space["3xs"], gap: tokens.space["3xs"], borderRadius: tokens.radius.md, backgroundColor: color.bg.neutral }
-            : { flexDirection: "row" }
-        }
+        onLayout={(e) => setRowWidth(e.nativeEvent.layout.width)}
+        style={{ flexDirection: "row" }}
       >
         {tabs}
       </View>

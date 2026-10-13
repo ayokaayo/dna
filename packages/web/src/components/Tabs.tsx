@@ -17,9 +17,9 @@ const list = tv({
       /** One quiet line along the bottom, covered under the selected tab. */
       line: "tab-list overflow-x-auto",
       /** Steps fill the row and interlock, each pointing at the next. */
-      progress: "w-full",
+      progress: "step-list w-full",
       /** A tray holding the tabs. */
-      index: "self-start p-3xs gap-3xs bg-bg-neutral rounded-md",
+      index: "self-start max-w-full overflow-x-auto p-3xs gap-3xs bg-bg-neutral rounded-md",
     },
   },
 })

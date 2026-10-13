@@ -171,7 +171,7 @@ export function ReactionsGuide({ componentLinks }: { componentLinks: ReactNode }
 }
 
 export const reactionsCss = `
-.rx-wrap { overflow-x: auto; border: var(--dna-border-width-default) solid var(--dna-color-border-default); border-radius: var(--dna-radius-md); background: var(--dna-color-bg-surface); }
+.rx-wrap { max-width: 100%; overflow-x: auto; border: var(--dna-border-width-default) solid var(--dna-color-border-default); border-radius: var(--dna-radius-md); background: var(--dna-color-bg-surface); }
 .rx-table { border-collapse: collapse; width: 100%; }
 .rx-table th { font-family: var(--dna-font-family-text); font-size: var(--dna-text-label-sm-font-size); font-weight: var(--dna-text-label-sm-font-weight); color: var(--dna-color-fg-muted); text-align: start; padding: var(--dna-space-xs) var(--dna-space-md); white-space: nowrap; }
 .rx-table thead th { background: var(--dna-color-bg-sunken); border-bottom: var(--dna-border-width-default) solid var(--dna-color-border-default); }

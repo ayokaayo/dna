@@ -36,7 +36,7 @@ export function Checkbox(props: CheckboxProps) {
   return (
     <div className="flex flex-col gap-2xs min-w-none" data-dna="Checkbox">
       <AriaCheckbox
-        className="inline-flex items-center gap-xs self-start cursor-default font-text text-label-md text-fg-default data-disabled:text-fg-disabled"
+        className="relative inline-flex items-center gap-xs self-start cursor-default font-text text-label-md text-fg-default data-disabled:text-fg-disabled"
         defaultSelected={p.defaultSelected}
         isIndeterminate={p.isIndeterminate}
         isRequired={p.isRequired}

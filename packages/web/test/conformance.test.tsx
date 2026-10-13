@@ -634,6 +634,44 @@ describe("icon style", () => {
     expect(base).not.toBe(svg(<IconStyle weight="thin"><Icon name="heart" /></IconStyle>))
     expect(defaultIconWeight).toBe("fill")
   })
+
+  it("draws the more dots bold under fill, where the fill glyph is a solid pill", () => {
+    const svg = (node: ReactElement) => {
+      const { container, unmount } = render(node)
+      const html = container.querySelector("svg")!.innerHTML
+      unmount()
+      return html
+    }
+    for (const name of ["more-horizontal", "more-vertical"] as const) {
+      expect(svg(<IconStyle weight="fill"><Icon name={name} /></IconStyle>)).toBe(svg(<IconStyle weight="bold"><Icon name={name} /></IconStyle>))
+    }
+  })
+})
+
+describe("phone widths", () => {
+  it("keeps a check control's hidden input inside the control, so it can't widen a scrolling parent", () => {
+    render(
+      <>
+        <Checkbox label="Remember" />
+        <Switch label="Sync" />
+        <RadioGroup label="Plan" options={[{ value: "a", label: "A" }, { value: "b", label: "B" }]} />
+      </>,
+    )
+    for (const input of document.querySelectorAll("input")) {
+      expect(input.closest("label")!.className).toMatch(/\brelative\b/)
+    }
+  })
+
+  it("lets progress steps give up their labels on a narrow row, never the current one's", () => {
+    render(<Tabs label="Checkout" variant="progress" defaultValue="pay" tabs={[{ id: "cart", label: "Cart", isComplete: true }, { id: "pay", label: "Payment" }]} />)
+    expect(screen.getByRole("tablist").className).toMatch(/\bstep-list\b/)
+    expect(screen.getByRole("tab", { name: /Cart/ }).querySelector(".step-label")).not.toBeNull()
+  })
+
+  it("lets the index tray scroll when its tabs outgrow the row", () => {
+    render(<Tabs label="Inbox" variant="index" tabs={[{ id: "all", label: "All" }, { id: "open", label: "Open" }]} />)
+    expect(screen.getByRole("tablist").className).toMatch(/\bmax-w-full\b.*\boverflow-x-auto\b/)
+  })
 })
 
 describe("loading ghosts", () => {

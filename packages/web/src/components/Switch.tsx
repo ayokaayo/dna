@@ -12,7 +12,7 @@ export function Switch(props: SwitchProps) {
   return (
     <div className="flex flex-col gap-2xs min-w-none" data-dna="Switch">
       <AriaSwitch
-        className="inline-flex items-center gap-xs self-start cursor-default font-text text-label-md text-fg-default data-disabled:text-fg-disabled"
+        className="relative inline-flex items-center gap-xs self-start cursor-default font-text text-label-md text-fg-default data-disabled:text-fg-disabled"
         defaultSelected={p.defaultSelected}
         isDisabled={p.isDisabled}
         {...defined({ name: p.name, value: p.value, onChange: props.onChange, "aria-describedby": p.description ? `${id}-d` : undefined })}

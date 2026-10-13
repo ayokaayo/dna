@@ -21,10 +21,14 @@ export function IconStyle({ weight, children }: { weight: IconWeightToken; child
   return <IconStyleContext value={weight}>{children}</IconStyleContext>
 }
 
-function styled(Glyph: ComponentType<PhosphorProps>): ComponentType<PhosphorProps> {
+/** Glyphs whose fill weight is a solid shape with the mark cut out (a pill for dots); under fill they draw bold. Same as @dna/web. */
+const OPEN_UNDER_FILL = new Set(["more-horizontal", "more-vertical"])
+
+function styled(Glyph: ComponentType<PhosphorProps>, name: string): ComponentType<PhosphorProps> {
   const Styled = (props: PhosphorProps) => {
     const { tokens } = useTheme()
-    return <Glyph weight={use(IconStyleContext) ?? tokens.iconWeight} {...props} />
+    const weight = use(IconStyleContext) ?? tokens.iconWeight
+    return <Glyph weight={weight === "fill" && OPEN_UNDER_FILL.has(name) ? "bold" : weight} {...props} />
   }
   return Styled
 }
@@ -47,7 +51,7 @@ const GLYPHS: Record<IconNameValue, ComponentType<PhosphorProps>> = {
   star: Star, heart: Heart, sun: Sun, moon: Moon,
 }
 
-export const ICONS = Object.fromEntries(Object.entries(GLYPHS).map(([k, g]) => [k, styled(g)])) as Record<IconNameValue, ComponentType<PhosphorProps>>
+export const ICONS = Object.fromEntries(Object.entries(GLYPHS).map(([k, g]) => [k, styled(g, k)])) as Record<IconNameValue, ComponentType<PhosphorProps>>
 
 export function Icon(props: IconProps) {
   const p = parseProps(IconContract, props)

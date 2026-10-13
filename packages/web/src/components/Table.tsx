@@ -45,7 +45,7 @@ function CellValue({ value, kind }: { value: TableCellValue | undefined; kind: C
 /** The selection box: the same check-control as Checkbox. React Aria adds the row header to its name, so a row's box reads "Select" and the row. */
 function SelectBox({ label }: { label: string }) {
   return (
-    <AriaCheckbox slot="selection" aria-label={label} className="flex items-center cursor-default">
+    <AriaCheckbox slot="selection" aria-label={label} className="relative flex items-center cursor-default">
       {(s) => {
         const Mark = s.isIndeterminate ? ICONS.minus : s.isSelected ? ICONS.check : null
         return (

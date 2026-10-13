@@ -23,8 +23,14 @@ export function IconStyle({ weight, children }: { weight: IconWeightToken; child
 }
 
 /** Every glyph takes the theme's icon style unless a component asks for a specific weight, such as a bold check. */
-function styled(Glyph: PhosphorIcon): ComponentType<PhosphorProps> {
-  const Styled = (props: PhosphorProps) => <Glyph weight={use(IconStyleContext)} {...props} />
+/** Glyphs whose fill weight is a solid shape with the mark cut out (a pill for dots); under fill they draw bold. */
+const OPEN_UNDER_FILL = new Set(["more-horizontal", "more-vertical"])
+
+function styled(Glyph: PhosphorIcon, name: string): ComponentType<PhosphorProps> {
+  const Styled = (props: PhosphorProps) => {
+    const weight = use(IconStyleContext)
+    return <Glyph weight={weight === "fill" && OPEN_UNDER_FILL.has(name) ? "bold" : weight} {...props} />
+  }
   Styled.displayName = Glyph.displayName ?? "Glyph"
   return Styled
 }
@@ -47,7 +53,7 @@ const GLYPHS: Record<IconNameValue, PhosphorIcon> = {
   star: Star, heart: Heart, sun: Sun, moon: Moon,
 }
 
-export const ICONS = Object.fromEntries(Object.entries(GLYPHS).map(([k, g]) => [k, styled(g)])) as Record<IconNameValue, ComponentType<PhosphorProps>>
+export const ICONS = Object.fromEntries(Object.entries(GLYPHS).map(([k, g]) => [k, styled(g, k)])) as Record<IconNameValue, ComponentType<PhosphorProps>>
 
 const size = { sm: "size-icon-sm", md: "size-icon-md", lg: "size-icon-lg" } as const
 

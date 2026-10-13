@@ -180,6 +180,19 @@ describe("Tabs", () => {
     expect(screen.getByRole("tab", { name: "Payment, step 2" }).props.accessibilityState.selected).toBe(true)
   })
 
+  it("on a narrow row, steps give up their labels but the current one keeps its own", async () => {
+    await render(
+      <Tabs label="Checkout" variant="progress" defaultValue="pay" tabs={[{ id: "cart", label: "Cart", isComplete: true }, { id: "pay", label: "Payment" }, { id: "review", label: "Review" }]} />,
+    )
+    const layout = (width: number) => ({ nativeEvent: { layout: { width, height: 40, x: 0, y: 0 } } })
+    await fireEvent(screen.getByTestId("dna:TabList"), "layout", layout(340))
+    for (const name of ["Cart, step 1, done", "Payment, step 2", "Review, step 3"]) await fireEvent(screen.getByRole("tab", { name }), "layout", layout(name.startsWith("Payment") ? 190 : 60))
+    expect(screen.queryByText("Cart")).toBeNull()
+    expect(screen.queryByText("Review")).toBeNull()
+    expect(screen.getByText("Payment")).toBeTruthy()
+    expect(screen.getByRole("tab", { name: "Review, step 3" })).toBeTruthy()
+  })
+
   it("index tabs sit in a tray and read their count", async () => {
     await render(<Tabs label="Inbox" variant="index" tabs={[{ id: "all", label: "All", icon: "mail" }, { id: "open", label: "Open", count: 4 }]} />)
     expect(screen.getByRole("tab", { name: "Open, 4" })).toBeTruthy()

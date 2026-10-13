@@ -35,7 +35,7 @@ export function RadioGroup(props: RadioGroupProps) {
             <Radio
               value={o.value}
               isDisabled={o.isDisabled}
-              className="inline-flex items-center gap-xs self-start cursor-default font-text text-label-md text-fg-default data-disabled:text-fg-disabled"
+              className="relative inline-flex items-center gap-xs self-start cursor-default font-text text-label-md text-fg-default data-disabled:text-fg-disabled"
               {...defined({ "aria-describedby": o.description ? `${id}-${o.value}` : undefined })}
             >
               {(s) => (

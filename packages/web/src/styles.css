@@ -231,6 +231,18 @@
   &[data-selected][data-focus-visible] { background-color: var(--dna-color-bg-accent-focus); }
   &[data-focus-visible] .step-label { text-decoration: underline var(--dna-border-width-focus); text-underline-offset: 0.3em; }
   &[data-disabled] { background-color: var(--dna-color-bg-neutral); color: var(--dna-color-fg-disabled); }
+  /* A step too narrow for its label shows only its marker; the label stays for screen readers. The current step always keeps its label. */
+  container: dna-step / inline-size;
+  @container dna-step (max-width: 4.5rem) {
+    &:not([data-selected]) .step-label { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+  }
+}
+/* On a narrow row the current step takes the room the others give up, so its label still reads. */
+@utility step-list {
+  container: dna-steps / inline-size;
+  @container dna-steps (max-width: 30rem) {
+    & > [data-selected] { flex-grow: 3.5; }
+  }
 }
 
 /* Index tabs: unboxed in their tray, except the selected one, which sits on the surface with a stroke. */
