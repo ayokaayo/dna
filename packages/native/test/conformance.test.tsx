@@ -8,7 +8,7 @@ import { catalog, type Contract, type ExampleNode } from "@dna/contracts"
 import { fireEvent, render, screen } from "@testing-library/react-native"
 import { nativeTheme } from "@dna/tokens/native"
 import { act } from "react"
-import { Button, Card, Table, Checkbox, List, ListItem, Counter, Menu, PageHeader, Tabs, Toast, ToastRegion, Tooltip, showToast, Dialog, DialogTrigger, Divider, Kbd, RadioGroup, Select, Ghost, Switch, Text, TextArea, TextField, components, renderSpec } from "../src/index.ts"
+import { Button, Card, Table, Checkbox, List, ListItem, Counter, Menu, PageHeader, Tabs, Toast, ToastRegion, Tooltip, showToast, Dialog, DialogTrigger, Divider, Grid, Kbd, RadioGroup, Select, Ghost, Switch, Text, TextArea, TextField, components, renderSpec } from "../src/index.ts"
 
 function caseNode(name: string, ex: { props: unknown; slots?: ExampleNode["slots"] }): ExampleNode {
   const node: ExampleNode = { type: name, props: ex.props as Record<string, unknown>, ...(ex.slots && { slots: ex.slots }) }
@@ -425,6 +425,18 @@ describe("screen specs", () => {
   })
 })
 
+describe("project detail screen", () => {
+  it("renders from the same JSON and switches sections in place", async () => {
+    const spec = require("../../../examples/screens/project-detail.json")
+    await render(<>{renderSpec(spec.root)}</>)
+    expect(screen.getByRole("heading", { name: "Northwind redesign" }).props["aria-level"]).toBe(1)
+    expect(screen.getByText("Approved the checkout flow")).toBeTruthy()
+    await fireEvent.press(screen.getByRole("tab", { name: "Files, 4" }))
+    expect(screen.queryByText("Approved the checkout flow")).toBeNull()
+    expect(screen.getByText("Payment states.fig")).toBeTruthy()
+  })
+})
+
 describe("loading ghosts", () => {
   it("draws the same screen spec as ghosts, announced once as loading, with nothing to press or type in", async () => {
     const spec = require("../../../examples/screens/account-settings.json")
@@ -459,6 +471,21 @@ describe("Text truncation", () => {
     const el = screen.getByTestId("dna:Text")
     expect(el.props.numberOfLines).toBe(1)
     expect(el.props.ellipsizeMode).toBe("middle")
+  })
+})
+
+describe("Grid", () => {
+  it("reflows to two columns below expanded and one below medium, unless fixed", async () => {
+    const cells = ["a", "b", "c"].map((c) => <Text key={c}>{c}</Text>)
+    await render(<Grid columns={3}>{cells}</Grid>)
+    const rowsAt = async (width: number) => {
+      await fireEvent(screen.getByTestId("dna:Grid"), "layout", { nativeEvent: { layout: { width, height: 100, x: 0, y: 0 } } })
+      return screen.getByTestId("dna:Grid").props.children.length
+    }
+    expect(screen.getByTestId("dna:Grid").props.children).toHaveLength(1)
+    expect(await rowsAt(nativeTheme.breakpoint.expanded - 1)).toBe(2)
+    expect(await rowsAt(nativeTheme.breakpoint.medium - 1)).toBe(3)
+    expect(await rowsAt(nativeTheme.breakpoint.expanded)).toBe(1)
   })
 })
 

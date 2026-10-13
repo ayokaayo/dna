@@ -6,11 +6,15 @@
 import { ICON_NAMES, LAYERS, catalog, propsJsonSchema, type Contract, type ExampleNode, type Ghost, type Layer } from "@dna/contracts"
 import { useMemo, useState, type ReactNode } from "react"
 import accountSettings from "../../../examples/screens/account-settings.json"
+import projectDetail from "../../../examples/screens/project-detail.json"
 import { Badge, Button, Stack, Switch, Tabs, Text, TextField, renderSpec, showToast, type CatalogName } from "../src/index.ts"
 import { REACTIONS, ReactionTable } from "./reactions.tsx"
 
 export type Sub = "overview" | "examples" | "reactions" | "contract" | "loading"
-export const ORGANISMS = [{ id: "account-settings", title: "Account settings", spec: accountSettings }] as const
+export const ORGANISMS = [
+  { id: "project-detail", title: "Project detail", spec: projectDetail },
+  { id: "account-settings", title: "Account settings", spec: accountSettings },
+] as const
 type OrganismId = (typeof ORGANISMS)[number]["id"]
 
 export type Route =

@@ -1,6 +1,6 @@
 import { TextFieldContract, type InputPropsOf } from "@dna/contracts"
 import {
-  Button as AriaButton, Group, Input, Label, Text as AriaText, TextField as AriaTextField,
+  Button as AriaButton, Group, Input, Label, TextField as AriaTextField,
 } from "react-aria-components"
 import { defined, parseProps } from "../lib/contract.ts"
 import { ICONS } from "./Icon.tsx"
