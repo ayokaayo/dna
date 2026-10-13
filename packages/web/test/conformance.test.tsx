@@ -13,7 +13,7 @@ import axe from "axe-core"
 import { readFileSync, readdirSync } from "node:fs"
 import { join } from "node:path"
 import { afterEach, describe, expect, it, vi } from "vitest"
-import { Avatar, Button, Card, Table, Checkbox, EmptyState, List, ListItem, Dialog, DialogTrigger, Divider, Ghost, Grid, Icon, IconStyle, Counter, Kbd, Menu, PageHeader, RadioGroup, Select, Tabs, Toast, ToastRegion, Tooltip, showToast, Switch, Text, TextArea, TextField, components, renderSpec } from "../src/index.ts"
+import { Avatar, Button, Card, Table, Checkbox, EmptyState, List, ListItem, Dialog, DialogTrigger, Divider, Ghost, Grid, Icon, IconStyle, Counter, Kbd, Menu, Metric, PageHeader, RadioGroup, Section, Select, Tabs, Toast, ToastRegion, Tooltip, showToast, Switch, Text, TextArea, TextField, components, renderSpec } from "../src/index.ts"
 
 afterEach(cleanup)
 
@@ -398,6 +398,26 @@ describe("Grid", () => {
     expect(reflowing!.className).toContain("grid-reflow")
     expect(reflowing!.firstElementChild!.getAttribute("data-reflow")).toBe("wide")
     expect(fixed!.hasAttribute("data-reflow")).toBe(false)
+    expect(missingClasses()).toEqual([])
+  })
+})
+
+describe("Metric", () => {
+  it("says the change's direction in words, in the sentiment's colour", () => {
+    render(<Metric label="Cloud costs" value="€3,120" change={{ label: "−8%", direction: "down", sentiment: "positive" }} />)
+    const el = document.querySelector("[data-dna=Metric]")!
+    expect(el.textContent).toBe("Cloud costs€3,120down, −8%")
+    expect(el.querySelector(".text-fg-success")).not.toBeNull()
+    expect(missingClasses()).toEqual([])
+  })
+})
+
+describe("Section", () => {
+  it("is a region named by its heading, with its actions beside the heading", () => {
+    render(<Section title="Members" level={3} actions={<Button label="Invite" />}><p>Body</p></Section>)
+    const region = screen.getByRole("region", { name: "Members" })
+    expect(screen.getByRole("heading", { level: 3, name: "Members" })).toBeTruthy()
+    expect(region.contains(screen.getByRole("button", { name: "Invite" }))).toBe(true)
     expect(missingClasses()).toEqual([])
   })
 })

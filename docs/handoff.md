@@ -56,9 +56,12 @@ See `deploy.md`. Every push to `prototype/milestone-1` deploys to https://dna.mi
 - Screens live in `examples/screens/*.json`; every one is rendered, axe-checked and loaded as ghosts by the web tests. `project-detail.json` is PageHeader with sections (cards, activity list, files table, settings form).
 - Lint works again: `eslint.config.js` (typescript-eslint recommended). `pnpm run ci` passes end to end.
 
+- Section (organism): a titled, unboxed part of a page, a region named by its heading (h2 by default), with up to two actions beside the heading (link, button or menu, never a primary). Metric (molecule): label, large value, optional change with direction and sentiment (down can be good news); the direction is spoken in words. Both web and native.
+- Screens now: dashboard, project detail, account settings.
+
 ## Open list
 
-1. More screens: a dashboard next. The project page showed that a titled page section (heading, optional action, content) is missing; "Recent activity" is a bare Text for now.
+1. On phones the dashboard's four metrics stack one per row, which is tall. Options: let Grid reflow to two columns for small cells, or a metric row that scrolls. Needs a call.
 2. App shell (sidebar or top navigation) to hold screens; the first step toward ecosystems.
 3. Native Table has no sort control.
 4. Library redesign later, per `library-vision.md`.

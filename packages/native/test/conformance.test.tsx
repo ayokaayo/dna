@@ -8,7 +8,7 @@ import { catalog, type Contract, type ExampleNode } from "@dna/contracts"
 import { fireEvent, render, screen } from "@testing-library/react-native"
 import { nativeTheme } from "@dna/tokens/native"
 import { act } from "react"
-import { Button, Card, Table, Checkbox, List, ListItem, Counter, Menu, PageHeader, Tabs, Toast, ToastRegion, Tooltip, showToast, Dialog, DialogTrigger, Divider, Grid, Kbd, RadioGroup, Select, Ghost, Switch, Text, TextArea, TextField, components, renderSpec } from "../src/index.ts"
+import { Button, Card, Table, Checkbox, List, ListItem, Counter, Menu, PageHeader, Tabs, Toast, ToastRegion, Tooltip, showToast, Dialog, DialogTrigger, Divider, Grid, Kbd, Metric, RadioGroup, Select, Ghost, Switch, Text, TextArea, TextField, components, renderSpec } from "../src/index.ts"
 
 function caseNode(name: string, ex: { props: unknown; slots?: ExampleNode["slots"] }): ExampleNode {
   const node: ExampleNode = { type: name, props: ex.props as Record<string, unknown>, ...(ex.slots && { slots: ex.slots }) }
@@ -55,6 +55,11 @@ function findByContract(role: string, name: string) {
       // Like a radio group, the list stays a container so each tab stays reachable.
       const list = screen.getByTestId("dna:TabList")
       return list.props.role === "tablist" && list.props.accessibilityLabel === name ? list : null
+    }
+    case "region": {
+      // A section is a container named by its heading, found like a list.
+      const region = screen.getByTestId("dna:Section")
+      return region.props.role === "region" && region.props.accessibilityLabel === name ? region : null
     }
     case "dialog":
       return screen.getByRole("heading", { name })
@@ -471,6 +476,13 @@ describe("Text truncation", () => {
     const el = screen.getByTestId("dna:Text")
     expect(el.props.numberOfLines).toBe(1)
     expect(el.props.ellipsizeMode).toBe("middle")
+  })
+})
+
+describe("Metric", () => {
+  it("reads as one line: label, value, then the change's direction in words", async () => {
+    await render(<Metric label="Revenue" value="€48,200" change={{ label: "+12%", direction: "up", sentiment: "positive" }} />)
+    expect(screen.getByLabelText("Revenue, €48,200, up, +12%")).toBeTruthy()
   })
 })
 
