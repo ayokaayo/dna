@@ -43,7 +43,19 @@ export type Ghost =
   /** Text: `lines` bars in the style's size; every bar is full width but the last, which is `width`. */
   | { kind: "text"; style: TextStyleName; width: GhostWidth; lines?: number }
   | { kind: "box"; width: GhostLength; height: GhostLength; radius: z.infer<typeof Radius> }
-  | { kind: "row" | "column"; gap: SpaceName; align?: "start" | "center"; children: readonly Ghost[] }
+  /**
+   * A group of ghosts. `panel` draws it inside the component's real box (a card's border and padding), so the
+   * shape still reads; `inset` and `minHeight` match a boxless component's padding and height, such as a list row.
+   */
+  | {
+      kind: "row" | "column"
+      gap: SpaceName
+      align?: "start" | "center"
+      panel?: boolean
+      inset?: { x: SpaceName; y: SpaceName }
+      minHeight?: GhostLength
+      children: readonly Ghost[]
+    }
   /** Structure (layout, surfaces, dividers, icons): drawn for real, with its children as ghosts. */
   | { kind: "frame" }
   /** Only the ghosts of `take` default-slot children starting at `from` (0), such as a dialog trigger's button or a tab's panel. */

@@ -19,7 +19,7 @@ describe("validateScreen", () => {
         type: "Stack",
         slots: {
           default: [
-            { type: "Card" },
+            { type: "Carousel" },
             { type: "Button", props: { label: "Go", variant: "blue", colour: "red" } },
           ],
         },

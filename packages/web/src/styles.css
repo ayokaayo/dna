@@ -244,6 +244,39 @@
   &[data-disabled] { color: var(--dna-color-fg-disabled); }
 }
 
+/*
+ * A card's edge. A linked card's title link stretches over the whole card, so hovering anywhere hovers
+ * the link; the card's one stroke darkens on hover and thickens on keyboard focus, never a second line.
+ */
+@utility card {
+  border-style: solid;
+  border-width: var(--dna-border-width-default);
+  border-color: var(--dna-color-border-default);
+  &:has([data-card-link][data-hovered]) { border-color: var(--dna-color-border-control-hover); }
+  &:has([data-card-link][data-focus-visible]) {
+    border-color: var(--dna-color-border-focus);
+    box-shadow: inset 0 0 0 var(--dna-stroke-focus-extra) var(--dna-color-border-focus);
+  }
+}
+@utility card-link {
+  outline: none;
+  color: inherit;
+  text-decoration: none;
+  &::after { content: ""; position: absolute; inset: 0; }
+  &[data-hovered] { text-decoration: underline; text-decoration-thickness: var(--dna-border-width-default); text-underline-offset: 0.2em; }
+}
+
+/* List rows: a linked row fills on hover and press; keyboard focus is one inset outline. Disabled greys the text and stops the fill. */
+@utility list-row {
+  outline: none;
+  color: inherit;
+  text-decoration: none;
+  &[data-hovered] { background-color: var(--dna-color-bg-neutral); }
+  &[data-pressed] { background-color: var(--dna-color-bg-neutral-hover); }
+  &[data-focus-visible] { outline: var(--dna-border-width-focus) solid var(--dna-color-border-focus); outline-offset: calc(-1 * var(--dna-border-width-focus)); }
+  &[data-disabled], &[aria-disabled="true"] { color: var(--dna-color-fg-disabled); background-color: transparent; cursor: default; }
+}
+
 @utility tab-panel {
   outline: none;
   &[data-focus-visible] { outline: var(--dna-border-width-focus) solid var(--dna-color-border-focus); outline-offset: 2px; }
@@ -264,6 +297,7 @@
     line-height: var(--dna-text-body-md-line-height);
   }
   h1, h2, h3, h4, p { margin: 0; }
+  ul { margin: 0; padding: 0; }
   /* No browser chrome on controls: every visible style comes from a component's tokens. */
   button, input { margin: 0; font: inherit; color: inherit; }
   button { padding: 0; border: 0; background: none; appearance: none; }

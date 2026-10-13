@@ -13,7 +13,7 @@ import axe from "axe-core"
 import { readFileSync, readdirSync } from "node:fs"
 import { join } from "node:path"
 import { afterEach, describe, expect, it, vi } from "vitest"
-import { Avatar, Button, Checkbox, Dialog, DialogTrigger, Divider, Ghost, Icon, IconStyle, Counter, Kbd, Menu, RadioGroup, Select, Tabs, Toast, ToastRegion, Tooltip, showToast, Switch, Text, TextArea, TextField, components, renderSpec } from "../src/index.ts"
+import { Avatar, Button, Card, Checkbox, EmptyState, List, ListItem, Dialog, DialogTrigger, Divider, Ghost, Icon, IconStyle, Counter, Kbd, Menu, RadioGroup, Select, Tabs, Toast, ToastRegion, Tooltip, showToast, Switch, Text, TextArea, TextField, components, renderSpec } from "../src/index.ts"
 
 afterEach(cleanup)
 
@@ -363,6 +363,45 @@ describe("Counter", () => {
   })
 })
 
+describe("Card", () => {
+  it("a linked card is one link named by its title, under a heading", () => {
+    render(<Card title="Billing" description="Plan and invoices" href="#billing" level={2} />)
+    const heading = screen.getByRole("heading", { level: 2, name: "Billing" })
+    expect(screen.getAllByRole("link")).toHaveLength(1)
+    expect(heading.contains(screen.getByRole("link", { name: "Billing" }))).toBe(true)
+    expect(missingClasses()).toEqual([])
+  })
+})
+
+describe("List", () => {
+  it("wraps each row in a list item, divided by one stroke, and links rows with href", async () => {
+    render(
+      <List label="Files">
+        <ListItem title="Report" icon="file" meta="2 MB" />
+        <ListItem title="Brand" icon="folder" href="#brand" />
+        <ListItem title="Old" href="#old" isDisabled />
+      </List>,
+    )
+    expect(screen.getByRole("list", { name: "Files" })).toBeTruthy()
+    const items = screen.getAllByRole("listitem")
+    expect(items).toHaveLength(3)
+    expect(items[0]!.className).not.toContain("border-t")
+    expect(items[1]!.className).toContain("border-t")
+    expect(screen.getByRole("link", { name: /Brand/ })).toBeTruthy()
+    expect(missingClasses()).toEqual([])
+    expect(await axeViolations()).toEqual([])
+  })
+})
+
+describe("EmptyState", () => {
+  it("titles itself with a heading and keeps the icon out of the reading order", () => {
+    render(<EmptyState title="No files yet" icon="upload" actions={<Button label="Upload" variant="primary" />} />)
+    expect(screen.getByRole("heading", { name: "No files yet" })).toBeTruthy()
+    expect(document.querySelector("[data-dna=EmptyState] > svg")?.getAttribute("aria-hidden")).toBe("true")
+    expect(missingClasses()).toEqual([])
+  })
+})
+
 describe("Tooltip", () => {
   it("describes its button on keyboard focus, without replacing its name", async () => {
     const user = userEvent.setup()
@@ -580,6 +619,16 @@ describe("loading ghosts", () => {
     )
     expect(container.querySelector("[data-dna=Kbd]")).not.toBeNull()
     expect(container.querySelector("[data-dna=Toast], [data-dna=StatusDot], [data-dna=Counter], [data-ghost]")).toBeNull()
+  })
+})
+
+describe("content ghosts", () => {
+  it("a loading list keeps its box and lines, and each row draws one ghost", () => {
+    const list = catalog.List.examples[0]!
+    const { container } = render(<>{renderSpec({ type: "List", props: list.props, slots: list.slots! }, { loading: true })}</>)
+    expect(container.querySelectorAll("[data-dna=List] > li")).toHaveLength(3)
+    expect(container.querySelector("[data-dna=ListItem]"), "rows are ghosts").toBeNull()
+    expect(missingClasses()).toEqual([])
   })
 })
 

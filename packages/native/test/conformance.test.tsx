@@ -8,7 +8,7 @@ import { catalog, type Contract, type ExampleNode } from "@dna/contracts"
 import { fireEvent, render, screen } from "@testing-library/react-native"
 import { nativeTheme } from "@dna/tokens/native"
 import { act } from "react"
-import { Button, Checkbox, Counter, Menu, Tabs, Toast, ToastRegion, Tooltip, showToast, Dialog, DialogTrigger, Divider, Kbd, RadioGroup, Select, Ghost, Switch, Text, TextArea, TextField, components, renderSpec } from "../src/index.ts"
+import { Button, Card, Checkbox, List, ListItem, Counter, Menu, Tabs, Toast, ToastRegion, Tooltip, showToast, Dialog, DialogTrigger, Divider, Kbd, RadioGroup, Select, Ghost, Switch, Text, TextArea, TextField, components, renderSpec } from "../src/index.ts"
 
 function caseNode(name: string, ex: { props: unknown; slots?: ExampleNode["slots"] }): ExampleNode {
   const node: ExampleNode = { type: name, props: ex.props as Record<string, unknown>, ...(ex.slots && { slots: ex.slots }) }
@@ -41,6 +41,11 @@ function findByContract(role: string, name: string) {
       return screen.getByRole("link", { name: new RegExp(`^${escape(name)}(, opens in your browser)?$`) })
     case "textbox":
       return screen.getByLabelText(name)
+    case "list": {
+      // A list is a container, so RNTL's getByRole does not find it; the List carries its role and label itself.
+      const list = screen.getByTestId("dna:List")
+      return list.props.role === "list" && list.props.accessibilityLabel === name ? list : null
+    }
     case "tablist": {
       // Like a radio group, the list stays a container so each tab stays reachable.
       const list = screen.getByTestId("dna:TabList")
@@ -424,5 +429,28 @@ describe("Text truncation", () => {
     const el = screen.getByTestId("dna:Text")
     expect(el.props.numberOfLines).toBe(1)
     expect(el.props.ellipsizeMode).toBe("middle")
+  })
+})
+
+describe("content", () => {
+  it("a linked row is one link with its whole text; a disabled row does nothing", async () => {
+    const open = jest.fn()
+    await render(
+      <List label="Files">
+        <ListItem title="Brand" description="24 files" onPress={open} />
+        <ListItem title="Old" onPress={open} isDisabled />
+      </List>,
+    )
+    await fireEvent.press(screen.getByRole("link", { name: "Brand, 24 files" }))
+    await fireEvent.press(screen.getByRole("link", { name: "Old" }))
+    expect(open).toHaveBeenCalledTimes(1)
+  })
+
+  it("a linked card is one link named by its title, with a heading inside", async () => {
+    const open = jest.fn()
+    await render(<Card title="Billing" description="Plan and invoices" onPress={open} />)
+    await fireEvent.press(screen.getByRole("link", { name: "Billing" }))
+    expect(open).toHaveBeenCalledTimes(1)
+    expect(screen.getByRole("heading", { name: "Billing", includeHiddenElements: true })).toBeTruthy()
   })
 })

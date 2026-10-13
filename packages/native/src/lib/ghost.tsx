@@ -72,6 +72,15 @@ export function GhostView({ ghost, frame }: { ghost: Ghost; frame?: (g: Extract<
             ...(ghost.kind === "row" && { flexWrap: "wrap" }),
             alignItems: ghost.kind === "row" ? (ghost.align === "center" ? "center" : "flex-start") : "stretch",
             gap: tokens.space[ghost.gap],
+            ...(ghost.panel && {
+              padding: tokens.space.md,
+              backgroundColor: color.bg.surface,
+              borderWidth: tokens.borderWidth.default,
+              borderColor: color.border.default,
+              borderRadius: tokens.radius.md,
+            }),
+            ...(ghost.inset && { paddingHorizontal: tokens.space[ghost.inset.x], paddingVertical: tokens.space[ghost.inset.y] }),
+            ...(ghost.minHeight && { minHeight: length(ghost.minHeight, tokens) }),
           }}
         >
           {ghost.children.map((g, i) => (

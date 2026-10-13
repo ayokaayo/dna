@@ -9,15 +9,19 @@ import { createElement, type ComponentType, type ReactNode } from "react"
 import { Avatar } from "./components/Avatar.tsx"
 import { Badge } from "./components/Badge.tsx"
 import { Button } from "./components/Button.tsx"
+import { Card } from "./components/Card.tsx"
 import { Checkbox } from "./components/Checkbox.tsx"
 import { Dialog } from "./components/Dialog.tsx"
 import { Counter } from "./components/Counter.tsx"
 import { DialogTrigger } from "./components/DialogTrigger.tsx"
 import { Divider } from "./components/Divider.tsx"
+import { EmptyState } from "./components/EmptyState.tsx"
 import { Grid } from "./components/Grid.tsx"
 import { Icon } from "./components/Icon.tsx"
 import { Kbd } from "./components/Kbd.tsx"
 import { Link } from "./components/Link.tsx"
+import { List } from "./components/List.tsx"
+import { ListItem } from "./components/ListItem.tsx"
 import { Menu } from "./components/Menu.tsx"
 import { RadioGroup } from "./components/RadioGroup.tsx"
 import { Select } from "./components/Select.tsx"
@@ -38,7 +42,7 @@ export type CatalogName = keyof typeof catalog
 
 /** Every catalog entry must have a web component; the Record type enforces it. */
 export const components: Record<CatalogName, ComponentType<never>> = {
-  Stack, Grid, Surface, Text, Icon, Divider, Link, Spinner, Skeleton, Avatar, Kbd, Badge, Counter, StatusDot, Button, TextField, TextArea, Checkbox, RadioGroup, Select, Switch, Dialog, DialogTrigger, Menu, Tabs, Tooltip, Toast,
+  Stack, Grid, Surface, Text, Icon, Divider, Link, Spinner, Skeleton, Avatar, Kbd, Badge, Counter, StatusDot, Button, TextField, TextArea, Checkbox, RadioGroup, Select, Switch, ListItem, Card, Dialog, DialogTrigger, Menu, Tabs, Tooltip, Toast, List, EmptyState,
 }
 
 export type SpecNode = ExampleNode

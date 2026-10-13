@@ -57,8 +57,12 @@ export function GhostView({ ghost, frame }: { ghost: Ghost; frame?: (g: Extract<
     case "column":
       return (
         <span
-          className={`flex min-w-none ${ghost.kind === "row" ? `flex-row flex-wrap ${ghost.align === "center" ? "items-center" : "items-start"}` : "flex-col items-stretch"}`}
-          style={{ gap: v("space", ghost.gap) }}
+          className={`flex min-w-none ${ghost.panel ? "p-md bg-bg-surface stroke border-border-default rounded-md" : ""} ${ghost.kind === "row" ? `flex-row flex-wrap ${ghost.align === "center" ? "items-center" : "items-start"}` : "flex-col items-stretch"}`}
+          style={{
+            gap: v("space", ghost.gap),
+            ...(ghost.inset && { padding: `${v("space", ghost.inset.y)} ${v("space", ghost.inset.x)}` }),
+            ...(ghost.minHeight && { minHeight: length(ghost.minHeight) }),
+          }}
         >
           {ghost.children.map((g, i) => (
             <GhostView key={i} ghost={g} {...(frame && { frame })} />
