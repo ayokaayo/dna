@@ -106,6 +106,7 @@
   --spacing-dialog-sm: var(--dna-size-dialog-sm);
   --spacing-dialog-md: var(--dna-size-dialog-md);
   --spacing-dialog-lg: var(--dna-size-dialog-lg);
+  --spacing-content-md: var(--dna-size-content-md);
   --spacing-sidebar-md: var(--dna-size-sidebar-md);
   --spacing-sidebar-rail: var(--dna-size-sidebar-rail);
   --spacing-bar-md: var(--dna-size-bar-md);

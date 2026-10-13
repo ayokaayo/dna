@@ -1,3 +1,10 @@
+import { AiMarkContract } from "./contracts/ai-mark.contract.ts"
+import { ThinkingIndicatorContract } from "./contracts/thinking-indicator.contract.ts"
+import { CodeBlockContract } from "./contracts/code-block.contract.ts"
+import { SuggestionsContract } from "./contracts/suggestions.contract.ts"
+import { MessageContract } from "./contracts/message.contract.ts"
+import { PromptInputContract } from "./contracts/prompt-input.contract.ts"
+import { ConversationContract } from "./contracts/conversation.contract.ts"
 import { AvatarContract } from "./contracts/avatar.contract.ts"
 import { BadgeContract } from "./contracts/badge.contract.ts"
 import { ButtonContract } from "./contracts/button.contract.ts"
@@ -83,4 +90,12 @@ export const catalog = {
   CommandPalette: CommandPaletteContract,
   TopNav: TopNavContract,
   AppShell: AppShellContract,
+  // Working with agents.
+  AiMark: AiMarkContract,
+  ThinkingIndicator: ThinkingIndicatorContract,
+  CodeBlock: CodeBlockContract,
+  Suggestions: SuggestionsContract,
+  Message: MessageContract,
+  PromptInput: PromptInputContract,
+  Conversation: ConversationContract,
 } as const

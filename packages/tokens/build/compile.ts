@@ -190,6 +190,7 @@ function nativeTheme(t: CompiledTheme) {
     controlSize: pick("size.control.", px),
     iconSize: pick("size.icon.", px),
     dialogSize: pick("size.dialog.", px),
+    contentSize: pick("size.content.", px),
     sidebarSize: pick("size.sidebar.", px),
     barSize: pick("size.bar.", px),
     navSize: pick("size.nav.", px),

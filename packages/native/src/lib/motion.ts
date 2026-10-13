@@ -135,3 +135,52 @@ export function useLayoutWidth(width: number) {
   }, [width, reduced, value, tokens])
   return value
 }
+
+/**
+ * An agent at work: three dots brighten in turn, once per spin period. Opacity only, so it stays under reduced
+ * motion, where the dots fade together instead of in turn. Speed 0 stops it.
+ */
+export function useThinkingDots() {
+  const { tokens } = useTheme()
+  const reduced = useReducedMotion()
+  const dots = useRef([0, 1, 2].map(() => new Animated.Value(0.3))).current
+  useEffect(() => {
+    const period: number = tokens.motion.spinPeriod
+    if (period === 0) return
+    const beat = (v: Animated.Value, delay: number) =>
+      Animated.sequence([
+        Animated.delay(delay),
+        Animated.timing(v, { toValue: 1, duration: period * 0.35, easing: curve(tokens.easing.standard), useNativeDriver: true }),
+        Animated.timing(v, { toValue: 0.3, duration: period * 0.35, easing: curve(tokens.easing.standard), useNativeDriver: true }),
+        Animated.delay(period * 0.3 - delay),
+      ])
+    const loop = Animated.loop(Animated.parallel(dots.map((v, i) => beat(v, reduced ? 0 : (period / 6) * i))))
+    loop.start()
+    return () => loop.stop()
+  }, [reduced, dots, tokens])
+  return dots.map((opacity) => ({ opacity }))
+}
+
+/** The caret at the end of streaming text blinks; with reduced motion it stays lit. */
+export function useBlink() {
+  const { tokens } = useTheme()
+  const reduced = useReducedMotion()
+  const opacity = useRef(new Animated.Value(1)).current
+  useEffect(() => {
+    const period: number = tokens.motion.spinPeriod
+    if (period === 0 || reduced) {
+      opacity.setValue(1)
+      return
+    }
+    const half = (period * 1.5) / 2
+    const loop = Animated.loop(
+      Animated.sequence([
+        Animated.timing(opacity, { toValue: 0, duration: 0, useNativeDriver: true, delay: half }),
+        Animated.timing(opacity, { toValue: 1, duration: 0, useNativeDriver: true, delay: half }),
+      ]),
+    )
+    loop.start()
+    return () => loop.stop()
+  }, [reduced, opacity, tokens])
+  return { opacity }
+}

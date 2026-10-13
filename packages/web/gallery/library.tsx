@@ -9,17 +9,22 @@ import accountSettings from "../../../examples/screens/account-settings.json"
 import projectDetail from "../../../examples/screens/project-detail.json"
 import dashboard from "../../../examples/screens/dashboard.json"
 import workspace from "../../../examples/screens/workspace.json"
+import assistant from "../../../examples/screens/assistant.json"
 import { Badge, Button, Stack, Switch, Tabs, Text, TextField, renderSpec, showToast, type CatalogName } from "../src/index.ts"
 import { REACTIONS, ReactionTable } from "./reactions.tsx"
 
 export type Sub = "overview" | "examples" | "reactions" | "contract" | "loading"
 export const ORGANISMS = [
   { id: "workspace", title: "Workspace", spec: workspace },
+  { id: "assistant", title: "Assistant", spec: assistant },
   { id: "dashboard", title: "Dashboard", spec: dashboard },
   { id: "project-detail", title: "Project detail", spec: projectDetail },
   { id: "account-settings", title: "Account settings", spec: accountSettings },
 ] as const
 type OrganismId = (typeof ORGANISMS)[number]["id"]
+
+/** Components that fill their parent's height, so their stage is a bounded window, unpadded. */
+const FRAMED = new Set<string>(["AppShell", "Conversation"])
 
 export type Route =
   | { kind: "catalog" }
@@ -398,7 +403,7 @@ function Examples({ name, c }: { name: CatalogName; c: Contract }) {
             <Text style="label.md">{ex.name}</Text>
             {ex.description && <Text style="body.sm" color="muted">{ex.description}</Text>}
           </Stack>
-          <div className="lib-stage" data-example={`${name}/${ex.name}`} {...(name === "AppShell" && { "data-frame": "" })}>{renderSpec(exampleNode(name, ex))}</div>
+          <div className="lib-stage" data-example={`${name}/${ex.name}`} {...(FRAMED.has(name) && { "data-frame": "" })}>{renderSpec(exampleNode(name, ex))}</div>
           <details className="lib-details">
             <summary>Spec</summary>
             <Code value={{ type: name, props: ex.props, ...(ex.slots && { slots: ex.slots }) }} />

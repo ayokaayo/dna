@@ -41,6 +41,9 @@ export const nativeThemes = {
       "md": 448,
       "lg": 616
     },
+    "contentSize": {
+      "md": 672
+    },
     "sidebarSize": {
       "md": 260,
       "rail": 57
