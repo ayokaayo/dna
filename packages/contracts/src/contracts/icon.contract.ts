@@ -20,7 +20,8 @@ export const IconContract = defineContract({
     color: FgColor.default("default"),
     label: z.string().min(1).optional().describe("Accessible label; omit for decorative icons"),
   }),
-  ghost: (p) => ({ kind: "box", width: { icon: p.size }, height: { icon: p.size }, radius: "sm" }),
+  // Icons are known before data arrives, so they draw for real.
+  ghost: () => ({ kind: "frame" }),
   a11y: { role: "img", accessibleName: "optional", notes: ["Without a label the icon is hidden from assistive technology."] },
   examples: [
     { name: "Decorative", props: { name: "folder" } },

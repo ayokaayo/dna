@@ -27,12 +27,41 @@ describe("catalog", () => {
     const leafSizes = (g: Ghost): number => ("children" in g ? g.children.reduce((n, c) => n + leafSizes(c), 0) : g.kind === "text" || g.kind === "box" ? 1 : 0)
     for (const c of Object.values(catalog) as Contract[]) {
       for (const ex of c.examples) {
-        const text = typeof ex.slots?.default === "string" ? ex.slots.default : undefined
-        const g = c.ghost(c.props.parse(ex.props), text === undefined ? {} : { text })
+        const g = c.ghost(c.props.parse(ex.props))
         if (g.kind === "row" || g.kind === "column") expect(leafSizes(g), `${c.name} ${ex.name}`).toBeGreaterThan(0)
         expect(["text", "box", "row", "column", "frame", "slot", "none"]).toContain(g.kind)
       }
     }
+  })
+
+  it("draws ghosts at generic sizes: changing any text in an example never changes its ghost", () => {
+    type Path = Array<string | number>
+    const strings = (v: unknown, at: Path = []): Path[] =>
+      typeof v === "string" ? [at] : v && typeof v === "object" ? Object.entries(v).flatMap(([k, x]) => strings(x, [...at, Array.isArray(v) ? Number(k) : k])) : []
+    const setAt = (v: unknown, at: Path, value: string): unknown => {
+      if (at.length === 0) return value
+      const [head, ...rest] = at
+      const copy = (Array.isArray(v) ? [...v] : { ...(v as object) }) as Record<string | number, unknown>
+      copy[head!] = setAt(copy[head!], rest, value)
+      return copy
+    }
+    let checked = 0
+    for (const c of Object.values(catalog) as Contract[]) {
+      for (const ex of c.examples) {
+        const base = JSON.stringify(c.ghost(c.props.parse(ex.props)))
+        for (const path of strings(ex.props)) {
+          const original = path.reduce<unknown>((v, k) => (v as Record<string | number, unknown>)[k], ex.props) as string
+          for (const changed of [original.slice(0, 1), `${original} and a few more words`]) {
+            // Enum values, ids and other constrained strings fail to parse when changed; only free text gets through.
+            const parsed = c.props.safeParse(setAt(ex.props, path, changed))
+            if (!parsed.success) continue
+            checked++
+            expect(JSON.stringify(c.ghost(parsed.data)), `${c.name} "${ex.name}" ${path.join(".")}`).toBe(base)
+          }
+        }
+      }
+    }
+    expect(checked).toBeGreaterThan(50)
   })
 
   it("rejects an example that breaks its own props", () => {

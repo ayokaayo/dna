@@ -40,12 +40,8 @@ export const ToastContract = defineContract({
     dismiss: { description: "The user closed the toast" },
   },
   encloses: true,
-  ghost: (p) => ({
-    kind: "box",
-    width: "fill",
-    height: { lines: p.description ? 2 : 1, style: "label.md", pad: "md" },
-    radius: "md",
-  }),
+  // Toasts are transient: a loading screen shows none.
+  ghost: () => ({ kind: "none" }),
   a11y: {
     role: "status",
     accessibleName: "none",

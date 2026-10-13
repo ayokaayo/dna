@@ -29,8 +29,7 @@ ${foundationsCss}
 ${themesCss}
 .theme-pick { inline-size: 12rem; max-inline-size: 100%; }
 .st-grid { display: grid; grid-template-columns: 6rem repeat(5, minmax(0, 1fr)); gap: var(--dna-space-sm); align-items: end; overflow-x: auto; padding-block: var(--dna-space-xs); }
-.ex-pair { display: grid; grid-template-columns: repeat(auto-fit, minmax(16rem, 1fr)); gap: var(--dna-space-lg); align-items: start; }
-.ex-pair > * { min-width: 0; }
+.ex-ghost { max-width: 28rem; min-width: 0; }
 .msg-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(14rem, 1fr)); gap: var(--dna-space-lg); }
 .dna-gallery { max-width: 880px; margin: 0 auto; padding-inline: 16px; padding-block: 24px 64px; }
 </style>

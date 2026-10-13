@@ -206,6 +206,44 @@
   }
   &[data-disabled] { color: var(--dna-color-fg-disabled); box-shadow: none; }
 }
+/*
+ * Progress steps. Each step is an arrow (its end points right, its start is notched), and steps overlap by
+ * the arrow's depth less a hairline, so they interlock and read as a sequence. Fills, never strokes: upcoming
+ * and done steps are grey, the selected step solid. Clipping hides outlines, so keyboard focus darkens the
+ * fill and underlines the label instead.
+ */
+@utility step {
+  --dna-step-arrow: var(--dna-space-sm);
+  outline: none;
+  padding-inline: calc(var(--dna-step-arrow) + var(--dna-space-sm));
+  background-color: var(--dna-color-bg-neutral);
+  color: var(--dna-color-fg-muted);
+  clip-path: polygon(0 0, calc(100% - var(--dna-step-arrow)) 0, 100% 50%, calc(100% - var(--dna-step-arrow)) 100%, 0 100%, var(--dna-step-arrow) 50%);
+  &:first-child {
+    padding-inline-start: var(--dna-space-md);
+    clip-path: polygon(0 0, calc(100% - var(--dna-step-arrow)) 0, 100% 50%, calc(100% - var(--dna-step-arrow)) 100%, 0 100%);
+  }
+  &:not(:first-child) { margin-inline-start: calc(var(--dna-space-3xs) - var(--dna-step-arrow)); }
+  &[data-complete] { color: var(--dna-color-fg-default); }
+  &[data-hovered], &[data-pressed] { background-color: var(--dna-color-bg-neutral-hover); color: var(--dna-color-fg-default); }
+  &[data-selected] { background-color: var(--dna-color-bg-accent); color: var(--dna-color-fg-on-accent); }
+  &[data-focus-visible] { background-color: var(--dna-color-bg-neutral-hover); }
+  &[data-selected][data-focus-visible] { background-color: var(--dna-color-bg-accent-focus); }
+  &[data-focus-visible] .step-label { text-decoration: underline var(--dna-border-width-focus); text-underline-offset: 0.3em; }
+  &[data-disabled] { background-color: var(--dna-color-bg-neutral); color: var(--dna-color-fg-disabled); }
+}
+
+/* Index tabs: unboxed in their tray, except the selected one, which sits on the surface with a stroke. */
+@utility index-tab {
+  outline: none;
+  border: var(--dna-border-width-default) solid transparent;
+  color: var(--dna-color-fg-muted);
+  &[data-hovered], &[data-pressed] { color: var(--dna-color-fg-default); }
+  &[data-selected] { background-color: var(--dna-color-bg-surface); border-color: var(--dna-color-border-default); color: var(--dna-color-fg-default); }
+  &[data-focus-visible] { border-color: var(--dna-color-border-focus); box-shadow: inset 0 0 0 var(--dna-stroke-focus-extra) var(--dna-color-border-focus); }
+  &[data-disabled] { color: var(--dna-color-fg-disabled); }
+}
+
 @utility tab-panel {
   outline: none;
   &[data-focus-visible] { outline: var(--dna-border-width-focus) solid var(--dna-color-border-focus); outline-offset: 2px; }

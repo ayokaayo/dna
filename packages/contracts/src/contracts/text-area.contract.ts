@@ -1,6 +1,6 @@
 import { z } from "zod"
-import { fieldGhost, footOf } from "../ghost.ts"
 import { defineContract } from "../define.ts"
+import { fieldGhost } from "../ghost.ts"
 import { FieldMessage } from "../tokens.ts"
 
 export const TextAreaContract = defineContract({
@@ -29,7 +29,7 @@ export const TextAreaContract = defineContract({
     isReadOnly: z.boolean().default(false),
   }),
   events: { change: { description: "The value changed", payload: "string" } },
-  ghost: (p) => fieldGhost({ label: p.label, height: { lines: p.rows, style: "body.md", pad: "xs" }, foot: footOf(p) ?? (p.maxLength ? " ".repeat(8) : undefined) }),
+  ghost: (p) => fieldGhost({ height: { lines: p.rows, style: "body.md", pad: "xs" } }),
   a11y: {
     role: "textbox",
     accessibleName: "required",

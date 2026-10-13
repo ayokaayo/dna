@@ -2,6 +2,7 @@ import { AvatarContract } from "./contracts/avatar.contract.ts"
 import { BadgeContract } from "./contracts/badge.contract.ts"
 import { ButtonContract } from "./contracts/button.contract.ts"
 import { CheckboxContract } from "./contracts/checkbox.contract.ts"
+import { CounterContract } from "./contracts/counter.contract.ts"
 import { DialogTriggerContract } from "./contracts/dialog-trigger.contract.ts"
 import { DialogContract } from "./contracts/dialog.contract.ts"
 import { DividerContract } from "./contracts/divider.contract.ts"
@@ -39,6 +40,7 @@ export const catalog = {
   Avatar: AvatarContract,
   Kbd: KbdContract,
   Badge: BadgeContract,
+  Counter: CounterContract,
   StatusDot: StatusDotContract,
   Button: ButtonContract,
   TextField: TextFieldContract,

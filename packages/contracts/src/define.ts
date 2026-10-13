@@ -7,7 +7,7 @@
  * MCP answers, conformance tests) is generated from it.
  */
 import { z } from "zod"
-import type { Ghost, GhostContent } from "./ghost.ts"
+import type { Ghost } from "./ghost.ts"
 
 export const LAYERS = ["primitive", "component", "pattern", "shell"] as const
 export type Layer = (typeof LAYERS)[number]
@@ -120,7 +120,7 @@ export interface ContractInput<P extends z.ZodObject> {
   /** Rules about where this component may sit, checked against its ancestors. */
   placement?: PlacementRule[]
   /** The loading shape, from tokens. Every component has one, so any screen can render as a loading state. */
-  ghost: (props: z.output<P>, content: GhostContent) => Ghost
+  ghost: (props: z.output<P>) => Ghost
   a11y: A11y
   /** Every example is validated against `props` at build time and rendered by every renderer's conformance suite. */
   examples: Example<P>[]
@@ -152,10 +152,7 @@ export function defineContract<P extends z.ZodObject>(input: ContractInput<P>): 
       throw new Error(`${input.id}: example "${ex.name}" does not satisfy props: ${z.prettifyError(parsed.error)}`)
     }
   }
-  for (const ex of input.examples) {
-    const text = typeof ex.slots?.default === "string" ? ex.slots.default : undefined
-    input.ghost(input.props.parse(ex.props), text === undefined ? {} : { text })
-  }
+  for (const ex of input.examples) input.ghost(input.props.parse(ex.props))
   for (const rule of input.composition ?? []) {
     if (!input.slots?.[rule.slot]) throw new Error(`${input.id}: composition rule references unknown slot "${rule.slot}"`)
   }

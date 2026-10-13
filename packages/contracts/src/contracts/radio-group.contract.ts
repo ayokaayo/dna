@@ -1,5 +1,6 @@
 import { z } from "zod"
 import { defineContract } from "../define.ts"
+import { choiceGhost } from "../ghost.ts"
 import { FieldMessage } from "../tokens.ts"
 
 const RadioOption = z
@@ -52,26 +53,12 @@ export const RadioGroupContract = defineContract({
     kind: "column",
     gap: "xs",
     children: [
-      { kind: "text", style: "label.md", chars: p.label.length },
-      ...(p.description && !p.message ? [{ kind: "text", style: "body.sm", chars: p.description.length } as const] : []),
+      { kind: "text", style: "label.md", width: "short" },
       {
         kind: p.orientation === "horizontal" ? "row" : "column",
         gap: p.orientation === "horizontal" ? "lg" : "sm",
-        children: p.options.map((o) => ({
-          kind: "column",
-          gap: "2xs",
-          children: [
-            {
-              kind: "row",
-              gap: "xs",
-              align: "center",
-              children: [{ kind: "box", width: { icon: "lg" }, height: { icon: "lg" }, radius: "full" }, { kind: "text", style: "label.md", chars: o.label.length }],
-            },
-            ...(o.description ? [{ kind: "column", gap: "none", indent: { icon: "lg", plus: "xs" }, children: [{ kind: "text", style: "body.sm", chars: o.description.length }] } as const] : []),
-          ],
-        })),
+        children: p.options.map(() => choiceGhost({ width: { icon: "lg" }, height: { icon: "lg" }, radius: "full" })),
       },
-      ...(p.message ? [{ kind: "text", style: "body.sm", chars: p.message.text.length } as const] : []),
     ],
   }),
   a11y: {

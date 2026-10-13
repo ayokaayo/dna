@@ -8,7 +8,7 @@ import { catalog, type Contract, type ExampleNode } from "@dna/contracts"
 import { fireEvent, render, screen } from "@testing-library/react-native"
 import { nativeTheme } from "@dna/tokens/native"
 import { act } from "react"
-import { Button, Checkbox, Menu, Tabs, Toast, ToastRegion, Tooltip, showToast, Dialog, DialogTrigger, Divider, Kbd, RadioGroup, Select, Ghost, Switch, Text, TextArea, TextField, components, renderSpec } from "../src/index.ts"
+import { Button, Checkbox, Counter, Menu, Tabs, Toast, ToastRegion, Tooltip, showToast, Dialog, DialogTrigger, Divider, Kbd, RadioGroup, Select, Ghost, Switch, Text, TextArea, TextField, components, renderSpec } from "../src/index.ts"
 
 function caseNode(name: string, ex: { props: unknown; slots?: ExampleNode["slots"] }): ExampleNode {
   const node: ExampleNode = { type: name, props: ex.props as Record<string, unknown>, ...(ex.slots && { slots: ex.slots }) }
@@ -148,6 +148,28 @@ describe("Tabs", () => {
     expect(screen.queryByText("Overview panel")).toBeNull()
     await fireEvent.press(screen.getByRole("tab", { name: "Archived" }))
     expect(onChange).toHaveBeenCalledTimes(1)
+  })
+
+  it("progress steps read their number and done state", async () => {
+    await render(
+      <Tabs label="Checkout" variant="progress" defaultValue="pay" tabs={[{ id: "cart", label: "Cart", isComplete: true }, { id: "pay", label: "Payment" }]} />,
+    )
+    expect(screen.getByRole("tab", { name: "Cart, step 1, done" })).toBeTruthy()
+    expect(screen.getByRole("tab", { name: "Payment, step 2" }).props.accessibilityState.selected).toBe(true)
+  })
+
+  it("index tabs sit in a tray and read their count", async () => {
+    await render(<Tabs label="Inbox" variant="index" tabs={[{ id: "all", label: "All", icon: "mail" }, { id: "open", label: "Open", count: 4 }]} />)
+    expect(screen.getByRole("tab", { name: "Open, 4" })).toBeTruthy()
+    expect(screen.getByTestId("dna:TabList").props.style.backgroundColor).toBe(nativeTheme.color.light.bg.neutral)
+  })
+})
+
+describe("Counter", () => {
+  it("caps what it shows but reads the full number and label", async () => {
+    await render(<Counter value={120} label="failed checks" />)
+    expect(screen.getByLabelText("120 failed checks")).toBeTruthy()
+    expect(screen.getByText("99+", { includeHiddenElements: true })).toBeTruthy()
   })
 })
 

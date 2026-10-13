@@ -11,6 +11,7 @@ import { Badge } from "./components/Badge.tsx"
 import { Button } from "./components/Button.tsx"
 import { Checkbox } from "./components/Checkbox.tsx"
 import { Dialog } from "./components/Dialog.tsx"
+import { Counter } from "./components/Counter.tsx"
 import { DialogTrigger } from "./components/DialogTrigger.tsx"
 import { Divider } from "./components/Divider.tsx"
 import { Grid } from "./components/Grid.tsx"
@@ -37,7 +38,7 @@ export type CatalogName = keyof typeof catalog
 
 /** Every catalog entry must have a native component; the Record type enforces it. */
 export const components: Record<CatalogName, ComponentType<never>> = {
-  Stack, Grid, Surface, Text, Icon, Divider, Link, Spinner, Skeleton, Avatar, Kbd, Badge, StatusDot, Button, TextField, TextArea, Checkbox, RadioGroup, Select, Switch, Dialog, DialogTrigger, Menu, Tabs, Tooltip, Toast,
+  Stack, Grid, Surface, Text, Icon, Divider, Link, Spinner, Skeleton, Avatar, Kbd, Badge, Counter, StatusDot, Button, TextField, TextArea, Checkbox, RadioGroup, Select, Switch, Dialog, DialogTrigger, Menu, Tabs, Tooltip, Toast,
 }
 
 export type SpecNode = ExampleNode
@@ -57,7 +58,7 @@ function render(node: SpecNode, key: number | undefined, loading: boolean): Reac
   if (loading) {
     const contract = catalog[node.type as CatalogName] as Contract
     const props = contract.props.parse(node.props ?? {})
-    const ghost = contract.ghost(props, typeof children === "string" ? { text: children } : {})
+    const ghost = contract.ghost(props)
     if (ghost.kind !== "frame") {
       const kids = Array.isArray(children) ? children : []
       return (

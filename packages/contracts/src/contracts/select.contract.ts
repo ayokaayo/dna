@@ -1,6 +1,6 @@
 import { z } from "zod"
-import { fieldGhost, footOf } from "../ghost.ts"
 import { defineContract } from "../define.ts"
+import { fieldGhost } from "../ghost.ts"
 import { ControlSize, FieldMessage, Tone } from "../tokens.ts"
 
 const Option = z
@@ -53,7 +53,7 @@ export const SelectContract = defineContract({
       path: ["hideLabel"],
     }),
   events: { change: { description: "The user picked an option", payload: "string (the option value)" } },
-  ghost: (p) => fieldGhost({ ...(!p.hideLabel && { label: p.label }), height: { control: p.size }, foot: footOf(p) }),
+  ghost: (p) => fieldGhost({ label: !p.hideLabel, height: { control: p.size } }),
   a11y: {
     role: "button",
     accessibleName: "required",

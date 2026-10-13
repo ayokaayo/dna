@@ -13,7 +13,7 @@ import axe from "axe-core"
 import { readFileSync, readdirSync } from "node:fs"
 import { join } from "node:path"
 import { afterEach, describe, expect, it, vi } from "vitest"
-import { Avatar, Button, Checkbox, Dialog, DialogTrigger, Divider, Ghost, Icon, IconStyle, Kbd, Menu, RadioGroup, Select, Tabs, Toast, ToastRegion, Tooltip, showToast, Switch, Text, TextArea, TextField, components, renderSpec } from "../src/index.ts"
+import { Avatar, Button, Checkbox, Dialog, DialogTrigger, Divider, Ghost, Icon, IconStyle, Counter, Kbd, Menu, RadioGroup, Select, Tabs, Toast, ToastRegion, Tooltip, showToast, Switch, Text, TextArea, TextField, components, renderSpec } from "../src/index.ts"
 
 afterEach(cleanup)
 
@@ -325,6 +325,44 @@ describe("Tabs", () => {
   })
 })
 
+describe("Tabs styles", () => {
+  it("progress steps read their number and done state, and show a check when done", () => {
+    render(
+      <Tabs
+        label="Checkout"
+        variant="progress"
+        defaultValue="pay"
+        tabs={[{ id: "cart", label: "Cart", isComplete: true }, { id: "pay", label: "Payment" }, { id: "review", label: "Review", icon: "check" }]}
+      />,
+    )
+    expect(screen.getByRole("tab", { name: "Cart, step 1, done" }).hasAttribute("data-complete")).toBe(true)
+    expect(screen.getByRole("tab", { name: "Payment, step 2" }).textContent).toContain("2")
+    expect(screen.getAllByRole("tab").every((t) => t.className.includes("step"))).toBe(true)
+    expect(missingClasses()).toEqual([])
+  })
+
+  it("index tabs sit in a tray, with duotone icons and a counter", () => {
+    render(<Tabs label="Inbox" variant="index" tabs={[{ id: "all", label: "All", icon: "mail" }, { id: "open", label: "Open", count: 4 }]} />)
+    expect(screen.getByRole("tablist").className).toContain("bg-bg-neutral")
+    expect(screen.getByRole("tab", { name: "Open, 4" })).toBeTruthy()
+    expect(missingClasses()).toEqual([])
+  })
+
+  it("rejects done steps outside progress", () => {
+    vi.spyOn(console, "error").mockImplementation(() => {})
+    expect(() => render(<Tabs label="X" tabs={[{ id: "a", label: "A", isComplete: true }, { id: "b", label: "B" }]} />)).toThrow(/needs variant progress/)
+  })
+})
+
+describe("Counter", () => {
+  it("caps what it shows but reads the full number and label", () => {
+    render(<Counter value={120} label="failed checks" tone="danger" />)
+    const el = document.querySelector("[data-dna=Counter]")!
+    expect(el.querySelector("[aria-hidden]")?.textContent).toBe("99+")
+    expect(el.querySelector(".sr-only")?.textContent).toBe("120 failed checks")
+  })
+})
+
 describe("Tooltip", () => {
   it("describes its button on keyboard focus, without replacing its name", async () => {
     const user = userEvent.setup()
@@ -522,13 +560,26 @@ describe("loading ghosts", () => {
     })
   }
 
-  it("sizes ghosts from tokens: a field's box is a control tall and text ghosts wrap like text", () => {
+  it("sizes ghosts from tokens at generic widths, leaving out help text", () => {
     const { container } = render(<Ghost type="TextField" props={{ label: "Email", description: "We never share it" }} />)
     const box = container.querySelector("[data-ghost=box]") as HTMLElement
     expect(box.style.height).toBe("calc(var(--dna-size-control-md) * 1)")
     const lines = container.querySelectorAll("[data-ghost=text]")
-    expect(lines.length).toBe(2)
-    expect(lines[0]!.textContent!.replaceAll(" ", "").length).toBeGreaterThan(0)
+    expect(lines.length, "the label only; the description is left out").toBe(1)
+    expect((lines[0]!.querySelector("[style]") as HTMLElement).style.width).toBe("12ch")
+  })
+
+  it("draws structure for real and overlays and statuses as nothing", () => {
+    const { container } = render(
+      <>
+        <Ghost type="Kbd" props={{ keys: ["cmd", "K"] }} />
+        <Ghost type="Toast" props={{ title: "Saved" }} />
+        <Ghost type="StatusDot" props={{ label: "CI passing", tone: "success" }} />
+        <Ghost type="Counter" props={{ value: 3 }} />
+      </>,
+    )
+    expect(container.querySelector("[data-dna=Kbd]")).not.toBeNull()
+    expect(container.querySelector("[data-dna=Toast], [data-dna=StatusDot], [data-dna=Counter], [data-ghost]")).toBeNull()
   })
 })
 

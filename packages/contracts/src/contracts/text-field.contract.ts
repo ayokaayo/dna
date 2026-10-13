@@ -1,6 +1,6 @@
 import { z } from "zod"
-import { fieldGhost, footOf } from "../ghost.ts"
 import { defineContract } from "../define.ts"
+import { fieldGhost } from "../ghost.ts"
 import { FieldMessage, IconName, IconProps } from "../tokens.ts"
 
 export const TextFieldContract = defineContract({
@@ -43,7 +43,7 @@ export const TextFieldContract = defineContract({
     change: { description: "The value changed", payload: "string" },
     endAction: { description: "The user pressed the endAction button" },
   },
-  ghost: (p) => fieldGhost({ label: p.label, height: { control: "md" }, foot: footOf(p) }),
+  ghost: () => fieldGhost({ height: { control: "md" } }),
   a11y: {
     role: "textbox",
     accessibleName: "required",

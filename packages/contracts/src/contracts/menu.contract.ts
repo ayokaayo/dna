@@ -1,5 +1,6 @@
 import { z } from "zod"
 import { defineContract } from "../define.ts"
+import { controlGhost } from "../ghost.ts"
 import { ControlSize, IconName } from "../tokens.ts"
 
 const MenuItem = z
@@ -54,14 +55,8 @@ export const MenuContract = defineContract({
   ],
   events: { action: { description: "The user picked an item", payload: "string (the item id)" } },
   // The trigger is a Button with a chevron after a visible label; the closed list draws nothing.
-  ghost: (p) => ({
-    kind: "box",
-    width: p.hideLabel
-      ? { control: p.size }
-      : { chars: p.label.length + 2 + (p.iconStart ? 2 : 0), style: "label.md", pad: p.size === "sm" ? "sm" : p.size === "md" ? "md" : "lg" },
-    height: { control: p.size },
-    radius: "md",
-  }),
+  // The trigger, like a Button; the closed list draws nothing.
+  ghost: (p) => controlGhost(p.size, p.hideLabel),
   a11y: {
     role: "button",
     accessibleName: "required",

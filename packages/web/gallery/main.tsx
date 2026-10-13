@@ -56,24 +56,30 @@ function LiveToasts() {
   )
 }
 
+/** Whether a component draws a ghost of its own; structure draws for real, overlays draw nothing, wrappers pass through. */
+const hasOwnGhost = (c: Contract) => !["frame", "none", "slot"].includes(c.ghost(c.props.parse(c.examples[0]!.props)).kind)
+
 function Entry({ name, contract }: { name: string; contract: Contract }) {
+  const first = contract.examples[0]!
   return (
     <Surface border padding="lg" radius="md">
       <Stack gap="md">
         <Stack gap="2xs">
           <Text style="heading.md" level={2}>{name}</Text>
-          <Text style="body.sm" color="muted">{`${contract.intent.purpose} ${contract.layer}, ${contract.status}. Each example sits beside its loading ghost.`}</Text>
+          <Text style="body.sm" color="muted">{`${contract.intent.purpose} ${contract.layer}, ${contract.status}.`}</Text>
         </Stack>
         {contract.examples.map((ex) => (
           <Stack key={ex.name} gap="xs">
             <Text style="label.sm" color="subtle">{ex.name}</Text>
-            <div className="ex-pair">
-              <div data-example={`${name}/${ex.name}`}>{renderSpec(exampleNode(name, ex))}</div>
-              <div data-ghost-of={`${name}/${ex.name}`}>{renderSpec(exampleNode(name, ex), { loading: true })}</div>
-            </div>
+            <div data-example={`${name}/${ex.name}`}>{renderSpec(exampleNode(name, ex))}</div>
           </Stack>
         ))}
-        {name === "Toast" && <LiveToasts />}
+        {hasOwnGhost(contract) && (
+          <Stack gap="xs">
+            <Text style="label.sm" color="subtle">Loading</Text>
+            <div className="ex-ghost" data-ghost-of={`${name}/${first.name}`}>{renderSpec(exampleNode(name, first), { loading: true })}</div>
+          </Stack>
+        )}
       </Stack>
     </Surface>
   )
@@ -225,7 +231,7 @@ function Composed() {
         <Stack gap="2xs">
           <Text style="heading.md" level={2}>Composed: a screen spec</Text>
           <Text style="body.sm" color="muted">
-            Rendered from examples/screens/account-settings.json, the same JSON that dna validate checks and the native renderer draws. Loading draws every component as its ghost, from the same spec.
+            Rendered from examples/screens/account-settings.json, the same JSON that dna validate checks and the native renderer draws. Loading draws the same spec as ghosts: content at generic sizes, structure for real.
           </Text>
         </Stack>
         <Switch label="Loading" onChange={setLoading} />
