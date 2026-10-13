@@ -39,4 +39,18 @@ ${reactionsCss}
 `
 mkdirSync(join(here, "dist"), { recursive: true })
 writeFileSync(join(here, "dist/index.html"), html)
+// The same page as a whole document, for hosting on the web (miguelangelo.tech/dna). It stays out of search while DNA is a prototype.
+const site = `<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Crect width='16' height='16' fill='%23111'/%3E%3Cpath d='M5 4h3a4 4 0 0 1 0 8H5z' fill='%23fff'/%3E%3C/svg%3E">
+<meta name="description" content="DNA, an AI-first design system for web and React Native: its atoms, molecules, compounds and organisms, with their contracts.">
+${html.replace("<div id=\"root\">", "</head>\n<body>\n<div id=\"root\">")}</body>
+</html>
+`
+mkdirSync(join(here, "dist/site"), { recursive: true })
+writeFileSync(join(here, "dist/site/index.html"), site)
 console.log(`gallery: ${(html.length / 1024).toFixed(0)} KB`)
