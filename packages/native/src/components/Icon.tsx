@@ -4,6 +4,7 @@ import {
   CaretLeft, CaretRight, CaretUp, Check, Database, SidebarSimple, Sparkle, CheckCircle, Clock, Copy, DotsThree, DotsThreeVertical, DownloadSimple,
   Envelope, Eye, Moon, Sun, EyeSlash, File, Folder, Funnel, Gear, Globe, Heart, House, Image, Info, Link, List, Lock, LockOpen,
   MagnifyingGlass, MapPin, Minus, PencilSimple, Phone, Plus, Question, ShareNetwork, SignOut, SlidersHorizontal,
+  PaperPlaneRight, Stop, Paperclip, Microphone, ThumbsUp, ThumbsDown, Robot, Brain, Wrench, Terminal, Code, Play, Pause, Quotes, BookOpen, ListChecks, Hand, ShieldCheck, Lightbulb, ChatCircle,
   SortAscending, SquaresFour, Star, Trash, UploadSimple, User, Users, Warning, WarningCircle, X, XCircle,
   type IconProps as PhosphorProps,
 } from "phosphor-react-native"
@@ -49,6 +50,10 @@ const GLYPHS: Record<IconNameValue, ComponentType<PhosphorProps>> = {
   home: House, folder: Folder, file: File, image: Image, camera: Camera,
   mail: Envelope, phone: Phone, bell: Bell, calendar: Calendar, clock: Clock, "map-pin": MapPin, globe: Globe,
   star: Star, heart: Heart, sun: Sun, moon: Moon,
+  // Working with agents.
+  send: PaperPlaneRight, stop: Stop, paperclip: Paperclip, mic: Microphone, "thumbs-up": ThumbsUp, "thumbs-down": ThumbsDown,
+  bot: Robot, brain: Brain, wrench: Wrench, terminal: Terminal, code: Code, play: Play, pause: Pause, quote: Quotes,
+  book: BookOpen, "list-checks": ListChecks, hand: Hand, shield: ShieldCheck, lightbulb: Lightbulb, chat: ChatCircle,
 }
 
 export const ICONS = Object.fromEntries(Object.entries(GLYPHS).map(([k, g]) => [k, styled(g, k)])) as Record<IconNameValue, ComponentType<PhosphorProps>>

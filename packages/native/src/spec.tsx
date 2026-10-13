@@ -32,6 +32,13 @@ import { Popover } from "./components/Popover.tsx"
 import { CommandPalette } from "./components/CommandPalette.tsx"
 import { TopNav } from "./components/TopNav.tsx"
 import { AppShell } from "./components/AppShell.tsx"
+import { AiMark } from "./components/AiMark.tsx"
+import { ThinkingIndicator } from "./components/ThinkingIndicator.tsx"
+import { CodeBlock } from "./components/CodeBlock.tsx"
+import { Suggestions } from "./components/Suggestions.tsx"
+import { Message } from "./components/Message.tsx"
+import { PromptInput } from "./components/PromptInput.tsx"
+import { Conversation } from "./components/Conversation.tsx"
 import { RadioGroup } from "./components/RadioGroup.tsx"
 import { Select } from "./components/Select.tsx"
 import { Skeleton } from "./components/Skeleton.tsx"
@@ -53,6 +60,7 @@ export type CatalogName = keyof typeof catalog
 /** Every catalog entry must have a native component; the Record type enforces it. */
 export const components: Record<CatalogName, ComponentType<never>> = {
   Stack, Grid, Surface, Text, Icon, Divider, Link, Spinner, Skeleton, Avatar, Kbd, Badge, Counter, StatusDot, Button, TextField, TextArea, Checkbox, RadioGroup, Select, Switch, ListItem, Card, Dialog, DialogTrigger, Menu, Tabs, Tooltip, Toast, List, Table, EmptyState, PageHeader, Section, Metric, Sidebar, SearchBar, Popover, CommandPalette, TopNav, AppShell,
+  AiMark, ThinkingIndicator, CodeBlock, Suggestions, Message, PromptInput, Conversation,
 }
 
 export type SpecNode = ExampleNode

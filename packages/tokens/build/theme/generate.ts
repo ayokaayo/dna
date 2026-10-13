@@ -218,6 +218,8 @@ export function generateTheme(input: ThemeParamsInput): GeneratedTheme {
     icon: { sm: { $value: px(type.baseSize * 0.875) }, md: { $value: px(type.baseSize) }, lg: { $value: px(type.baseSize * 1.25) } },
     // Widths of modal panels, in body-text ems so they scale with the type.
     dialog: { sm: { $value: px(type.baseSize * 24) }, md: { $value: px(type.baseSize * 32) }, lg: { $value: px(type.baseSize * 44) } },
+    // The reading measure of a conversation: transcript and composer share it, centred in wider screens.
+    content: { md: { $value: px(type.baseSize * 48) } },
     // App navigation, at the sizes of Cloudflare's dashboard (its open-source Kumo library): the sidebar open
     // and as an icon rail, the bars that line up across it (top bar and sidebar header; sidebar footer), and a nav row.
     sidebar: { md: { $value: px(260) }, rail: { $value: px(57) } },

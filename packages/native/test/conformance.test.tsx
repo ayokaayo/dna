@@ -81,6 +81,14 @@ function findByContract(role: string, name: string) {
         return palette.props.role === "dialog" && palette.props.accessibilityLabel === name ? palette : null
       }
       return screen.getByRole("heading", { name })
+    case "status":
+      return screen.getByRole("status", { name })
+    case "group":
+    case "log": {
+      // Containers named by their label, found like a list: a suggestion group, a conversation's transcript.
+      const nodes = screen.getAllByTestId(/^dna:/, { includeHiddenElements: true })
+      return nodes.find((n) => n.props.role === role && n.props.accessibilityLabel === name) ?? null
+    }
     default:
       throw new Error(`No native mapping for role "${role}"`)
   }

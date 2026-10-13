@@ -1,0 +1,456 @@
+{
+  "version": 1,
+  "title": "Assistant",
+  "root": {
+    "type": "AppShell",
+    "props": {},
+    "slots": {
+      "header": [
+        {
+          "type": "TopNav",
+          "props": {
+            "title": "Assistant"
+          },
+          "slots": {
+            "actions": [
+              {
+                "type": "Button",
+                "props": {
+                  "label": "Support",
+                  "iconStart": "help",
+                  "variant": "tertiary"
+                }
+              },
+              {
+                "type": "Avatar",
+                "props": {
+                  "name": "Miguel Ferreira",
+                  "size": "sm"
+                }
+              }
+            ]
+          }
+        }
+      ],
+      "sidebar": [
+        {
+          "type": "Sidebar",
+          "props": {
+            "current": "dashboard",
+            "groups": [
+              {
+                "items": [
+                  {
+                    "id": "dashboard",
+                    "label": "Dashboard",
+                    "icon": "home",
+                    "href": "#dashboard"
+                  },
+                  {
+                    "id": "recents",
+                    "label": "Recents",
+                    "icon": "clock",
+                    "href": "#recents"
+                  },
+                  {
+                    "id": "inbox",
+                    "label": "Inbox",
+                    "icon": "mail",
+                    "href": "#inbox",
+                    "count": 3
+                  },
+                  {
+                    "id": "insights",
+                    "label": "Insights",
+                    "icon": "eye",
+                    "href": "#insights",
+                    "badge": "New"
+                  }
+                ]
+              },
+              {
+                "label": "Build",
+                "items": [
+                  {
+                    "id": "projects",
+                    "label": "Projects",
+                    "icon": "folder",
+                    "href": "#projects",
+                    "count": 14
+                  },
+                  {
+                    "id": "storage",
+                    "label": "Storage & databases",
+                    "icon": "database",
+                    "items": [
+                      {
+                        "id": "files",
+                        "label": "Files",
+                        "href": "#files"
+                      },
+                      {
+                        "id": "tables",
+                        "label": "Tables",
+                        "href": "#tables"
+                      },
+                      {
+                        "id": "backups",
+                        "label": "Backups",
+                        "href": "#backups",
+                        "badge": "Beta"
+                      }
+                    ]
+                  },
+                  {
+                    "id": "calendar",
+                    "label": "Calendar",
+                    "icon": "calendar",
+                    "href": "#calendar"
+                  }
+                ]
+              },
+              {
+                "label": "Studio",
+                "items": [
+                  {
+                    "id": "team",
+                    "label": "Team",
+                    "icon": "users",
+                    "href": "#team"
+                  },
+                  {
+                    "id": "invoices",
+                    "label": "Invoices",
+                    "icon": "file",
+                    "href": "#invoices"
+                  },
+                  {
+                    "id": "settings",
+                    "label": "Settings",
+                    "icon": "settings",
+                    "href": "#settings"
+                  }
+                ]
+              }
+            ],
+            "rememberAs": "workspace"
+          },
+          "slots": {
+            "header": [
+              {
+                "type": "Popover",
+                "props": {
+                  "label": "Switch account",
+                  "search": {
+                    "placeholder": "Search accounts..."
+                  },
+                  "options": [
+                    {
+                      "id": "northwind",
+                      "label": "Northwind studio"
+                    },
+                    {
+                      "id": "atlas",
+                      "label": "Atlas"
+                    },
+                    {
+                      "id": "miguel",
+                      "label": "Miguel Ferreira"
+                    }
+                  ],
+                  "selected": "northwind",
+                  "actions": [
+                    {
+                      "id": "create",
+                      "label": "Create account",
+                      "icon": "plus"
+                    }
+                  ]
+                },
+                "slots": {
+                  "trigger": [
+                    {
+                      "type": "Button",
+                      "props": {
+                        "label": "Northwind studio",
+                        "iconStart": "users",
+                        "iconEnd": "chevron-down",
+                        "variant": "tertiary"
+                      }
+                    }
+                  ]
+                }
+              }
+            ],
+            "search": [
+              {
+                "type": "CommandPalette",
+                "props": {
+                  "groups": [
+                    {
+                      "label": "Pages",
+                      "items": [
+                        {
+                          "id": "go-dashboard",
+                          "label": "Dashboard",
+                          "icon": "home",
+                          "href": "#dashboard"
+                        },
+                        {
+                          "id": "go-recents",
+                          "label": "Recents",
+                          "icon": "clock",
+                          "href": "#recents"
+                        },
+                        {
+                          "id": "go-inbox",
+                          "label": "Inbox",
+                          "icon": "mail",
+                          "href": "#inbox"
+                        },
+                        {
+                          "id": "go-insights",
+                          "label": "Insights",
+                          "icon": "eye",
+                          "href": "#insights"
+                        },
+                        {
+                          "id": "go-projects",
+                          "label": "Projects",
+                          "icon": "folder",
+                          "href": "#projects"
+                        },
+                        {
+                          "id": "go-files",
+                          "label": "Files",
+                          "description": "Storage & databases",
+                          "icon": "database",
+                          "href": "#files"
+                        },
+                        {
+                          "id": "go-tables",
+                          "label": "Tables",
+                          "description": "Storage & databases",
+                          "icon": "database",
+                          "href": "#tables"
+                        },
+                        {
+                          "id": "go-backups",
+                          "label": "Backups",
+                          "description": "Storage & databases",
+                          "icon": "database",
+                          "href": "#backups"
+                        },
+                        {
+                          "id": "go-calendar",
+                          "label": "Calendar",
+                          "icon": "calendar",
+                          "href": "#calendar"
+                        },
+                        {
+                          "id": "go-team",
+                          "label": "Team",
+                          "icon": "users",
+                          "href": "#team",
+                          "keywords": [
+                            "people",
+                            "members"
+                          ]
+                        },
+                        {
+                          "id": "go-invoices",
+                          "label": "Invoices",
+                          "icon": "file",
+                          "href": "#invoices",
+                          "keywords": [
+                            "billing",
+                            "payments"
+                          ]
+                        },
+                        {
+                          "id": "go-settings",
+                          "label": "Settings",
+                          "icon": "settings",
+                          "href": "#settings",
+                          "keywords": [
+                            "preferences",
+                            "account"
+                          ]
+                        }
+                      ]
+                    },
+                    {
+                      "label": "Actions",
+                      "items": [
+                        {
+                          "id": "new-project",
+                          "label": "New project",
+                          "icon": "plus",
+                          "shortcut": [
+                            "N"
+                          ]
+                        },
+                        {
+                          "id": "invite",
+                          "label": "Invite people",
+                          "icon": "users",
+                          "description": "Add someone to Northwind studio"
+                        },
+                        {
+                          "id": "ask-ai",
+                          "label": "Ask AI",
+                          "icon": "sparkle"
+                        }
+                      ]
+                    }
+                  ]
+                },
+                "slots": {
+                  "trigger": [
+                    {
+                      "type": "SearchBar",
+                      "props": {
+                        "label": "Quick search",
+                        "placeholder": "Quick search..."
+                      }
+                    }
+                  ]
+                }
+              }
+            ],
+            "footer": [
+              {
+                "type": "StatusDot",
+                "props": {
+                  "label": "All systems normal",
+                  "tone": "success"
+                }
+              },
+              {
+                "type": "Button",
+                "props": {
+                  "label": "New project",
+                  "hideLabel": true,
+                  "iconStart": "plus",
+                  "variant": "tertiary"
+                }
+              }
+            ]
+          }
+        }
+      ],
+      "default": [
+        {
+          "type": "Conversation",
+          "props": {
+            "label": "Chat with DNA"
+          },
+          "slots": {
+            "default": [
+              {
+                "type": "Message",
+                "props": {
+                  "role": "user",
+                  "author": "Miguel Ferreira",
+                  "time": "10:41",
+                  "text": "The dashboard feels slow on phones. What would you change first?"
+                }
+              },
+              {
+                "type": "Message",
+                "props": {
+                  "role": "assistant",
+                  "author": "DNA",
+                  "time": "10:41",
+                  "feedback": "up",
+                  "text": "Start with the metrics row. On phones it renders four metrics in two columns, and each one measures its own width to step its value down, so the grid lays out twice.\n\nGive the row a fixed two-column grid below the medium size class and let the values use heading.md from the start. That removes the second layout pass."
+                },
+                "slots": {
+                  "default": [
+                    {
+                      "type": "CodeBlock",
+                      "props": {
+                        "filename": "examples/screens/dashboard.json",
+                        "code": "{ \"type\": \"Grid\", \"props\": { \"columns\": 4, \"compactColumns\": 2 } }"
+                      }
+                    },
+                    {
+                      "type": "Suggestions",
+                      "props": {
+                        "label": "Follow-ups",
+                        "items": [
+                          {
+                            "id": "apply",
+                            "label": "Make that change",
+                            "icon": "pencil"
+                          },
+                          {
+                            "id": "measure",
+                            "label": "How do I measure it?",
+                            "icon": "clock"
+                          }
+                        ]
+                      }
+                    }
+                  ]
+                }
+              },
+              {
+                "type": "Message",
+                "props": {
+                  "role": "user",
+                  "author": "Miguel Ferreira",
+                  "time": "10:43",
+                  "text": "Make that change."
+                }
+              },
+              {
+                "type": "Message",
+                "props": {
+                  "role": "assistant",
+                  "author": "DNA",
+                  "status": "streaming",
+                  "activity": "Reading dashboard.json"
+                }
+              }
+            ],
+            "composer": [
+              {
+                "type": "PromptInput",
+                "props": {
+                  "isStreaming": true,
+                  "allowAttachments": true,
+                  "placeholder": "Reply to DNA",
+                  "hint": "Agents can make mistakes. Check important details."
+                },
+                "slots": {
+                  "tools": [
+                    {
+                      "type": "Select",
+                      "props": {
+                        "label": "Model",
+                        "hideLabel": true,
+                        "size": "sm",
+                        "defaultValue": "deep",
+                        "options": [
+                          {
+                            "value": "fast",
+                            "label": "Fast"
+                          },
+                          {
+                            "value": "deep",
+                            "label": "Deep"
+                          }
+                        ]
+                      }
+                    }
+                  ]
+                }
+              }
+            ]
+          }
+        }
+      ]
+    }
+  }
+}

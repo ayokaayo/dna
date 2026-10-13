@@ -53,6 +53,29 @@
   animation: dna-pulse calc(var(--dna-motion-spin-period) * 2) var(--dna-easing-standard) infinite alternate;
 }
 
+/*
+ * An agent at work: three dots brighten in turn, once per spin period. Opacity only, so it stays a fade under
+ * reduced motion; there the dots fade together instead of in turn.
+ */
+@utility motion-thinking {
+  & > * { animation: dna-thinking var(--dna-motion-spin-period) var(--dna-easing-standard) infinite; }
+  & > :nth-child(2) { animation-delay: calc(var(--dna-motion-spin-period) / 6); }
+  & > :nth-child(3) { animation-delay: calc(var(--dna-motion-spin-period) / 3); }
+  @media (prefers-reduced-motion: reduce) {
+    & > :nth-child(n) { animation-delay: 0s; }
+  }
+}
+
+/* The caret at the end of streaming text blinks; with reduced motion it stays lit. */
+@utility motion-caret {
+  animation: dna-caret calc(var(--dna-motion-spin-period) * 1.5) steps(1) infinite;
+  @media (prefers-reduced-motion: reduce) {
+    animation-play-state: paused;
+  }
+}
+
+@keyframes dna-thinking { 0%, 70%, 100% { opacity: 0.3; } 35% { opacity: 1; } }
+@keyframes dna-caret { 50% { opacity: 0; } }
 @keyframes dna-spin { to { transform: rotate(1turn); } }
 @keyframes dna-pulse { to { opacity: 0.4; } }
 @keyframes dna-fade-in { from { opacity: 0; } }
@@ -479,6 +502,12 @@
   &[data-exiting] { animation: dna-drawer-in var(--dna-duration-fast) var(--dna-easing-exit) reverse; }
 }
 @keyframes dna-drawer-in { from { transform: translateX(-100%); } }
+
+/* Code that scrolls sideways can be focused to scroll it from the keyboard; focus is one outline inside its box. */
+@utility code-scroll {
+  outline: none;
+  &:focus-visible { outline: var(--dna-border-width-focus) solid var(--dna-color-border-focus); outline-offset: calc(-1 * var(--dna-border-width-focus)); }
+}
 
 @utility tab-panel {
   outline: none;
