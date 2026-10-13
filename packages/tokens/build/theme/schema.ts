@@ -11,6 +11,10 @@ export const PALETTE = ["red", "orange", "yellow", "green", "teal", "blue", "pur
 export const PaletteHue = z.enum(PALETTE)
 export type PaletteHue = (typeof PALETTE)[number]
 
+/** Phosphor's icon styles. Every icon in a theme uses one; components may still ask for a heavier one, such as a check mark. */
+export const ICON_WEIGHTS = ["thin", "light", "regular", "bold", "fill", "duotone"] as const
+export type IconWeight = (typeof ICON_WEIGHTS)[number]
+
 export const ThemeParams = z
   .object({
     name: z.string().regex(/^[a-z][a-z0-9-]*$/),
@@ -81,6 +85,10 @@ export const ThemeParams = z
           .describe("How far things move: press shrink, enter scale and slide. 0 keeps fades only"),
       })
       .strict(),
+    icons: z
+      .object({ weight: z.enum(ICON_WEIGHTS).default("regular").describe("Icon style: thin, light, regular, bold, fill or duotone") })
+      .strict()
+      .default({ weight: "regular" }),
     /**
      * Escape hatch: replace any generated token by path. Mode tokens take an @light or @dark suffix,
      * e.g. {"radius.md": {"value": 2, "unit": "px"}, "color.bg.accent@dark": "{color.accent.400}"}.

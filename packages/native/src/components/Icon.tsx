@@ -7,14 +7,30 @@ import {
   SortAscending, SquaresFour, Star, Trash, UploadSimple, User, Users, Warning, WarningCircle, X, XCircle,
   type IconProps as PhosphorProps,
 } from "phosphor-react-native"
-import type { ComponentType } from "react"
+import { createContext, use, type ComponentType, type ReactNode } from "react"
+import type { IconWeightToken } from "@dna/tokens"
 import { View } from "react-native"
 import { useTheme } from "../theme.tsx"
 
 export type IconProps = InputPropsOf<typeof IconContract>
 
+const IconStyleContext = createContext<IconWeightToken | null>(null)
+
+/** Sets the icon style (Phosphor weight) for everything inside; otherwise icons follow the theme's. Same as @dna/web. */
+export function IconStyle({ weight, children }: { weight: IconWeightToken; children: ReactNode }) {
+  return <IconStyleContext value={weight}>{children}</IconStyleContext>
+}
+
+function styled(Glyph: ComponentType<PhosphorProps>): ComponentType<PhosphorProps> {
+  const Styled = (props: PhosphorProps) => {
+    const { tokens } = useTheme()
+    return <Glyph weight={use(IconStyleContext) ?? tokens.iconWeight} {...props} />
+  }
+  return Styled
+}
+
 /** Same mapping as @dna/web, so a name shows the same glyph on every platform. */
-export const ICONS: Record<IconNameValue, ComponentType<PhosphorProps>> = {
+const GLYPHS: Record<IconNameValue, ComponentType<PhosphorProps>> = {
   plus: Plus, minus: Minus, x: X, check: Check,
   "chevron-up": CaretUp, "chevron-down": CaretDown, "chevron-left": CaretLeft, "chevron-right": CaretRight,
   "arrow-up": ArrowUp, "arrow-down": ArrowDown, "arrow-left": ArrowLeft, "arrow-right": ArrowRight,
@@ -30,6 +46,8 @@ export const ICONS: Record<IconNameValue, ComponentType<PhosphorProps>> = {
   mail: Envelope, phone: Phone, bell: Bell, calendar: Calendar, clock: Clock, "map-pin": MapPin, globe: Globe,
   star: Star, heart: Heart,
 }
+
+export const ICONS = Object.fromEntries(Object.entries(GLYPHS).map(([k, g]) => [k, styled(g)])) as Record<IconNameValue, ComponentType<PhosphorProps>>
 
 export function Icon(props: IconProps) {
   const p = parseProps(IconContract, props)

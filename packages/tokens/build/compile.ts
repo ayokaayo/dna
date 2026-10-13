@@ -13,6 +13,7 @@ import { dirname, join } from "node:path"
 import { fileURLToPath } from "node:url"
 import { flatten, resolveAll, type FlatToken, type ResolvedToken } from "./dtcg.ts"
 import { generateTheme, type GeneratedTheme } from "./theme/generate.ts"
+import { ICON_WEIGHTS } from "./theme/schema.ts"
 import { colorNative, cssVar, themeBlock, type Color, type Dim, type Shadow } from "./css.ts"
 
 const root = join(dirname(fileURLToPath(import.meta.url)), "..")
@@ -158,6 +159,11 @@ function indexTs(t: CompiledTheme, themes: CompiledTheme[]): string {
     lines.push(`export type ${type} = (typeof ${key}Tokens)[number]`, "")
   }
   lines.push(`export const defaultTheme: ThemeName = ${JSON.stringify(t.name)}`, "")
+  lines.push(`export const iconWeightTokens = ${JSON.stringify(ICON_WEIGHTS)} as const`)
+  lines.push("export type IconWeightToken = (typeof iconWeightTokens)[number]")
+  lines.push("/** Each theme's icon style. */")
+  lines.push(`export const iconWeights: Record<ThemeName, IconWeightToken> = ${JSON.stringify(Object.fromEntries(themes.map((x) => [x.name, x.generated.params.icons.weight])))}`)
+  lines.push("export const defaultIconWeight: IconWeightToken = iconWeights[defaultTheme]", "")
   lines.push(`/** CSS custom property for a token path, e.g. cssVar("space.md") -> "var(--dna-space-md)". */`)
   lines.push(`export const cssVar = (path: string): string => \`var(--dna-\${path.replaceAll(".", "-")})\``, "")
   return lines.join("\n")
@@ -177,6 +183,7 @@ function nativeTheme(t: CompiledTheme) {
     return groups
   }
   return {
+    iconWeight: t.generated.params.icons.weight,
     space: pick("space.", px),
     radius: pick("radius.", px),
     borderWidth: pick("border.width.", px),

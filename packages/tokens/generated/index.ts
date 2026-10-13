@@ -41,5 +41,11 @@ export type ThemeName = (typeof themeTokens)[number]
 
 export const defaultTheme: ThemeName = "zero"
 
+export const iconWeightTokens = ["thin","light","regular","bold","fill","duotone"] as const
+export type IconWeightToken = (typeof iconWeightTokens)[number]
+/** Each theme's icon style. */
+export const iconWeights: Record<ThemeName, IconWeightToken> = {"zero":"fill"}
+export const defaultIconWeight: IconWeightToken = iconWeights[defaultTheme]
+
 /** CSS custom property for a token path, e.g. cssVar("space.md") -> "var(--dna-space-md)". */
 export const cssVar = (path: string): string => `var(--dna-${path.replaceAll(".", "-")})`

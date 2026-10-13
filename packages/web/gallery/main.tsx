@@ -7,7 +7,7 @@ import { catalog, type Contract, type ExampleNode } from "@dna/contracts"
 import { Fragment, StrictMode, useEffect, useMemo, useRef, useState, type ReactNode } from "react"
 import { createRoot } from "react-dom/client"
 import accountSettings from "../../../examples/screens/account-settings.json"
-import { Button, Checkbox, Link, RadioGroup, Select, Switch, Stack, Surface, Text, TextArea, TextField, renderSpec } from "../src/index.ts"
+import { Button, Checkbox, IconStyle, Link, RadioGroup, Select, Switch, Stack, Surface, Text, TextArea, TextField, renderSpec } from "../src/index.ts"
 import { Foundations, themes as builtThemes, type ThemeFile } from "./foundations.tsx"
 import { localStore, openThemeStore, type SavedTheme, type ThemeStore } from "./theme-store.ts"
 import { Themes, ZERO, tryCompile, useFonts, withDefaults, type Params } from "./themes.tsx"
@@ -277,6 +277,7 @@ function Gallery() {
     setRevision((r) => r + 1)
   }
   return (
+    <IconStyle weight={activeParams.icons.weight}>
     <div className="dna-gallery">
       <Stack gap="xl">
         <Stack direction="row" justify="between" align="center" gap="md" wrap>
@@ -329,6 +330,7 @@ function Gallery() {
       </Stack>
       {activeLive && <style>{activeLive.css}</style>}
     </div>
+    </IconStyle>
   )
 }
 

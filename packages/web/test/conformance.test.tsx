@@ -5,13 +5,15 @@
  * The native renderer will run the same cases against React Native.
  */
 import { catalog, type Contract, type ExampleNode } from "@dna/contracts"
+import { defaultIconWeight } from "@dna/tokens"
 import { cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react"
+import type { ReactElement } from "react"
 import userEvent from "@testing-library/user-event"
 import axe from "axe-core"
 import { readFileSync, readdirSync } from "node:fs"
 import { join } from "node:path"
 import { afterEach, describe, expect, it, vi } from "vitest"
-import { Avatar, Button, Checkbox, Dialog, DialogTrigger, Divider, Ghost, Kbd, RadioGroup, Select, Switch, Text, TextArea, TextField, components, renderSpec } from "../src/index.ts"
+import { Avatar, Button, Checkbox, Dialog, DialogTrigger, Divider, Ghost, Icon, IconStyle, Kbd, RadioGroup, Select, Switch, Text, TextArea, TextField, components, renderSpec } from "../src/index.ts"
 
 afterEach(cleanup)
 
@@ -359,6 +361,21 @@ describe("screen specs", () => {
     expect(screen.getByRole("heading", { name: "Account settings", level: 1 })).toBeTruthy()
     expect(screen.getByRole("textbox", { name: "Email" })).toBeTruthy()
     expect(await axeViolations()).toEqual([])
+  })
+})
+
+describe("icon style", () => {
+  it("draws every icon in the theme's style, and IconStyle switches it", () => {
+    const svg = (node: ReactElement) => {
+      const { container, unmount } = render(node)
+      const html = container.querySelector("svg")!.innerHTML
+      unmount()
+      return html
+    }
+    const base = svg(<Icon name="heart" />)
+    expect(base).toBe(svg(<IconStyle weight={defaultIconWeight}><Icon name="heart" /></IconStyle>))
+    expect(base).not.toBe(svg(<IconStyle weight="thin"><Icon name="heart" /></IconStyle>))
+    expect(defaultIconWeight).toBe("fill")
   })
 })
 

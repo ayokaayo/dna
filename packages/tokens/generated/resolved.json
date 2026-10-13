@@ -5,7 +5,7 @@
     "zero": {
       "params": {
         "name": "zero",
-        "description": "Theme zero: mono greyscale with status colours, square corners and IBM Plex Mono at 14 px. Quiet by design: regular-weight labels, softer text, the lightest strokes that keep 3:1, and a mid-grey primary that reaches near-black on focus.",
+        "description": "Theme zero: mono greyscale with status colours, square corners, IBM Plex Mono at 14 px and filled icons. Quiet by design: regular-weight labels, softer text, the lightest strokes that keep 3:1, and a mid-grey primary that reaches near-black on focus.",
         "color": {
           "neutralHue": 0,
           "neutralChroma": 0,
@@ -66,6 +66,9 @@
         "motion": {
           "speed": 1,
           "intensity": 1
+        },
+        "icons": {
+          "weight": "fill"
         },
         "overrides": {}
       },

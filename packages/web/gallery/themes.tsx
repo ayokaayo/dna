@@ -3,13 +3,13 @@
  * through the same generator and CSS emitter as the build, previews the result
  * on real components, and saves, applies and deletes named themes.
  */
-import { compileLive, type LiveTheme, type ThemeParamsInput } from "@dna/tokens/studio"
+import { compileLive, ICON_WEIGHTS, type IconWeight, type LiveTheme, type ThemeParamsInput } from "@dna/tokens/studio"
 import zeroParams from "../../tokens/src/themes/zero.theme.json"
 import { useEffect, useMemo, useRef, useState, type ReactNode } from "react"
 import accountSettings from "../../../examples/screens/account-settings.json"
 import type { ExampleNode } from "@dna/contracts"
 import {
-  Badge, Button, Checkbox, Link, RadioGroup, Select, Stack, Surface, Switch, Text, TextField, renderSpec,
+  Badge, Button, Checkbox, Icon, IconStyle, Link, RadioGroup, Select, Stack, Surface, Switch, Text, TextField, renderSpec,
 } from "../src/index.ts"
 import { MessageBody, messageLine } from "../src/lib/field-message.tsx"
 import type { SavedTheme, ThemeStore } from "./theme-store.ts"
@@ -33,6 +33,7 @@ export type Params = {
   space: { base: number; density: number }
   shape: { radius: number; depth: number; stroke: number }
   motion: { speed: number; intensity: number }
+  icons: { weight: IconWeight }
 }
 type Weights = { regular: number; medium: number; semibold: number; bold: number }
 
@@ -54,6 +55,7 @@ export function withDefaults(p: ThemeParamsInput | Params): Params {
     space?: Partial<Params["space"]>
     shape?: Partial<Params["shape"]>
     motion?: Partial<Params["motion"]>
+    icons?: Partial<Params["icons"]>
   }
   return {
     name: x.name ?? "untitled",
@@ -66,6 +68,7 @@ export function withDefaults(p: ThemeParamsInput | Params): Params {
     space: { base: 4, density: 1, ...x.space },
     shape: { radius: 0, depth: 0.5, stroke: 1, ...x.shape },
     motion: { speed: 1, intensity: 1, ...x.motion },
+    icons: { weight: "regular", ...x.icons },
   }
 }
 
@@ -129,7 +132,7 @@ export const RECIPES: Recipe[] = [
     name: "Soft",
     purpose: "Friendly consumer app",
     apply: () => withDefaults({
-      ...clone(ZERO), name: "soft",
+      ...clone(ZERO), name: "soft", icons: { weight: "regular" },
       color: { ...ZERO.color, neutralHue: 60, neutralChroma: 0.006, text: "crisp" },
       type: { ...ZERO.type, ...fonts("Inter"), baseSize: 15, ratio: 1.2, weights: WEIGHTS.regular },
       space: { base: 4, density: 1.1 },
@@ -141,7 +144,7 @@ export const RECIPES: Recipe[] = [
     name: "Brutal",
     purpose: "Loud, flat, heavy strokes",
     apply: () => withDefaults({
-      ...clone(ZERO), name: "brutal",
+      ...clone(ZERO), name: "brutal", icons: { weight: "bold" },
       color: { ...ZERO.color, text: "crisp", strokes: "strong", accent: "neutral" },
       type: { ...ZERO.type, ...fonts("Space Grotesk"), baseSize: 16, ratio: 1.3, weights: WEIGHTS.heavy },
       shape: { radius: 0, depth: 0, stroke: 2 },
@@ -152,7 +155,7 @@ export const RECIPES: Recipe[] = [
     name: "Brand",
     purpose: "Product UI on a brand colour",
     apply: () => withDefaults({
-      ...clone(ZERO), name: "brand",
+      ...clone(ZERO), name: "brand", icons: { weight: "duotone" },
       color: { ...ZERO.color, master: "#2f6fde", accent: "brand", harmony: 0.6, text: "crisp" },
       type: { ...ZERO.type, ...fonts("DM Sans"), baseSize: 15, ratio: 1.2, weights: WEIGHTS.regular },
       shape: { radius: 6, depth: 0.5, stroke: 1 },
@@ -162,7 +165,7 @@ export const RECIPES: Recipe[] = [
     name: "Editorial",
     purpose: "Reading and publishing",
     apply: () => withDefaults({
-      ...clone(ZERO), name: "editorial",
+      ...clone(ZERO), name: "editorial", icons: { weight: "light" },
       color: { ...ZERO.color, neutralHue: 70, neutralChroma: 0.01, text: "crisp" },
       type: { ...ZERO.type, ...fonts("IBM Plex Sans", "Source Serif 4"), baseSize: 16, ratio: 1.33, weights: WEIGHTS.regular },
       shape: { radius: 2, depth: 0.2, stroke: 1 },
@@ -173,7 +176,7 @@ export const RECIPES: Recipe[] = [
     name: "Dense",
     purpose: "Data-heavy tools",
     apply: () => withDefaults({
-      ...clone(ZERO), name: "dense",
+      ...clone(ZERO), name: "dense", icons: { weight: "regular" },
       type: { ...ZERO.type, ...fonts("IBM Plex Sans"), baseSize: 13, ratio: 1.12, weights: WEIGHTS.regular },
       space: { base: 4, density: 0.8 },
       shape: { radius: 3, depth: 0.3, stroke: 1 },
@@ -314,6 +317,22 @@ function Controls({ p, set }: { p: Params; set: (f: (p: Params) => Params) => vo
       <Group title="Space">
         <Slider label="Density" value={p.space.density} min={0.75} max={1.5} step={0.05} format={(n) => `${n.toFixed(2)}×`} hint="Spacing and control heights together." onChange={(n) => set((x) => ({ ...x, space: { ...x.space, density: n } }))} />
       </Group>
+      <Group title="Icons">
+        <RadioGroup
+          label="Icon style"
+          orientation="horizontal"
+          options={ICON_WEIGHTS.map((w) => ({ value: w, label: w[0]!.toUpperCase() + w.slice(1) }))}
+          defaultValue={p.icons.weight}
+          onChange={(v) => set((x) => ({ ...x, icons: { weight: v as IconWeight } }))}
+        />
+        <IconStyle weight={p.icons.weight}>
+          <Stack direction="row" gap="sm" wrap>
+            {(["home", "search", "bell", "heart", "settings", "user", "check-circle", "alert-triangle"] as const).map((n) => (
+              <Icon key={n} name={n} size="lg" />
+            ))}
+          </Stack>
+        </IconStyle>
+      </Group>
       <Group title="Motion">
         <Slider label="Speed" value={p.motion.speed} min={0} max={3} step={0.1} format={(n) => (n === 0 ? "off" : `${n.toFixed(1)}×`)} onChange={(n) => set((x) => ({ ...x, motion: { ...x.motion, speed: n } }))} />
         <Slider label="Movement" value={p.motion.intensity} min={0} max={2} step={0.1} format={(n) => `${n.toFixed(1)}×`} hint="How far things scale and slide. 0 keeps fades only." onChange={(n) => set((x) => ({ ...x, motion: { ...x.motion, intensity: n } }))} />
@@ -439,7 +458,9 @@ export function Themes(props: {
         </Surface>
         <div className="th-side">
           <div data-dna-theme="studio" className="th-preview">
-            <Preview />
+            <IconStyle weight={draft.icons.weight}>
+              <Preview />
+            </IconStyle>
           </div>
           {result.ok ? (
             <Text style="body.sm" color="muted">

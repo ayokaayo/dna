@@ -6,14 +6,31 @@ import {
   MagnifyingGlass, MapPin, Minus, PencilSimple, Phone, Plus, Question, ShareNetwork, SignOut, SlidersHorizontal,
   SortAscending, SquaresFour, Star, Trash, UploadSimple, User, Users, Warning, WarningCircle, X, XCircle,
   type Icon as PhosphorIcon,
+  type IconProps as PhosphorProps,
 } from "@phosphor-icons/react"
+import { defaultIconWeight, type IconWeightToken } from "@dna/tokens"
+import { createContext, use, type ComponentType, type ReactNode } from "react"
 import { parseProps } from "../lib/contract.ts"
 import { fgColor } from "../lib/text.ts"
 
 export type IconProps = InputPropsOf<typeof IconContract>
 
+const IconStyleContext = createContext<IconWeightToken>(defaultIconWeight)
+
+/** Sets the icon style (Phosphor weight) for everything inside, such as a theme other than the default. */
+export function IconStyle({ weight, children }: { weight: IconWeightToken; children: ReactNode }) {
+  return <IconStyleContext value={weight}>{children}</IconStyleContext>
+}
+
+/** Every glyph takes the theme's icon style unless a component asks for a specific weight, such as a bold check. */
+function styled(Glyph: PhosphorIcon): ComponentType<PhosphorProps> {
+  const Styled = (props: PhosphorProps) => <Glyph weight={use(IconStyleContext)} {...props} />
+  Styled.displayName = Glyph.displayName ?? "Glyph"
+  return Styled
+}
+
 /** DNA icon names mapped to Phosphor. The Record type makes a missing name a type error. */
-export const ICONS: Record<IconNameValue, PhosphorIcon> = {
+const GLYPHS: Record<IconNameValue, PhosphorIcon> = {
   plus: Plus, minus: Minus, x: X, check: Check,
   "chevron-up": CaretUp, "chevron-down": CaretDown, "chevron-left": CaretLeft, "chevron-right": CaretRight,
   "arrow-up": ArrowUp, "arrow-down": ArrowDown, "arrow-left": ArrowLeft, "arrow-right": ArrowRight,
@@ -29,6 +46,8 @@ export const ICONS: Record<IconNameValue, PhosphorIcon> = {
   mail: Envelope, phone: Phone, bell: Bell, calendar: Calendar, clock: Clock, "map-pin": MapPin, globe: Globe,
   star: Star, heart: Heart,
 }
+
+export const ICONS = Object.fromEntries(Object.entries(GLYPHS).map(([k, g]) => [k, styled(g)])) as Record<IconNameValue, ComponentType<PhosphorProps>>
 
 const size = { sm: "size-icon-sm", md: "size-icon-md", lg: "size-icon-lg" } as const
 

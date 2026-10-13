@@ -8,7 +8,7 @@ import { generateTheme, type GeneratedTheme } from "./theme/generate.ts"
 import type { ThemeParamsInput } from "./theme/schema.ts"
 
 export { ThemeError } from "./theme/generate.ts"
-export { PALETTE, ThemeParams, type ThemeParamsInput } from "./theme/schema.ts"
+export { ICON_WEIGHTS, PALETTE, ThemeParams, type IconWeight, type ThemeParamsInput } from "./theme/schema.ts"
 
 export interface LiveTheme {
   generated: GeneratedTheme
