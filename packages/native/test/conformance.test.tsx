@@ -174,17 +174,17 @@ describe("navigation", () => {
 
 describe("Popover", () => {
   const options = [
-    { id: "miguel", label: "Miguel's account" },
+    { id: "miguel", label: "Miguel Ferreira" },
     { id: "atlas", label: "Atlas" },
   ]
 
   it("opens as a sheet on press, filters, checks the current option and picks", async () => {
     const onSelect = jest.fn()
-    await render(<Popover label="Switch account" search={{ placeholder: "Search accounts..." }} options={options} selected="miguel" trigger={<Button label="Miguel's account" />} onSelect={onSelect} />)
-    await fireEvent.press(screen.getByRole("button", { name: "Miguel's account" }))
-    expect(screen.getByRole("menuitem", { name: "Miguel's account" }).props.accessibilityState.checked).toBe(true)
+    await render(<Popover label="Switch account" search={{ placeholder: "Search accounts..." }} options={options} selected="miguel" trigger={<Button label="Miguel Ferreira" />} onSelect={onSelect} />)
+    await fireEvent.press(screen.getByRole("button", { name: "Miguel Ferreira" }))
+    expect(screen.getByRole("menuitem", { name: "Miguel Ferreira" }).props.accessibilityState.checked).toBe(true)
     await fireEvent.changeText(screen.getByRole("searchbox"), "atl")
-    expect(screen.queryByRole("menuitem", { name: "Miguel's account" })).toBeNull()
+    expect(screen.queryByRole("menuitem", { name: "Miguel Ferreira" })).toBeNull()
     await fireEvent.press(screen.getByRole("menuitem", { name: "Atlas" }))
     expect(onSelect).toHaveBeenLastCalledWith("atlas")
     expect(screen.queryByTestId("dna:PopoverPanel")).toBeNull()

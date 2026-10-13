@@ -39,7 +39,7 @@ export function TopNav(props: TopNavProps) {
       style={{ backgroundColor: color.bg.surface, borderBottomWidth: tokens.borderWidth.default, borderBottomColor: color.border.default, paddingHorizontal: tokens.space.md }}
     >
       <EnclosedContext value>
-        <View style={{ flexDirection: "row", alignItems: "center", gap: tokens.space.md, minHeight: tokens.barSize.md }}>
+        <View style={{ flexDirection: "row", alignItems: "center", gap: tokens.space.md, minHeight: tokens.barSize.md - tokens.borderWidth.default }}>
           <View style={{ flexDirection: "row", alignItems: "center", gap: tokens.space.xs, flexShrink: 1 }}>
             {shell?.narrow && <Button label="Open navigation" hideLabel iconStart="menu" variant="tertiary" onPress={shell.openNav} />}
             {p.brand && (

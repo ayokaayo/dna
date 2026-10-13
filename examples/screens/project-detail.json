@@ -192,9 +192,9 @@
                             "type": "ListItem",
                             "props": {
                               "avatar": {
-                                "name": "Ana Costa"
+                                "name": "Vinna Garciano"
                               },
-                              "title": "Ana Costa",
+                              "title": "Vinna Garciano",
                               "description": "Approved the checkout flow",
                               "meta": "2h ago"
                             }
@@ -203,9 +203,9 @@
                             "type": "ListItem",
                             "props": {
                               "avatar": {
-                                "name": "Rui Lopes"
+                                "name": "Catalin Sendresc"
                               },
-                              "title": "Rui Lopes",
+                              "title": "Catalin Sendresc",
                               "description": "Uploaded Payment states.fig",
                               "meta": "5h ago"
                             }
@@ -214,9 +214,9 @@
                             "type": "ListItem",
                             "props": {
                               "avatar": {
-                                "name": "Miguel"
+                                "name": "Miguel Ferreira"
                               },
-                              "title": "Miguel",
+                              "title": "Miguel Ferreira",
                               "description": "Moved Account pages to At risk",
                               "meta": "Yesterday"
                             }
@@ -241,9 +241,9 @@
                 "type": "ListItem",
                 "props": {
                   "avatar": {
-                    "name": "Ana Costa"
+                    "name": "Vinna Garciano"
                   },
-                  "title": "Ana Costa",
+                  "title": "Vinna Garciano",
                   "description": "Approved the checkout flow",
                   "meta": "2h ago",
                   "href": "#activity-1"
@@ -253,9 +253,9 @@
                 "type": "ListItem",
                 "props": {
                   "avatar": {
-                    "name": "Rui Lopes"
+                    "name": "Catalin Sendresc"
                   },
-                  "title": "Rui Lopes",
+                  "title": "Catalin Sendresc",
                   "description": "Uploaded Payment states.fig",
                   "meta": "5h ago",
                   "href": "#activity-2"
@@ -265,9 +265,9 @@
                 "type": "ListItem",
                 "props": {
                   "avatar": {
-                    "name": "Miguel"
+                    "name": "Miguel Ferreira"
                   },
-                  "title": "Miguel",
+                  "title": "Miguel Ferreira",
                   "description": "Moved Account pages to At risk",
                   "meta": "Yesterday",
                   "href": "#activity-3"
@@ -277,9 +277,9 @@
                 "type": "ListItem",
                 "props": {
                   "avatar": {
-                    "name": "Ana Costa"
+                    "name": "Ciprian Secara"
                   },
-                  "title": "Ana Costa",
+                  "title": "Ciprian Secara",
                   "description": "Commented on Shipping options",
                   "meta": "Yesterday",
                   "href": "#activity-4"
@@ -289,9 +289,9 @@
                 "type": "ListItem",
                 "props": {
                   "avatar": {
-                    "name": "Rui Lopes"
+                    "name": "Norma Torres"
                   },
-                  "title": "Rui Lopes",
+                  "title": "Norma Torres",
                   "description": "Created the Design tokens workstream",
                   "meta": "Mon",
                   "href": "#activity-5"
@@ -337,7 +337,7 @@
                 "id": "f1",
                 "cells": {
                   "name": "Checkout brief.pdf",
-                  "owner": "Ana Costa",
+                  "owner": "Leonito Jensen",
                   "status": {
                     "label": "Final",
                     "tone": "success"
@@ -349,7 +349,7 @@
                 "id": "f2",
                 "cells": {
                   "name": "Payment states.fig",
-                  "owner": "Rui Lopes",
+                  "owner": "Purita Otadoy",
                   "status": {
                     "label": "Review",
                     "tone": "warning"
@@ -361,7 +361,7 @@
                 "id": "f3",
                 "cells": {
                   "name": "Account map.png",
-                  "owner": "Miguel",
+                  "owner": "André Carvalho",
                   "status": {
                     "label": "Draft",
                     "tone": "neutral"
@@ -373,7 +373,7 @@
                 "id": "f4",
                 "cells": {
                   "name": "Token export.json",
-                  "owner": "Rui Lopes",
+                  "owner": "Tiago Gonçalves",
                   "status": {
                     "label": "Final",
                     "tone": "success"

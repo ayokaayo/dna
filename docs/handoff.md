@@ -67,6 +67,8 @@ See `deploy.md`. Every push to `prototype/milestone-1` deploys to https://dna.mi
 
 - Popover (2026-10-13), an organism modelled on Cloudflare's account switcher, at Miguel's request that one component serve as account switcher, context menu and expanded tooltip. `openOn`: `press` (a trigger opens it), `context` (right-click, the ContextMenu key or Shift+F10; opens at the pointer, no arrow), `hover` (rest the pointer 600ms or focus; content only, non-modal). The panel stacks: content (default slot), an optional search that filters `options` (the `selected` one checked), then up to four `actions` under a line. An arrow points at the trigger. On native it is a sheet from the bottom; context and hover open on a long press. The sidebar header in `workspace.json` now uses it instead of a Menu.
 - StatusDot (2026-10-13): always two colours, the tone's fill inside a 1px ring two scale steps darker (`border.mark-<tone>` roles, both modes), per Miguel.
+- Bars (2026-10-13): `size.bar.md` and `size.bar.sm` include the bar's 1px line, on the top nav as on the sidebar header and footer, so the sidebar and top nav lines meet (Miguel caught a 1px step).
+- Placeholder people in demos, screens and tests come from Miguel's list: Miguel Ferreira, Vinna Garciano, Catalin Sendresc, Ciprian Secara, Ushabel Areopagita, Norma Torres, Leonito Jensen, Purita Otadoy, André Carvalho, Tiago Gonçalves, Bruno Costa, Horatiu Caprar, Oviviu Stan, Mihai Craciunescu, Raul Ianosiga, Mihai Jurumoni, Robert Simofi. Use these for any new example.
 
 ## Open list
 

@@ -12,7 +12,7 @@
           "slots": {
             "default": [
               { "type": "Text", "props": { "style": "heading.md", "level": 1 }, "slots": { "default": "Account settings" } },
-              { "type": "TextField", "props": { "label": "Display name", "defaultValue": "Ana Costa", "description": "Shown on your profile" } },
+              { "type": "TextField", "props": { "label": "Display name", "defaultValue": "Vinna Garciano", "description": "Shown on your profile" } },
               { "type": "TextField", "props": { "label": "Email", "type": "email", "defaultValue": "ana@northwind.io", "isRequired": true } },
               {
                 "type": "Stack",

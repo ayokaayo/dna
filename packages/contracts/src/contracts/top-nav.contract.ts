@@ -65,7 +65,7 @@ export const TopNavContract = defineContract({
         actions: [
           { type: "Button", props: { label: "Search", hideLabel: true, iconStart: "search", variant: "tertiary" } },
           { type: "Button", props: { label: "Notifications", hideLabel: true, iconStart: "bell", variant: "tertiary" } },
-          { type: "Avatar", props: { name: "Miguel", size: "sm" } },
+          { type: "Avatar", props: { name: "Miguel Ferreira", size: "sm" } },
         ],
       },
     },
@@ -78,7 +78,7 @@ export const TopNavContract = defineContract({
         actions: [
           { type: "Button", props: { label: "Ask AI", iconStart: "star", variant: "tertiary" } },
           { type: "Button", props: { label: "Support", iconStart: "help", variant: "tertiary" } },
-          { type: "Avatar", props: { name: "Miguel", size: "sm" } },
+          { type: "Avatar", props: { name: "Miguel Ferreira", size: "sm" } },
         ],
       },
     },

@@ -265,7 +265,7 @@
                     {
                       "type": "Card",
                       "props": {
-                        "title": "Ana Costa",
+                        "title": "Vinna Garciano",
                         "description": "Design lead \u00b7 3 projects",
                         "level": 3
                       },
@@ -284,7 +284,7 @@
                     {
                       "type": "Card",
                       "props": {
-                        "title": "Rui Lopes",
+                        "title": "Catalin Sendresc",
                         "description": "Engineer \u00b7 5 projects",
                         "level": 3
                       },
@@ -303,7 +303,7 @@
                     {
                       "type": "Card",
                       "props": {
-                        "title": "Miguel",
+                        "title": "Miguel Ferreira",
                         "description": "Founder \u00b7 14 projects",
                         "level": 3
                       },

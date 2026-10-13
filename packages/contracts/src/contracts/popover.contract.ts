@@ -105,14 +105,14 @@ export const PopoverContract = defineContract({
         label: "Switch account",
         search: { placeholder: "Search accounts..." },
         options: [
-          { id: "miguel", label: "Miguel's account" },
+          { id: "miguel", label: "Miguel Ferreira" },
           { id: "northwind", label: "Northwind studio" },
           { id: "atlas", label: "Atlas" },
         ],
         selected: "miguel",
         actions: [{ id: "create", label: "Create account", icon: "plus" }],
       },
-      slots: { trigger: [{ type: "Button", props: { label: "Miguel's account", iconEnd: "chevron-down", variant: "tertiary" } }] },
+      slots: { trigger: [{ type: "Button", props: { label: "Miguel Ferreira", iconEnd: "chevron-down", variant: "tertiary" } }] },
     },
     {
       name: "Context menu",

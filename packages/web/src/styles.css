@@ -554,6 +554,8 @@
  */
 @utility top-nav {
   container: dna-top-nav / inline-size;
+  /* The bar is size.bar.md tall with its line included, like the sidebar header, so the two lines meet. */
+  & .top-nav-row { height: calc(var(--dna-size-bar-md) - var(--dna-border-width-default)); }
   @container dna-top-nav (width < 600px) {
     & .top-nav-items { order: 1; flex-basis: 100%; overflow-x: auto; margin-inline: calc(-1 * var(--dna-space-md)); padding-inline: var(--dna-space-xs); }
     & .top-nav-items:empty { display: none; }

@@ -26,7 +26,7 @@ export function TopNav(props: TopNavProps) {
     <nav aria-label={p.label} className="top-nav bg-bg-surface rule-bottom text-fg-default" data-dna="TopNav">
       <EnclosedContext value>
         <div className="flex flex-wrap items-center gap-x-md px-md min-w-none">
-          <div className="top-nav-lead flex items-center gap-xs h-bar-md min-w-none">
+          <div className="top-nav-lead flex items-center gap-xs top-nav-row min-w-none">
             {shell && (
               <span className="app-shell-menu">
                 <Button label="Open navigation" hideLabel iconStart="menu" variant="tertiary" onPress={shell.openNav} />
@@ -45,7 +45,7 @@ export function TopNav(props: TopNavProps) {
                 <NavLink
                   item={item}
                   isCurrent={item.id === p.current}
-                  className="top-nav-link motion-colors flex items-center gap-2xs h-bar-md px-sm whitespace-nowrap font-text text-label-md"
+                  className="top-nav-link motion-colors flex items-center gap-2xs top-nav-row px-sm whitespace-nowrap font-text text-label-md"
                   onNavigate={props.onNavigate}
                 >
                   <NavFace item={item} />
@@ -53,7 +53,7 @@ export function TopNav(props: TopNavProps) {
               </li>
             ))}
           </ul>
-          {props.actions && <div className="flex items-center gap-2xs h-bar-md ms-auto">{props.actions}</div>}
+          {props.actions && <div className="flex items-center gap-2xs top-nav-row ms-auto">{props.actions}</div>}
         </div>
       </EnclosedContext>
     </nav>

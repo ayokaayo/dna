@@ -55,8 +55,8 @@ export const SectionContract = defineContract({
             props: { label: "Recent activity" },
             slots: {
               default: [
-                { type: "ListItem", props: { avatar: { name: "Ana Costa" }, title: "Ana Costa", description: "Approved the checkout flow", meta: "2h ago" } },
-                { type: "ListItem", props: { avatar: { name: "Rui Lopes" }, title: "Rui Lopes", description: "Uploaded Payment states.fig", meta: "5h ago" } },
+                { type: "ListItem", props: { avatar: { name: "Vinna Garciano" }, title: "Vinna Garciano", description: "Approved the checkout flow", meta: "2h ago" } },
+                { type: "ListItem", props: { avatar: { name: "Catalin Sendresc" }, title: "Catalin Sendresc", description: "Uploaded Payment states.fig", meta: "5h ago" } },
               ],
             },
           },

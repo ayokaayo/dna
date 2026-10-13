@@ -136,12 +136,12 @@ describe("pending buttons", () => {
 
 describe("Avatar", () => {
   it("shows the picture, falls back to initials when it fails, and is named by the person", () => {
-    render(<Avatar name="Ana Costa" src="https://example.com/ana.png" />)
-    const avatar = screen.getByRole("img", { name: "Ana Costa" })
+    render(<Avatar name="Vinna Garciano" src="https://example.com/vinna.png" />)
+    const avatar = screen.getByRole("img", { name: "Vinna Garciano" })
     const img = avatar.querySelector("img")!
     expect(img.getAttribute("alt")).toBe("")
     fireEvent.error(img)
-    expect(avatar.textContent).toBe("AC")
+    expect(avatar.textContent).toBe("VG")
   })
 })
 
@@ -538,7 +538,7 @@ describe("navigation", () => {
 
 describe("Popover", () => {
   const options = [
-    { id: "miguel", label: "Miguel's account" },
+    { id: "miguel", label: "Miguel Ferreira" },
     { id: "northwind", label: "Northwind studio" },
     { id: "atlas", label: "Atlas" },
   ]
@@ -554,15 +554,15 @@ describe("Popover", () => {
         options={options}
         selected="miguel"
         actions={[{ id: "create", label: "Create account", icon: "plus" }]}
-        trigger={<Button label="Miguel's account" iconEnd="chevron-down" variant="tertiary" />}
+        trigger={<Button label="Miguel Ferreira" iconEnd="chevron-down" variant="tertiary" />}
         onSelect={onSelect}
         onAction={onAction}
       />,
     )
-    const trigger = screen.getByRole("button", { name: "Miguel's account" })
+    const trigger = screen.getByRole("button", { name: "Miguel Ferreira" })
     await user.click(trigger)
     const panel = await screen.findByRole("dialog", { name: "Switch account" })
-    expect(within(panel).getByRole("menuitemradio", { name: "Miguel's account" }).getAttribute("aria-checked")).toBe("true")
+    expect(within(panel).getByRole("menuitemradio", { name: "Miguel Ferreira" }).getAttribute("aria-checked")).toBe("true")
     expect(document.activeElement).toBe(within(panel).getByRole("searchbox"))
     await user.keyboard("north")
     expect(within(panel).queryByRole("menuitemradio", { name: "Atlas" })).toBeNull()
