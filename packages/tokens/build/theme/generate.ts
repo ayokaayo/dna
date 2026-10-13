@@ -218,6 +218,8 @@ export function generateTheme(input: ThemeParamsInput): GeneratedTheme {
     icon: { sm: { $value: px(type.baseSize * 0.875) }, md: { $value: px(type.baseSize) }, lg: { $value: px(type.baseSize * 1.25) } },
     // Widths of modal panels, in body-text ems so they scale with the type.
     dialog: { sm: { $value: px(type.baseSize * 24) }, md: { $value: px(type.baseSize * 32) }, lg: { $value: px(type.baseSize * 44) } },
+    // The width of an app's side navigation, in body-text ems.
+    sidebar: { md: { $value: px(type.baseSize * 17) } },
   }
 
   // Shape

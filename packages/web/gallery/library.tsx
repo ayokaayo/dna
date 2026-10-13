@@ -8,11 +8,13 @@ import { useMemo, useState, type ReactNode } from "react"
 import accountSettings from "../../../examples/screens/account-settings.json"
 import projectDetail from "../../../examples/screens/project-detail.json"
 import dashboard from "../../../examples/screens/dashboard.json"
+import workspace from "../../../examples/screens/workspace.json"
 import { Badge, Button, Stack, Switch, Tabs, Text, TextField, renderSpec, showToast, type CatalogName } from "../src/index.ts"
 import { REACTIONS, ReactionTable } from "./reactions.tsx"
 
 export type Sub = "overview" | "examples" | "reactions" | "contract" | "loading"
 export const ORGANISMS = [
+  { id: "workspace", title: "Workspace", spec: workspace },
   { id: "dashboard", title: "Dashboard", spec: dashboard },
   { id: "project-detail", title: "Project detail", spec: projectDetail },
   { id: "account-settings", title: "Account settings", spec: accountSettings },

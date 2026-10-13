@@ -18,6 +18,9 @@ import { MenuContract } from "./contracts/menu.contract.ts"
 import { MetricContract } from "./contracts/metric.contract.ts"
 import { PageHeaderContract } from "./contracts/page-header.contract.ts"
 import { SectionContract } from "./contracts/section.contract.ts"
+import { SidebarContract } from "./contracts/sidebar.contract.ts"
+import { TopNavContract } from "./contracts/top-nav.contract.ts"
+import { AppShellContract } from "./contracts/app-shell.contract.ts"
 import { TableContract } from "./contracts/table.contract.ts"
 import { TabsContract } from "./contracts/tabs.contract.ts"
 import { ToastContract } from "./contracts/toast.contract.ts"
@@ -71,4 +74,7 @@ export const catalog = {
   Card: CardContract,
   PageHeader: PageHeaderContract,
   Section: SectionContract,
+  Sidebar: SidebarContract,
+  TopNav: TopNavContract,
+  AppShell: AppShellContract,
 } as const

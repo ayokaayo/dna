@@ -57,12 +57,14 @@ See `deploy.md`. Every push to `prototype/milestone-1` deploys to https://dna.mi
 - Lint works again: `eslint.config.js` (typescript-eslint recommended). `pnpm run ci` passes end to end.
 
 - Section (organism): a titled, unboxed part of a page, a region named by its heading (h2 by default), with up to two actions beside the heading (link, button or menu, never a primary). Metric (molecule): label, large value, optional change with direction and sentiment (down can be good news); the direction is spoken in words. Both web and native.
-- Screens now: dashboard, project detail, account settings.
+- Screens now: workspace, dashboard, project detail, account settings.
+
+- Navigation (2026-10-13): TopNav and Sidebar are organisms, AppShell is the first ecosystem. Both navs take the same item shape (`nav-item.ts`: id, label, href, icon, count, disabled), mark the current page `aria-current=page` (native: selected), and route through `onNavigate` instead of the href when given. Sidebar: groups under small labels, current row filled with a bar at its start, a footer pinned at the bottom; width is the new `size.sidebar.md` token (17 body ems, 238px). TopNav: brand, up to five links underlined like line tabs, actions at the end; below medium the links move to a second row that scrolls sideways. AppShell: top bar across, sidebar beside `<main>`; below expanded (840px of its own width) the sidebar leaves the page and the TopNav shows a Menu button that opens it as a left drawer (modal, Escape, scrim tap or a close button; a pick closes it). Both navs and the shell are enclosing, so tertiary icon buttons sit in them. Loading: the navs draw as bars (links in a hidden loading region would be focusable), the shell is a frame. `workspace.json` is the dashboard inside the shell. Drawer plus scrolling links was my default, not a decision card; change if Miguel wants a bottom tab bar on phones.
 
 ## Open list
 
 1. Grid `compactColumns: 2` keeps two columns on phones for small cells (the dashboard's metrics). Built on the recommended option of a decision card; if Miguel picks a scrolling row or keeping them stacked, change it.
-2. App shell (sidebar or top navigation) to hold screens; the first step toward ecosystems.
+2. App shell follow-ups: the shell does not pin the sidebar or scroll its regions separately (the page scrolls); a collapsed icon-only sidebar and a phone bottom tab bar are not built.
 3. Native Table has no sort control.
 4. Library redesign later, per `library-vision.md`.
 5. Native device check; promote saved themes into the repo.

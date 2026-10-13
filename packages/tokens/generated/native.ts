@@ -41,6 +41,9 @@ export const nativeThemes = {
       "md": 448,
       "lg": 616
     },
+    "sidebarSize": {
+      "md": 238
+    },
     "blur": {
       "overlay": 8
     },

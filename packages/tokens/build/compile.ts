@@ -190,6 +190,7 @@ function nativeTheme(t: CompiledTheme) {
     controlSize: pick("size.control.", px),
     iconSize: pick("size.icon.", px),
     dialogSize: pick("size.dialog.", px),
+    sidebarSize: pick("size.sidebar.", px),
     blur: pick("blur.", px),
     // React Native 0.76+ takes CSS box-shadow strings.
     shadow: pick("shadow.", (x) =>

@@ -8,7 +8,7 @@ import { catalog, type Contract, type ExampleNode } from "@dna/contracts"
 import { fireEvent, render, screen } from "@testing-library/react-native"
 import { nativeTheme } from "@dna/tokens/native"
 import { act } from "react"
-import { Button, Card, Table, Checkbox, List, ListItem, Counter, Menu, PageHeader, Tabs, Toast, ToastRegion, Tooltip, showToast, Dialog, DialogTrigger, Divider, Grid, Kbd, Metric, RadioGroup, Select, Ghost, Switch, Text, TextArea, TextField, components, renderSpec } from "../src/index.ts"
+import { AppShell, Sidebar, TopNav, Button, Card, Table, Checkbox, List, ListItem, Counter, Menu, PageHeader, Tabs, Toast, ToastRegion, Tooltip, showToast, Dialog, DialogTrigger, Divider, Grid, Kbd, Metric, RadioGroup, Select, Ghost, Switch, Text, TextArea, TextField, components, renderSpec } from "../src/index.ts"
 
 function caseNode(name: string, ex: { props: unknown; slots?: ExampleNode["slots"] }): ExampleNode {
   const node: ExampleNode = { type: name, props: ex.props as Record<string, unknown>, ...(ex.slots && { slots: ex.slots }) }
@@ -61,6 +61,11 @@ function findByContract(role: string, name: string) {
       const region = screen.getByTestId("dna:Section")
       return region.props.role === "region" && region.props.accessibilityLabel === name ? region : null
     }
+    case "navigation": {
+      // A navigation is a container of links, found like a list; an AppShell example holds both kinds.
+      const navs = screen.getAllByTestId(/^dna:(Sidebar|TopNav)$/)
+      return navs.find((n) => n.props.role === "navigation" && n.props.accessibilityLabel === name) ?? null
+    }
     case "dialog":
       return screen.getByRole("heading", { name })
     default:
@@ -92,6 +97,50 @@ for (const [name, contract] of Object.entries(catalog) as Array<[string, Contrac
     }
   })
 }
+
+describe("navigation", () => {
+  const items = [
+    { id: "home", label: "Home", icon: "home" as const, href: "#home" },
+    { id: "inbox", label: "Inbox", href: "#inbox", count: 3 },
+  ]
+
+  it("a sidebar marks the current item selected and routes picks", async () => {
+    const onNavigate = jest.fn()
+    await render(<Sidebar groups={[{ items }, { label: "Studio", items: [{ id: "team", label: "Team", href: "#team" }] }]} current="inbox" onNavigate={onNavigate} />)
+    expect(screen.getByRole("link", { name: "Inbox, 3" }).props.accessibilityState.selected).toBe(true)
+    expect(screen.getByRole("link", { name: "Home" }).props.accessibilityState.selected).toBe(false)
+    await fireEvent.press(screen.getByRole("link", { name: "Team" }))
+    expect(onNavigate).toHaveBeenLastCalledWith("team")
+  })
+
+  it("a top bar moves its links to a scrolling row below the medium size class", async () => {
+    await render(<TopNav brand={{ name: "Northwind", href: "#home" }} items={items} current="home" />)
+    expect(screen.queryByTestId("dna:TopNavItems")).toBeNull()
+    await fireEvent(screen.getByTestId("dna:TopNav"), "layout", { nativeEvent: { layout: { width: nativeTheme.breakpoint.medium - 1, height: 44 } } })
+    expect(screen.getByTestId("dna:TopNavItems")).toBeTruthy()
+    expect(screen.getByRole("link", { name: "Home" })).toBeTruthy()
+  })
+
+  it("a narrow shell opens the sidebar as a drawer; a wide one keeps it beside the screen", async () => {
+    await render(
+      <AppShell header={<TopNav brand={{ name: "Northwind", href: "#home" }} />} sidebar={<Sidebar groups={[{ items }]} current="home" onNavigate={() => {}} />}>
+        <Text>Screen</Text>
+      </AppShell>,
+    )
+    expect(screen.queryByTestId("dna:AppShellSidebar")).toBeNull()
+    expect(screen.queryByRole("link", { name: "Inbox, 3" })).toBeNull()
+    await fireEvent.press(screen.getByRole("button", { name: "Open navigation" }))
+    expect(screen.getByTestId("dna:AppShellDrawer").props.visible).toBe(true)
+    await fireEvent.press(screen.getByRole("link", { name: "Inbox, 3" }))
+    expect(screen.queryByRole("link", { name: "Inbox, 3" })).toBeNull()
+    await fireEvent.press(screen.getByRole("button", { name: "Open navigation" }))
+    await fireEvent.press(screen.getByRole("button", { name: "Close navigation" }))
+    expect(screen.queryByRole("link", { name: "Inbox, 3" })).toBeNull()
+    await fireEvent(screen.getByTestId("dna:AppShell"), "layout", { nativeEvent: { layout: { width: nativeTheme.breakpoint.expanded, height: 800 } } })
+    expect(screen.getByTestId("dna:AppShellSidebar")).toBeTruthy()
+    expect(screen.queryByRole("button", { name: "Open navigation" })).toBeNull()
+  })
+})
 
 describe("Divider", () => {
   it("is a 1px separator, and hidden from screen readers when decorative", async () => {

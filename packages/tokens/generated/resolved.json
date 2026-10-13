@@ -2786,6 +2786,15 @@
           }
         },
         {
+          "name": "size.sidebar.md",
+          "type": "dimension",
+          "source": "zero/shared",
+          "value": {
+            "value": 238,
+            "unit": "px"
+          }
+        },
+        {
           "name": "radius.none",
           "type": "dimension",
           "source": "zero/shared",

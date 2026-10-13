@@ -342,6 +342,54 @@
   &[data-focus-visible] { outline: var(--dna-border-width-focus) solid var(--dna-color-border-focus); outline-offset: calc(-1 * var(--dna-border-width-focus)); }
 }
 
+/* One stroke on one side, for bars and panels that meet the page along an edge. */
+@utility rule-top { border-top: var(--dna-border-width-default) solid var(--dna-color-border-default); }
+@utility rule-bottom { border-bottom: var(--dna-border-width-default) solid var(--dna-color-border-default); }
+@utility rule-end { border-inline-end: var(--dna-border-width-default) solid var(--dna-color-border-default); }
+
+/*
+ * Navigation links. A sidebar row fills on hover; the current page stays filled with a bar at its start. A top
+ * bar link is a line tab: the current page is underlined. Focus is one inset outline; disabled greys the text.
+ */
+@utility nav-link {
+  outline: none;
+  text-decoration: none;
+  color: var(--dna-color-fg-muted);
+  &:hover { color: var(--dna-color-fg-default); background-color: var(--dna-color-bg-neutral); }
+  &[aria-current="page"] {
+    color: var(--dna-color-fg-default);
+    background-color: var(--dna-color-bg-neutral);
+    box-shadow: inset var(--dna-border-width-focus) 0 0 var(--dna-color-fg-default);
+  }
+  &:focus-visible { outline: var(--dna-border-width-focus) solid var(--dna-color-border-focus); outline-offset: calc(-1 * var(--dna-border-width-focus)); }
+  &[aria-disabled="true"] { color: var(--dna-color-fg-disabled); background-color: transparent; }
+  /* On the grey fill a count's circle turns white, so it still shows. */
+  &:hover [data-counter], &[aria-current="page"] [data-counter] { background-color: var(--dna-color-bg-surface); }
+}
+@utility top-nav-link {
+  outline: none;
+  text-decoration: none;
+  color: var(--dna-color-fg-muted);
+  &:hover { color: var(--dna-color-fg-default); }
+  &[aria-current="page"] { color: var(--dna-color-fg-default); box-shadow: inset 0 calc(-1 * var(--dna-border-width-focus)) 0 var(--dna-color-fg-default); }
+  &:focus-visible { outline: var(--dna-border-width-focus) solid var(--dna-color-border-focus); outline-offset: calc(-1 * var(--dna-border-width-focus)); }
+  &[aria-disabled="true"] { color: var(--dna-color-fg-disabled); box-shadow: none; }
+}
+
+@utility top-nav-brand {
+  outline: none;
+  color: var(--dna-color-fg-default);
+  text-decoration: none;
+  &:focus-visible { outline: var(--dna-border-width-focus) solid var(--dna-color-border-focus); outline-offset: 2px; }
+}
+
+/* The drawer slides in from the start edge; reduced motion turns it into a fade, like every entrance. */
+@utility motion-drawer {
+  &[data-entering] { animation: dna-drawer-in var(--dna-duration-normal) var(--dna-easing-enter); }
+  &[data-exiting] { animation: dna-drawer-in var(--dna-duration-fast) var(--dna-easing-exit) reverse; }
+}
+@keyframes dna-drawer-in { from { transform: translateX(-100%); } }
+
 @utility tab-panel {
   outline: none;
   &[data-focus-visible] { outline: var(--dna-border-width-focus) solid var(--dna-color-border-focus); outline-offset: 2px; }
@@ -409,3 +457,35 @@
     }
   }
 }
+
+/*
+ * A top bar keeps its links beside the name, and moves them to a second row that scrolls sideways below the
+ * medium size class.
+ */
+@utility top-nav {
+  container: dna-top-nav / inline-size;
+  @container dna-top-nav (width < 600px) {
+    & .top-nav-items { order: 1; flex-basis: 100%; overflow-x: auto; margin-inline: calc(-1 * var(--dna-space-md)); padding-inline: var(--dna-space-xs); }
+    & .top-nav-items:empty { display: none; }
+  }
+}
+
+/*
+ * An app shell: the top bar across, the sidebar down the side and the screen in the rest. Below the expanded
+ * size class the sidebar leaves the page and the top bar's Menu button opens it as a drawer.
+ */
+@utility app-shell {
+  container: dna-shell / inline-size;
+  & .app-shell-grid { display: grid; min-height: 100%; grid-template-columns: minmax(0, 1fr); grid-template-rows: auto 1fr; grid-template-areas: "header" "main"; }
+  & .app-shell-grid[data-sidebar] { grid-template-columns: var(--dna-size-sidebar-md) minmax(0, 1fr); grid-template-areas: "header header" "sidebar main"; }
+  & .app-shell-header { grid-area: header; }
+  & .app-shell-sidebar { grid-area: sidebar; }
+  & .app-shell-main { grid-area: main; }
+  & .app-shell-menu { display: none; }
+  @container dna-shell (width < 840px) {
+    & .app-shell-grid[data-sidebar] { grid-template-columns: minmax(0, 1fr); grid-template-areas: "header" "main"; }
+    & .app-shell-sidebar { display: none; }
+    & .app-shell-menu { display: contents; }
+  }
+}
+

@@ -6,14 +6,14 @@
  */
 import { catalog, type Contract, type ExampleNode } from "@dna/contracts"
 import { defaultIconWeight } from "@dna/tokens"
-import { cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react"
+import { cleanup, fireEvent, render, screen, waitFor, within } from "@testing-library/react"
 import type { ReactElement } from "react"
 import userEvent from "@testing-library/user-event"
 import axe from "axe-core"
 import { readFileSync, readdirSync } from "node:fs"
 import { join } from "node:path"
 import { afterEach, describe, expect, it, vi } from "vitest"
-import { Avatar, Button, Card, Table, Checkbox, EmptyState, List, ListItem, Dialog, DialogTrigger, Divider, Ghost, Grid, Icon, IconStyle, Counter, Kbd, Menu, Metric, PageHeader, RadioGroup, Section, Select, Tabs, Toast, ToastRegion, Tooltip, showToast, Switch, Text, TextArea, TextField, components, renderSpec } from "../src/index.ts"
+import { AppShell, Avatar, Button, Sidebar, TopNav, Card, Table, Checkbox, EmptyState, List, ListItem, Dialog, DialogTrigger, Divider, Ghost, Grid, Icon, IconStyle, Counter, Kbd, Menu, Metric, PageHeader, RadioGroup, Section, Select, Tabs, Toast, ToastRegion, Tooltip, showToast, Switch, Text, TextArea, TextField, components, renderSpec } from "../src/index.ts"
 
 afterEach(cleanup)
 
@@ -410,6 +410,63 @@ describe("Metric", () => {
     expect(el.textContent).toBe("Cloud costs€3,120down, −8%")
     expect(el.querySelector(".text-fg-success")).not.toBeNull()
     expect(missingClasses()).toEqual([])
+  })
+})
+
+describe("navigation", () => {
+  const groups = [
+    { items: [{ id: "home", label: "Home", icon: "home" as const, href: "#home" }, { id: "inbox", label: "Inbox", href: "#inbox", count: 3 }] },
+    { label: "Studio", items: [{ id: "team", label: "Team", href: "#team" }, { id: "old", label: "Archive", href: "#old", isDisabled: true }] },
+  ]
+
+  it("a sidebar marks the current page, names each group's list and reads counts after labels", () => {
+    render(<Sidebar groups={groups} current="inbox" footer={<Button label="Help" />} />)
+    const nav = screen.getByRole("navigation", { name: "Main" })
+    expect(screen.getByRole("link", { name: "Inbox, 3" }).getAttribute("aria-current")).toBe("page")
+    expect(screen.getByRole("link", { name: "Home" }).hasAttribute("aria-current")).toBe(false)
+    expect(screen.getByRole("list", { name: "Studio" })).toBeTruthy()
+    expect(screen.getByRole("link", { name: "Archive" }).getAttribute("aria-disabled")).toBe("true")
+    expect(screen.getByRole("link", { name: "Archive" }).hasAttribute("href")).toBe(false)
+    expect(nav.contains(screen.getByRole("button", { name: "Help" }))).toBe(true)
+    expect(missingClasses()).toEqual([])
+  })
+
+  it("routes through onNavigate instead of following the href", async () => {
+    const user = userEvent.setup()
+    const onNavigate = vi.fn()
+    render(<TopNav brand={{ name: "Northwind", href: "#home" }} items={groups[0]!.items} current="home" onNavigate={onNavigate} />)
+    expect(screen.getByRole("link", { name: "Northwind" }).getAttribute("href")).toBe("#home")
+    expect(screen.getByRole("link", { name: "Home" }).getAttribute("aria-current")).toBe("page")
+    await user.click(screen.getByRole("link", { name: "Inbox, 3" }))
+    expect(onNavigate).toHaveBeenLastCalledWith("inbox")
+    expect(window.location.hash).not.toBe("#inbox")
+    expect(missingClasses()).toEqual([])
+  })
+
+  it("a shell puts the screen in main, and a narrow one opens the sidebar as a drawer that closes on a pick", async () => {
+    const user = userEvent.setup()
+    render(
+      <AppShell header={<TopNav brand={{ name: "Northwind", href: "#home" }} />} sidebar={<Sidebar groups={groups} current="home" onNavigate={() => {}} />}>
+        <p>Screen</p>
+      </AppShell>,
+    )
+    expect(screen.getByRole("main", { name: "Content" }).textContent).toBe("Screen")
+    // jsdom has no container queries: the CSS hides the button above the expanded size class.
+    await user.click(screen.getByRole("button", { name: "Open navigation" }))
+    const drawer = await screen.findByRole("dialog", { name: "Navigation" })
+    await user.click(within(drawer).getByRole("link", { name: "Team" }))
+    await waitFor(() => expect(screen.queryByRole("dialog")).toBeNull())
+    await user.click(screen.getByRole("button", { name: "Open navigation" }))
+    await user.click(await screen.findByRole("button", { name: "Close navigation" }))
+    await waitFor(() => expect(screen.queryByRole("dialog")).toBeNull())
+    expect(missingClasses()).toEqual([])
+  })
+
+  it("has no Menu button without a sidebar, and switches layout at the size classes", () => {
+    render(<AppShell header={<TopNav brand={{ name: "Northwind", href: "#home" }} />}><p>Screen</p></AppShell>)
+    expect(screen.queryByRole("button", { name: "Open navigation" })).toBeNull()
+    expect(css).toContain(`@container dna-shell (width < ${breakpoint("expanded")})`)
+    expect(css).toContain(`@container dna-top-nav (width < ${breakpoint("medium")})`)
   })
 })
 
