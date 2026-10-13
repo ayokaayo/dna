@@ -250,6 +250,8 @@
 }
 
 @layer base {
+  /* The browser's own search clear button is coloured and off-system; search fields clear with Escape. */
+  input[type="search"]::-webkit-search-cancel-button { -webkit-appearance: none; appearance: none; }
   /* How much focus thickens a stroke: border.width.focus minus the resting width, drawn inward. */
   :root, [data-dna-theme] { --dna-stroke-focus-extra: calc(var(--dna-border-width-focus) - var(--dna-border-width-default)); }
   *, *::before, *::after { box-sizing: border-box; }

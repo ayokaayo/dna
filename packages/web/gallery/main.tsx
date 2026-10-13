@@ -3,87 +3,15 @@
  * example rendered by the web renderer. It doubles as the page visual
  * snapshots are taken from.
  */
-import { catalog, type Contract, type ExampleNode } from "@dna/contracts"
+import type { ExampleNode } from "@dna/contracts"
 import { Fragment, StrictMode, useEffect, useMemo, useRef, useState, type ReactNode } from "react"
 import { createRoot } from "react-dom/client"
 import accountSettings from "../../../examples/screens/account-settings.json"
-import { Button, Checkbox, IconStyle, ToastRegion, showToast, Link, RadioGroup, Select, Switch, Stack, Surface, Text, TextArea, TextField, renderSpec } from "../src/index.ts"
+import { Button, Checkbox, IconStyle, ToastRegion, Link, RadioGroup, Select, Switch, Stack, Surface, Text, TextArea, TextField, renderSpec } from "../src/index.ts"
 import { Foundations, themes as builtThemes, type ThemeFile } from "./foundations.tsx"
 import { localStore, openThemeStore, type SavedTheme, type ThemeStore } from "./theme-store.ts"
+import { ComponentPage, GUIDES, Overview, Sidebar, hashOf, routeFromHash, type Route } from "./library.tsx"
 import { Themes, ZERO, tryCompile, useFonts, withDefaults, type Params } from "./themes.tsx"
-
-function exampleNode(name: string, ex: Contract["examples"][number]): ExampleNode {
-  const node: ExampleNode = { type: name, props: ex.props as Record<string, unknown>, ...(ex.slots && { slots: ex.slots }) }
-  // Layout examples have no content of their own; give them three labelled boxes to arrange.
-  if (!ex.slots && (name === "Stack" || name === "Grid" || name === "Surface")) {
-    const box = (label: string): ExampleNode => ({
-      type: "Surface",
-      props: { background: "sunken", padding: "sm", radius: "sm" },
-      slots: { default: [{ type: "Text", props: { style: "label.md" }, slots: { default: label } }] },
-    })
-    node.slots = { default: name === "Surface" ? [box("Content")] : [box("One"), box("Two"), box("Three")] }
-  }
-  // A divider is only legible between content, so it is shown between two labels.
-  if (name === "Divider") {
-    const vertical = ex.props.orientation === "vertical"
-    const label = (text: string): ExampleNode => ({ type: "Text", props: { style: "body.sm" }, slots: { default: text } })
-    return {
-      type: "Stack",
-      props: { gap: "sm", ...(vertical && { direction: "row", align: "center" }) },
-      slots: { default: vertical ? [label("12 files"), node, label("3 commits")] : [label("Profile"), node, label("Security")] },
-    }
-  }
-  // Dialogs open from a button here, so the page stays usable.
-  if (name !== "Dialog") return node
-  return { type: "DialogTrigger", props: {}, slots: { default: [{ type: "Button", props: { label: `Open "${ex.name}"` } }, node] } }
-}
-
-/** Live toasts, through the app API: showToast with the one ToastRegion on the page. */
-function LiveToasts() {
-  return (
-    <Stack gap="xs">
-      <Text style="label.sm" color="subtle">Live</Text>
-      <Stack direction="row" gap="xs" wrap>
-        <Button label="Show saved" size="sm" onPress={() => showToast({ title: "Changes saved", tone: "success" })} />
-        <Button label="Show undo" size="sm" onPress={() => showToast({ title: "Moved to trash", description: "3 files", actionLabel: "Undo" })} />
-        <Button
-          label="Show error"
-          size="sm"
-          onPress={() => showToast({ title: "Couldn't upload", description: "The connection dropped before the file finished.", tone: "danger", actionLabel: "Retry" })}
-        />
-      </Stack>
-    </Stack>
-  )
-}
-
-/** Whether a component draws a ghost of its own; structure draws for real, overlays draw nothing, wrappers pass through. */
-const hasOwnGhost = (c: Contract) => !["frame", "none", "slot"].includes(c.ghost(c.props.parse(c.examples[0]!.props)).kind)
-
-function Entry({ name, contract }: { name: string; contract: Contract }) {
-  const first = contract.examples[0]!
-  return (
-    <Surface border padding="lg" radius="md">
-      <Stack gap="md">
-        <Stack gap="2xs">
-          <Text style="heading.md" level={2}>{name}</Text>
-          <Text style="body.sm" color="muted">{`${contract.intent.purpose} ${contract.layer}, ${contract.status}.`}</Text>
-        </Stack>
-        {contract.examples.map((ex) => (
-          <Stack key={ex.name} gap="xs">
-            <Text style="label.sm" color="subtle">{ex.name}</Text>
-            <div data-example={`${name}/${ex.name}`}>{renderSpec(exampleNode(name, ex))}</div>
-          </Stack>
-        ))}
-        {hasOwnGhost(contract) && (
-          <Stack gap="xs">
-            <Text style="label.sm" color="subtle">Loading</Text>
-            <div className="ex-ghost" data-ghost-of={`${name}/${first.name}`}>{renderSpec(exampleNode(name, first), { loading: true })}</div>
-          </Stack>
-        )}
-      </Stack>
-    </Surface>
-  )
-}
 
 /**
  * Every interaction state side by side. The renderer sets these data attributes
@@ -241,18 +169,10 @@ function Composed() {
   )
 }
 
-type Page = "foundations" | "components" | "themes"
-const PAGES: Page[] = ["foundations", "components", "themes"]
-const pageFromHash = (): Page => PAGES.find((p) => location.hash === `#${p}`) ?? "foundations"
-const INTRO: Record<Page, string> = {
-  foundations: "The atoms: every token components are built from.",
-  components: "Every example from every contract, rendered by @dna/web.",
-  themes: "Macro controls that restyle everything at once. Save a theme, then use it across the gallery.",
-}
-
 function Gallery() {
   const [dark, setDark] = useState(() => document.documentElement.dataset.theme === "dark")
-  const [page, setPage] = useState<Page>(pageFromHash)
+  const [route, setRoute] = useState<Route>(() => routeFromHash(location.hash))
+  const [navOpen, setNavOpen] = useState(false)
   const [store, setStore] = useState<ThemeStore>(localStore)
   const [saved, setSaved] = useState<SavedTheme[]>([])
   const [active, setActive] = useState("zero")
@@ -293,69 +213,70 @@ function Gallery() {
     document.documentElement.dataset.theme = dark ? "light" : "dark"
     setDark(!dark)
   }
-  const go = (next: Page) => {
-    setPage(next)
-    history.replaceState(null, "", `#${next}`)
+  const go = (next: Route) => {
+    setRoute(next)
+    setNavOpen(false)
+    history.replaceState(null, "", hashOf(next))
+    document.querySelector(".lib-main")?.scrollTo({ top: 0 })
+    window.scrollTo({ top: 0 })
   }
   const load = (p: Params) => {
     setDraftState(p)
     setRevision((r) => r + 1)
   }
+  const guide = route.kind === "guide" ? GUIDES.find((g) => g.id === route.id) : undefined
   return (
     <IconStyle weight={activeParams.icons.weight}>
-    <div className="dna-gallery">
-      <Stack gap="xl">
-        <Stack direction="row" justify="between" align="center" gap="md" wrap>
-          <Stack gap="2xs">
-            <Text style="heading.lg" level={1}>DNA</Text>
-            <Text style="body.sm" color="muted">{`Theme ${active}. ${INTRO[page]}`}</Text>
-          </Stack>
-          <Button label={dark ? "Light mode" : "Dark mode"} iconStart={dark ? "eye" : "eye-off"} onPress={toggle} />
-        </Stack>
-        <Stack direction="row" justify="between" gap="md" wrap align="end">
-          <Stack direction="row" gap="xs" wrap>
-            <Button label="Foundations" variant={page === "foundations" ? "primary" : "secondary"} onPress={() => go("foundations")} />
-            <Button label="Components" variant={page === "components" ? "primary" : "secondary"} onPress={() => go("components")} />
-            <Button label="Themes" variant={page === "themes" ? "primary" : "secondary"} onPress={() => go("themes")} />
-          </Stack>
-          <div className="theme-pick">
-            <Select
-              key={`${active}|${saved.map((t) => t.name).join(",")}`}
-              label="Theme in use"
-              size="sm"
-              options={[{ value: "zero", label: "zero" }, ...saved.map((t) => ({ value: t.name, label: t.name }))]}
-              defaultValue={activeTheme ? active : "zero"}
-              onChange={setActive}
+      <div className="lib" {...(navOpen && { "data-nav-open": "" })}>
+        <header className="lib-header">
+          <span className="lib-brand">
+            <span className="lib-menu">
+              <Button label={navOpen ? "Close menu" : "Menu"} hideLabel size="sm" iconStart={navOpen ? "x" : "menu"} onPress={() => setNavOpen(!navOpen)} />
+            </span>
+            <Text style="heading.md" level={1}>DNA</Text>
+            <Text style="body.sm" color="muted">{`Theme ${active}`}</Text>
+          </span>
+          <span className="lib-header-tools">
+            <span className="theme-pick">
+              <Select
+                key={`${active}|${saved.map((t) => t.name).join(",")}`}
+                label="Theme in use"
+                hideLabel
+                size="sm"
+                options={[{ value: "zero", label: "zero" }, ...saved.map((t) => ({ value: t.name, label: t.name }))]}
+                defaultValue={activeTheme ? active : "zero"}
+                onChange={setActive}
+              />
+            </span>
+            <Button label={dark ? "Light mode" : "Dark mode"} hideLabel size="sm" iconStart={dark ? "eye" : "eye-off"} onPress={toggle} />
+          </span>
+        </header>
+        <aside className="lib-side">
+          <Sidebar route={route} go={go} />
+        </aside>
+        <main className="lib-main">
+          {route.kind === "foundations" && <Foundations t={foundation} mode={dark ? "dark" : "light"} />}
+          {route.kind === "themes" && (
+            <Themes
+              store={store}
+              saved={saved}
+              active={active}
+              onApply={setActive}
+              draft={draft}
+              setDraft={(f) => setDraftState(f)}
+              revision={revision}
+              load={load}
             />
-          </div>
-        </Stack>
-        {page === "foundations" && <Foundations t={foundation} mode={dark ? "dark" : "light"} />}
-        {page === "components" && (
-          <>
-            <States />
-            <Messages />
-            <Composed />
-            {Object.entries(catalog).map(([name, contract]) => (
-              <Entry key={name} name={name} contract={contract as Contract} />
-            ))}
-          </>
-        )}
-        {page === "themes" && (
-          <Themes
-            store={store}
-            saved={saved}
-            active={active}
-            onApply={setActive}
-            draft={draft}
-            setDraft={(f) => setDraftState(f)}
-            revision={revision}
-            load={load}
-          />
-        )}
-      </Stack>
-      <ToastRegion />
-      {activeLive && <style>{activeLive.css}</style>}
-    </div>
+          )}
+          {route.kind === "overview" && <Overview go={go} />}
+          {route.kind === "component" && <ComponentPage key={route.name} name={route.name} go={go} />}
+          {guide?.id === "states" && <States />}
+          {guide?.id === "messages" && <Messages />}
+          {guide?.id === "composed" && <Composed />}
+        </main>
+        <ToastRegion />
+        {activeLive && <style>{activeLive.css}</style>}
+      </div>
     </IconStyle>
   )
 }
