@@ -374,10 +374,26 @@
   }
 }
 
-/* A page header's actions sit beside the title, and drop under it when the page is narrow. */
+/*
+ * Size classes. Container queries can't read variables, so the breakpoint tokens are written out here:
+ * medium is 600px and expanded 840px (tokens/src/system/breakpoint.tokens.json); a test keeps them in step.
+ */
+
+/* A page header's actions sit beside the title, and drop under it below the medium size class. */
 @utility page-header {
   container: dna-page-header / inline-size;
-  @container dna-page-header (max-width: 36rem) {
+  @container dna-page-header (width < 600px) {
     & .page-header-row { flex-direction: column; }
+  }
+}
+
+/* A reflowing grid measures its container: at most two columns below expanded, one below medium. */
+@utility grid-reflow {
+  container: dna-grid / inline-size;
+  @container dna-grid (width < 840px) {
+    & > [data-reflow="wide"] { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  }
+  @container dna-grid (width < 600px) {
+    & > [data-reflow] { grid-template-columns: minmax(0, 1fr); }
   }
 }

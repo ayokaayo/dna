@@ -5,7 +5,7 @@
  * same resolved values.
  */
 import resolved from "@dna/tokens/resolved.json"
-import type { CSSProperties, ReactNode } from "react"
+import type { ReactNode } from "react"
 import { ICON_NAMES } from "@dna/contracts"
 import { Button, Dialog, DialogTrigger, Icon, Stack, Surface, Text } from "../src/index.ts"
 

@@ -17,9 +17,6 @@ export type PageHeaderProps = InputPropsOf<typeof PageHeaderContract> & {
   onBack?: () => void
 }
 
-/** Below this width the actions drop under the title, as on @dna/web (36rem). */
-const NARROW = 576
-
 /**
  * The top of a page, as on @dna/web: a back link, the title with its status, a line about the page and its
  * actions. With sections, line tabs sit under the header and the page body is their panels.
@@ -31,7 +28,8 @@ export function PageHeader(props: PageHeaderProps) {
   const t = (name: "label.sm" | "heading.lg" | "body.md") => ({ ...tokens.text[name], fontWeight: tokens.text[name].fontWeight as "400" })
   const panels = Children.toArray(props.children)
   if (!p.sections && panels.length > 0) throw new Error("<PageHeader> takes panels only with sections; put the page body after it")
-  const narrow = width !== undefined && width < NARROW
+  // Below the medium size class the actions drop under the title, as on @dna/web.
+  const narrow = width !== undefined && width < tokens.breakpoint.medium
   const first = p.defaultSection ?? p.sections?.find((s) => !s.isDisabled)?.id
   return (
     <View testID="dna:PageHeader" style={{ gap: tokens.space.md, minWidth: 0 }} onLayout={(e) => setWidth(e.nativeEvent.layout.width)}>

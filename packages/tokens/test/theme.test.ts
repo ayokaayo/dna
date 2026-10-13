@@ -1,7 +1,7 @@
 import { readFileSync } from "node:fs"
 import { describe, expect, it } from "vitest"
 import { contrast, fromHex, toHex, toSrgb } from "../build/theme/color.ts"
-import { generateTheme, harmonise, PALETTE_BASE, ThemeError } from "../build/theme/generate.ts"
+import { generateTheme, harmonise, PALETTE_BASE } from "../build/theme/generate.ts"
 import type { ThemeParamsInput } from "../build/theme/schema.ts"
 
 const zero = JSON.parse(readFileSync(new URL("../src/themes/zero.theme.json", import.meta.url), "utf8")) as ThemeParamsInput

@@ -13,7 +13,7 @@ import axe from "axe-core"
 import { readFileSync, readdirSync } from "node:fs"
 import { join } from "node:path"
 import { afterEach, describe, expect, it, vi } from "vitest"
-import { Avatar, Button, Card, Table, Checkbox, EmptyState, List, ListItem, Dialog, DialogTrigger, Divider, Ghost, Icon, IconStyle, Counter, Kbd, Menu, PageHeader, RadioGroup, Select, Tabs, Toast, ToastRegion, Tooltip, showToast, Switch, Text, TextArea, TextField, components, renderSpec } from "../src/index.ts"
+import { Avatar, Button, Card, Table, Checkbox, EmptyState, List, ListItem, Dialog, DialogTrigger, Divider, Ghost, Grid, Icon, IconStyle, Counter, Kbd, Menu, PageHeader, RadioGroup, Select, Tabs, Toast, ToastRegion, Tooltip, showToast, Switch, Text, TextArea, TextField, components, renderSpec } from "../src/index.ts"
 
 afterEach(cleanup)
 
@@ -386,6 +386,22 @@ describe("Card", () => {
   })
 })
 
+/** A breakpoint token's value as the built stylesheet defines it, such as "600px". */
+const breakpoint = (name: string) => css.match(new RegExp(`--dna-breakpoint-${name}:\\s*([\\d.]+px)`))![1]!
+
+describe("Grid", () => {
+  it("reflows by its container's size class, written with the breakpoint tokens' values", () => {
+    expect(css).toContain(`@container dna-grid (width < ${breakpoint("expanded")})`)
+    expect(css).toContain(`@container dna-grid (width < ${breakpoint("medium")})`)
+    render(<><Grid columns={3}><p>a</p></Grid><Grid columns={4} reflow={false}><p>b</p></Grid></>)
+    const [reflowing, fixed] = [...document.querySelectorAll<HTMLElement>("[data-dna=Grid]")]
+    expect(reflowing!.className).toContain("grid-reflow")
+    expect(reflowing!.firstElementChild!.getAttribute("data-reflow")).toBe("wide")
+    expect(fixed!.hasAttribute("data-reflow")).toBe(false)
+    expect(missingClasses()).toEqual([])
+  })
+})
+
 describe("PageHeader", () => {
   const sections = [
     { id: "overview", label: "Overview", isDisabled: true },
@@ -414,8 +430,8 @@ describe("PageHeader", () => {
     expect(missingClasses()).toEqual([])
   })
 
-  it("stacks its actions under the title on a narrow page", () => {
-    expect(css).toMatch(/@container dna-page-header \(max-width: 36rem\)/)
+  it("stacks its actions under the title below the medium size class", () => {
+    expect(css).toContain(`@container dna-page-header (width < ${breakpoint("medium")})`)
     expect(css).toContain(".page-header-row")
   })
 
@@ -657,6 +673,29 @@ describe("screen specs", () => {
     expect(screen.getByRole("heading", { name: "Account settings", level: 1 })).toBeTruthy()
     expect(screen.getByRole("textbox", { name: "Email" })).toBeTruthy()
     expect(await axeViolations()).toEqual([])
+  })
+
+  const screensDir = join(__dirname, "../../../examples/screens")
+  it.each(readdirSync(screensDir).filter((f) => f.endsWith(".json")))("%s renders and loads with no axe violations", async (file) => {
+    const spec = JSON.parse(readFileSync(join(screensDir, file), "utf8"))
+    const { unmount } = render(<>{renderSpec(spec.root)}</>)
+    expect(await axeViolations()).toEqual([])
+    expect(missingClasses()).toEqual([])
+    unmount()
+    render(<>{renderSpec(spec.root, { loading: true })}</>)
+    expect(screen.getByRole("status")).toBeTruthy()
+    expect(await axeViolations()).toEqual([])
+  })
+
+  it("composes the project detail page: one h1, sections switching in place, and a sortable files table", async () => {
+    const user = userEvent.setup()
+    const spec = JSON.parse(readFileSync(join(screensDir, "project-detail.json"), "utf8"))
+    render(<>{renderSpec(spec.root)}</>)
+    expect(screen.getAllByRole("heading", { level: 1 }).map((h) => h.textContent)).toEqual(["Northwind redesign"])
+    expect(screen.getByRole("list", { name: "Recent activity" })).toBeTruthy()
+    await user.click(screen.getByRole("tab", { name: /Files/ }))
+    expect(screen.getByRole("grid", { name: "Files" })).toBeTruthy()
+    expect(screen.queryByRole("list", { name: "Recent activity" })).toBeNull()
   })
 })
 

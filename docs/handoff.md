@@ -49,11 +49,17 @@ See `deploy.md`. Every push to `prototype/milestone-1` deploys to https://dna.mi
   - Progress tabs: on a narrow row the current step takes the room the others give up; a step too narrow for its label shows only its marker, and the label stays in its accessible name. The current step always keeps its label.
   - Check controls (Checkbox, Switch, Radio, the Table's selection box) are positioned, so React Aria's hidden input stays inside them and can't widen a scrolling parent.
 
-- PageHeader (2026-10-13) is an organism: back link, eyebrow, title (h1 by default) with up to two status marks, description, up to three actions (one primary), then optional sections. Sections are line tabs under the header that switch the page body in place; the default slot holds one panel per section. Below 36rem (container width) the actions drop under the title, on web and native. Tabs over jump links was the recommended option on a decision card; if Miguel picks jump links or both, that is a follow-up.
+- PageHeader (2026-10-13) is an organism: back link, eyebrow, title (h1 by default) with up to two status marks, description, up to three actions (one primary), then optional sections. Sections are line tabs under the header that switch the page body in place; the default slot holds one panel per section. Below the medium size class (600px of container width) the actions drop under the title, on web and native. Tabs over jump links was the recommended option on a decision card; if Miguel picks jump links or both, that is a follow-up.
+
+- Size classes (2026-10-13): components that change layout with width use the breakpoint tokens (medium 600px, expanded 840px) and measure their container, not the window. CSS container queries can't read variables, so styles.css writes the values out and a web test keeps them equal to the tokens. Native measures with onLayout and reads `tokens.breakpoint`.
+- Grid reflows by default: at most two columns below expanded, one below medium. `reflow: false` keeps fixed columns (icon grids).
+- Screens live in `examples/screens/*.json`; every one is rendered, axe-checked and loaded as ghosts by the web tests. `project-detail.json` is PageHeader with sections (cards, activity list, files table, settings form).
+- Lint works again: `eslint.config.js` (typescript-eslint recommended). `pnpm run ci` passes end to end.
 
 ## Open list
 
-1. Full organism screens composed from what exists, starting with a detail page built on PageHeader.
-2. Native Table has no sort control.
-3. Library redesign later, per `library-vision.md`.
-4. Native device check; promote saved themes into the repo.
+1. More screens: a dashboard next. The project page showed that a titled page section (heading, optional action, content) is missing; "Recent activity" is a bare Text for now.
+2. App shell (sidebar or top navigation) to hold screens; the first step toward ecosystems.
+3. Native Table has no sort control.
+4. Library redesign later, per `library-vision.md`.
+5. Native device check; promote saved themes into the repo.

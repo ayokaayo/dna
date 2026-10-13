@@ -1,0 +1,457 @@
+{
+  "version": 1,
+  "title": "Project detail",
+  "root": {
+    "type": "PageHeader",
+    "props": {
+      "back": {
+        "label": "Projects",
+        "href": "#projects"
+      },
+      "eyebrow": "Project",
+      "title": "Northwind redesign",
+      "description": "New checkout and account pages, shipping in March.",
+      "sections": [
+        {
+          "id": "overview",
+          "label": "Overview"
+        },
+        {
+          "id": "activity",
+          "label": "Activity",
+          "count": 5
+        },
+        {
+          "id": "files",
+          "label": "Files",
+          "icon": "folder",
+          "count": 4
+        },
+        {
+          "id": "settings",
+          "label": "Settings",
+          "icon": "settings"
+        }
+      ]
+    },
+    "slots": {
+      "meta": [
+        {
+          "type": "Badge",
+          "props": {
+            "label": "On track",
+            "tone": "success"
+          }
+        }
+      ],
+      "actions": [
+        {
+          "type": "Menu",
+          "props": {
+            "label": "More actions",
+            "hideLabel": true,
+            "iconStart": "more-horizontal",
+            "items": [
+              {
+                "id": "duplicate",
+                "label": "Duplicate",
+                "icon": "copy"
+              },
+              {
+                "id": "archive",
+                "label": "Archive",
+                "icon": "folder"
+              },
+              {
+                "id": "delete",
+                "label": "Delete",
+                "icon": "trash",
+                "variant": "danger",
+                "separatorBefore": true
+              }
+            ]
+          }
+        },
+        {
+          "type": "Button",
+          "props": {
+            "label": "Share",
+            "iconStart": "share"
+          }
+        },
+        {
+          "type": "Button",
+          "props": {
+            "label": "New task",
+            "variant": "primary",
+            "iconStart": "plus"
+          }
+        }
+      ],
+      "default": [
+        {
+          "type": "Stack",
+          "props": {
+            "gap": "xl"
+          },
+          "slots": {
+            "default": [
+              {
+                "type": "Grid",
+                "props": {
+                  "columns": 3,
+                  "gap": "md"
+                },
+                "slots": {
+                  "default": [
+                    {
+                      "type": "Card",
+                      "props": {
+                        "eyebrow": "Workstream",
+                        "title": "Checkout",
+                        "description": "Cart, shipping and payment in one flow."
+                      },
+                      "slots": {
+                        "meta": [
+                          {
+                            "type": "Badge",
+                            "props": {
+                              "label": "On track",
+                              "tone": "success"
+                            }
+                          }
+                        ]
+                      }
+                    },
+                    {
+                      "type": "Card",
+                      "props": {
+                        "eyebrow": "Workstream",
+                        "title": "Account pages",
+                        "description": "Profile, security and billing."
+                      },
+                      "slots": {
+                        "meta": [
+                          {
+                            "type": "Badge",
+                            "props": {
+                              "label": "At risk",
+                              "tone": "warning"
+                            }
+                          }
+                        ]
+                      }
+                    },
+                    {
+                      "type": "Card",
+                      "props": {
+                        "eyebrow": "Workstream",
+                        "title": "Design tokens",
+                        "description": "Colour and type moved to DNA."
+                      },
+                      "slots": {
+                        "meta": [
+                          {
+                            "type": "Badge",
+                            "props": {
+                              "label": "Done",
+                              "tone": "neutral"
+                            }
+                          }
+                        ]
+                      }
+                    }
+                  ]
+                }
+              },
+              {
+                "type": "Stack",
+                "props": {
+                  "gap": "sm"
+                },
+                "slots": {
+                  "default": [
+                    {
+                      "type": "Text",
+                      "props": {
+                        "style": "heading.sm",
+                        "level": 2
+                      },
+                      "slots": {
+                        "default": "Recent activity"
+                      }
+                    },
+                    {
+                      "type": "List",
+                      "props": {
+                        "label": "Recent activity"
+                      },
+                      "slots": {
+                        "default": [
+                          {
+                            "type": "ListItem",
+                            "props": {
+                              "avatar": {
+                                "name": "Ana Costa"
+                              },
+                              "title": "Ana Costa",
+                              "description": "Approved the checkout flow",
+                              "meta": "2h ago"
+                            }
+                          },
+                          {
+                            "type": "ListItem",
+                            "props": {
+                              "avatar": {
+                                "name": "Rui Lopes"
+                              },
+                              "title": "Rui Lopes",
+                              "description": "Uploaded Payment states.fig",
+                              "meta": "5h ago"
+                            }
+                          },
+                          {
+                            "type": "ListItem",
+                            "props": {
+                              "avatar": {
+                                "name": "Miguel"
+                              },
+                              "title": "Miguel",
+                              "description": "Moved Account pages to At risk",
+                              "meta": "Yesterday"
+                            }
+                          }
+                        ]
+                      }
+                    }
+                  ]
+                }
+              }
+            ]
+          }
+        },
+        {
+          "type": "List",
+          "props": {
+            "label": "Activity"
+          },
+          "slots": {
+            "default": [
+              {
+                "type": "ListItem",
+                "props": {
+                  "avatar": {
+                    "name": "Ana Costa"
+                  },
+                  "title": "Ana Costa",
+                  "description": "Approved the checkout flow",
+                  "meta": "2h ago",
+                  "href": "#activity-1"
+                }
+              },
+              {
+                "type": "ListItem",
+                "props": {
+                  "avatar": {
+                    "name": "Rui Lopes"
+                  },
+                  "title": "Rui Lopes",
+                  "description": "Uploaded Payment states.fig",
+                  "meta": "5h ago",
+                  "href": "#activity-2"
+                }
+              },
+              {
+                "type": "ListItem",
+                "props": {
+                  "avatar": {
+                    "name": "Miguel"
+                  },
+                  "title": "Miguel",
+                  "description": "Moved Account pages to At risk",
+                  "meta": "Yesterday",
+                  "href": "#activity-3"
+                }
+              },
+              {
+                "type": "ListItem",
+                "props": {
+                  "avatar": {
+                    "name": "Ana Costa"
+                  },
+                  "title": "Ana Costa",
+                  "description": "Commented on Shipping options",
+                  "meta": "Yesterday",
+                  "href": "#activity-4"
+                }
+              },
+              {
+                "type": "ListItem",
+                "props": {
+                  "avatar": {
+                    "name": "Rui Lopes"
+                  },
+                  "title": "Rui Lopes",
+                  "description": "Created the Design tokens workstream",
+                  "meta": "Mon",
+                  "href": "#activity-5"
+                }
+              }
+            ]
+          }
+        },
+        {
+          "type": "Table",
+          "props": {
+            "label": "Files",
+            "defaultSort": {
+              "column": "name"
+            },
+            "columns": [
+              {
+                "id": "name",
+                "header": "Name",
+                "isRowHeader": true,
+                "allowsSorting": true,
+                "width": "fill"
+              },
+              {
+                "id": "owner",
+                "header": "Owner",
+                "allowsSorting": true
+              },
+              {
+                "id": "status",
+                "header": "Status",
+                "kind": "badge"
+              },
+              {
+                "id": "size",
+                "header": "Size (KB)",
+                "kind": "number",
+                "allowsSorting": true
+              }
+            ],
+            "rows": [
+              {
+                "id": "f1",
+                "cells": {
+                  "name": "Checkout brief.pdf",
+                  "owner": "Ana Costa",
+                  "status": {
+                    "label": "Final",
+                    "tone": "success"
+                  },
+                  "size": 420
+                }
+              },
+              {
+                "id": "f2",
+                "cells": {
+                  "name": "Payment states.fig",
+                  "owner": "Rui Lopes",
+                  "status": {
+                    "label": "Review",
+                    "tone": "warning"
+                  },
+                  "size": 8600
+                }
+              },
+              {
+                "id": "f3",
+                "cells": {
+                  "name": "Account map.png",
+                  "owner": "Miguel",
+                  "status": {
+                    "label": "Draft",
+                    "tone": "neutral"
+                  },
+                  "size": 1240
+                }
+              },
+              {
+                "id": "f4",
+                "cells": {
+                  "name": "Token export.json",
+                  "owner": "Rui Lopes",
+                  "status": {
+                    "label": "Final",
+                    "tone": "success"
+                  },
+                  "size": 36
+                }
+              }
+            ]
+          }
+        },
+        {
+          "type": "Stack",
+          "props": {
+            "gap": "lg"
+          },
+          "slots": {
+            "default": [
+              {
+                "type": "TextField",
+                "props": {
+                  "label": "Project name",
+                  "defaultValue": "Northwind redesign",
+                  "isRequired": true
+                }
+              },
+              {
+                "type": "Select",
+                "props": {
+                  "label": "Visibility",
+                  "defaultValue": "team",
+                  "description": "Who can open this project",
+                  "options": [
+                    {
+                      "value": "private",
+                      "label": "Only me"
+                    },
+                    {
+                      "value": "team",
+                      "label": "Northwind team"
+                    },
+                    {
+                      "value": "public",
+                      "label": "Anyone with the link"
+                    }
+                  ]
+                }
+              },
+              {
+                "type": "Switch",
+                "props": {
+                  "label": "Email me about changes",
+                  "defaultSelected": true
+                }
+              },
+              {
+                "type": "Stack",
+                "props": {
+                  "direction": "row",
+                  "gap": "sm",
+                  "justify": "end",
+                  "wrap": true
+                },
+                "slots": {
+                  "default": [
+                    {
+                      "type": "Button",
+                      "props": {
+                        "label": "Save changes",
+                        "variant": "primary"
+                      }
+                    }
+                  ]
+                }
+              }
+            ]
+          }
+        }
+      ]
+    }
+  }
+}
