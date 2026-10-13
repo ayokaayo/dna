@@ -33,7 +33,7 @@ export type BgColorToken = (typeof bgColorTokens)[number]
 export const fgColorTokens = ["default","muted","subtle","disabled","on-accent","on-danger","on-success","accent","danger","success","warning","info"] as const
 export type FgColorToken = (typeof fgColorTokens)[number]
 
-export const borderColorTokens = ["default","strong","control","control-hover","focus","danger","accent"] as const
+export const borderColorTokens = ["mark-neutral","mark-accent","mark-danger","mark-success","mark-warning","mark-info","default","strong","control","control-hover","focus","danger","accent"] as const
 export type BorderColorToken = (typeof borderColorTokens)[number]
 
 export const themeTokens = ["zero"] as const

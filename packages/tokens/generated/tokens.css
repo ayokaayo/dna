@@ -239,6 +239,12 @@
   --dna-color-fg-success: var(--dna-color-green-600);
   --dna-color-fg-warning: var(--dna-color-orange-600);
   --dna-color-fg-info: var(--dna-color-blue-600);
+  --dna-color-border-mark-neutral: var(--dna-color-neutral-700);
+  --dna-color-border-mark-accent: var(--dna-color-neutral-800);
+  --dna-color-border-mark-danger: var(--dna-color-red-700);
+  --dna-color-border-mark-success: var(--dna-color-green-700);
+  --dna-color-border-mark-warning: var(--dna-color-orange-700);
+  --dna-color-border-mark-info: var(--dna-color-blue-700);
   --dna-color-border-default: var(--dna-color-neutral-200);
   --dna-color-border-strong: var(--dna-color-neutral-500);
   --dna-color-border-control: var(--dna-color-neutral-450);
@@ -282,6 +288,12 @@
   --dna-color-fg-success: var(--dna-color-green-300);
   --dna-color-fg-warning: var(--dna-color-orange-300);
   --dna-color-fg-info: var(--dna-color-blue-300);
+  --dna-color-border-mark-neutral: var(--dna-color-neutral-500);
+  --dna-color-border-mark-accent: var(--dna-color-neutral-450);
+  --dna-color-border-mark-danger: var(--dna-color-red-500);
+  --dna-color-border-mark-success: var(--dna-color-green-500);
+  --dna-color-border-mark-warning: var(--dna-color-orange-500);
+  --dna-color-border-mark-info: var(--dna-color-blue-500);
   --dna-color-border-default: var(--dna-color-neutral-800);
   --dna-color-border-strong: var(--dna-color-neutral-500);
   --dna-color-border-control: var(--dna-color-neutral-500);
@@ -326,6 +338,12 @@
     --dna-color-fg-success: var(--dna-color-green-300);
     --dna-color-fg-warning: var(--dna-color-orange-300);
     --dna-color-fg-info: var(--dna-color-blue-300);
+    --dna-color-border-mark-neutral: var(--dna-color-neutral-500);
+    --dna-color-border-mark-accent: var(--dna-color-neutral-450);
+    --dna-color-border-mark-danger: var(--dna-color-red-500);
+    --dna-color-border-mark-success: var(--dna-color-green-500);
+    --dna-color-border-mark-warning: var(--dna-color-orange-500);
+    --dna-color-border-mark-info: var(--dna-color-blue-500);
     --dna-color-border-default: var(--dna-color-neutral-800);
     --dna-color-border-strong: var(--dna-color-neutral-500);
     --dna-color-border-control: var(--dna-color-neutral-500);

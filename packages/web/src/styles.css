@@ -459,6 +459,20 @@
   &:focus-visible { outline: var(--dna-border-width-focus) solid var(--dna-color-border-focus); outline-offset: 2px; }
 }
 
+/* A popover's arrow: the panel's fill with its edge, turned to point at the trigger. */
+@utility popover-arrow {
+  & svg { display: block; fill: var(--dna-color-bg-raised); stroke: var(--dna-color-border-default); stroke-width: var(--dna-border-width-default); }
+  &[data-placement="bottom"] svg { transform: rotate(180deg); }
+  &[data-placement="left"] svg { transform: rotate(-90deg); }
+  &[data-placement="right"] svg { transform: rotate(90deg); }
+}
+
+/* A trigger that is not a Button (an avatar, a name) shows focus as one outline. */
+@utility popover-trigger {
+  outline: none;
+  &[data-focus-visible] { outline: var(--dna-border-width-focus) solid var(--dna-color-border-focus); outline-offset: 2px; }
+}
+
 /* The drawer slides in from the start edge; reduced motion turns it into a fade, like every entrance. */
 @utility motion-drawer {
   &[data-entering] { animation: dna-drawer-in var(--dna-duration-normal) var(--dna-easing-enter); }

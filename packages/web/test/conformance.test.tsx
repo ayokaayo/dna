@@ -13,7 +13,7 @@ import axe from "axe-core"
 import { readFileSync, readdirSync } from "node:fs"
 import { join } from "node:path"
 import { afterEach, describe, expect, it, vi } from "vitest"
-import { AppShell, Avatar, Button, SearchBar, Sidebar, TopNav, Card, Table, Checkbox, EmptyState, List, ListItem, Dialog, DialogTrigger, Divider, Ghost, Grid, Icon, IconStyle, Counter, Kbd, Menu, Metric, PageHeader, RadioGroup, Section, Select, Tabs, Toast, ToastRegion, Tooltip, showToast, Switch, Text, TextArea, TextField, components, renderSpec } from "../src/index.ts"
+import { AppShell, Avatar, Button, Popover, SearchBar, Sidebar, TopNav, Card, Table, Checkbox, EmptyState, List, ListItem, Dialog, DialogTrigger, Divider, Ghost, Grid, Icon, IconStyle, Counter, Kbd, Menu, Metric, PageHeader, RadioGroup, Section, Select, Tabs, Toast, ToastRegion, Tooltip, showToast, Switch, Text, TextArea, TextField, components, renderSpec } from "../src/index.ts"
 
 afterEach(cleanup)
 
@@ -40,6 +40,8 @@ async function axeViolations(): Promise<string[]> {
 /** A Dialog only renders when open, so its examples run inside an open DialogTrigger. */
 function caseNode(name: string, ex: { props: unknown; slots?: ExampleNode["slots"] }): ExampleNode {
   const node: ExampleNode = { type: name, props: ex.props as Record<string, unknown>, ...(ex.slots && { slots: ex.slots }) }
+  // A popover's panel, which carries its role, shows only when open.
+  if (name === "Popover") return { ...node, props: { ...node.props, defaultOpen: true } }
   if (name !== "Dialog") return node
   return { type: "DialogTrigger", props: { defaultOpen: true }, slots: { default: [{ type: "Button", props: { label: "Open" } }, node] } }
 }
@@ -531,6 +533,76 @@ describe("navigation", () => {
     expect(screen.queryByRole("button", { name: "Open navigation" })).toBeNull()
     expect(css).toContain(`@container dna-shell (width < ${breakpoint("expanded")})`)
     expect(css).toContain(`@container dna-top-nav (width < ${breakpoint("medium")})`)
+  })
+})
+
+describe("Popover", () => {
+  const options = [
+    { id: "miguel", label: "Miguel's account" },
+    { id: "northwind", label: "Northwind studio" },
+    { id: "atlas", label: "Atlas" },
+  ]
+
+  it("as a switcher: opens on press, filters by search, checks the current option, picks and closes", async () => {
+    const user = userEvent.setup()
+    const onSelect = vi.fn()
+    const onAction = vi.fn()
+    render(
+      <Popover
+        label="Switch account"
+        search={{ placeholder: "Search accounts..." }}
+        options={options}
+        selected="miguel"
+        actions={[{ id: "create", label: "Create account", icon: "plus" }]}
+        trigger={<Button label="Miguel's account" iconEnd="chevron-down" variant="tertiary" />}
+        onSelect={onSelect}
+        onAction={onAction}
+      />,
+    )
+    const trigger = screen.getByRole("button", { name: "Miguel's account" })
+    await user.click(trigger)
+    const panel = await screen.findByRole("dialog", { name: "Switch account" })
+    expect(within(panel).getByRole("menuitemradio", { name: "Miguel's account" }).getAttribute("aria-checked")).toBe("true")
+    expect(document.activeElement).toBe(within(panel).getByRole("searchbox"))
+    await user.keyboard("north")
+    expect(within(panel).queryByRole("menuitemradio", { name: "Atlas" })).toBeNull()
+    await user.click(within(panel).getByRole("menuitemradio", { name: "Northwind studio" }))
+    expect(onSelect).toHaveBeenLastCalledWith("northwind")
+    await waitFor(() => expect(screen.queryByRole("dialog")).toBeNull())
+    await user.click(trigger)
+    await user.click(await screen.findByRole("menuitem", { name: "Create account" }))
+    expect(onAction).toHaveBeenLastCalledWith("create")
+    expect(missingClasses()).toEqual([])
+  })
+
+  it("as a context menu: opens on right-click and on Shift+F10, and Escape closes it", async () => {
+    const user = userEvent.setup()
+    render(
+      <Popover label="Project actions" openOn="context" actions={[{ id: "rename", label: "Rename" }, { id: "delete", label: "Delete", variant: "danger" }]} trigger={<a href="#p">Northwind redesign</a>} />,
+    )
+    const link = screen.getByRole("link", { name: "Northwind redesign" })
+    fireEvent.contextMenu(link, { clientX: 20, clientY: 10 })
+    expect(await screen.findByRole("dialog", { name: "Project actions" })).toBeTruthy()
+    await user.keyboard("{Escape}")
+    await waitFor(() => expect(screen.queryByRole("dialog")).toBeNull())
+    link.focus()
+    await user.keyboard("{Shift>}{F10}{/Shift}")
+    expect(await screen.findByRole("menuitem", { name: "Rename" })).toBeTruthy()
+  })
+
+  it("as a rich tooltip: opens on focus at once, and after a rest on hover", async () => {
+    vi.useFakeTimers({ shouldAdvanceTime: true })
+    const user = userEvent.setup({ advanceTimers: vi.advanceTimersByTime })
+    render(
+      <Popover label="Class A operations" openOn="hover" trigger={<Button label="Class A" />}>
+        <p>Writes, lists and copies.</p>
+      </Popover>,
+    )
+    await user.hover(screen.getByRole("button", { name: "Class A" }))
+    expect(screen.queryByRole("dialog")).toBeNull()
+    vi.advanceTimersByTime(700)
+    expect(await screen.findByRole("dialog", { name: "Class A operations" })).toBeTruthy()
+    vi.useRealTimers()
   })
 })
 

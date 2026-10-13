@@ -11,3 +11,6 @@ export const toneText = (c: Colors, tone: ToneValue): string => (tone === "neutr
 
 /** Solid mark for dots; each meets 3:1 on surfaces. */
 export const toneMark = (c: Colors, tone: ToneValue): string => (tone === "neutral" ? c.fg.subtle : c.fg[tone])
+
+/** The darker 1px ring around each mark, so a dot always shows two colours. */
+export const toneRing = (c: Colors, tone: ToneValue): string => c.border[`mark-${tone}`]
