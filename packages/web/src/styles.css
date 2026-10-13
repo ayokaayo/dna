@@ -373,3 +373,11 @@
     [data-exiting] { animation-name: dna-fade-out !important; animation-duration: var(--dna-duration-fast) !important; }
   }
 }
+
+/* A page header's actions sit beside the title, and drop under it when the page is narrow. */
+@utility page-header {
+  container: dna-page-header / inline-size;
+  @container dna-page-header (max-width: 36rem) {
+    & .page-header-row { flex-direction: column; }
+  }
+}

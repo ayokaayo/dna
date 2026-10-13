@@ -13,7 +13,7 @@ import axe from "axe-core"
 import { readFileSync, readdirSync } from "node:fs"
 import { join } from "node:path"
 import { afterEach, describe, expect, it, vi } from "vitest"
-import { Avatar, Button, Card, Table, Checkbox, EmptyState, List, ListItem, Dialog, DialogTrigger, Divider, Ghost, Icon, IconStyle, Counter, Kbd, Menu, RadioGroup, Select, Tabs, Toast, ToastRegion, Tooltip, showToast, Switch, Text, TextArea, TextField, components, renderSpec } from "../src/index.ts"
+import { Avatar, Button, Card, Table, Checkbox, EmptyState, List, ListItem, Dialog, DialogTrigger, Divider, Ghost, Icon, IconStyle, Counter, Kbd, Menu, PageHeader, RadioGroup, Select, Tabs, Toast, ToastRegion, Tooltip, showToast, Switch, Text, TextArea, TextField, components, renderSpec } from "../src/index.ts"
 
 afterEach(cleanup)
 
@@ -383,6 +383,45 @@ describe("Card", () => {
     expect(screen.getAllByRole("link")).toHaveLength(1)
     expect(heading.contains(screen.getByRole("link", { name: "Billing" }))).toBe(true)
     expect(missingClasses()).toEqual([])
+  })
+})
+
+describe("PageHeader", () => {
+  const sections = [
+    { id: "overview", label: "Overview", isDisabled: true },
+    { id: "activity", label: "Activity", count: 12 },
+    { id: "files", label: "Files" },
+  ]
+
+  it("titles the page with one heading, links back and switches sections in place", async () => {
+    const user = userEvent.setup()
+    const onSectionChange = vi.fn()
+    render(
+      <PageHeader title="Northwind" back={{ label: "Projects", href: "#projects" }} sections={sections} onSectionChange={onSectionChange} actions={<Button label="Edit" variant="primary" />}>
+        <p>Overview panel</p>
+        <p>Activity panel</p>
+        <p>Files panel</p>
+      </PageHeader>,
+    )
+    expect(screen.getByRole("heading", { level: 1, name: "Northwind" })).toBeTruthy()
+    expect(screen.getByRole("link", { name: "Projects" }).getAttribute("href")).toBe("#projects")
+    expect(screen.getByRole("tablist", { name: "Sections" })).toBeTruthy()
+    // With no defaultSection, the first enabled section shows.
+    expect(screen.getByRole("tabpanel").textContent).toBe("Activity panel")
+    await user.click(screen.getByRole("tab", { name: "Files" }))
+    expect(onSectionChange).toHaveBeenLastCalledWith("files")
+    expect(screen.getByRole("tabpanel").textContent).toBe("Files panel")
+    expect(missingClasses()).toEqual([])
+  })
+
+  it("stacks its actions under the title on a narrow page", () => {
+    expect(css).toMatch(/@container dna-page-header \(max-width: 36rem\)/)
+    expect(css).toContain(".page-header-row")
+  })
+
+  it("takes panels only with sections", () => {
+    vi.spyOn(console, "error").mockImplementation(() => {})
+    expect(() => render(<PageHeader title="Settings"><p>Body</p></PageHeader>)).toThrow(/only with sections/)
   })
 })
 

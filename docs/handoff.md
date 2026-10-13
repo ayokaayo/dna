@@ -16,7 +16,7 @@ An AI-first, platform-agnostic design system for web and React Native/Expo, owne
 
 ## Where things are
 
-- Repo `ayokaayo/dna`. Work happens on `prototype/milestone-1` (draft PR #1). `main` is old.
+- Repo `ayokaayo/dna`. Work happens on `prototype/milestone-1` (draft PR #1). `main` is old. A session told to use its own branch pushes there (Vercel gives it a preview URL) and opens a PR into `prototype/milestone-1`.
 - `packages/contracts`: Zod contracts via `defineContract`, one per component, with examples, events, a11y and a loading ghost. `catalog.ts` registers them.
 - `packages/web`: React 19 + React Aria Components + Tailwind v4 (token-only utilities, `@utility` blocks in `src/styles.css`) + tailwind-variants.
 - `packages/native`: React Native 0.86 + react-native-svg. Same contracts, same names.
@@ -49,10 +49,11 @@ See `deploy.md`. Every push to `prototype/milestone-1` deploys to https://dna.mi
   - Progress tabs: on a narrow row the current step takes the room the others give up; a step too narrow for its label shows only its marker, and the label stays in its accessible name. The current step always keeps its label.
   - Check controls (Checkbox, Switch, Radio, the Table's selection box) are positioned, so React Aria's hidden input stays inside them and can't widen a scrolling parent.
 
+- PageHeader (2026-10-13) is an organism: back link, eyebrow, title (h1 by default) with up to two status marks, description, up to three actions (one primary), then optional sections. Sections are line tabs under the header that switch the page body in place; the default slot holds one panel per section. Below 36rem (container width) the actions drop under the title, on web and native. Tabs over jump links was the recommended option on a decision card; if Miguel picks jump links or both, that is a follow-up.
+
 ## Open list
 
-1. Page header with sections, the next component.
-2. Full organism screens composed from what exists.
-3. Native Table has no sort control.
-4. Library redesign later, per `library-vision.md`.
-5. Native device check; promote saved themes into the repo.
+1. Full organism screens composed from what exists, starting with a detail page built on PageHeader.
+2. Native Table has no sort control.
+3. Library redesign later, per `library-vision.md`.
+4. Native device check; promote saved themes into the repo.

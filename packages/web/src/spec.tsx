@@ -23,6 +23,7 @@ import { Link } from "./components/Link.tsx"
 import { List } from "./components/List.tsx"
 import { ListItem } from "./components/ListItem.tsx"
 import { Menu } from "./components/Menu.tsx"
+import { PageHeader } from "./components/PageHeader.tsx"
 import { RadioGroup } from "./components/RadioGroup.tsx"
 import { Select } from "./components/Select.tsx"
 import { Skeleton } from "./components/Skeleton.tsx"
@@ -43,7 +44,7 @@ export type CatalogName = keyof typeof catalog
 
 /** Every catalog entry must have a web component; the Record type enforces it. */
 export const components: Record<CatalogName, ComponentType<never>> = {
-  Stack, Grid, Surface, Text, Icon, Divider, Link, Spinner, Skeleton, Avatar, Kbd, Badge, Counter, StatusDot, Button, TextField, TextArea, Checkbox, RadioGroup, Select, Switch, ListItem, Card, Dialog, DialogTrigger, Menu, Tabs, Tooltip, Toast, List, Table, EmptyState,
+  Stack, Grid, Surface, Text, Icon, Divider, Link, Spinner, Skeleton, Avatar, Kbd, Badge, Counter, StatusDot, Button, TextField, TextArea, Checkbox, RadioGroup, Select, Switch, ListItem, Card, Dialog, DialogTrigger, Menu, Tabs, Tooltip, Toast, List, Table, EmptyState, PageHeader,
 }
 
 export type SpecNode = ExampleNode

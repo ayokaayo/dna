@@ -8,7 +8,7 @@ import { catalog, type Contract, type ExampleNode } from "@dna/contracts"
 import { fireEvent, render, screen } from "@testing-library/react-native"
 import { nativeTheme } from "@dna/tokens/native"
 import { act } from "react"
-import { Button, Card, Table, Checkbox, List, ListItem, Counter, Menu, Tabs, Toast, ToastRegion, Tooltip, showToast, Dialog, DialogTrigger, Divider, Kbd, RadioGroup, Select, Ghost, Switch, Text, TextArea, TextField, components, renderSpec } from "../src/index.ts"
+import { Button, Card, Table, Checkbox, List, ListItem, Counter, Menu, PageHeader, Tabs, Toast, ToastRegion, Tooltip, showToast, Dialog, DialogTrigger, Divider, Kbd, RadioGroup, Select, Ghost, Switch, Text, TextArea, TextField, components, renderSpec } from "../src/index.ts"
 
 function caseNode(name: string, ex: { props: unknown; slots?: ExampleNode["slots"] }): ExampleNode {
   const node: ExampleNode = { type: name, props: ex.props as Record<string, unknown>, ...(ex.slots && { slots: ex.slots }) }
@@ -459,6 +459,35 @@ describe("Text truncation", () => {
     const el = screen.getByTestId("dna:Text")
     expect(el.props.numberOfLines).toBe(1)
     expect(el.props.ellipsizeMode).toBe("middle")
+  })
+})
+
+describe("PageHeader", () => {
+  it("titles the page, links back and switches sections in place", async () => {
+    const back = jest.fn()
+    const onSectionChange = jest.fn()
+    await render(
+      <PageHeader title="Northwind" back={{ label: "Projects", href: "/projects" }} onBack={back} sections={[{ id: "overview", label: "Overview", isDisabled: true }, { id: "activity", label: "Activity" }, { id: "files", label: "Files" }]} onSectionChange={onSectionChange}>
+        <Text>Overview panel</Text>
+        <Text>Activity panel</Text>
+        <Text>Files panel</Text>
+      </PageHeader>,
+    )
+    expect(screen.getByRole("heading", { name: "Northwind" }).props["aria-level"]).toBe(1)
+    await fireEvent.press(screen.getByRole("link", { name: "Projects" }))
+    expect(back).toHaveBeenCalledTimes(1)
+    expect(screen.getByText("Activity panel")).toBeTruthy()
+    await fireEvent.press(screen.getByRole("tab", { name: "Files" }))
+    expect(onSectionChange).toHaveBeenCalledWith("files")
+    expect(screen.getByText("Files panel")).toBeTruthy()
+  })
+
+  it("drops its actions under the title on a narrow screen", async () => {
+    await render(<PageHeader title="Invoices" actions={<Button label="New invoice" variant="primary" />} />)
+    const row = () => screen.getByTestId("dna:PageHeaderRow")
+    expect(row().props.style.flexDirection).toBe("row")
+    await fireEvent(screen.getByTestId("dna:PageHeader"), "layout", { nativeEvent: { layout: { width: 360, height: 120, x: 0, y: 0 } } })
+    expect(row().props.style.flexDirection).toBe("column")
   })
 })
 
