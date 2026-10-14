@@ -4,9 +4,10 @@ import { Pressable, ScrollView, Text, View } from "react-native"
 import { EnclosedContext } from "../lib/enclosure.ts"
 import { follow } from "../lib/href.ts"
 import { NavLink } from "../lib/nav.tsx"
-import { ShellContext } from "../lib/shell.ts"
+import { AssistantContext, ShellContext } from "../lib/shell.ts"
 import { useTheme } from "../theme.tsx"
 import { Button } from "./Button.tsx"
+import { ICONS } from "./Icon.tsx"
 
 export type TopNavProps = InputPropsOf<typeof TopNavContract> & {
   /** At the end of the bar: icon buttons, a menu, an avatar. */
@@ -19,12 +20,16 @@ export type TopNavProps = InputPropsOf<typeof TopNavContract> & {
 
 /**
  * The bar across the top of an app, as on @dna/web. Below the medium size class the links move to a second
- * row that scrolls sideways; inside a narrow AppShell with a sidebar, a Menu button opens the drawer.
+ * row that scrolls sideways; inside a narrow AppShell with a sidebar, a Menu button opens the drawer; with an assistant, the
+ * Assistant toggle leads the actions.
  */
 export function TopNav(props: TopNavProps) {
   const p = parseProps(TopNavContract, props)
   const { tokens, color } = useTheme()
   const shell = use(ShellContext)
+  const assistant = use(AssistantContext)
+  const Sparkle = ICONS.sparkle
+  const label = tokens.text["label.md"]
   const [width, setWidth] = useState<number | undefined>(undefined)
   const narrow = width !== undefined && width < tokens.breakpoint.medium
   const brand = tokens.text["heading.sm"]
@@ -56,7 +61,31 @@ export function TopNav(props: TopNavProps) {
             )}
           </View>
           <View style={{ flex: 1, flexDirection: "row" }}>{!narrow && links}</View>
-          {props.actions && <View style={{ flexDirection: "row", alignItems: "center", gap: tokens.space["2xs"] }}>{props.actions}</View>}
+          {(props.actions || assistant) && (
+            <View style={{ flexDirection: "row", alignItems: "center", gap: tokens.space["2xs"] }}>
+              {assistant && (
+                <Pressable
+                  accessibilityRole="togglebutton"
+                  accessibilityLabel="Assistant"
+                  accessibilityState={{ checked: assistant.open }}
+                  onPress={() => assistant.setOpen(!assistant.open)}
+                  style={({ pressed }) => ({
+                    flexDirection: "row",
+                    alignItems: "center",
+                    gap: tokens.space.xs,
+                    height: tokens.controlSize.md,
+                    paddingHorizontal: tokens.space.md,
+                    borderRadius: tokens.radius.md,
+                    backgroundColor: assistant.open || pressed ? color.bg.neutral : "transparent",
+                  })}
+                >
+                  <Sparkle size={tokens.iconSize.md} color={color.fg.default} />
+                  <Text style={{ ...label, fontWeight: label.fontWeight as "400", color: color.fg.default }}>Assistant</Text>
+                </Pressable>
+              )}
+              {props.actions}
+            </View>
+          )}
         </View>
         {narrow && links.length > 0 && (
           <ScrollView testID="dna:TopNavItems" horizontal showsHorizontalScrollIndicator={false} style={{ marginHorizontal: -tokens.space.md }} contentContainerStyle={{ paddingHorizontal: tokens.space.xs }}>

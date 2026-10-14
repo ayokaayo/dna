@@ -1,9 +1,9 @@
 import { AppShellContract, type InputPropsOf } from "@dna/contracts"
-import { useEffect, useMemo, useRef, useState, type ReactNode } from "react"
+import { useEffect, useId, useMemo, useRef, useState, type ReactNode } from "react"
 import { Dialog as AriaDialog, Modal, ModalOverlay } from "react-aria-components"
 import { parseProps } from "../lib/contract.ts"
 import { EnclosedContext } from "../lib/enclosure.ts"
-import { ShellContext } from "../lib/shell.ts"
+import { AssistantContext, ShellContext } from "../lib/shell.ts"
 import { Button } from "./Button.tsx"
 
 export type AppShellProps = InputPropsOf<typeof AppShellContract> & {
@@ -13,7 +13,10 @@ export type AppShellProps = InputPropsOf<typeof AppShellContract> & {
   sidebar?: ReactNode
   /** The screen. */
   children?: ReactNode
+  /** An AssistantPanel, docked at the end of the screen; a sheet on narrow screens. */
+  assistant?: ReactNode
 }
+
 
 /** The breakpoint.expanded token, written out like the CSS container queries that use it. */
 const EXPANDED = 840
@@ -28,9 +31,32 @@ const EXPANDED = 840
 export function AppShell(props: AppShellProps) {
   const p = parseProps(AppShellContract, props)
   const [open, setOpen] = useState(false)
+  const [assistantOpen, setAssistantOpen] = useState(p.assistantOpen)
+  // Measured, not queried: the assistant moves between the page and a sheet, so the shell has to know which.
+  // Unmeasured (and in jsdom) counts as wide.
+  const [narrow, setNarrow] = useState(false)
   const ref = useRef<HTMLDivElement>(null)
   const page = useMemo(() => (props.sidebar ? { openNav: () => setOpen(true), closeNav: () => {}, inDrawer: false } : null), [props.sidebar])
   const drawer = useMemo(() => ({ openNav: () => {}, closeNav: () => setOpen(false), inDrawer: true }), [])
+
+  useEffect(() => {
+    const el = ref.current
+    if (!el || !props.assistant || typeof ResizeObserver === "undefined") return
+    const observer = new ResizeObserver(([entry]) => entry && setNarrow(entry.contentRect.width < EXPANDED))
+    observer.observe(el)
+    return () => observer.disconnect()
+  }, [props.assistant])
+  // Starting open only holds where the panel docks; on a narrow screen it waits for the person to ask.
+  const [touched, setTouched] = useState(false)
+  const titleId = useId()
+  const shown = assistantOpen && (touched || !narrow)
+  const assistant = useMemo(() => {
+    const setOpen = (next: boolean) => {
+      setTouched(true)
+      setAssistantOpen(next)
+    }
+    return props.assistant ? { open: shown, setOpen, sheet: narrow, titleId } : null
+  }, [props.assistant, shown, narrow, titleId])
 
   // Widening past the drawer's size class closes it, since the sidebar is back on the page.
   useEffect(() => {
@@ -42,13 +68,21 @@ export function AppShell(props: AppShellProps) {
   }, [open])
 
   const header = props.header && <div className="min-w-none">{props.header}</div>
+  const docked = assistant?.open && !narrow && (
+    <div className="flex shrink-0 w-panel-md max-w-full rule-start" data-dna="AppShellAssistant">
+      {props.assistant}
+    </div>
+  )
   const main = (
-    <main aria-label={p.contentLabel} className={`flex-1 min-w-none min-h-none overflow-y-auto ${p.inset === "padded" ? "p-lg" : ""}`}>
-      {props.children}
-    </main>
+    <>
+      <main aria-label={p.contentLabel} className={`flex-1 min-w-none min-h-none overflow-y-auto ${p.inset === "padded" ? "p-lg" : ""}`}>
+        {props.children}
+      </main>
+      {docked}
+    </>
   )
   return (
-    <>
+    <AssistantContext value={assistant}>
       <ShellContext value={page}>
         <div ref={ref} className="app-shell h-full min-w-none bg-bg-canvas text-fg-default" data-dna="AppShell" data-layout={p.layout}>
           {p.layout === "beside" ? (
@@ -56,7 +90,7 @@ export function AppShell(props: AppShellProps) {
               {props.sidebar && <div className="app-shell-sidebar flex">{props.sidebar}</div>}
               <div className="flex flex-col flex-1 h-full min-w-none">
                 {header}
-                {main}
+                <div className="flex flex-1 min-h-none min-w-none">{main}</div>
               </div>
             </div>
           ) : (
@@ -70,6 +104,15 @@ export function AppShell(props: AppShellProps) {
           )}
         </div>
       </ShellContext>
+      {assistant && (
+        <ModalOverlay isOpen={assistant.open && narrow} onOpenChange={assistant.setOpen} isDismissable className="motion-fade backdrop-blur-overlay fixed inset-none z-(--dna-layer-modal) bg-overlay-scrim">
+          <Modal className="motion-drawer-end fixed inset-y-none end-none flex w-panel-md max-w-full shadow-overlay outline-none">
+            <AriaDialog aria-labelledby={assistant.titleId} className="flex flex-col flex-1 min-w-none outline-none" data-dna="AppShellAssistantSheet">
+              {props.assistant}
+            </AriaDialog>
+          </Modal>
+        </ModalOverlay>
+      )}
       {props.sidebar && (
         <ShellContext value={drawer}>
           <ModalOverlay isOpen={open} onOpenChange={setOpen} isDismissable className="motion-fade backdrop-blur-overlay fixed inset-none z-(--dna-layer-modal) bg-overlay-scrim">
@@ -87,6 +130,6 @@ export function AppShell(props: AppShellProps) {
           </ModalOverlay>
         </ShellContext>
       )}
-    </>
+    </AssistantContext>
   )
 }

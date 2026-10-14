@@ -503,6 +503,11 @@
   &[data-exiting] { animation: dna-drawer-in var(--dna-duration-fast) var(--dna-easing-exit) reverse; }
 }
 @keyframes dna-drawer-in { from { transform: translateX(-100%); } }
+@utility motion-drawer-end {
+  &[data-entering] { animation: dna-drawer-end-in var(--dna-duration-normal) var(--dna-easing-enter); }
+  &[data-exiting] { animation: dna-drawer-end-in var(--dna-duration-fast) var(--dna-easing-exit) reverse; }
+}
+@keyframes dna-drawer-end-in { from { transform: translateX(100%); } }
 
 /* Code that scrolls sideways can be focused to scroll it from the keyboard; focus is one outline inside its box. */
 @utility code-scroll {
@@ -660,6 +665,9 @@
     & .top-nav-items:empty { display: none; }
     /* The name or title gives way first, so the actions stay on the first row. */
     & .top-nav-lead { flex: 1 1 0; }
+    /* The Assistant toggle keeps only its sparkle, like an icon button. */
+    & .top-nav-assistant { padding-inline: 0; width: var(--dna-size-control-md); }
+    & .top-nav-assistant-label { display: none; }
   }
 }
 

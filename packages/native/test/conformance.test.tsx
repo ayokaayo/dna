@@ -8,7 +8,7 @@ import { catalog, type Contract, type ExampleNode } from "@dna/contracts"
 import { fireEvent, render, screen } from "@testing-library/react-native"
 import { nativeTheme } from "@dna/tokens/native"
 import { act } from "react"
-import { AppShell, CommandPalette, Popover, SearchBar, Sidebar, TopNav, Button, Card, Table, Checkbox, List, ListItem, Counter, Menu, PageHeader, Tabs, Toast, ToastRegion, Tooltip, showToast, Dialog, DialogTrigger, Divider, Grid, Kbd, Metric, RadioGroup, Select, Ghost, Switch, Text, TextArea, TextField, components, renderSpec } from "../src/index.ts"
+import { AppShell, AssistantPanel, CommandPalette, Popover, SearchBar, Sidebar, TopNav, Button, Card, Table, Checkbox, List, ListItem, Counter, Menu, PageHeader, Tabs, Toast, ToastRegion, Tooltip, showToast, Dialog, DialogTrigger, Divider, Grid, Kbd, Metric, RadioGroup, Select, Ghost, Switch, Text, TextArea, TextField, components, renderSpec } from "../src/index.ts"
 
 function caseNode(name: string, ex: { props: unknown; slots?: ExampleNode["slots"] }): ExampleNode {
   const node: ExampleNode = { type: name, props: ex.props as Record<string, unknown>, ...(ex.slots && { slots: ex.slots }) }
@@ -86,6 +86,11 @@ function findByContract(role: string, name: string) {
         return palette.props.role === "dialog" && palette.props.accessibilityLabel === name ? palette : null
       }
       return screen.getByRole("heading", { name })
+    case "complementary": {
+      // A docked panel is a container named by its title, found like a list.
+      const panel = screen.getByTestId("dna:AssistantPanel")
+      return panel.props.role === "complementary" && panel.props.accessibilityLabel === name ? panel : null
+    }
     case "status":
       return screen.getByRole("status", { name })
     case "group":
@@ -210,6 +215,28 @@ describe("navigation", () => {
     await fireEvent(screen.getByTestId("dna:AppShell"), "layout", { nativeEvent: { layout: { width: nativeTheme.breakpoint.expanded, height: 800 } } })
     expect(screen.getByTestId("dna:AppShellSidebar")).toBeTruthy()
     expect(screen.queryByRole("button", { name: "Open navigation" })).toBeNull()
+  })
+
+  it("opens the assistant from the top bar: a sheet when narrow, docked beside the screen when wide", async () => {
+    await render(
+      <AppShell header={<TopNav title="Dashboard" />} assistant={<AssistantPanel title="Ask DNA"><Text>Chat</Text></AssistantPanel>}>
+        <Text>Screen</Text>
+      </AppShell>,
+    )
+    const toggle = () => screen.getByRole("togglebutton", { name: "Assistant" })
+    // A closed Modal leaves the tree.
+    const sheetOpen = () => screen.queryByTestId("dna:AppShellAssistantSheet")?.props.visible === true
+    expect(toggle().props.accessibilityState.checked).toBe(false)
+    expect(sheetOpen()).toBe(false)
+    await fireEvent.press(toggle())
+    expect(toggle().props.accessibilityState.checked).toBe(true)
+    expect(sheetOpen()).toBe(true)
+    await fireEvent.press(screen.getByRole("button", { name: "Close Ask DNA" }))
+    expect(sheetOpen()).toBe(false)
+    await fireEvent(screen.getByTestId("dna:AppShell"), "layout", { nativeEvent: { layout: { width: nativeTheme.breakpoint.expanded, height: 800 } } })
+    await fireEvent.press(toggle())
+    expect(screen.getByTestId("dna:AppShellAssistant")).toBeTruthy()
+    expect(sheetOpen()).toBe(false)
   })
 })
 

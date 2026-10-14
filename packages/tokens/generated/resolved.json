@@ -2804,6 +2804,15 @@
           }
         },
         {
+          "name": "size.panel.md",
+          "type": "dimension",
+          "source": "zero/shared",
+          "value": {
+            "value": 400,
+            "unit": "px"
+          }
+        },
+        {
           "name": "size.sidebar.md",
           "type": "dimension",
           "source": "zero/shared",

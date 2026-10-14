@@ -13,7 +13,7 @@ import axe from "axe-core"
 import { readFileSync, readdirSync } from "node:fs"
 import { join } from "node:path"
 import { afterEach, describe, expect, it, vi } from "vitest"
-import { AppShell, Avatar, Button, CommandPalette, Popover, SearchBar, Sidebar, TopNav, Card, Table, Checkbox, EmptyState, List, ListItem, Dialog, DialogTrigger, Divider, Ghost, Grid, Icon, IconStyle, Counter, Kbd, Menu, Metric, PageHeader, RadioGroup, Section, Select, Tabs, Toast, ToastRegion, Tooltip, showToast, Switch, Text, TextArea, TextField, components, renderSpec } from "../src/index.ts"
+import { AppShell, AssistantPanel, Avatar, Button, CommandPalette, Popover, SearchBar, Sidebar, TopNav, Card, Table, Checkbox, EmptyState, List, ListItem, Dialog, DialogTrigger, Divider, Ghost, Grid, Icon, IconStyle, Counter, Kbd, Menu, Metric, PageHeader, RadioGroup, Section, Select, Tabs, Toast, ToastRegion, Tooltip, showToast, Switch, Text, TextArea, TextField, components, renderSpec } from "../src/index.ts"
 
 afterEach(cleanup)
 
@@ -556,6 +556,36 @@ describe("navigation", () => {
     unmount()
     render(<AppShell inset="none"><p>Screen</p></AppShell>)
     expect(screen.getByRole("main").className).not.toContain("p-lg")
+  })
+
+  it("docks an assistant beside the screen, opened and closed from the top bar", async () => {
+    const user = userEvent.setup()
+    render(
+      <AppShell header={<TopNav title="Dashboard" />} assistant={<AssistantPanel title="Ask DNA"><p>Chat</p></AssistantPanel>}>
+        <p>Screen</p>
+      </AppShell>,
+    )
+    const toggle = screen.getByRole("button", { name: "Assistant" })
+    expect(toggle.getAttribute("aria-pressed")).toBe("false")
+    expect(screen.queryByRole("complementary", { name: "Ask DNA" })).toBeNull()
+    await user.click(toggle)
+    expect(toggle.getAttribute("aria-pressed")).toBe("true")
+    const panel = screen.getByRole("complementary", { name: "Ask DNA" })
+    expect(panel.textContent).toContain("Chat")
+    // Docked, it sits on the page beside main, not in a dialog.
+    expect(screen.queryByRole("dialog")).toBeNull()
+    await user.click(within(panel).getByRole("button", { name: "Close Ask DNA" }))
+    expect(screen.queryByRole("complementary", { name: "Ask DNA" })).toBeNull()
+    expect(toggle.getAttribute("aria-pressed")).toBe("false")
+    expect(missingClasses()).toEqual([])
+  })
+
+  it("starts the assistant open when asked, and a panel on its own has no Close", () => {
+    const { unmount } = render(<AppShell assistantOpen header={<TopNav title="Dashboard" />} assistant={<AssistantPanel><p>Chat</p></AssistantPanel>}><p>Screen</p></AppShell>)
+    expect(screen.getByRole("complementary", { name: "Assistant" })).toBeTruthy()
+    unmount()
+    render(<AssistantPanel><p>Chat</p></AssistantPanel>)
+    expect(screen.queryByRole("button", { name: "Close Assistant" })).toBeNull()
   })
 
   it("has no Menu button without a sidebar, and switches layout at the size classes", () => {

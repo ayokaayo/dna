@@ -7,6 +7,7 @@ import { SuggestionsContract } from "./contracts/suggestions.contract.ts"
 import { MessageContract } from "./contracts/message.contract.ts"
 import { PromptInputContract } from "./contracts/prompt-input.contract.ts"
 import { ConversationContract } from "./contracts/conversation.contract.ts"
+import { AssistantPanelContract } from "./contracts/assistant-panel.contract.ts"
 import { ApprovalRequestContract } from "./contracts/approval-request.contract.ts"
 import { AgentQuestionContract } from "./contracts/agent-question.contract.ts"
 import { PlanContract } from "./contracts/plan.contract.ts"
@@ -109,6 +110,7 @@ export const catalog = {
   Message: MessageContract,
   PromptInput: PromptInputContract,
   Conversation: ConversationContract,
+  AssistantPanel: AssistantPanelContract,
   ApprovalRequest: ApprovalRequestContract,
   AgentQuestion: AgentQuestionContract,
   Plan: PlanContract,

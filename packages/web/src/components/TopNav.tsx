@@ -1,10 +1,12 @@
 import { TopNavContract, type InputPropsOf } from "@dna/contracts"
 import { use, type ReactNode } from "react"
+import { ToggleButton } from "react-aria-components"
 import { parseProps } from "../lib/contract.ts"
 import { EnclosedContext } from "../lib/enclosure.ts"
 import { NavFace, NavLink } from "../lib/nav.tsx"
-import { ShellContext } from "../lib/shell.ts"
-import { Button } from "./Button.tsx"
+import { AssistantContext, ShellContext } from "../lib/shell.ts"
+import { Button, button } from "./Button.tsx"
+import { ICONS } from "./Icon.tsx"
 
 export type TopNavProps = InputPropsOf<typeof TopNavContract> & {
   /** At the end of the bar: icon buttons, a menu, an avatar. */
@@ -17,11 +19,14 @@ export type TopNavProps = InputPropsOf<typeof TopNavContract> & {
  * The bar along the top of an app, as tall as a sidebar's header (size.bar.md) so their lines meet: the
  * product's name or the section's title, its top-level links with the current one underlined, and actions at
  * the end. Below the medium size class the links move to a second row that scrolls sideways. Inside an
- * AppShell with a sidebar, a narrow screen adds the Menu button that opens it.
+ * AppShell with a sidebar, a narrow screen adds the Menu button that opens it; with an assistant, the bar
+ * leads its actions with the Assistant toggle.
  */
 export function TopNav(props: TopNavProps) {
   const p = parseProps(TopNavContract, props)
   const shell = use(ShellContext)
+  const assistant = use(AssistantContext)
+  const Sparkle = ICONS.sparkle
   return (
     <nav aria-label={p.label} className="top-nav bg-bg-surface rule-bottom text-fg-default" data-dna="TopNav">
       <EnclosedContext value>
@@ -53,7 +58,24 @@ export function TopNav(props: TopNavProps) {
               </li>
             ))}
           </ul>
-          {props.actions && <div className="flex items-center gap-2xs top-nav-row ms-auto">{props.actions}</div>}
+          {(props.actions || assistant) && (
+            <div className="flex items-center gap-2xs top-nav-row ms-auto">
+              {assistant && (
+                <ToggleButton
+                  aria-label="Assistant"
+                  isSelected={assistant.open}
+                  onChange={assistant.setOpen}
+                  className={`top-nav-assistant ${button({ variant: "tertiary", size: "md", iconOnly: false })} data-selected:bg-bg-neutral`}
+                >
+                  <Sparkle aria-hidden className="size-icon-md shrink-0" size="1em" />
+                  <span aria-hidden className="top-nav-assistant-label">
+                    Assistant
+                  </span>
+                </ToggleButton>
+              )}
+              {props.actions}
+            </div>
+          )}
         </div>
       </EnclosedContext>
     </nav>

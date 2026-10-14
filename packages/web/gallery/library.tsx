@@ -26,7 +26,7 @@ export const ORGANISMS = [
 type OrganismId = (typeof ORGANISMS)[number]["id"]
 
 /** Components that fill their parent's height, so their stage is a bounded window, unpadded. */
-const FRAMED = new Set<string>(["AppShell", "Conversation"])
+const FRAMED = new Set<string>(["AppShell", "Conversation", "AssistantPanel"])
 
 export type Route =
   | { kind: "catalog" }

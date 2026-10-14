@@ -13,3 +13,10 @@ export const ShellContext = createContext<{ narrow: boolean; openNav: () => void
  * `tip` shows a label beside the rail, for a long press on a collapsed row.
  */
 export const SidebarContext = createContext<{ collapsed: boolean; expand: () => void; tip?: (label: string, e: GestureResponderEvent) => void } | null>(null)
+
+/**
+ * Set by an AppShell that has an assistant, as on @dna/web. A TopNav inside reads it to show the Assistant
+ * toggle; the AssistantPanel reads it for its Close button. `sheet` is true while the panel opens over the screen;
+ * the panel puts `titleId` on its title so the sheet is named by it.
+ */
+export const AssistantContext = createContext<{ open: boolean; setOpen: (open: boolean) => void; sheet: boolean; titleId: string } | null>(null)
