@@ -1,7 +1,7 @@
 /** Behaviour of the AI-native components on native, matching @dna/web's agents suite where a phone allows. */
-import { fireEvent, render, screen } from "@testing-library/react-native"
+import { act, fireEvent, render, screen } from "@testing-library/react-native"
 import { BRAND_BLOB, DNA_LOADING_MOTION } from "@dna/contracts"
-import { View } from "react-native"
+import { Keyboard, View, type KeyboardEvent } from "react-native"
 import { AgentQuestion, AgentRuns, ApprovalRequest, ContextMeter, Conversation, DiffReview, Message, Plan, PromptInput, Suggestions, ThinkingIndicator, ThinkingMarkProvider, ToolCall } from "../src/index.ts"
 
 describe("PromptInput", () => {
@@ -56,6 +56,29 @@ describe("Suggestions and Conversation", () => {
     expect(screen.getByRole("heading", { name: "Ask me" })).toBeTruthy()
     await fireEvent.press(screen.getByRole("button", { name: "Long" }))
     expect(onSelect).toHaveBeenCalledWith({ id: "b", prompt: "The long prompt" })
+  })
+})
+
+describe("Conversation and the keyboard", () => {
+  it("pads its bottom by the part the keyboard covers, and drops it when the keyboard hides", async () => {
+    const handlers: Record<string, (e: KeyboardEvent) => void> = {}
+    jest.spyOn(Keyboard, "addListener").mockImplementation(((name: string, fn: (e: KeyboardEvent) => void) => {
+      handlers[name] = fn
+      return { remove: () => {} }
+    }) as never)
+    // The conversation fills a 800pt-tall window from y 100 (under a header) to 800; a 300pt keyboard covers its last 300.
+    const measure = jest.spyOn(View.prototype as unknown as { measureInWindow: (cb: (...a: number[]) => void) => void }, "measureInWindow")
+    measure.mockImplementation((cb) => cb(0, 100, 390, 700))
+    await render(<Conversation composer={<PromptInput />}><Message role="user" text="Hi" /></Conversation>)
+    const root = () => screen.getByTestId("dna:Conversation")
+    const show = Object.keys(handlers).find((k) => k.endsWith("Show"))!
+    const hide = Object.keys(handlers).find((k) => k.endsWith("Hide"))!
+    const event = (screenY: number) => ({ endCoordinates: { screenY, height: 800 - screenY, screenX: 0, width: 390 }, duration: 0, easing: "keyboard" }) as unknown as KeyboardEvent
+    await act(async () => handlers[show]!(event(500)))
+    expect(root().props.style).toMatchObject({ paddingBottom: 300 })
+    await act(async () => handlers[hide]!(event(800)))
+    expect(root().props.style).toMatchObject({ paddingBottom: 0 })
+    measure.mockRestore()
   })
 })
 
