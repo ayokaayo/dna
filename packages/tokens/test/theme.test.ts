@@ -208,3 +208,12 @@ describe("generated CSS", () => {
     expect(css).toMatch(/:root\[data-dna-theme="zero"\]:not\(\[data-theme\]\)/)
   })
 })
+
+describe("Tailwind theme", () => {
+  it("writes breakpoints as values, since media queries can't read variables", () => {
+    const css = readFileSync(new URL("../generated/theme.css", import.meta.url), "utf8")
+    const breakpoints = css.match(/--breakpoint-[a-z]+: [^;]+;/g) ?? []
+    expect(breakpoints.length).toBeGreaterThan(0)
+    for (const line of breakpoints) expect(line).toMatch(/: \d+px;$/)
+  })
+})

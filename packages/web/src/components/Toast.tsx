@@ -76,10 +76,13 @@ export function showToast(props: ToastProps, options: { timeout?: number } = {})
   return () => toastQueue.close(key)
 }
 
-/** Place once near the root of the app. Toasts stack at the bottom end of the screen; F6 moves focus into them. */
+/**
+ * Place once near the root of the app. Toasts stack at the bottom end of the screen, beside a docked assistant
+ * rather than over its composer; F6 moves focus into them.
+ */
 export function ToastRegion() {
   return (
-    <AriaToastRegion queue={toastQueue} className="fixed bottom-md end-md start-md outline-none pointer-events-none">
+    <AriaToastRegion queue={toastQueue} className="toast-region fixed bottom-md end-md start-md outline-none pointer-events-none">
       <ToastList<Queued> className="flex flex-col items-end gap-xs">
         {({ toast }) => (
           <AriaToast toast={toast} className={`motion-pop pointer-events-auto outline-none data-focus-visible:border-border-focus ${panel}`} data-dna="Toast">

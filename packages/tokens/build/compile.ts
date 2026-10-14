@@ -120,7 +120,11 @@ function themeCss(t: CompiledTheme): string {
     else if (n.startsWith("blur.")) lines.push(`  --blur-${strip(n, "blur.")}: ${v};`)
     else if (n.startsWith("font.family.")) lines.push(`  --font-${strip(n, "font.family.")}: ${v};`)
     else if (n.startsWith("easing.")) lines.push(`  --ease-${strip(n, "easing.")}: ${v};`)
-    else if (n.startsWith("breakpoint.") && n !== "breakpoint.compact") lines.push(`  --breakpoint-${strip(n, "breakpoint.")}: ${v};`)
+    // Media queries can't read variables, so breakpoints are written as their values (a theme can't move them anyway).
+    else if (n.startsWith("breakpoint.") && n !== "breakpoint.compact") {
+      const d = tok.value as Dim
+      lines.push(`  --breakpoint-${strip(n, "breakpoint.")}: ${d.value}${d.unit};`)
+    }
     else if (n.startsWith("text.")) {
       const name = strip(n, "text.")
       const base = cssVar(n)
