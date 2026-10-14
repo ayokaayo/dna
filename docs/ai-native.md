@@ -36,7 +36,7 @@ Status: phases 1 and 2 are built on web and native (branch `claude/ai-native-com
 | Sources | compound | The numbered list of what an answer drew on | 2 |
 | Citation | atom | A numbered mark inside the text pointing at a source; written [1] in an answer's Markdown | 3 (built) |
 | Attachment | molecule | A file in the composer or a message: name, type, size, upload progress, remove | 2 |
-| AssistantPanel | organism | The always-on chat docked beside an AppShell's screen (the library-vision idea) | 3 |
+| AssistantPanel | organism | The always-on chat docked beside an AppShell's screen (the library-vision idea) | 3 (built) |
 | ContextMeter | molecule | How much of the model's context is used | 3 |
 | DiffReview | compound | Changes the agent proposes, accepted or rejected per hunk | 3 |
 | AgentRuns | organism | Background agents and what each is waiting on, an inbox of approvals | 3 |
@@ -80,10 +80,17 @@ Status: phases 1 and 2 are built on web and native (branch `claude/ai-native-com
 
 - 2026-10-14 Edge-to-edge screens: AppShell's `inset` is `padded` by default (space.lg around the screen) or `none`, for a screen that scrolls and pads itself. A Conversation inside a shell takes `none`, so its own md side padding is the only margin and a phone keeps 48px more width for the transcript. Conversation keeps its padding because it is also used outside a shell. The assistant screen spec uses it.
 
+- 2026-10-14 AssistantPanel (recommended on the card; Miguel can still redirect):
+  - A bar as tall as the top bar (the sparkle, the title, up to two actions, Close) over a Conversation. It is a complementary landmark named by its title.
+  - AppShell takes it in an `assistant` slot. It docks at the end of the screen, under the top bar, at `size.panel.md` (400px, a new token) with a start rule. Below the expanded size class it opens over the screen as a sheet from the end edge (a modal dialog named by the panel's title; Escape returns focus to the toggle).
+  - The top bar shows an Assistant toggle button when the shell has an assistant, so no screen wires its own; below the medium size class it keeps only its sparkle. This replaces an "Ask AI" button in the workspace screen.
+  - `assistantOpen` starts it open only where it docks. A phone starts it closed, since a sheet that opens itself would cover the screen.
+  - The bar's icons are line weight (agent chrome); the sparkle stays filled, as in AiMark.
+
 ## Open list
 
 1. ~~Markdown in Message text, then Citation marks inline.~~ Built 2026-10-14 (see the decisions log).
 2. ~~AppShell pads its screen (p-lg) and Conversation pads its transcript too, which is tight on phones.~~ Fixed 2026-10-14 with AppShell `inset` (see the decisions log).
-3. Phase 3: AssistantPanel (the always-on chat beside a screen, for the library vision), ContextMeter, DiffReview, AgentRuns inbox.
+3. Phase 3: ~~AssistantPanel~~ (built 2026-10-14), ContextMeter, DiffReview, AgentRuns inbox.
 4. Native Conversation leaves keyboard avoidance to the app. It may deserve a built-in.
 5. Voice input is out of scope until a product needs it.

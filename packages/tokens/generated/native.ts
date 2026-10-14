@@ -47,6 +47,9 @@ export const nativeThemes = {
     "haloSize": {
       "gap": 6
     },
+    "panelSize": {
+      "md": 400
+    },
     "sidebarSize": {
       "md": 260,
       "rail": 57

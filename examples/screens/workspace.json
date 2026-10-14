@@ -3,7 +3,9 @@
   "title": "Workspace",
   "root": {
     "type": "AppShell",
-    "props": {},
+    "props": {
+      "assistantOpen": true
+    },
     "slots": {
       "header": [
         {
@@ -13,14 +15,6 @@
           },
           "slots": {
             "actions": [
-              {
-                "type": "Button",
-                "props": {
-                  "label": "Ask AI",
-                  "iconStart": "sparkle",
-                  "variant": "tertiary"
-                }
-              },
               {
                 "type": "Button",
                 "props": {
@@ -667,6 +661,62 @@
                             }
                           }
                         ]
+                      }
+                    }
+                  ]
+                }
+              }
+            ]
+          }
+        }
+      ],
+      "assistant": [
+        {
+          "type": "AssistantPanel",
+          "props": {
+            "title": "Ask DNA"
+          },
+          "slots": {
+            "actions": [
+              {
+                "type": "Button",
+                "props": {
+                  "label": "New chat",
+                  "hideLabel": true,
+                  "iconStart": "plus",
+                  "variant": "tertiary"
+                }
+              }
+            ],
+            "default": [
+              {
+                "type": "Conversation",
+                "props": {
+                  "label": "Chat with DNA"
+                },
+                "slots": {
+                  "default": [
+                    {
+                      "type": "Message",
+                      "props": {
+                        "role": "user",
+                        "text": "Which projects need attention this week?"
+                      }
+                    },
+                    {
+                      "type": "Message",
+                      "props": {
+                        "role": "assistant",
+                        "author": "DNA",
+                        "text": "Two of them:\n\n- **Atlas** has three reviews waiting on you.\n- **Northwind** misses its milestone on Friday unless the API work starts now."
+                      }
+                    }
+                  ],
+                  "composer": [
+                    {
+                      "type": "PromptInput",
+                      "props": {
+                        "placeholder": "Ask about this workspace"
                       }
                     }
                   ]

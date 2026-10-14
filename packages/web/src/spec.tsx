@@ -41,6 +41,7 @@ import { Suggestions } from "./components/Suggestions.tsx"
 import { Message } from "./components/Message.tsx"
 import { PromptInput } from "./components/PromptInput.tsx"
 import { Conversation } from "./components/Conversation.tsx"
+import { AssistantPanel } from "./components/AssistantPanel.tsx"
 import { ApprovalRequest } from "./components/ApprovalRequest.tsx"
 import { AgentQuestion } from "./components/AgentQuestion.tsx"
 import { Plan } from "./components/Plan.tsx"
@@ -69,7 +70,7 @@ export type CatalogName = keyof typeof catalog
 /** Every catalog entry must have a web component; the Record type enforces it. */
 export const components: Record<CatalogName, ComponentType<never>> = {
   Stack, Grid, Surface, Text, Icon, Divider, Link, Spinner, Skeleton, Avatar, Kbd, Badge, Counter, StatusDot, Button, TextField, TextArea, Checkbox, RadioGroup, Select, Switch, ListItem, Card, Dialog, DialogTrigger, Menu, Tabs, Tooltip, Toast, List, Table, EmptyState, PageHeader, Section, Metric, Sidebar, SearchBar, Popover, CommandPalette, TopNav, AppShell,
-  AiMark, Citation, Markdown, ThinkingIndicator, CodeBlock, Suggestions, Message, PromptInput, Conversation,
+  AiMark, Citation, Markdown, ThinkingIndicator, CodeBlock, Suggestions, Message, PromptInput, Conversation, AssistantPanel,
   ApprovalRequest, AgentQuestion, Plan, ToolCall, Reasoning, Sources, Attachment,
 }
 

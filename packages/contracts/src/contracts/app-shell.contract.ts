@@ -21,18 +21,23 @@ export const AppShellContract = defineContract({
       .enum(["padded", "none"])
       .default("padded")
       .describe("padded: the screen sits in a margin (space.lg). none: the screen runs to the edges, for a screen that scrolls and pads itself, like a Conversation"),
+    assistantOpen: z.boolean().default(false).describe("Whether the assistant panel starts open beside the screen. Narrow screens start it closed, since there it would cover the screen; the top bar's Assistant button opens and closes it"),
   }),
   slots: {
     header: { description: "The top bar", accepts: ["dna.top-nav"], max: 1 },
     sidebar: { description: "The side navigation; a drawer on narrow screens", accepts: ["dna.sidebar"], max: 1 },
     default: { description: "The screen", accepts: "any" },
+    assistant: { description: "Docked at the end of the screen, under the top bar; a sheet on narrow screens", accepts: ["dna.assistant-panel"], max: 1 },
   },
   // The frame is structure; only the screen inside it loads.
   ghost: () => ({ kind: "frame" }),
   a11y: {
     role: "main",
     accessibleName: "none",
-    notes: ["The screen sits in the main landmark. On narrow screens the drawer is a modal dialog named Navigation; Escape closes it and focus returns to the Menu button."],
+    notes: [
+      "The screen sits in the main landmark. On narrow screens the drawer is a modal dialog named Navigation; Escape closes it and focus returns to the Menu button.",
+      "With an assistant, the top bar gains an Assistant toggle button; pressed means the panel is open.",
+    ],
   },
   examples: [
     {

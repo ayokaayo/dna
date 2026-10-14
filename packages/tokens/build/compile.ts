@@ -192,6 +192,7 @@ function nativeTheme(t: CompiledTheme) {
     dialogSize: pick("size.dialog.", px),
     contentSize: pick("size.content.", px),
     haloSize: pick("size.halo.", px),
+    panelSize: pick("size.panel.", px),
     sidebarSize: pick("size.sidebar.", px),
     barSize: pick("size.bar.", px),
     navSize: pick("size.nav.", px),

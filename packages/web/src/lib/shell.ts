@@ -9,3 +9,10 @@ export const ShellContext = createContext<{ openNav: () => void; closeNav: () =>
 
 /** Set by a Sidebar, so a SearchBar in it shows as a magnifier while collapsed and opens the sidebar when pressed. */
 export const SidebarContext = createContext<{ collapsed: boolean; expand: () => void } | null>(null)
+
+/**
+ * Set by an AppShell that has an assistant. A TopNav inside reads it to show the Assistant toggle; the
+ * AssistantPanel reads it for its Close button. `sheet` is true while the panel opens over the screen;
+ * the panel puts `titleId` on its title so the sheet is named by it.
+ */
+export const AssistantContext = createContext<{ open: boolean; setOpen: (open: boolean) => void; sheet: boolean; titleId: string } | null>(null)

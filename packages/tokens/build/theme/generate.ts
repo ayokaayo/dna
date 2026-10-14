@@ -223,6 +223,9 @@ export function generateTheme(input: ThemeParamsInput): GeneratedTheme {
     // The halo around the few objects that matter most on a screen (the chat composer first), after Cloudflare's
     // big search box: the gap between the object's own stroke and the outer ring.
     halo: { gap: u(1.5) },
+    // A panel docked beside a screen, such as the assistant: room for a chat's measure at body size without
+    // crowding the screen at the expanded size class.
+    panel: { md: { $value: px(400) } },
     // App navigation, at the sizes of Cloudflare's dashboard (its open-source Kumo library): the sidebar open
     // and as an icon rail, the bars that line up across it (top bar and sidebar header; sidebar footer), and a nav row.
     sidebar: { md: { $value: px(260) }, rail: { $value: px(57) } },
