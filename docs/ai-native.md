@@ -122,11 +122,13 @@ Status: phases 1 and 2 are built on web and native (branch `claude/ai-native-com
   - Dark `fg.disabled` moves from neutral 600 to 500. On a disabled button's neutral fill it was 1.4:1; it is now about 2:1, as in light mode. Disabled text stays exempt from the text minimum and still reads dimmer than `fg.subtle`.
   - Only theme zero exists, so the "second theme" check waits for one.
 
+- 2026-10-14 Native keyboard (Miguel, decision card): native Conversation keeps its composer above the on-screen keyboard by itself (`lib/keyboard.ts`, `useKeyboardInset`). It measures the conversation in window coordinates and pads its bottom by whatever the keyboard covers, so it works under a header, a tab bar or in AssistantPanel's sheet without an offset to tune, and drops to 0 when the platform already resized the window (Android's adjustResize). On iOS it follows the keyboard's own duration and curve. The log stays on the latest message as it shortens, taps on the transcript don't dismiss the keyboard first, and dragging the transcript down dismisses it on iOS. Apps should drop their own KeyboardAvoidingView around a Conversation; if one stays, the next layout measures no overlap and the padding falls back to 0.
+
 ## Open list
 
 1. ~~Markdown in Message text, then Citation marks inline.~~ Built 2026-10-14 (see the decisions log).
 2. ~~AppShell pads its screen (p-lg) and Conversation pads its transcript too, which is tight on phones.~~ Fixed 2026-10-14 with AppShell `inset` (see the decisions log).
 3. Phase 3: ~~AssistantPanel~~, ~~DiffReview~~, ~~ContextMeter~~, ~~AgentRuns inbox~~ (all built 2026-10-14). Phase 3 is done.
-4. Native Conversation leaves keyboard avoidance to the app. It may deserve a built-in.
+4. ~~Native Conversation leaves keyboard avoidance to the app.~~ Built 2026-10-14 (see the decisions log).
 5. Voice input is out of scope until a product needs it.
 6. ~~Dark mode: `bg.sunken` matches `bg.canvas` in dark, and disabled primary labels are faint.~~ Fixed 2026-10-14 (see the decisions log).
