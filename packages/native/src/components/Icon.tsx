@@ -1,7 +1,7 @@
-import { IconContract, parseProps, type IconNameValue, type InputPropsOf } from "@dna/contracts"
+import { DNA_MARK, IconContract, parseProps, type IconNameValue, type InputPropsOf } from "@dna/contracts"
 import {
   ArrowClockwise, ArrowDown, ArrowLeft, ArrowRight, ArrowSquareOut, ArrowUp, Bell, Calendar, Camera, CaretDown,
-  CaretLeft, CaretRight, CaretUp, Check, Database, SidebarSimple, Sparkle, Dna, CheckCircle, Clock, Copy, DotsThree, DotsThreeVertical, DownloadSimple,
+  CaretLeft, CaretRight, CaretUp, Check, Database, SidebarSimple, Sparkle, CheckCircle, Clock, Copy, DotsThree, DotsThreeVertical, DownloadSimple,
   Envelope, Eye, Moon, Sun, EyeSlash, File, Folder, Funnel, Gear, Globe, Heart, House, Image, Info, Link, List, Lock, LockOpen,
   MagnifyingGlass, MapPin, Minus, PencilSimple, Phone, Plus, Question, ShareNetwork, SignOut, SlidersHorizontal,
   PaperPlaneRight, Stop, Paperclip, Microphone, ThumbsUp, ThumbsDown, Robot, Brain, Wrench, Terminal, Code, Play, Pause, Quotes, BookOpen, ListChecks, Hand, ShieldCheck, Lightbulb, ChatCircle,
@@ -11,6 +11,7 @@ import {
 import { createContext, use, type ComponentType, type ReactNode } from "react"
 import type { IconWeightToken } from "@dna/tokens"
 import { View } from "react-native"
+import Svg, { Path } from "react-native-svg"
 import { useTheme } from "../theme.tsx"
 
 export type IconProps = InputPropsOf<typeof IconContract>
@@ -44,6 +45,15 @@ function styled(Glyph: ComponentType<PhosphorProps>, name: string): ComponentTyp
   return Styled
 }
 
+/** DNA's own mark, sized and coloured like the Phosphor glyphs. It is solid in every weight. Same as @dna/web. */
+function DnaMark({ size = 24, color = "#000", style }: PhosphorProps) {
+  return (
+    <Svg width={size} height={size} viewBox={DNA_MARK.viewBox.join(" ")} style={style}>
+      <Path d={DNA_MARK.d} fill={color} />
+    </Svg>
+  )
+}
+
 /** Same mapping as @dna/web, so a name shows the same glyph on every platform. */
 const GLYPHS: Record<IconNameValue, ComponentType<PhosphorProps>> = {
   plus: Plus, minus: Minus, x: X, check: Check,
@@ -51,7 +61,7 @@ const GLYPHS: Record<IconNameValue, ComponentType<PhosphorProps>> = {
   "arrow-up": ArrowUp, "arrow-down": ArrowDown, "arrow-left": ArrowLeft, "arrow-right": ArrowRight,
   "external-link": ArrowSquareOut,
   search: MagnifyingGlass, filter: Funnel, sort: SortAscending, sliders: SlidersHorizontal, refresh: ArrowClockwise,
-  settings: Gear, menu: List, sidebar: SidebarSimple, database: Database, sparkle: Sparkle, dna: Dna, "more-horizontal": DotsThree, "more-vertical": DotsThreeVertical, grid: SquaresFour,
+  settings: Gear, menu: List, sidebar: SidebarSimple, database: Database, sparkle: Sparkle, dna: DnaMark, "more-horizontal": DotsThree, "more-vertical": DotsThreeVertical, grid: SquaresFour,
   trash: Trash, pencil: PencilSimple, copy: Copy, link: Link, share: ShareNetwork, download: DownloadSimple,
   upload: UploadSimple,
   info: Info, help: Question, "alert-triangle": Warning, "alert-circle": WarningCircle, "check-circle": CheckCircle,

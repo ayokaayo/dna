@@ -5,7 +5,7 @@
  */
 import { StrictMode, useEffect, useMemo, useState } from "react"
 import { createRoot } from "react-dom/client"
-import { Button, IconStyle, Select, Stack, Text, ToastRegion, type CatalogName } from "../src/index.ts"
+import { Button, Icon, IconStyle, Select, Stack, Text, ToastRegion, type CatalogName } from "../src/index.ts"
 import { Foundations, themes as builtThemes, type ThemeFile } from "./foundations.tsx"
 import { localStore, openThemeStore, type SavedTheme, type ThemeStore } from "./theme-store.ts"
 import { Catalog, ComponentPage, OrganismPage, Sidebar, hashOf, routeFromHash, type Route } from "./library.tsx"
@@ -93,7 +93,10 @@ function Gallery() {
             <span className="lib-menu">
               <Button label={navOpen ? "Close menu" : "Menu"} hideLabel size="sm" iconStart={navOpen ? "x" : "menu"} onPress={() => setNavOpen(!navOpen)} />
             </span>
-            <Text style="heading.md" level={1}>DNA</Text>
+            <span className="lib-logo">
+              <Icon name="dna" size="lg" />
+              <Text style="heading.md" level={1}>DNA</Text>
+            </span>
             <Text style="body.sm" color="muted">{`Theme ${active}`}</Text>
           </span>
           <span className="lib-header-tools">

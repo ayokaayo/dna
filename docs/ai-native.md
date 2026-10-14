@@ -87,7 +87,7 @@ Status: phases 1 and 2 are built on web and native (branch `claude/ai-native-com
   - `assistantOpen` starts it open only where it docks. A phone starts it closed, since a sheet that opens itself would cover the screen.
   - The bar's icons are line weight (agent chrome); the DNA mark stays as in AiMark.
 
-- 2026-10-14 The AI mark is a DNA helix (Phosphor `Dna`, icon name `dna`), not a sparkle (Miguel). It is the brand's own sign and avoids the sparkle every other product uses. AiMark, the assistant bar, the Assistant toggle and Ask AI entries use it; `sparkle` stays in the kit for non-AI uses.
+- 2026-10-14 The AI mark is DNA's own logo (Miguel's artwork: one cell dividing in two), not a sparkle. Its path lives once in `@dna/contracts` (`DNA_MARK`) and draws as the icon `dna` on both platforms, solid in every weight and in the current text colour. AiMark, the assistant bar, the Assistant toggle and Ask AI entries use it, and so do the library's header and favicon. `sparkle` stays in the kit for non-AI uses. (It was Phosphor's helix for a few minutes before the logo arrived.)
 
 ## Open list
 
