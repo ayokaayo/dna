@@ -1,16 +1,15 @@
 import { CodeBlockContract, parseProps, type InputPropsOf } from "@dna/contracts"
 import { ScrollView, Text, View } from "react-native"
 import { useCopied } from "../lib/copy.ts"
-import { EnclosedContext } from "../lib/enclosure.ts"
+import { IconAction, IconActions } from "../lib/agent.tsx"
 import { useTheme } from "../theme.tsx"
-import { Button } from "./Button.tsx"
 
 export type CodeBlockProps = InputPropsOf<typeof CodeBlockContract> & {
   /** Write the clipboard here (such as with expo-clipboard); React Native has none of its own. */
   onCopy?: (code: string) => void
 }
 
-/** Code in a box with its language or file name and a copy button, as on @dna/web. Unwrapped, it scrolls sideways. */
+/** Code on a sunken fill, no stroke, with its language or file name and a copy button, as on @dna/web. Unwrapped, it scrolls sideways. */
 export function CodeBlock(props: CodeBlockProps) {
   const p = parseProps(CodeBlockContract, props)
   const { tokens, color } = useTheme()
@@ -20,7 +19,7 @@ export function CodeBlock(props: CodeBlockProps) {
   const lines = p.code.split("\n")
   const title = p.filename ?? p.language ?? "Code"
   const body = (
-    <View style={{ padding: tokens.space.md }}>
+    <View style={{ paddingHorizontal: tokens.space.md, paddingTop: tokens.space["2xs"], paddingBottom: tokens.space.md }}>
       {p.lineNumbers ? (
         lines.map((line, i) => (
           <View key={i} style={{ flexDirection: "row" }}>
@@ -44,7 +43,7 @@ export function CodeBlock(props: CodeBlockProps) {
       testID="dna:CodeBlock"
       role="group"
       accessibilityLabel={title}
-      style={{ minWidth: 0, backgroundColor: color.bg.surface, borderWidth: tokens.borderWidth.default, borderColor: color.border.default, borderRadius: tokens.radius.md, overflow: "hidden" }}
+      style={{ minWidth: 0, backgroundColor: color.bg.sunken, borderRadius: tokens.radius.md, overflow: "hidden" }}
     >
       <View
         style={{
@@ -52,29 +51,23 @@ export function CodeBlock(props: CodeBlockProps) {
           alignItems: "center",
           justifyContent: "space-between",
           gap: tokens.space.sm,
-          paddingLeft: tokens.space.md,
-          paddingRight: tokens.space["2xs"],
-          paddingVertical: tokens.space["2xs"],
-          borderBottomWidth: tokens.borderWidth.default,
-          borderBottomColor: color.border.default,
+          paddingHorizontal: tokens.space.md,
+          paddingTop: tokens.space["2xs"],
         }}
       >
         <Text numberOfLines={1} style={{ ...label, fontFamily: code.fontFamily, fontWeight: label.fontWeight as "500", color: color.fg.muted, flexShrink: 1 }}>
           {title}
         </Text>
-        <EnclosedContext value>
-          <Button
+        <IconActions label="Code actions" align="end">
+          <IconAction
             label={copied ? "Copied" : "Copy code"}
-            iconStart={copied ? "check" : "copy"}
-            hideLabel
-            variant="tertiary"
-            size="sm"
+            icon={copied ? "check" : "copy"}
             onPress={() => {
               markCopied()
               props.onCopy?.(p.code)
             }}
           />
-        </EnclosedContext>
+        </IconActions>
       </View>
       {p.wrap ? body : (
         <ScrollView horizontal showsHorizontalScrollIndicator>

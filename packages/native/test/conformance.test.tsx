@@ -51,6 +51,11 @@ function findByContract(role: string, name: string) {
       return table.props.accessibilityLabel === name ? table : null
     }
     case "list": {
+      // A source list carries its role and label itself, like a List.
+      if (screen.queryByTestId("dna:Sources")) {
+        const sources = screen.getByTestId("dna:Sources")
+        return sources.props.role === "list" && sources.props.accessibilityLabel === name ? sources : null
+      }
       // A list is a container, so RNTL's getByRole does not find it; the List carries its role and label itself.
       const list = screen.getByTestId("dna:List")
       return list.props.role === "list" && list.props.accessibilityLabel === name ? list : null

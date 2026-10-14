@@ -1,6 +1,6 @@
 /** Behaviour of the AI-native components on native, matching @dna/web's agents suite where a phone allows. */
 import { fireEvent, render, screen } from "@testing-library/react-native"
-import { Conversation, Message, PromptInput, Suggestions } from "../src/index.ts"
+import { AgentQuestion, ApprovalRequest, Conversation, Message, Plan, PromptInput, Suggestions, ToolCall } from "../src/index.ts"
 
 describe("PromptInput", () => {
   it("Send waits for text, sends it trimmed and clears; while streaming Stop takes its place", async () => {
@@ -54,5 +54,39 @@ describe("Suggestions and Conversation", () => {
     expect(screen.getByRole("heading", { name: "Ask me" })).toBeTruthy()
     await fireEvent.press(screen.getByRole("button", { name: "Long" }))
     expect(onSelect).toHaveBeenCalledWith({ id: "b", prompt: "The long prompt" })
+  })
+})
+
+describe("human in the loop", () => {
+  it("an approval sends the remember choice and then shows its outcome", async () => {
+    const onApprove = jest.fn()
+    await render(<ApprovalRequest title="Send 3 emails" allowRemember onApprove={onApprove} />)
+    await fireEvent.press(screen.getByRole("checkbox", { name: "Don't ask again for this tool" }))
+    await fireEvent.press(screen.getByRole("button", { name: "Approve" }))
+    expect(onApprove).toHaveBeenCalledWith({ remember: true })
+    expect(screen.queryByRole("button", { name: "Approve" })).toBeNull()
+    expect(screen.getByText("Approved")).toBeTruthy()
+  })
+
+  it("a question answers with one press, or toggles and Send with multiple", async () => {
+    const onAnswer = jest.fn()
+    const { unmount } = await render(<AgentQuestion title="Where?" allowOther={false} options={[{ id: "s", label: "Staging", recommended: true }]} onAnswer={onAnswer} />)
+    await fireEvent.press(screen.getByRole("button", { name: "Staging, recommended" }))
+    expect(onAnswer).toHaveBeenLastCalledWith({ ids: ["s"] })
+    await unmount()
+    await render(<AgentQuestion title="Which?" multiple allowOther={false} options={[{ id: "a", label: "A" }, { id: "b", label: "B" }]} onAnswer={onAnswer} />)
+    await fireEvent.press(screen.getByRole("button", { name: "B" }))
+    expect(screen.getByRole("button", { name: "B" }).props.accessibilityState.selected).toBe(true)
+    await fireEvent.press(screen.getByRole("button", { name: "Send" }))
+    expect(onAnswer).toHaveBeenLastCalledWith({ ids: ["b"] })
+  })
+
+  it("a plan speaks each step's state; a tool call opens to its output", async () => {
+    await render(<Plan title="Ship" steps={[{ id: "a", label: "Build", status: "done" }]} />)
+    expect(screen.getByLabelText("Done: Build")).toBeTruthy()
+    await render(<ToolCall name="search_web" title="Searched the web" output="5 results" />)
+    const line = screen.getByRole("button", { name: "Searched the web, Done" })
+    await fireEvent.press(line)
+    expect(screen.getByText("5 results")).toBeTruthy()
   })
 })

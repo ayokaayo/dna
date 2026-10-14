@@ -2,7 +2,7 @@
 import { cleanup, render, screen } from "@testing-library/react"
 import userEvent from "@testing-library/user-event"
 import { afterEach, describe, expect, it, vi } from "vitest"
-import { CodeBlock, Conversation, Message, PromptInput, Suggestions } from "../src/index.ts"
+import { AgentQuestion, ApprovalRequest, Attachment, CodeBlock, Conversation, Message, Plan, PromptInput, Reasoning, Suggestions, ToolCall } from "../src/index.ts"
 
 afterEach(cleanup)
 
@@ -127,5 +127,103 @@ describe("Conversation", () => {
     const log = screen.getByRole("log", { name: "Conversation" })
     expect(log.getAttribute("aria-live")).toBe("polite")
     expect(log.querySelectorAll("article")).toHaveLength(1)
+  })
+})
+
+describe("ApprovalRequest", () => {
+  it("approves with the remember choice, then shows the outcome in place of the buttons", async () => {
+    const user = userEvent.setup()
+    const onApprove = vi.fn()
+    render(<ApprovalRequest title="Send 3 emails" allowRemember onApprove={onApprove} />)
+    const group = screen.getByRole("group", { name: "Send 3 emails" })
+    expect(group.textContent).toContain("Medium risk")
+    await user.click(screen.getByRole("checkbox", { name: "Don't ask again for this tool" }))
+    await user.click(screen.getByRole("button", { name: "Approve" }))
+    expect(onApprove).toHaveBeenCalledWith({ remember: true })
+    expect(screen.queryByRole("button", { name: "Approve" })).toBeNull()
+    expect(screen.getByRole("status").textContent).toBe("Approved")
+  })
+
+  it("a high risk asks with a danger button while the box stays light; a decided one names who decided", () => {
+    const { unmount } = render(<ApprovalRequest title="Delete staging" risk="high" approveLabel="Delete" />)
+    expect(screen.getByRole("button", { name: "Delete" }).className).toContain("bg-bg-danger")
+    expect(screen.getByText("High risk")).toBeTruthy()
+    expect(screen.getByRole("group").className).toContain("border-border-default")
+    unmount()
+    render(<ApprovalRequest title="Merge" status="denied" decidedBy="Vinna Garciano" />)
+    expect(screen.getByRole("status").textContent).toBe("Denied by Vinna Garciano")
+  })
+})
+
+describe("AgentQuestion", () => {
+  it("a single choice answers with one press and keeps the answer", async () => {
+    const user = userEvent.setup()
+    const onAnswer = vi.fn()
+    render(<AgentQuestion title="Where?" allowOther={false} options={[{ id: "s", label: "Staging", recommended: true }, { id: "p", label: "Production" }]} onAnswer={onAnswer} />)
+    await user.click(screen.getByRole("button", { name: /^Staging/ }))
+    expect(onAnswer).toHaveBeenCalledWith({ ids: ["s"] })
+    expect(screen.getByRole("status").textContent).toBe("Answered:Staging")
+  })
+
+  it("with multiple, options toggle and Send sends them with the free text", async () => {
+    const user = userEvent.setup()
+    const onAnswer = vi.fn()
+    render(<AgentQuestion title="Which?" multiple options={[{ id: "a", label: "A" }, { id: "b", label: "B" }]} onAnswer={onAnswer} />)
+    const send = screen.getByRole("button", { name: "Send" })
+    expect(send.hasAttribute("disabled")).toBe(true)
+    await user.click(screen.getByRole("button", { name: "B" }))
+    expect(screen.getByRole("button", { name: "B" }).getAttribute("aria-pressed")).toBe("true")
+    await user.type(screen.getByRole("textbox", { name: "Something else" }), "C too")
+    await user.click(send)
+    expect(onAnswer).toHaveBeenCalledWith({ ids: ["b"], text: "C too" })
+  })
+
+  it("rejects a question nobody can answer", () => {
+    expect(() => render(<AgentQuestion title="?" allowOther={false} />)).toThrow(/needs options/)
+  })
+})
+
+describe("Plan", () => {
+  it("counts done steps and speaks each step's state before its label; a draft asks to run", async () => {
+    const user = userEvent.setup()
+    const onRun = vi.fn()
+    const { unmount } = render(<Plan title="Ship" steps={[{ id: "a", label: "Build", status: "done" }, { id: "b", label: "Test", status: "running" }]} />)
+    const plan = screen.getByRole("group", { name: "Ship" })
+    expect(plan.textContent).toContain("1 of 2 done")
+    expect([...plan.querySelectorAll("li")].map((li) => li.textContent)).toEqual(["Done: Build", "Running: Test"])
+    unmount()
+    render(<Plan title="Ship" isDraft steps={[{ id: "a", label: "Build" }]} onRun={onRun} />)
+    await user.click(screen.getByRole("button", { name: "Run plan" }))
+    expect(onRun).toHaveBeenCalledTimes(1)
+  })
+})
+
+describe("ToolCall and Reasoning", () => {
+  it("a tool call opens to its input and output, and says its state in words", async () => {
+    const user = userEvent.setup()
+    render(<ToolCall name="search_web" title="Searched the web" input='{"q":"kumo"}' output="5 results" />)
+    const line = screen.getByRole("button", { name: /Searched the web, Done/ })
+    expect(line.getAttribute("aria-expanded")).toBe("false")
+    await user.click(line)
+    expect(line.getAttribute("aria-expanded")).toBe("true")
+    expect(screen.getByRole("group", { name: "Output" }).textContent).toContain("5 results")
+  })
+
+  it("reasoning reads Thought for its duration and opens to its text", async () => {
+    const user = userEvent.setup()
+    render(<Reasoning duration="12s" text={"First.\n\nSecond."} />)
+    await user.click(screen.getByRole("button", { name: "Thought for 12s" }))
+    expect(screen.getByText("Second.")).toBeTruthy()
+  })
+})
+
+describe("Attachment", () => {
+  it("names its remove button after the file and reads upload progress in words", async () => {
+    const user = userEvent.setup()
+    const onRemove = vi.fn()
+    render(<Attachment name="a.png" kind="image" status="uploading" progress={40} removable onRemove={onRemove} />)
+    expect(screen.getByRole("group", { name: "a.png" }).textContent).toContain("Uploading, 40%")
+    await user.click(screen.getByRole("button", { name: "Remove a.png" }))
+    expect(onRemove).toHaveBeenCalledTimes(1)
   })
 })

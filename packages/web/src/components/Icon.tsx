@@ -23,6 +23,18 @@ export function IconStyle({ weight, children }: { weight: IconWeightToken; child
   return <IconStyleContext value={weight}>{children}</IconStyleContext>
 }
 
+/** The line form of the current style: fill and duotone draw regular, other weights stay. */
+const LINE: Partial<Record<IconWeightToken, IconWeightToken>> = { fill: "regular", duotone: "regular" }
+
+/**
+ * Agent chrome (toolbars, work lines, state marks) draws in line form: under fill, a row of copy, retry and thumbs
+ * mixes solid shapes with strokes, and small solid glyphs read as blots.
+ */
+export function LineIcons({ children }: { children: ReactNode }) {
+  const weight = use(IconStyleContext)
+  return <IconStyleContext value={LINE[weight] ?? weight}>{children}</IconStyleContext>
+}
+
 /** Every glyph takes the theme's icon style unless a component asks for a specific weight, such as a bold check. */
 /** Glyphs whose fill weight is a solid shape with the mark cut out (a pill for dots); under fill they draw bold. */
 const OPEN_UNDER_FILL = new Set(["more-horizontal", "more-vertical"])

@@ -4,10 +4,11 @@ import { defineContract, type ContractId } from "../define.ts"
 /** What a message can hold below its text: rich output an agent produces. */
 export const MESSAGE_CONTENT: ContractId[] = [
   "dna.code-block", "dna.suggestions", "dna.text", "dna.stack", "dna.list", "dna.table", "dna.badge", "dna.link", "dna.divider",
+  "dna.sources", "dna.attachment", "dna.approval-request", "dna.agent-question", "dna.plan",
 ]
 
 /** What an agent did before it answered, shown above its text. */
-export const MESSAGE_WORK: ContractId[] = ["dna.thinking-indicator"]
+export const MESSAGE_WORK: ContractId[] = ["dna.thinking-indicator", "dna.reasoning", "dna.tool-call", "dna.plan"]
 
 export const MESSAGE_ACTIONS = ["copy", "retry", "edit", "feedback"] as const
 
@@ -54,7 +55,7 @@ export const MessageContract = defineContract({
   },
   slots: {
     work: { description: "What the agent did before answering, above the text: thinking, tool calls, a plan", accepts: MESSAGE_WORK },
-    default: { description: "Rich output under the text: code, lists, tables, follow-up suggestions", accepts: MESSAGE_CONTENT },
+    default: { description: "Under the text: code, lists, tables, sources, files, follow-up suggestions, and the agent's requests (an approval, a question, a plan to run)", accepts: MESSAGE_CONTENT },
   },
   // A name bar, two lines of text, then the content's ghosts.
   ghost: (p) => ({
@@ -91,6 +92,18 @@ export const MessageContract = defineContract({
       name: "With code",
       props: { role: "assistant", text: "Install the web package and its tokens:" },
       slots: { default: [{ type: "CodeBlock", props: { language: "bash", code: "pnpm add @dna/web @dna/tokens" } }] },
+    },
+    {
+      name: "Working",
+      description: "What the agent did above its text; what it needs from the person under it.",
+      props: { role: "assistant", author: "DNA", text: "The staging database is out of date with main. I can drop it and rebuild it from the seed." },
+      slots: {
+        work: [
+          { type: "Reasoning", props: { duration: "6s", text: "Staging is three migrations behind main; rebuilding is faster than migrating." } },
+          { type: "ToolCall", props: { name: "query_db", title: "Checked the staging schema version", duration: "0.4s" } },
+        ],
+        default: [{ type: "ApprovalRequest", props: { title: "Drop and rebuild northwind-staging", risk: "high", approveLabel: "Rebuild" } }],
+      },
     },
     { name: "Thinking", description: "Streaming, before any text arrives.", props: { role: "assistant", status: "streaming", activity: "Reading 3 files" } },
     { name: "Streaming", props: { role: "assistant", status: "streaming", text: "The sidebar now remembers whether it was" } },

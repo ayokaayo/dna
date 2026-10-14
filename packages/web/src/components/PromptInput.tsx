@@ -4,8 +4,11 @@ import { Group, TextArea as AriaTextArea, TextField as AriaTextField } from "rea
 import { defined, parseProps } from "../lib/contract.ts"
 import { EnclosedContext } from "../lib/enclosure.ts"
 import { Button } from "./Button.tsx"
+import { LineIcons } from "./Icon.tsx"
 
 export type PromptInputProps = InputPropsOf<typeof PromptInputContract> & {
+  /** Attachments added to the prompt, above the field. */
+  attachments?: ReactNode
   /** A model Select, a Menu of tools, a toggle: at the start of the toolbar. */
   tools?: ReactNode
   onSubmit?: (text: string) => void
@@ -63,7 +66,12 @@ export function PromptInput(props: PromptInputProps) {
           }
         }}
       >
-        <Group className="stroke-control motion-colors flex flex-col gap-2xs min-w-none p-2xs rounded-md bg-bg-surface data-disabled:bg-bg-sunken" isDisabled={p.isDisabled}>
+        <Group className="halo motion-colors flex flex-col gap-2xs min-w-none m-[calc(var(--dna-size-halo-gap)+var(--dna-border-width-default))] p-2xs rounded-md" isDisabled={p.isDisabled}>
+          {props.attachments && (
+            <EnclosedContext value>
+              <div className="flex flex-wrap gap-xs min-w-none p-2xs">{props.attachments}</div>
+            </EnclosedContext>
+          )}
           <AriaTextArea
             ref={field}
             rows={1}
@@ -75,7 +83,11 @@ export function PromptInput(props: PromptInputProps) {
             <div className="flex items-center gap-2xs min-w-none">
               {props.tools && <div className="flex items-center gap-2xs min-w-none">{props.tools}</div>}
               <span className="flex-1" />
-              {p.allowAttachments && <Button label="Attach files" iconStart="paperclip" hideLabel variant="tertiary" size="sm" isDisabled={p.isDisabled} onPress={() => props.onAttach?.()} />}
+              {p.allowAttachments && (
+                <LineIcons>
+                  <Button label="Attach files" iconStart="paperclip" hideLabel variant="tertiary" size="sm" isDisabled={p.isDisabled} onPress={() => props.onAttach?.()} />
+                </LineIcons>
+              )}
               {p.isStreaming ? (
                 <Button label="Stop" iconStart="stop" hideLabel size="sm" isDisabled={p.isDisabled} onPress={() => props.onStop?.()} />
               ) : (

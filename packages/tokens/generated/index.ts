@@ -21,7 +21,7 @@ export type LayerToken = (typeof layerTokens)[number]
 export const durationTokens = ["instant","fast","normal","layout","slow"] as const
 export type DurationToken = (typeof durationTokens)[number]
 
-export const shadowTokens = ["raised","overlay"] as const
+export const shadowTokens = ["raised","overlay","halo"] as const
 export type ShadowToken = (typeof shadowTokens)[number]
 
 export const breakpointTokens = ["compact","medium","expanded","large"] as const

@@ -17,6 +17,8 @@ This doc is the plan and the record for that set. `handoff.md` stays the general
 
 Levels follow `LAYER_RANK`: a slot only takes its own level or below, so the chat pieces are compounds and the transcript that holds them is an organism.
 
+Status: phases 1 and 2 are built on web and native (branch `claude/ai-native-components-ae7s7a`; phase 1 merged in PR #7, phase 2 and the polish pass in PR #8). Phase 3 is planned.
+
 | Piece | Level | What it is | Phase |
 |---|---|---|---|
 | AiMark | atom | The mark that says "made by AI": a sparkle with an optional short label | 1 |
@@ -31,7 +33,8 @@ Levels follow `LAYER_RANK`: a slot only takes its own level or below, so the cha
 | ApprovalRequest | compound | Human in the loop: the agent asks before an action, with what it will do, the risk, and Approve / Deny (optionally "always allow") | 2 |
 | AgentQuestion | compound | Human in the loop: the agent asks the person to choose or type something before it goes on | 2 |
 | Plan | compound | The steps the agent will take or is taking, each with its state; can be approved or edited before it runs | 2 |
-| Citation + Sources | atom + compound | Numbered marks in the text and the list of sources they point to | 2 |
+| Sources | compound | The numbered list of what an answer drew on | 2 |
+| Citation | atom | A numbered mark inside the text pointing at a source; waits for Markdown, since Message text is plain | 3 |
 | Attachment | molecule | A file in the composer or a message: name, type, size, upload progress, remove | 2 |
 | AssistantPanel | organism | The always-on chat docked beside an AppShell's screen (the library-vision idea) | 3 |
 | ContextMeter | molecule | How much of the model's context is used | 3 |
@@ -39,11 +42,40 @@ Levels follow `LAYER_RANK`: a slot only takes its own level or below, so the cha
 | AgentRuns | organism | Background agents and what each is waiting on, an inbox of approvals | 3 |
 | Markdown | atom | Rendering the agent's markdown with DNA's text styles, on both platforms | 3 |
 
-## Open questions
+## How they fit together
 
-- Markdown: Message text is plain paragraphs today. Rich output goes in the default slot (CodeBlock, List, Table is too high a level). A shared markdown renderer for web and native is a phase 3 piece and needs a library choice.
-- Voice input is out of scope until a product needs it.
+- **Message** has two slots. `work` sits above the text and holds what the agent did: ThinkingIndicator, Reasoning, ToolCall, Plan. The default slot sits under the text and holds what it produced or needs: CodeBlock, List, Table, Sources, Attachment, Suggestions, and the requests ApprovalRequest, AgentQuestion and Plan.
+- **Conversation** takes Messages, one Suggestions for its empty state, and one PromptInput as its composer. **PromptInput** takes Attachments above the field and up to three tools (Select, Menu, Button, Switch) in its toolbar.
+- Screens: `examples/screens/assistant.json` (a chat inside the app shell) and `examples/screens/agent-run.json` (a plan, tool calls, a high-risk approval, a question and sources in one run).
 
 ## Decisions log
 
-(Filled as pieces land.)
+- 2026-10-13 Messages use the "quiet split" (Miguel, decision card). The person's turn sits in a grey box at the end of the row, at most 85% wide. The agent's turn is flush and full width, with a sparkle AiMark and its name. Avatars are left out.
+- The transcript is a polite `log`. A streaming message is `aria-busy`, so it is read once when it finishes, not word by word. ThinkingIndicator is a polite status.
+- A message's actions are boxless icon buttons in a toolbar. They are allowed without a box because Message gives them the enclosed context, the way Card does. They hide while streaming. A failed answer shows its own Retry and has no rating.
+- Copy: the web writes the clipboard itself. Native has no clipboard of its own, so it calls `onCopy` and the app writes it (for example with expo-clipboard). Both say Copied for 2s.
+- PromptInput: Enter sends and Shift+Enter breaks the line by default. `submitOn: "mod-enter"` is for long prompts. ⌘/Ctrl+Enter always sends. Escape stops while streaming. On a phone the return key breaks the line, so only Send sends.
+- Conversation keeps to the newest message while the person is within 48px of the bottom. Scrolled up, it stays put and shows Jump to latest. Transcript and composer share `size.content.md` (48 body ems, 672px in theme zero).
+- ApprovalRequest: risk is said in words (a Badge) and in colour (the icon). High risk makes Approve a danger button; the box itself stays light (see the polish pass). After a press it shows the outcome straight away, before the app updates `status`.
+- AgentQuestion: a single choice answers on one press, so each option is a button. With `multiple`, the options are toggles and Send sends them. "Something else" takes free text. At most one option is marked Recommended.
+- Plan and ToolCall say each step's state in words (Done, Running, Failed, Skipped, To do). The marks are a ring, a spinner, a check, a cross or a dash, and are drawn only.
+- Motion: `motion-thinking` (the dots brighten in turn, opacity only) and `motion-caret` (blinks, and stays lit under reduced motion), both timed by the spin period. Native uses `useThinkingDots` and `useBlink`.
+- Agent icons added: send, stop, paperclip, mic, thumbs-up, thumbs-down, bot, brain, wrench, terminal, code, play, pause, quote, book, list-checks, hand, shield, lightbulb, chat.
+
+- 2026-10-13 Polish pass, after Miguel's review ("surfaces don't all need fills and strong strokes, icons look weird, icon and text misaligned, spacing rough"):
+  - Agent chrome draws icons in line form (Miguel, decision card) (`LineIcons`: fill and duotone become regular, other weights stay). This covers message toolbars, code copy, work lines, state marks and request heads. Under fill, a row of copy, retry and thumbs mixed solid shapes with strokes. AiMark keeps the theme's weight. A rating that is on turns to fill.
+  - Toolbar icons (`IconActions`) are 14px, muted until hovered, and pulled back by half a small button's padding so the first glyph lines up with the text edge (the end edge for the person's turn).
+  - Requests (Plan, ApprovalRequest, AgentQuestion) share one box: a light stroke, no fill, and nothing inside boxed again. A head (`RequestHead`) centres its icon and end piece on the title's first line. Question options are hairline rows running to the box's edges, not outlined boxes. The answer field and Send share a row. Actions are small buttons.
+  - CodeBlock sits on the sunken fill with no stroke, so it nests in an approval or tool call without double lines.
+  - Sources: plain subtle numbers in a fixed column, no chips. The site is in the subtle colour.
+  - Rhythm: a message's parts are 12px apart (sm), its work lines 4px (2xs), a request's parts 16px (md). A fold's rule runs down the middle of its line's mark, and its content starts where the line's words start.
+
+- 2026-10-14 Halo (Miguel): the style after Cloudflare's big search box, kept for the few objects that matter most on a screen. The object keeps its own light stroke and a small lift (`shadow.halo`). Around it is a gap on the canvas colour (`size.halo.gap`, 6px) and a second, outer stroke. On the web it is the `halo` utility, drawn with box-shadow so it takes no layout space (leave the gap plus a stroke around it). On native it is a wrapping view. The chat composer (PromptInput) is the first to wear it. Focus inside darkens the inner stroke.
+
+## Open list
+
+1. Markdown in Message text, then Citation marks inline. This needs a renderer choice that works on web and native.
+2. AppShell pads its screen (p-lg) and Conversation pads its transcript too, which is tight on phones. Either AppShell gets a full-bleed option or Conversation drops its side padding inside a shell.
+3. Phase 3: AssistantPanel (the always-on chat beside a screen, for the library vision), ContextMeter, DiffReview, AgentRuns inbox.
+4. Native Conversation leaves keyboard avoidance to the app. It may deserve a built-in.
+5. Voice input is out of scope until a product needs it.

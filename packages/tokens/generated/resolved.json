@@ -2795,6 +2795,15 @@
           }
         },
         {
+          "name": "size.halo.gap",
+          "type": "dimension",
+          "source": "zero/shared",
+          "value": {
+            "value": 6,
+            "unit": "px"
+          }
+        },
+        {
           "name": "size.sidebar.md",
           "type": "dimension",
           "source": "zero/shared",
@@ -3039,6 +3048,70 @@
               },
               "blur": {
                 "value": 2,
+                "unit": "px"
+              },
+              "spread": {
+                "value": 0,
+                "unit": "px"
+              }
+            }
+          ]
+        },
+        {
+          "name": "shadow.halo",
+          "type": "shadow",
+          "source": "zero/shared",
+          "description": "The lift of a haloed object inside its ring",
+          "value": [
+            {
+              "color": {
+                "colorSpace": "srgb",
+                "components": [
+                  0,
+                  0,
+                  0
+                ],
+                "alpha": 0.105,
+                "hex": "#000000"
+              },
+              "offsetX": {
+                "value": 0,
+                "unit": "px"
+              },
+              "offsetY": {
+                "value": 1,
+                "unit": "px"
+              },
+              "blur": {
+                "value": 2,
+                "unit": "px"
+              },
+              "spread": {
+                "value": 0,
+                "unit": "px"
+              }
+            },
+            {
+              "color": {
+                "colorSpace": "srgb",
+                "components": [
+                  0,
+                  0,
+                  0
+                ],
+                "alpha": 0.053,
+                "hex": "#000000"
+              },
+              "offsetX": {
+                "value": 0,
+                "unit": "px"
+              },
+              "offsetY": {
+                "value": 1,
+                "unit": "px"
+              },
+              "blur": {
+                "value": 1,
                 "unit": "px"
               },
               "spread": {

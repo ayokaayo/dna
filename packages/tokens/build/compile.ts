@@ -191,6 +191,7 @@ function nativeTheme(t: CompiledTheme) {
     iconSize: pick("size.icon.", px),
     dialogSize: pick("size.dialog.", px),
     contentSize: pick("size.content.", px),
+    haloSize: pick("size.halo.", px),
     sidebarSize: pick("size.sidebar.", px),
     barSize: pick("size.bar.", px),
     navSize: pick("size.nav.", px),
