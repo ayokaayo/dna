@@ -44,6 +44,8 @@ export const ROLES: Record<Mode, Record<string, RoleRule>> = {
     "bg.neutral-hover": { shift: "bg.neutral", by: 1 },
     // Fields at rest (text fields, selects, unchecked boxes): a light grey that turns to bg.surface while focused.
     "bg.field": { ref: ["neutral", 100] },
+    // Loading ghosts: a step darker than fields and neutral fills, so a ghost still shows on a white surface or the canvas.
+    "bg.ghost": { ref: ["neutral", 200] },
     // The accent control's edge carries the 3:1 boundary check (border.accent), so a theme may use a light fill.
     "bg.accent": { ref: ["accent", 600], carriesText: true },
     "bg.accent-hover": { shift: "bg.accent", by: 1 },
@@ -96,8 +98,9 @@ export const ROLES: Record<Mode, Record<string, RoleRule>> = {
     // One step lighter than bg.raised, so neutral fills (hovers, disabled controls, avatars) still show on dialogs and sheets.
     "bg.neutral": { ref: ["neutral", 700] },
     "bg.neutral-hover": { shift: "bg.neutral", by: -1 },
-    // Fields sit a step into the page at rest and come up to bg.surface while focused.
-    "bg.field": { ref: ["neutral", 950] },
+    // Fields rest a step lighter than the surface, so they read on the canvas too; focused, they settle to bg.surface.
+    "bg.field": { ref: ["neutral", 800] },
+    "bg.ghost": { ref: ["neutral", 700] },
     "bg.accent": { ref: ["accent", 400], carriesText: true },
     "bg.accent-hover": { shift: "bg.accent", by: -1 },
     "bg.accent-active": { shift: "bg.accent", by: -2 },

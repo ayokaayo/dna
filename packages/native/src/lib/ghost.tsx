@@ -24,7 +24,7 @@ function length(l: GhostLength, t: DnaTheme["tokens"]): DimensionValue {
 export function GhostView({ ghost, frame }: { ghost: Ghost; frame?: (g: Extract<Ghost, { kind: "frame" | "slot" }>) => ReactNode }): ReactNode {
   const { tokens, color } = useTheme()
   const pulse = useGhostPulse()
-  const fill = color.bg.neutral
+  const fill = color.bg.ghost
   switch (ghost.kind) {
     case "none":
       return null

@@ -39,6 +39,8 @@ type Weights = { regular: number; medium: number; semibold: number; bold: number
 
 const WEIGHTS = {
   light: { regular: 400, medium: 400, semibold: 500, bold: 600 },
+  // Theme zero's: medium labels and semibold headings, with bold no heavier than semibold.
+  balanced: { regular: 400, medium: 500, semibold: 600, bold: 600 },
   regular: { regular: 400, medium: 500, semibold: 600, bold: 700 },
   heavy: { regular: 400, medium: 600, semibold: 700, bold: 800 },
 } satisfies Record<string, Weights>
@@ -116,7 +118,7 @@ export function useFonts(families: string[]) {
 
 type WeightName = keyof typeof WEIGHTS
 const weightName = (w: Weights): WeightName =>
-  (Object.entries(WEIGHTS).find(([, v]) => v.medium === w.medium && v.bold === w.bold)?.[0] as WeightName | undefined) ?? "regular"
+  (Object.entries(WEIGHTS).find(([, v]) => v.medium === w.medium && v.semibold === w.semibold && v.bold === w.bold)?.[0] as WeightName | undefined) ?? "regular"
 
 type Recipe = { name: string; purpose: string; apply: (p: Params) => Params }
 const fonts = (text: string, heading = text): Pick<Params["type"], "text" | "heading" | "code"> => ({
@@ -304,7 +306,7 @@ function Controls({ p, set }: { p: Params; set: (f: (p: Params) => Params) => vo
         <RadioGroup
           label="Weight"
           orientation="horizontal"
-          options={[{ value: "light", label: "Light" }, { value: "regular", label: "Regular" }, { value: "heavy", label: "Heavy" }]}
+          options={[{ value: "light", label: "Light" }, { value: "balanced", label: "Balanced" }, { value: "regular", label: "Regular" }, { value: "heavy", label: "Heavy" }]}
           defaultValue={weightName(p.type.weights)}
           onChange={(v) => set((x) => ({ ...x, type: { ...x.type, weights: WEIGHTS[v as WeightName] } }))}
         />

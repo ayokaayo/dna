@@ -27,7 +27,7 @@ export type ShadowToken = (typeof shadowTokens)[number]
 export const breakpointTokens = ["compact","medium","expanded","large"] as const
 export type BreakpointToken = (typeof breakpointTokens)[number]
 
-export const bgColorTokens = ["canvas","surface","raised","sunken","neutral","neutral-hover","field","accent","accent-hover","accent-active","accent-focus","danger","danger-hover","success","accent-subtle","danger-subtle","success-subtle","warning-subtle","info-subtle"] as const
+export const bgColorTokens = ["canvas","surface","raised","sunken","neutral","neutral-hover","field","ghost","accent","accent-hover","accent-active","accent-focus","danger","danger-hover","success","accent-subtle","danger-subtle","success-subtle","warning-subtle","info-subtle"] as const
 export type BgColorToken = (typeof bgColorTokens)[number]
 
 export const fgColorTokens = ["default","muted","subtle","disabled","on-accent","on-danger","on-success","accent","danger","success","warning","info"] as const
