@@ -3866,6 +3866,21 @@
             "aliasOf": "color.neutral.200"
           },
           {
+            "name": "color.border.pattern",
+            "type": "color",
+            "source": "zero/light",
+            "value": {
+              "colorSpace": "srgb",
+              "components": [
+                0.8982,
+                0.8982,
+                0.8982
+              ],
+              "hex": "#e5e5e5"
+            },
+            "aliasOf": "color.neutral.200"
+          },
+          {
             "name": "color.border.strong",
             "type": "color",
             "source": "zero/light",
@@ -4545,6 +4560,21 @@
           },
           {
             "name": "color.border.default",
+            "type": "color",
+            "source": "zero/dark",
+            "value": {
+              "colorSpace": "srgb",
+              "components": [
+                0.189,
+                0.189,
+                0.189
+              ],
+              "hex": "#303030"
+            },
+            "aliasOf": "color.neutral.800"
+          },
+          {
+            "name": "color.border.pattern",
             "type": "color",
             "source": "zero/dark",
             "value": {

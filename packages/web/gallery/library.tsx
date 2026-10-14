@@ -778,7 +778,7 @@ export const libraryCss = `
 .lib-card-link { ${font("label-md")} font-weight: var(--dna-font-weight-semibold); color: var(--dna-color-fg-default); text-decoration: none; outline: none; }
 .lib-card-link::after { content: ""; position: absolute; inset: 0; }
 /* The thumbnail: the real component, zoomed by layer and centred on a dotted canvas. Regions fill its width; screens are drawn as a window. */
-.lib-thumb { position: relative; display: flex; align-items: safe center; justify-content: safe center; height: 9.5rem; padding: var(--dna-space-md); overflow: hidden; background-color: var(--dna-color-bg-canvas); background-image: radial-gradient(var(--dna-color-border-default) 1px, transparent 1px); background-size: 12px 12px; pointer-events: none; user-select: none; }
+.lib-thumb { position: relative; display: flex; align-items: safe center; justify-content: safe center; height: 9.5rem; padding: var(--dna-space-md); overflow: hidden; background-color: var(--dna-color-bg-canvas); background-image: radial-gradient(var(--dna-color-border-pattern) 1px, transparent 1px); background-size: 12px 12px; pointer-events: none; user-select: none; }
 .lib-thumb-inner { display: block; zoom: var(--thumb-zoom); max-width: calc(100% / var(--thumb-zoom)); min-width: 0; }
 .lib-thumb[data-fill] .lib-thumb-inner { width: calc(100% / var(--thumb-zoom)); }
 .lib-thumb[data-frame] { align-items: flex-start; padding: var(--dna-space-sm) var(--dna-space-sm) 0; }
@@ -809,7 +809,7 @@ export const libraryCss = `
 .lib-example-foot .lib-details { margin-top: var(--dna-space-2xs); }
 .lib-stage { padding: var(--dna-space-lg); background: var(--dna-color-bg-surface); border: var(--dna-border-width-default) solid var(--dna-color-border-default); border-radius: var(--dna-radius-lg); min-width: 0; }
 /* A stage on the dotted canvas, so a component reads as an object on a page, not a box in a box. */
-.lib-stage[data-canvas] { background-color: var(--dna-color-bg-surface); background-image: radial-gradient(var(--dna-color-border-default) 1px, transparent 1px); background-size: 16px 16px; }
+.lib-stage[data-canvas] { background-color: var(--dna-color-bg-surface); background-image: radial-gradient(var(--dna-color-border-pattern) 1px, transparent 1px); background-size: 16px 16px; }
 /* An app shell fills its parent's height, so its stage is a window onto a screen: bounded, unpadded. */
 .lib-stage[data-frame] { padding: 0; height: min(80vh, 760px); overflow: hidden; background-image: none; }
 .lib-ghost { max-width: 28rem; padding: var(--dna-space-lg); background: var(--dna-color-bg-surface); border: var(--dna-border-width-default) solid var(--dna-color-border-default); border-radius: var(--dna-radius-lg); }

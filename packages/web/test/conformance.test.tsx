@@ -13,7 +13,7 @@ import axe from "axe-core"
 import { readFileSync, readdirSync } from "node:fs"
 import { join } from "node:path"
 import { afterEach, describe, expect, it, vi } from "vitest"
-import { AppShell, AssistantPanel, Avatar, Button, CommandPalette, Popover, SearchBar, Sidebar, TopNav, Card, Table, Checkbox, EmptyState, List, ListItem, Dialog, DialogTrigger, Divider, Ghost, Grid, Icon, IconStyle, Counter, Kbd, Menu, Metric, PageHeader, RadioGroup, Section, Select, Tabs, Toast, ToastRegion, Tooltip, showToast, Switch, Text, TextArea, TextField, components, renderSpec } from "../src/index.ts"
+import { AppShell, AssistantPanel, Avatar, Button, CommandPalette, Popover, SearchBar, Sidebar, Surface, TopNav, Card, Table, Checkbox, EmptyState, List, ListItem, Dialog, DialogTrigger, Divider, Ghost, Grid, Icon, IconStyle, Counter, Kbd, Menu, Metric, PageHeader, RadioGroup, Section, Select, Tabs, Toast, ToastRegion, Tooltip, showToast, Switch, Text, TextArea, TextField, components, renderSpec } from "../src/index.ts"
 
 afterEach(cleanup)
 
@@ -119,6 +119,21 @@ describe("Divider", () => {
     const line = screen.getByRole("separator")
     expect(line.dataset.pattern).toBe("wave")
     expect(line.dataset.orientation).toBe("vertical")
+    expect(missingClasses()).toEqual([])
+  })
+})
+
+describe("Surface", () => {
+  it("draws every backdrop pattern from the stylesheet, in border.pattern", () => {
+    for (const pattern of ["dots", "grid", "diagonal"]) expect(css, pattern).toContain(`[data-pattern="${pattern}"]`)
+    expect(css).toContain("var(--dna-color-border-pattern)")
+    const { container } = render(<Surface pattern="grid">x</Surface>)
+    const box = container.querySelector<HTMLElement>("[data-dna=Surface]")
+    expect(box?.dataset.pattern).toBe("grid")
+    expect(box?.className).toContain("surface-pattern")
+    cleanup()
+    const plain = render(<Surface>x</Surface>).container.querySelector<HTMLElement>("[data-dna=Surface]")
+    expect(plain?.dataset.pattern).toBeUndefined()
     expect(missingClasses()).toEqual([])
   })
 })

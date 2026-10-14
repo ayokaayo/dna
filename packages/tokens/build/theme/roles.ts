@@ -81,6 +81,8 @@ export const ROLES: Record<Mode, Record<string, RoleRule>> = {
     "bg.warning-subtle": { ref: ["warning", 100], against: "fg.warning", min: "text", fallback: ["neutral", 0] },
     "bg.info-subtle": { ref: ["info", 100], against: "fg.info", min: "text", fallback: ["neutral", 0] },
     "border.default": { ref: ["neutral", 200] },
+    // Backdrop patterns (dots, grid, diagonal lines) on a Surface: decoration only, so no contrast minimum.
+    "border.pattern": { ref: ["neutral", 200] },
     "border.strong": { ref: ["neutral", 500], against: "bg.surface", min: "ui" },
     // Control strokes, by state. Idle is the lightest grey that still shows the control's edge at 3:1.
     "border.control": { ref: ["neutral", 450], against: "bg.surface", min: "ui" },
@@ -135,6 +137,7 @@ export const ROLES: Record<Mode, Record<string, RoleRule>> = {
     "bg.warning-subtle": { ref: ["warning", 700], against: "fg.warning", min: "text", fallback: ["neutral", 950] },
     "bg.info-subtle": { ref: ["info", 700], against: "fg.info", min: "text", fallback: ["neutral", 950] },
     "border.default": { ref: ["neutral", 800] },
+    "border.pattern": { ref: ["neutral", 800] },
     "border.strong": { ref: ["neutral", 500], against: "bg.surface", min: "ui" },
     "border.control": { ref: ["neutral", 600], against: "bg.surface", min: "ui" },
     "border.control-hover": { ref: ["neutral", 400], against: "bg.surface", min: "ui" },
