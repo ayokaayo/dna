@@ -60,7 +60,7 @@ export const CardContract = defineContract({
   examples: [
     {
       name: "Project",
-      props: { eyebrow: "Project", title: "Northwind redesign", description: "New checkout and account pages, shipping in March." },
+      props: { eyebrow: "Project", title: "Meridian redesign", description: "New checkout and account pages, shipping in March." },
       slots: {
         meta: [{ type: "Badge", props: { label: "On track", tone: "success" } }],
         actions: [

@@ -43,7 +43,7 @@
                 "type": "Reasoning",
                 "props": {
                   "duration": "5s",
-                  "text": "Staging is three migrations behind main, so it needs a rebuild before the deploy.\n\nThe team list comes from the Northwind workspace."
+                  "text": "Staging is three migrations behind main, so it needs a rebuild before the deploy.\n\nThe team list comes from the Meridian workspace."
                 }
               }
             ],
@@ -61,7 +61,7 @@
                     },
                     {
                       "id": "rebuild",
-                      "label": "Rebuild northwind-staging",
+                      "label": "Rebuild meridian-staging",
                       "description": "Needs your approval: it drops the database."
                     },
                     {
@@ -120,7 +120,7 @@
               {
                 "type": "ApprovalRequest",
                 "props": {
-                  "title": "Drop and rebuild northwind-staging",
+                  "title": "Drop and rebuild meridian-staging",
                   "description": "Staging is three migrations behind; rebuilding from the seed takes about two minutes.",
                   "risk": "high",
                   "approveLabel": "Rebuild",
@@ -131,7 +131,7 @@
                     },
                     {
                       "label": "Target",
-                      "value": "northwind-staging"
+                      "value": "meridian-staging"
                     }
                   ]
                 },
@@ -141,7 +141,7 @@
                       "type": "CodeBlock",
                       "props": {
                         "language": "bash",
-                        "code": "dna db rebuild northwind-staging --seed"
+                        "code": "dna db rebuild meridian-staging --seed"
                       }
                     }
                   ]
@@ -227,7 +227,7 @@
                   "options": [
                     {
                       "id": "studio",
-                      "label": "Northwind studio",
+                      "label": "Meridian studio",
                       "description": "All 14 members.",
                       "recommended": true
                     },

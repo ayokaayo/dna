@@ -98,8 +98,8 @@ describe("catalog", () => {
 describe("initialsOf", () => {
   it("takes the first letters of the first and last words", () => {
     expect(initialsOf("Vinna Garciano")).toBe("VG")
-    expect(initialsOf("Northwind Design Team")).toBe("NT")
+    expect(initialsOf("Meridian Design Team")).toBe("MT")
     expect(initialsOf("miguel")).toBe("M")
-    expect(initialsOf("  ana   costa ")).toBe("AC")
+    expect(initialsOf("  vinna   garciano ")).toBe("VG")
   })
 })

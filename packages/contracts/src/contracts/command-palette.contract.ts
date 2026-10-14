@@ -93,7 +93,7 @@ export const CommandPaletteContract = defineContract({
             label: "Actions",
             items: [
               { id: "new-project", label: "New project", icon: "plus", shortcut: ["N"] },
-              { id: "invite", label: "Invite people", icon: "users", description: "Add someone to Northwind studio" },
+              { id: "invite", label: "Invite people", icon: "users", description: "Add someone to Meridian studio" },
               { id: "theme", label: "Switch theme", icon: "moon", shortcut: ["shift", "T"] },
             ],
           },

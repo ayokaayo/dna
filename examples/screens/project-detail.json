@@ -9,7 +9,7 @@
         "href": "#projects"
       },
       "eyebrow": "Project",
-      "title": "Northwind redesign",
+      "title": "Meridian redesign",
       "description": "New checkout and account pages, shipping in March.",
       "sections": [
         {
@@ -395,7 +395,7 @@
                 "type": "TextField",
                 "props": {
                   "label": "Project name",
-                  "defaultValue": "Northwind redesign",
+                  "defaultValue": "Meridian redesign",
                   "isRequired": true
                 }
               },
@@ -412,7 +412,7 @@
                     },
                     {
                       "value": "team",
-                      "label": "Northwind team"
+                      "label": "Meridian team"
                     },
                     {
                       "value": "public",
