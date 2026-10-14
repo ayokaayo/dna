@@ -1,16 +1,18 @@
-import { IconContract, type IconNameValue, type InputPropsOf } from "@dna/contracts"
+import { DNA_MARK, IconContract, type IconNameValue, type InputPropsOf } from "@dna/contracts"
 import {
   ArrowClockwise, ArrowDown, ArrowLeft, ArrowRight, ArrowSquareOut, ArrowUp, Bell, Calendar, Camera, CaretDown,
-  CaretLeft, CaretRight, CaretUp, Check, Database, SidebarSimple, Sparkle, Dna, CheckCircle, Clock, Copy, DotsThree, DotsThreeVertical, DownloadSimple,
+  CaretLeft, CaretRight, CaretUp, Check, Database, SidebarSimple, Sparkle, CheckCircle, Clock, Copy, DotsThree, DotsThreeVertical, DownloadSimple,
   Envelope, Eye, Moon, Sun, EyeSlash, File, Folder, Funnel, Gear, Globe, Heart, House, Image, Info, Link, List, Lock, LockOpen,
   MagnifyingGlass, MapPin, Minus, PencilSimple, Phone, Plus, Question, ShareNetwork, SignOut, SlidersHorizontal,
   PaperPlaneRight, Stop, Paperclip, Microphone, ThumbsUp, ThumbsDown, Robot, Brain, Wrench, Terminal, Code, Play, Pause, Quotes, BookOpen, ListChecks, Hand, ShieldCheck, Lightbulb, ChatCircle,
   SortAscending, SquaresFour, Star, Trash, UploadSimple, User, Users, Warning, WarningCircle, X, XCircle,
+  IconBase,
   type Icon as PhosphorIcon,
+  type IconWeight,
   type IconProps as PhosphorProps,
 } from "@phosphor-icons/react"
 import { defaultIconWeight, type IconWeightToken } from "@dna/tokens"
-import { createContext, use, type ComponentType, type ReactNode } from "react"
+import { createContext, forwardRef, use, type ComponentType, type ReactElement, type ReactNode } from "react"
 import { parseProps } from "../lib/contract.ts"
 import { fgColor } from "../lib/text.ts"
 
@@ -48,6 +50,13 @@ function styled(Glyph: PhosphorIcon, name: string): ComponentType<PhosphorProps>
   return Styled
 }
 
+/** DNA's own mark, drawn as a Phosphor icon (a 256 grid) so it sizes and colours like the rest. It is solid in every weight. */
+const [markX, markY, markSize] = DNA_MARK.viewBox
+const markShape = <path d={DNA_MARK.d} transform={`scale(${256 / markSize}) translate(${-markX} ${-markY})`} />
+const markWeights = new Map<IconWeight, ReactElement>((["thin", "light", "regular", "bold", "fill", "duotone"] as const).map((w) => [w, markShape]))
+const DnaMark: PhosphorIcon = forwardRef((props, ref) => <IconBase ref={ref} {...props} weights={markWeights} />)
+DnaMark.displayName = "DnaMark"
+
 /** DNA icon names mapped to Phosphor. The Record type makes a missing name a type error. */
 const GLYPHS: Record<IconNameValue, PhosphorIcon> = {
   plus: Plus, minus: Minus, x: X, check: Check,
@@ -55,7 +64,7 @@ const GLYPHS: Record<IconNameValue, PhosphorIcon> = {
   "arrow-up": ArrowUp, "arrow-down": ArrowDown, "arrow-left": ArrowLeft, "arrow-right": ArrowRight,
   "external-link": ArrowSquareOut,
   search: MagnifyingGlass, filter: Funnel, sort: SortAscending, sliders: SlidersHorizontal, refresh: ArrowClockwise,
-  settings: Gear, menu: List, sidebar: SidebarSimple, database: Database, sparkle: Sparkle, dna: Dna, "more-horizontal": DotsThree, "more-vertical": DotsThreeVertical, grid: SquaresFour,
+  settings: Gear, menu: List, sidebar: SidebarSimple, database: Database, sparkle: Sparkle, dna: DnaMark, "more-horizontal": DotsThree, "more-vertical": DotsThreeVertical, grid: SquaresFour,
   trash: Trash, pencil: PencilSimple, copy: Copy, link: Link, share: ShareNetwork, download: DownloadSimple,
   upload: UploadSimple,
   info: Info, help: Question, "alert-triangle": Warning, "alert-circle": WarningCircle, "check-circle": CheckCircle,

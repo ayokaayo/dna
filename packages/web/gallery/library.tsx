@@ -656,6 +656,7 @@ export const libraryCss = `
 .lib { min-height: 100vh; display: grid; grid-template-columns: 15rem minmax(0, 1fr); grid-template-rows: auto 1fr; background: var(--dna-color-bg-canvas); color: var(--dna-color-fg-default); }
 .lib-header { grid-column: 1 / -1; position: sticky; top: env(safe-area-inset-top, 0px); z-index: 5; display: flex; align-items: center; justify-content: space-between; gap: var(--dna-space-md); padding: var(--dna-space-sm) var(--dna-space-lg); background: var(--dna-color-bg-canvas); border-bottom: var(--dna-border-width-default) solid var(--dna-color-border-default); }
 .lib-brand { display: flex; align-items: baseline; gap: var(--dna-space-sm); min-width: 0; }
+.lib-logo { display: inline-flex; align-items: center; gap: var(--dna-space-xs); align-self: center; }
 .lib-header-tools { display: flex; align-items: center; gap: var(--dna-space-xs); }
 .lib-side { position: sticky; top: 3.5rem; align-self: start; height: calc(100vh - 3.5rem); overflow-y: auto; padding: var(--dna-space-md); border-right: var(--dna-border-width-default) solid var(--dna-color-border-default); }
 .lib-main { min-width: 0; padding: var(--dna-space-xl) var(--dna-space-lg) var(--dna-space-3xl); }
