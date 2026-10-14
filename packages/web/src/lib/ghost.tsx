@@ -26,7 +26,7 @@ const fontOf = (l: GhostLength) => (typeof l === "object" && ("width" in l || "l
 
 const textWidth = (w: GhostWidth) => (w === "full" ? "100%" : `${GHOST_WIDTHS[w]}ch`)
 
-export const ghostFill = "bg-bg-neutral motion-ghost"
+export const ghostFill = "bg-bg-ghost motion-ghost"
 
 /** A ghost with a frame or slot inside it needs the spec renderer; `frame` draws those parts. */
 export function GhostView({ ghost, frame }: { ghost: Ghost; frame?: (g: Extract<Ghost, { kind: "frame" | "slot" }>) => ReactNode }): ReactNode {

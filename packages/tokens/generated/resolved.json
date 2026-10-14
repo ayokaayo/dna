@@ -3386,6 +3386,21 @@
             "aliasOf": "color.neutral.100"
           },
           {
+            "name": "color.bg.ghost",
+            "type": "color",
+            "source": "zero/light",
+            "value": {
+              "colorSpace": "srgb",
+              "components": [
+                0.8982,
+                0.8982,
+                0.8982
+              ],
+              "hex": "#e5e5e5"
+            },
+            "aliasOf": "color.neutral.200"
+          },
+          {
             "name": "color.bg.accent",
             "type": "color",
             "source": "zero/light",
@@ -4055,13 +4070,28 @@
             "value": {
               "colorSpace": "srgb",
               "components": [
-                0.0518,
-                0.0518,
-                0.0518
+                0.189,
+                0.189,
+                0.189
               ],
-              "hex": "#0d0d0d"
+              "hex": "#303030"
             },
-            "aliasOf": "color.neutral.950"
+            "aliasOf": "color.neutral.800"
+          },
+          {
+            "name": "color.bg.ghost",
+            "type": "color",
+            "source": "zero/dark",
+            "value": {
+              "colorSpace": "srgb",
+              "components": [
+                0.3017,
+                0.3017,
+                0.3017
+              ],
+              "hex": "#4d4d4d"
+            },
+            "aliasOf": "color.neutral.700"
           },
           {
             "name": "color.bg.accent",

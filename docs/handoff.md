@@ -19,7 +19,7 @@ An AI-first, platform-agnostic design system for web and React Native/Expo, owne
 - Repo `ayokaayo/dna`. Work happens on `prototype/milestone-1` (draft PR #1). `main` is old. A session told to use its own branch pushes there (Vercel gives it a preview URL) and opens a PR into `prototype/milestone-1`.
 - `packages/contracts`: Zod contracts via `defineContract`, one per component, with examples, events, a11y and a loading ghost. `catalog.ts` registers them.
 - `packages/web`: React 19 + React Aria Components + Tailwind v4 (token-only utilities, `@utility` blocks in `src/styles.css`) + tailwind-variants.
-- `packages/native`: React Native 0.86 + react-native-svg. Same contracts, same names.
+- `packages/native`: React Native 0.86 + react-native-svg. Same contracts, same names. Apps load the theme's fonts themselves: theme zero needs Inter (400, 500, 600) and IBM Plex Mono (400), e.g. from `@expo-google-fonts/inter` and `@expo-google-fonts/ibm-plex-mono`. The tokens name the family ("Inter") plus a numeric weight; on Android each weight is a separate font file, so mapping weight to file is still open (a follow-up for the first native app). Without the fonts, text falls back to the system font.
 - `packages/web/gallery`: the library site. `pnpm --filter @dna/web gallery:site` builds `gallery/dist/site/index.html`.
 - `examples/screens`: organism specs (JSON) rendered by both platforms.
 - AI-native components (chat, human in the loop): plan, decisions and open list in `ai-native.md`.
