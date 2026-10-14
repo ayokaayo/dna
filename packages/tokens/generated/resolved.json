@@ -5,7 +5,7 @@
     "zero": {
       "params": {
         "name": "zero",
-        "description": "Theme zero: mono greyscale with status colours, square corners, IBM Plex Mono at 14 px and filled icons. Quiet by design: regular-weight labels, softer text, the lightest strokes that keep 3:1, and a mid-grey primary that reaches near-black on focus.",
+        "description": "Theme zero: neutral greyscale with status colours, soft 6 px corners, Inter for text with IBM Plex Mono for code, and regular-weight icons. Quiet by design: softer text, light grey fields that turn white while focused, hairline strokes at rest that darken on hover and focus, and a mid-grey primary that reaches near-black on focus.",
         "color": {
           "neutralHue": 0,
           "neutralChroma": 0,
@@ -21,22 +21,26 @@
           "minContrast": 4.5,
           "accent": "neutral",
           "text": "soft",
-          "strokes": "minimum"
+          "strokes": "soft"
         },
         "type": {
           "text": [
-            "IBM Plex Mono",
-            "ui-monospace",
-            "SFMono-Regular",
-            "Menlo",
-            "monospace"
+            "Inter",
+            "ui-sans-serif",
+            "system-ui",
+            "-apple-system",
+            "Segoe UI",
+            "Roboto",
+            "sans-serif"
           ],
           "heading": [
-            "IBM Plex Mono",
-            "ui-monospace",
-            "SFMono-Regular",
-            "Menlo",
-            "monospace"
+            "Inter",
+            "ui-sans-serif",
+            "system-ui",
+            "-apple-system",
+            "Segoe UI",
+            "Roboto",
+            "sans-serif"
           ],
           "code": [
             "IBM Plex Mono",
@@ -47,10 +51,11 @@
           ],
           "baseSize": 14,
           "ratio": 1.15,
+          "tracking": -0.015,
           "weights": {
             "regular": 400,
-            "medium": 400,
-            "semibold": 500,
+            "medium": 500,
+            "semibold": 600,
             "bold": 600
           }
         },
@@ -59,7 +64,7 @@
           "density": 1
         },
         "shape": {
-          "radius": 0,
+          "radius": 6,
           "depth": 0.35,
           "stroke": 1
         },
@@ -68,7 +73,7 @@
           "intensity": 1
         },
         "icons": {
-          "weight": "fill"
+          "weight": "regular"
         },
         "overrides": {}
       },
@@ -208,16 +213,9 @@
         },
         {
           "mode": "light",
-          "role": "border.control",
-          "against": "bg.surface",
-          "ratio": 3.03,
-          "min": 3
-        },
-        {
-          "mode": "light",
           "role": "border.control-hover",
           "against": "bg.surface",
-          "ratio": 6.01,
+          "ratio": 3.03,
           "min": 3
         },
         {
@@ -376,17 +374,9 @@
         },
         {
           "mode": "dark",
-          "role": "border.control",
-          "against": "bg.surface",
-          "ratio": 4.27,
-          "min": 3,
-          "movedFrom": 600
-        },
-        {
-          "mode": "dark",
           "role": "border.control-hover",
           "against": "bg.surface",
-          "ratio": 7.09,
+          "ratio": 4.27,
           "min": 3
         },
         {
@@ -2262,11 +2252,13 @@
           "type": "fontFamily",
           "source": "zero/shared",
           "value": [
-            "IBM Plex Mono",
-            "ui-monospace",
-            "SFMono-Regular",
-            "Menlo",
-            "monospace"
+            "Inter",
+            "ui-sans-serif",
+            "system-ui",
+            "-apple-system",
+            "Segoe UI",
+            "Roboto",
+            "sans-serif"
           ]
         },
         {
@@ -2274,11 +2266,13 @@
           "type": "fontFamily",
           "source": "zero/shared",
           "value": [
-            "IBM Plex Mono",
-            "ui-monospace",
-            "SFMono-Regular",
-            "Menlo",
-            "monospace"
+            "Inter",
+            "ui-sans-serif",
+            "system-ui",
+            "-apple-system",
+            "Segoe UI",
+            "Roboto",
+            "sans-serif"
           ]
         },
         {
@@ -2366,13 +2360,13 @@
           "name": "font.weight.medium",
           "type": "fontWeight",
           "source": "zero/shared",
-          "value": 400
+          "value": 500
         },
         {
           "name": "font.weight.semibold",
           "type": "fontWeight",
           "source": "zero/shared",
-          "value": 500
+          "value": 600
         },
         {
           "name": "font.weight.bold",
@@ -2404,11 +2398,13 @@
           "source": "zero/shared",
           "value": {
             "fontFamily": [
-              "IBM Plex Mono",
-              "ui-monospace",
-              "SFMono-Regular",
-              "Menlo",
-              "monospace"
+              "Inter",
+              "ui-sans-serif",
+              "system-ui",
+              "-apple-system",
+              "Segoe UI",
+              "Roboto",
+              "sans-serif"
             ],
             "fontSize": {
               "value": 12,
@@ -2428,11 +2424,13 @@
           "source": "zero/shared",
           "value": {
             "fontFamily": [
-              "IBM Plex Mono",
-              "ui-monospace",
-              "SFMono-Regular",
-              "Menlo",
-              "monospace"
+              "Inter",
+              "ui-sans-serif",
+              "system-ui",
+              "-apple-system",
+              "Segoe UI",
+              "Roboto",
+              "sans-serif"
             ],
             "fontSize": {
               "value": 14,
@@ -2452,17 +2450,19 @@
           "source": "zero/shared",
           "value": {
             "fontFamily": [
-              "IBM Plex Mono",
-              "ui-monospace",
-              "SFMono-Regular",
-              "Menlo",
-              "monospace"
+              "Inter",
+              "ui-sans-serif",
+              "system-ui",
+              "-apple-system",
+              "Segoe UI",
+              "Roboto",
+              "sans-serif"
             ],
             "fontSize": {
               "value": 11,
               "unit": "px"
             },
-            "fontWeight": 400,
+            "fontWeight": 500,
             "lineHeight": 1.35,
             "letterSpacing": {
               "value": 0,
@@ -2476,17 +2476,19 @@
           "source": "zero/shared",
           "value": {
             "fontFamily": [
-              "IBM Plex Mono",
-              "ui-monospace",
-              "SFMono-Regular",
-              "Menlo",
-              "monospace"
+              "Inter",
+              "ui-sans-serif",
+              "system-ui",
+              "-apple-system",
+              "Segoe UI",
+              "Roboto",
+              "sans-serif"
             ],
             "fontSize": {
               "value": 12,
               "unit": "px"
             },
-            "fontWeight": 400,
+            "fontWeight": 500,
             "lineHeight": 1.35,
             "letterSpacing": {
               "value": 0,
@@ -2500,20 +2502,22 @@
           "source": "zero/shared",
           "value": {
             "fontFamily": [
-              "IBM Plex Mono",
-              "ui-monospace",
-              "SFMono-Regular",
-              "Menlo",
-              "monospace"
+              "Inter",
+              "ui-sans-serif",
+              "system-ui",
+              "-apple-system",
+              "Segoe UI",
+              "Roboto",
+              "sans-serif"
             ],
             "fontSize": {
               "value": 16,
               "unit": "px"
             },
-            "fontWeight": 500,
+            "fontWeight": 600,
             "lineHeight": 1.35,
             "letterSpacing": {
-              "value": 0,
+              "value": -0.24,
               "unit": "px"
             }
           }
@@ -2524,20 +2528,22 @@
           "source": "zero/shared",
           "value": {
             "fontFamily": [
-              "IBM Plex Mono",
-              "ui-monospace",
-              "SFMono-Regular",
-              "Menlo",
-              "monospace"
+              "Inter",
+              "ui-sans-serif",
+              "system-ui",
+              "-apple-system",
+              "Segoe UI",
+              "Roboto",
+              "sans-serif"
             ],
             "fontSize": {
               "value": 19,
               "unit": "px"
             },
-            "fontWeight": 500,
+            "fontWeight": 600,
             "lineHeight": 1.2,
             "letterSpacing": {
-              "value": 0,
+              "value": -0.28,
               "unit": "px"
             }
           }
@@ -2548,11 +2554,13 @@
           "source": "zero/shared",
           "value": {
             "fontFamily": [
-              "IBM Plex Mono",
-              "ui-monospace",
-              "SFMono-Regular",
-              "Menlo",
-              "monospace"
+              "Inter",
+              "ui-sans-serif",
+              "system-ui",
+              "-apple-system",
+              "Segoe UI",
+              "Roboto",
+              "sans-serif"
             ],
             "fontSize": {
               "value": 21,
@@ -2561,7 +2569,7 @@
             "fontWeight": 600,
             "lineHeight": 1.2,
             "letterSpacing": {
-              "value": 0,
+              "value": -0.31,
               "unit": "px"
             }
           }
@@ -2572,11 +2580,13 @@
           "source": "zero/shared",
           "value": {
             "fontFamily": [
-              "IBM Plex Mono",
-              "ui-monospace",
-              "SFMono-Regular",
-              "Menlo",
-              "monospace"
+              "Inter",
+              "ui-sans-serif",
+              "system-ui",
+              "-apple-system",
+              "Segoe UI",
+              "Roboto",
+              "sans-serif"
             ],
             "fontSize": {
               "value": 28,
@@ -2585,7 +2595,7 @@
             "fontWeight": 600,
             "lineHeight": 1.2,
             "letterSpacing": {
-              "value": 0,
+              "value": -0.42,
               "unit": "px"
             }
           }
@@ -2880,7 +2890,7 @@
           "type": "dimension",
           "source": "zero/shared",
           "value": {
-            "value": 0,
+            "value": 3,
             "unit": "px"
           }
         },
@@ -2889,7 +2899,7 @@
           "type": "dimension",
           "source": "zero/shared",
           "value": {
-            "value": 0,
+            "value": 6,
             "unit": "px"
           }
         },
@@ -2898,7 +2908,7 @@
           "type": "dimension",
           "source": "zero/shared",
           "value": {
-            "value": 0,
+            "value": 9,
             "unit": "px"
           }
         },
@@ -2907,7 +2917,7 @@
           "type": "dimension",
           "source": "zero/shared",
           "value": {
-            "value": 0,
+            "value": 12,
             "unit": "px"
           }
         },
@@ -3359,6 +3369,21 @@
               "hex": "#e5e5e5"
             },
             "aliasOf": "color.neutral.200"
+          },
+          {
+            "name": "color.bg.field",
+            "type": "color",
+            "source": "zero/light",
+            "value": {
+              "colorSpace": "srgb",
+              "components": [
+                0.9501,
+                0.9501,
+                0.9501
+              ],
+              "hex": "#f2f2f2"
+            },
+            "aliasOf": "color.neutral.100"
           },
           {
             "name": "color.bg.accent",
@@ -3847,13 +3872,13 @@
             "value": {
               "colorSpace": "srgb",
               "components": [
-                0.5785,
-                0.5785,
-                0.5785
+                0.8187,
+                0.8187,
+                0.8187
               ],
-              "hex": "#949494"
+              "hex": "#d1d1d1"
             },
-            "aliasOf": "color.neutral.450"
+            "aliasOf": "color.neutral.300"
           },
           {
             "name": "color.border.control-hover",
@@ -3862,13 +3887,13 @@
             "value": {
               "colorSpace": "srgb",
               "components": [
-                0.3886,
-                0.3886,
-                0.3886
+                0.5785,
+                0.5785,
+                0.5785
               ],
-              "hex": "#636363"
+              "hex": "#949494"
             },
-            "aliasOf": "color.neutral.600"
+            "aliasOf": "color.neutral.450"
           },
           {
             "name": "color.border.focus",
@@ -4022,6 +4047,21 @@
               "hex": "#636363"
             },
             "aliasOf": "color.neutral.600"
+          },
+          {
+            "name": "color.bg.field",
+            "type": "color",
+            "source": "zero/dark",
+            "value": {
+              "colorSpace": "srgb",
+              "components": [
+                0.0518,
+                0.0518,
+                0.0518
+              ],
+              "hex": "#0d0d0d"
+            },
+            "aliasOf": "color.neutral.950"
           },
           {
             "name": "color.bg.accent",
@@ -4510,13 +4550,13 @@
             "value": {
               "colorSpace": "srgb",
               "components": [
-                0.5021,
-                0.5021,
-                0.5021
+                0.3017,
+                0.3017,
+                0.3017
               ],
-              "hex": "#808080"
+              "hex": "#4d4d4d"
             },
-            "aliasOf": "color.neutral.500"
+            "aliasOf": "color.neutral.700"
           },
           {
             "name": "color.border.control-hover",
@@ -4525,13 +4565,13 @@
             "value": {
               "colorSpace": "srgb",
               "components": [
-                0.6569,
-                0.6569,
-                0.6569
+                0.5021,
+                0.5021,
+                0.5021
               ],
-              "hex": "#a8a8a8"
+              "hex": "#808080"
             },
-            "aliasOf": "color.neutral.400"
+            "aliasOf": "color.neutral.500"
           },
           {
             "name": "color.border.focus",

@@ -55,7 +55,7 @@ export function Select(props: SelectProps) {
               : pressed
                 ? color.border["control-hover"]
                 : color.border.control,
-          backgroundColor: p.isDisabled ? color.bg.sunken : color.bg.surface,
+          backgroundColor: p.isDisabled ? color.bg.neutral : pressed ? color.bg.surface : color.bg.field,
         })}
       >
         {selected?.tone && <Dot color={toneMark(color, selected.tone)} size={tokens.space.xs} />}

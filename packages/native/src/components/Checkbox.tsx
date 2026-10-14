@@ -25,8 +25,9 @@ export function Checkbox(props: CheckboxProps) {
     if (p.isDisabled) return { borderColor: color.border.default, backgroundColor: color.bg.neutral }
     // Checked means yes, so it fills success green in every state, as on the web.
     if (checked) return { borderColor: isInvalid ? color.border.danger : color.bg.success, backgroundColor: color.bg.success }
-    const edge = isInvalid ? color.border.danger : pressed || hovered ? color.border["control-hover"] : color.border.control
-    return { borderColor: edge, backgroundColor: color.bg.surface }
+    // A box this small is identified by its edge alone, so it rests at the 3:1 hover stroke and darkens from there.
+    const edge = isInvalid ? color.border.danger : pressed || hovered ? color.fg.muted : color.border["control-hover"]
+    return { borderColor: edge, backgroundColor: color.bg.field }
   }
 
   return (

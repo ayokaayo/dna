@@ -188,13 +188,16 @@ export function generateTheme(input: ThemeParamsInput): GeneratedTheme {
     weight: { $type: "fontWeight", ...Object.fromEntries(Object.entries(type.weights).map(([k, v]) => [k, { $value: v }])) },
     "line-height": { $type: "number", tight: { $value: 1.2 }, snug: { $value: 1.35 }, normal: { $value: 1.5 } },
   }
+  // Headings and display text take the theme's tracking, in px at their own size, so native gets the same value.
+  const tracking = (size: string, family: string) =>
+    family === "heading" ? Math.round(type.tracking * sizes[size as keyof typeof sizes].value * 100) / 100 : 0
   const style = (size: string, weight: string, lh: string, family = "text") => ({
     $value: {
       fontFamily: `{font.family.${family}}`,
       fontSize: `{font.size.${size}}`,
       fontWeight: `{font.weight.${weight}}`,
       lineHeight: `{font.line-height.${lh}}`,
-      letterSpacing: { value: 0, unit: "px" },
+      letterSpacing: { value: tracking(size, family), unit: "px" },
     },
   })
   const text = {
@@ -311,6 +314,7 @@ export function generateTheme(input: ThemeParamsInput): GeneratedTheme {
       ...ROLES[mode],
       ...(neutralAccent && ROLE_PATCHES.neutralAccent[mode]),
       ...(color.text === "soft" && ROLE_PATCHES.softText[mode]),
+      ...(color.strokes === "soft" && ROLE_PATCHES.softStrokes[mode]),
       ...(color.strokes === "strong" && ROLE_PATCHES.strongStrokes[mode]),
     } as Record<string, RoleRule>
 

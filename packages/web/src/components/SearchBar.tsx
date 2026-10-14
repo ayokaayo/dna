@@ -15,7 +15,7 @@ export type SearchBarProps = InputPropsOf<typeof SearchBarContract> & {
 }
 
 const field = tv({
-  base: "stroke-control motion-colors flex items-center w-full min-w-none bg-bg-surface text-fg-default cursor-text",
+  base: "stroke-control field motion-colors flex items-center w-full min-w-none text-fg-default cursor-text",
   variants: {
     size: {
       md: "h-control-md gap-xs px-sm rounded-md",

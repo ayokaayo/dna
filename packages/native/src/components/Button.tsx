@@ -36,8 +36,8 @@ export function Button(props: ButtonProps) {
       fg: color.fg["on-accent"],
     },
     secondary: {
-      idle: { bg: "transparent", edge: color.border.control },
-      hover: { bg: "transparent", edge: color.border["control-hover"] },
+      idle: { bg: color.bg.surface, edge: color.border.control },
+      hover: { bg: color.bg.canvas, edge: color.border["control-hover"] },
       pressed: { bg: color.bg.neutral, edge: color.border["control-hover"] },
       disabled,
       fg: color.fg.default,

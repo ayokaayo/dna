@@ -55,7 +55,7 @@ describe("theme generator", () => {
           minContrast: 4.5,
           accent: next() < 0.5 ? "brand" : "neutral",
           text: next() < 0.5 ? "crisp" : "soft",
-          strokes: next() < 0.5 ? "minimum" : "strong",
+          strokes: (["soft", "minimum", "strong"] as const)[Math.floor(next() * 3)]!,
         },
         type: { ...zero.type, baseSize: 13 + Math.round(next() * 5), ratio: 1.1 + next() * 0.3 },
         space: { base: 2 + Math.round(next() * 6), density: 0.8 + next() * 0.5 },
@@ -134,6 +134,26 @@ describe("macro controls", () => {
     expect(role(soft, "light", "fg.default").$value).toBe("{color.neutral.800}")
     expect(role(crisp, "light", "border.control").$value).toBe("{color.neutral.450}")
     expect(role(soft, "light", "border.control").$value).toBe("{color.neutral.600}")
+  })
+
+  it("soft strokes rest as a hairline on a grey field, and still reach 3:1 on hover and focus", () => {
+    const soft = generateTheme({ ...zero, color: { ...zero.color, strokes: "soft" } })
+    expect(role(soft, "light", "border.control").$value).toBe("{color.neutral.300}")
+    expect(role(soft, "light", "bg.field").$value).toBe("{color.neutral.100}")
+    for (const mode of ["light", "dark"] as const) {
+      const hover = soft.contrast.find((c) => c.mode === mode && c.role === "border.control-hover")!
+      const focus = soft.contrast.find((c) => c.mode === mode && c.role === "border.focus")!
+      expect(hover.ratio).toBeGreaterThanOrEqual(3)
+      expect(focus.ratio).toBeGreaterThanOrEqual(3)
+    }
+  })
+
+  it("tracks headings by the theme's tracking and leaves body text alone", () => {
+    const text = (t: ReturnType<typeof generateTheme>) => t.shared.text as Record<string, Record<string, { $value: { letterSpacing: { value: number } } }>>
+    const tight = generateTheme({ ...zero, type: { ...zero.type, tracking: -0.02 } })
+    expect(text(tight).heading!.lg!.$value.letterSpacing.value).toBeLessThan(0)
+    expect(text(tight).body!.md!.$value.letterSpacing.value).toBe(0)
+    expect(text(generateTheme({ ...zero, type: { ...zero.type, tracking: 0 } })).heading!.lg!.$value.letterSpacing.value).toBe(0)
   })
 
   it("sets the stroke width and thickens it by one for focus", () => {

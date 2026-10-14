@@ -7,7 +7,7 @@ import { FieldFoot } from "../lib/field-message.tsx"
 export type TextAreaProps = InputPropsOf<typeof TextAreaContract> & { onChange?: (value: string) => void }
 
 /** The same box as TextField, so a form's fields share one look and one set of states. */
-const box = "stroke-control motion-colors flex w-full min-w-none rounded-md bg-bg-surface data-disabled:bg-bg-sunken"
+const box = "stroke-control field motion-colors flex w-full min-w-none rounded-md"
 
 const input = [
   "flex-1 min-w-none px-sm py-xs border-none bg-transparent outline-none resize-none",

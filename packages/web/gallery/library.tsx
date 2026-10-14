@@ -4,14 +4,14 @@
  * reaches every page; each component has its own sub pages.
  */
 import { ICON_NAMES, LAYERS, catalog, propsJsonSchema, type Contract, type ExampleNode, type Ghost, type Layer } from "@dna/contracts"
-import { useMemo, useState, type ReactNode } from "react"
+import { useMemo, useState, type CSSProperties, type ReactNode } from "react"
 import accountSettings from "../../../examples/screens/account-settings.json"
 import projectDetail from "../../../examples/screens/project-detail.json"
 import dashboard from "../../../examples/screens/dashboard.json"
 import workspace from "../../../examples/screens/workspace.json"
 import assistant from "../../../examples/screens/assistant.json"
 import agentRun from "../../../examples/screens/agent-run.json"
-import { Badge, Button, Stack, Switch, Tabs, Text, TextField, renderSpec, showToast, type CatalogName } from "../src/index.ts"
+import { Badge, Button, SearchBar, Stack, Switch, Tabs, Text, renderSpec, showToast, type CatalogName } from "../src/index.ts"
 import { REACTIONS, ReactionTable } from "./reactions.tsx"
 
 export type Sub = "overview" | "examples" | "reactions" | "contract" | "loading"
@@ -102,7 +102,7 @@ export function Sidebar({ route, go }: { route: Route; go: (r: Route) => void })
   const match = (name: string, c: Contract) => !q || name.toLowerCase().includes(q) || c.intent.purpose.toLowerCase().includes(q) || c.id.includes(q)
   return (
     <nav className="lib-nav" aria-label="Library">
-      <TextField label="Find" iconStart="search" type="search" placeholder="Name or purpose" onChange={setQuery} />
+      <SearchBar label="Find a component" placeholder="Find…" onChange={setQuery} />
       {!q && (
         <div className="lib-nav-group">
           <NavItem route={{ kind: "catalog" }} current={route} go={go}>Catalog</NavItem>
@@ -118,14 +118,14 @@ export function Sidebar({ route, go }: { route: Route; go: (r: Route) => void })
           if (q) return null
           return (
             <div key={layer} className="lib-nav-group">
-              <span className="lib-nav-heading">{`${LAYER_INFO[layer].title} · 0`}</span>
+              <span className="lib-nav-heading"><span>{LAYER_INFO[layer].title}</span><span>0</span></span>
               <span className="lib-nav-empty">None yet</span>
             </div>
           )
         }
         return (
           <div key={layer} className="lib-nav-group">
-            <span className="lib-nav-heading">{`${LAYER_INFO[layer].title} · ${items.length + specs.length}`}</span>
+            <span className="lib-nav-heading"><span>{LAYER_INFO[layer].title}</span><span>{items.length + specs.length}</span></span>
             {items.map(([name, c]) => {
               const open = route.kind === "component" && route.name === name
               return (
@@ -134,7 +134,7 @@ export function Sidebar({ route, go }: { route: Route; go: (r: Route) => void })
                     route={{ kind: "component", name, sub: "overview" }}
                     current={open ? { kind: "component", name, sub: "overview" } : route}
                     go={go}
-                    meta={c.status !== "stable" ? <span className="lib-nav-meta">{c.status === "experimental" ? "exp" : c.status}</span> : undefined}
+                    meta={c.status !== "stable" ? <span className="lib-nav-meta" data-status={c.status} title={c.status} /> : undefined}
                   >
                     {name}
                   </NavItem>
@@ -160,69 +160,124 @@ export function Sidebar({ route, go }: { route: Route; go: (r: Route) => void })
   )
 }
 
-function Card({ name, c, go }: { name: CatalogName; c: Contract; go: (r: Route) => void }) {
+/** Thumbnail zoom by layer: small atoms drawn larger, regions and screens smaller. */
+const THUMB_ZOOM: Record<Layer, number> = { atom: 1.25, molecule: 1, compound: 0.75, organism: 0.6, ecosystem: 0.5 }
+/** Overlays and one-line pieces keep their own size in a thumbnail; other regions fill its width. */
+const THUMB_HUG = new Set<string>(["Dialog", "DialogTrigger", "Menu", "Popover", "Tooltip", "Toast", "CommandPalette", "Reasoning", "ToolCall"])
+/** Pieces too small or too tall for their layer's zoom. */
+const THUMB_ZOOM_OF: Record<string, number> = { Stack: 0.7, Grid: 0.7, Icon: 2.5, Spinner: 2, StatusDot: 2.5, Counter: 1.5, Citation: 1.5 }
+const THUMB_FILL = new Set<string>(["Metric", "Markdown", "SearchBar", "ListItem", "CodeBlock", "Suggestions"])
+
+/** Whether a component is drawn at its parent's width when shown on its own (regions, and pieces that measure their container). */
+const fillsWidth = (name: string, layer: Layer) =>
+  !FRAMED.has(name) && (THUMB_FILL.has(name) || ((layer === "compound" || layer === "organism" || layer === "ecosystem") && !THUMB_HUG.has(name)))
+
+/** A card's live thumbnail: the first example, drawn small and inert, so the catalog shows what each piece looks like. */
+function Thumb({ node, layer, name }: { node: ExampleNode; layer: Layer; name?: string }) {
+  const framed = FRAMED.has(name ?? node.type)
+  const fill = !framed && fillsWidth(name ?? node.type, layer)
   return (
-    <a
-      className="lib-card"
-      href={hashOf({ kind: "component", name, sub: "overview" })}
-      onClick={(e) => {
-        e.preventDefault()
-        go({ kind: "component", name, sub: "overview" })
-      }}
+    <span
+      className="lib-thumb"
+      aria-hidden="true"
+      inert
+      style={{ "--thumb-zoom": framed ? 0.3 : (THUMB_ZOOM_OF[name ?? ""] ?? THUMB_ZOOM[layer]) } as CSSProperties}
+      {...(framed && { "data-frame": "" })}
+      {...(fill && { "data-fill": "" })}
     >
-      <span className="lib-card-head">
-        <Text style="heading.sm">{name}</Text>
-        <Badge label={c.status} tone={statusTone(c.status)} />
-      </span>
-      <Text style="body.sm" color="muted">{c.intent.purpose}</Text>
-    </a>
+      <span className="lib-thumb-inner">{renderSpec(node)}</span>
+    </span>
   )
 }
 
-/** Every layer, from atoms up, with a card per component. */
-export function Catalog({ go }: { go: (r: Route) => void }) {
+/** One catalog entry: a live thumbnail over its name, status and purpose. The name's link covers the whole card. */
+function CatalogCard({ route, title, about, status, thumb, go }: { route: Route; title: string; about: string; status?: Contract["status"]; thumb: ReactNode; go: (r: Route) => void }) {
   return (
-    <Stack gap="xl">
-      <Stack gap="2xs">
+    <article className="lib-card">
+      {thumb}
+      <span className="lib-card-body">
+        <span className="lib-card-head">
+          <a
+            className="lib-card-link"
+            href={hashOf(route)}
+            onClick={(e) => {
+              e.preventDefault()
+              go(route)
+            }}
+          >
+            {title}
+          </a>
+          {status && status !== "stable" && <span className="lib-card-status" data-status={status}>{status}</span>}
+        </span>
+        <Text style="body.sm" color="muted">{about}</Text>
+      </span>
+    </article>
+  )
+}
+
+/** Every layer, from atoms up, with a live card per component. */
+export function Catalog({ go }: { go: (r: Route) => void }) {
+  const count = (layer: Layer) => entries.filter(([, c]) => c.layer === layer).length + (layer === "organism" ? ORGANISMS.length : 0)
+  return (
+    <div className="lib-page" data-wide="">
+      <header className="lib-page-head">
         <Text style="heading.lg" level={2}>Catalog</Text>
-        <Text style="body.md" color="muted">
-          Elements (the tokens) bond into atoms, atoms into molecules, molecules into compounds, and those live together as organisms and ecosystems. DNA is the code that brings them to life: it renders them on every platform, mutates them through themes and reproduces them from specs.
-        </Text>
-      </Stack>
+        <p className="lib-lede">
+          Elements (the tokens) bond into atoms, atoms into molecules, molecules into compounds, and those live together as organisms and ecosystems. DNA renders them on every platform, mutates them through themes and reproduces them from specs.
+        </p>
+        <nav className="lib-jump" aria-label="Layers">
+          {LAYERS.map((layer) => (
+            <a key={layer} href={`#catalog-${layer}`} onClick={(e) => {
+              e.preventDefault()
+              document.getElementById(`catalog-${layer}`)?.scrollIntoView({ behavior: "smooth", block: "start" })
+            }}>
+              <span>{LAYER_INFO[layer].title}</span>
+              <span className="lib-jump-count">{count(layer)}</span>
+            </a>
+          ))}
+        </nav>
+      </header>
       {LAYERS.map((layer) => {
         const items = entries.filter(([, c]) => c.layer === layer)
         return (
-          <section key={layer} className="lib-section">
-            <Stack gap="2xs">
-              <Text style="heading.md" level={3}>{`${LAYER_INFO[layer].title} · ${items.length + (layer === "organism" ? ORGANISMS.length : 0)}`}</Text>
+          <section key={layer} id={`catalog-${layer}`} className="lib-layer">
+            <div className="lib-layer-head">
+              <Text style="heading.md" level={3}>{LAYER_INFO[layer].title}</Text>
+              <span className="lib-count">{count(layer)}</span>
               <Text style="body.sm" color="muted">{LAYER_INFO[layer].about}</Text>
-            </Stack>
+            </div>
             {items.length > 0 || layer === "organism" ? (
               <div className="lib-cards">
-                {items.map(([name, c]) => <Card key={name} name={name} c={c} go={go} />)}
+                {items.map(([name, c]) => (
+                  <CatalogCard
+                    key={name}
+                    route={{ kind: "component", name, sub: "overview" }}
+                    title={name}
+                    about={c.intent.purpose}
+                    status={c.status}
+                    thumb={<Thumb node={exampleNode(name, c.examples[0]!)} layer={c.layer} name={name} />}
+                    go={go}
+                  />
+                ))}
                 {layer === "organism" &&
                   ORGANISMS.map((o) => (
-                    <a
+                    <CatalogCard
                       key={o.id}
-                      className="lib-card"
-                      href={hashOf({ kind: "organism", id: o.id })}
-                      onClick={(e) => {
-                        e.preventDefault()
-                        go({ kind: "organism", id: o.id })
-                      }}
-                    >
-                      <Text style="heading.sm">{o.title}</Text>
-                      <Text style="body.sm" color="muted">A screen spec, rendered by the same JSON on web and native.</Text>
-                    </a>
+                      route={{ kind: "organism", id: o.id }}
+                      title={o.title}
+                      about="A screen spec, rendered by the same JSON on web and native."
+                      thumb={<Thumb node={o.spec.root as ExampleNode} layer="organism" />}
+                      go={go}
+                    />
                   ))}
               </div>
             ) : (
-              <Text style="body.sm" color="subtle">None yet.</Text>
+              <p className="lib-empty">None yet. Organisms living together as a product land here.</p>
             )}
           </section>
         )
       })}
-    </Stack>
+    </div>
   )
 }
 
@@ -231,20 +286,23 @@ export function OrganismPage({ id }: { id: OrganismId }) {
   const o = ORGANISMS.find((x) => x.id === id)!
   const [loading, setLoading] = useState(false)
   return (
-    <Stack gap="lg">
-      <Stack gap="2xs">
-        <Text style="heading.lg" level={2}>{o.title}</Text>
-        <Text style="body.md" color="muted">
-          An organism: a whole screen written as a spec (examples/screens/{id}.json). The same JSON is checked by dna validate and drawn by the native renderer. Loading draws it as ghosts.
-        </Text>
-      </Stack>
-      <Switch label="Loading" onChange={setLoading} />
-      <div className="lib-stage" {...(FRAMED.has(o.spec.root.type) && { "data-frame": "" })}>{renderSpec(o.spec.root as ExampleNode, { loading })}</div>
+    <div className="lib-page" data-wide="">
+      <header className="lib-page-head">
+        <span className="lib-crumb">Organism</span>
+        <span className="lib-title-row">
+          <Text style="heading.lg" level={2}>{o.title}</Text>
+          <span className="lib-title-tools"><Switch label="Loading" onChange={setLoading} /></span>
+        </span>
+        <p className="lib-lede">
+          A whole screen written as a spec (examples/screens/{id}.json). The same JSON is checked by dna validate and drawn by the native renderer. Loading draws it as ghosts.
+        </p>
+      </header>
+      <div className="lib-stage" data-canvas="" {...(FRAMED.has(o.spec.root.type) && { "data-frame": "" })}>{renderSpec(o.spec.root as ExampleNode, { loading })}</div>
       <details className="lib-details">
         <summary>Spec</summary>
         <Code value={o.spec} />
       </details>
-    </Stack>
+    </div>
   )
 }
 
@@ -306,25 +364,24 @@ export function ComponentPage({ name, sub, go }: { name: CatalogName; sub: Sub; 
   const c = catalog[name] as Contract
   const subs = subsOf(name)
   return (
-    <Stack gap="lg">
-      <Stack gap="xs">
-        <Text style="label.sm" color="subtle">{LAYER_INFO[c.layer].title.replace(/s$/, "")}</Text>
+    <div className="lib-page" data-wide="">
+      <header className="lib-page-head">
+        <span className="lib-crumb">{LAYER_INFO[c.layer].title.replace(/s$/, "")}</span>
         <span className="lib-title-row">
           <Text style="heading.lg" level={2}>{name}</Text>
           <Badge label={c.status} tone={statusTone(c.status)} />
         </span>
-        <Text style="body.md" color="muted">{c.intent.purpose}</Text>
-      </Stack>
+        <p className="lib-lede">{c.intent.purpose}</p>
+      </header>
       <Tabs
         key={`${name}-${sub}`}
         label={`${name} pages`}
-        variant="index"
+        variant="line"
         defaultValue={sub}
         onChange={(s) => go({ kind: "component", name, sub: s as Sub })}
         tabs={subs.map((s) => ({
           id: s,
           label: SUB_TITLES[s],
-          icon: ({ overview: "info", examples: "grid", reactions: "sliders", contract: "file", loading: "clock" } as const)[s],
           ...(s === "examples" && { count: c.examples.length }),
         }))}
       />
@@ -338,26 +395,31 @@ export function ComponentPage({ name, sub, go }: { name: CatalogName; sub: Sub; 
       )}
       {sub === "contract" && <Inspector c={c} go={go} />}
       {sub === "loading" && <LoadingSub name={name} c={c} />}
-    </Stack>
+    </div>
   )
 }
 
+/** The first example large, beside what the component is for and the facts from its contract. */
 function OverviewSub({ name, c, go }: { name: CatalogName; c: Contract; go: (r: Route) => void }) {
   const first = c.examples[0]!
+  const framed = FRAMED.has(name)
   return (
-    <Stack gap="xl">
-      <div className="lib-stage lib-hero">{renderSpec(exampleNode(name, first))}</div>
-      <Intent c={c} go={go} />
-      <dl className="lib-meta">
-        <div><dt>id</dt><dd>{c.id}</dd></div>
-        <div><dt>layer</dt><dd>{c.layer}</dd></div>
-        <div><dt>since</dt><dd>{c.since}</dd></div>
-        <div><dt>platforms</dt><dd>{c.platforms.join(", ")}</dd></div>
-        <div><dt>props</dt><dd>{Object.keys(c.props.shape).length}</dd></div>
-        <div><dt>events</dt><dd>{Object.keys(c.events ?? {}).length}</dd></div>
-        <div><dt>examples</dt><dd>{c.examples.length}</dd></div>
-      </dl>
-    </Stack>
+    <div className="lib-overview" {...(framed && { "data-frame": "" })}>
+      <div className="lib-stage lib-hero" data-canvas="" {...(framed && { "data-frame": "" })} {...(fillsWidth(name, c.layer) && { "data-fill": "" })}>
+        <div className="lib-hero-inner">{renderSpec(exampleNode(name, first))}</div>
+      </div>
+      <aside className="lib-facts">
+        <Intent c={c} go={go} />
+        <dl className="lib-meta">
+          <div><dt>id</dt><dd>{c.id}</dd></div>
+          <div><dt>since</dt><dd>{c.since}</dd></div>
+          <div><dt>platforms</dt><dd>{c.platforms.join(", ")}</dd></div>
+          <div><dt>props</dt><dd>{Object.keys(c.props.shape).length}</dd></div>
+          <div><dt>events</dt><dd>{Object.keys(c.events ?? {}).length}</dd></div>
+          <div><dt>examples</dt><dd>{c.examples.length}</dd></div>
+        </dl>
+      </aside>
+    </div>
   )
 }
 
@@ -376,12 +438,12 @@ function Intent({ c, go }: { c: Contract; go: (r: Route) => void }) {
   return (
     <div className="lib-intent">
       <Stack gap="xs">
-        <Text style="label.sm" color="muted">Use when</Text>
+        <Text style="label.md">Use when</Text>
         <ul className="lib-list">{c.intent.useWhen.map((u) => <li key={u}>{u}</li>)}</ul>
       </Stack>
       {c.intent.avoidWhen.length > 0 && (
         <Stack gap="xs">
-          <Text style="label.sm" color="muted">Avoid when</Text>
+          <Text style="label.md">Avoid when</Text>
           <ul className="lib-list">
             {c.intent.avoidWhen.map((a) => (
               <li key={a.case}>
@@ -396,22 +458,26 @@ function Intent({ c, go }: { c: Contract; go: (r: Route) => void }) {
   )
 }
 
+/** Examples as a grid of cards: each a stage over its name, note and spec. Screen-sized components take a full row. */
 function Examples({ name, c }: { name: CatalogName; c: Contract }) {
+  const framed = FRAMED.has(name)
   return (
     <Stack gap="lg">
-      {c.examples.map((ex) => (
-        <section key={ex.name} className="lib-example">
-          <Stack gap="2xs">
-            <Text style="label.md">{ex.name}</Text>
-            {ex.description && <Text style="body.sm" color="muted">{ex.description}</Text>}
-          </Stack>
-          <div className="lib-stage" data-example={`${name}/${ex.name}`} {...(FRAMED.has(name) && { "data-frame": "" })}>{renderSpec(exampleNode(name, ex))}</div>
-          <details className="lib-details">
-            <summary>Spec</summary>
-            <Code value={{ type: name, props: ex.props, ...(ex.slots && { slots: ex.slots }) }} />
-          </details>
-        </section>
-      ))}
+      <div className="lib-examples" {...(framed && { "data-frame": "" })}>
+        {c.examples.map((ex) => (
+          <section key={ex.name} className="lib-example">
+            <div className="lib-stage" data-canvas="" data-example={`${name}/${ex.name}`} {...(framed && { "data-frame": "" })}>{renderSpec(exampleNode(name, ex))}</div>
+            <div className="lib-example-foot">
+              <Text style="label.md">{ex.name}</Text>
+              {ex.description && <Text style="body.sm" color="muted">{ex.description}</Text>}
+              <details className="lib-details">
+                <summary>Spec</summary>
+                <Code value={{ type: name, props: ex.props, ...(ex.slots && { slots: ex.slots }) }} />
+              </details>
+            </div>
+          </section>
+        ))}
+      </div>
       {name === "Toast" && <LiveToasts />}
     </Stack>
   )
@@ -653,56 +719,112 @@ const font = (style: string) =>
 
 /** The library's own layout, in tokens. Components inside it style themselves. */
 export const libraryCss = `
-.lib { min-height: 100vh; display: grid; grid-template-columns: 15rem minmax(0, 1fr); grid-template-rows: auto 1fr; background: var(--dna-color-bg-canvas); color: var(--dna-color-fg-default); }
-.lib-header { grid-column: 1 / -1; position: sticky; top: env(safe-area-inset-top, 0px); z-index: 5; display: flex; align-items: center; justify-content: space-between; gap: var(--dna-space-md); padding: var(--dna-space-sm) var(--dna-space-lg); background: var(--dna-color-bg-canvas); border-bottom: var(--dna-border-width-default) solid var(--dna-color-border-default); }
-.lib-brand { display: flex; align-items: baseline; gap: var(--dna-space-sm); min-width: 0; }
-.lib-logo { display: inline-flex; align-items: center; gap: var(--dna-space-xs); align-self: center; }
+.lib { --lib-head: 3.5rem; --lib-side: 15rem; min-height: 100vh; display: grid; grid-template-columns: var(--lib-side) minmax(0, 1fr); grid-template-rows: auto 1fr; background: var(--dna-color-bg-canvas); color: var(--dna-color-fg-default); }
+.lib-header { grid-column: 1 / -1; position: sticky; top: env(safe-area-inset-top, 0px); z-index: 5; height: var(--lib-head); display: flex; align-items: center; justify-content: space-between; gap: var(--dna-space-md); padding: 0 var(--dna-space-lg) 0 var(--dna-space-md); background: color-mix(in srgb, var(--dna-color-bg-canvas) 85%, transparent); backdrop-filter: blur(var(--dna-blur-overlay)); -webkit-backdrop-filter: blur(var(--dna-blur-overlay)); border-bottom: var(--dna-border-width-default) solid var(--dna-color-border-default); }
+.lib-brand { display: flex; align-items: center; gap: var(--dna-space-sm); min-width: 0; }
+.lib-logo { display: inline-flex; align-items: center; gap: var(--dna-space-xs); padding-inline: var(--dna-space-xs); }
+.lib-theme-tag { ${font("label-sm")} color: var(--dna-color-fg-muted); padding: 1px var(--dna-space-xs); border: var(--dna-border-width-default) solid var(--dna-color-border-default); border-radius: var(--dna-radius-full); }
 .lib-header-tools { display: flex; align-items: center; gap: var(--dna-space-xs); }
-.lib-side { position: sticky; top: 3.5rem; align-self: start; height: calc(100vh - 3.5rem); overflow-y: auto; padding: var(--dna-space-md); border-right: var(--dna-border-width-default) solid var(--dna-color-border-default); }
-.lib-main { min-width: 0; padding: var(--dna-space-xl) var(--dna-space-lg) var(--dna-space-3xl); }
-.lib-main > * { max-width: 920px; }
+.lib-side { position: sticky; top: var(--lib-head); align-self: start; height: calc(100vh - var(--lib-head)); overflow-y: auto; padding: var(--dna-space-md) var(--dna-space-sm) var(--dna-space-xl); border-right: var(--dna-border-width-default) solid var(--dna-color-border-default); scrollbar-width: thin; }
+.lib-main { min-width: 0; padding: var(--dna-space-xl) var(--dna-space-xl) var(--dna-space-3xl); }
+.lib-main > * { max-width: 72rem; margin-inline: auto; }
+.lib-main > .lib-page[data-wide] { max-width: 90rem; }
 .lib-menu { display: none; }
-.lib-nav { display: flex; flex-direction: column; gap: var(--dna-space-lg); }
+
+/* Sidebar */
+.lib-nav { display: flex; flex-direction: column; gap: var(--dna-space-md); }
 .lib-nav-group { display: flex; flex-direction: column; gap: 1px; }
-.lib-nav-heading { ${font("label-sm")} color: var(--dna-color-fg-subtle); text-transform: uppercase; letter-spacing: 0.06em; padding: 0 var(--dna-space-xs) var(--dna-space-2xs); }
-.lib-nav-item { display: flex; align-items: center; justify-content: space-between; gap: var(--dna-space-xs); padding: var(--dna-space-2xs) var(--dna-space-xs); border-radius: var(--dna-radius-sm); ${font("label-md")} color: var(--dna-color-fg-muted); text-decoration: none; outline: none; }
+.lib-nav-heading { ${font("label-sm")} color: var(--dna-color-fg-subtle); padding: 0 var(--dna-space-xs) var(--dna-space-2xs); display: flex; justify-content: space-between; }
+.lib-nav-item { position: relative; display: flex; align-items: center; justify-content: space-between; gap: var(--dna-space-xs); height: var(--dna-size-nav-sm); padding: 0 var(--dna-space-xs); border-radius: var(--dna-radius-sm); ${font("body-sm")} color: var(--dna-color-fg-muted); text-decoration: none; outline: none; }
 .lib-nav-item[data-depth="1"] { padding-inline-start: var(--dna-space-lg); }
-.lib-nav-empty { ${font("label-sm")} color: var(--dna-color-fg-subtle); padding: var(--dna-space-2xs) var(--dna-space-xs); }
-.lib-hero { padding: var(--dna-space-2xl); display: flex; justify-content: center; }
-.lib-nav-item:hover { background: var(--dna-color-bg-neutral); color: var(--dna-color-fg-default); }
+.lib-nav-item[data-depth="1"]::before { content: ""; position: absolute; inset-block: 0; inset-inline-start: calc(var(--dna-space-xs) + 3px); width: var(--dna-border-width-default); background: var(--dna-color-border-default); }
+.lib-nav-empty { ${font("body-sm")} color: var(--dna-color-fg-subtle); padding: 0 var(--dna-space-xs); }
+/* A faint wash of the text colour, so the current row reads the same quiet weight in light and dark. */
+.lib-nav-item:hover { background: color-mix(in srgb, var(--dna-color-fg-default) 5%, transparent); color: var(--dna-color-fg-default); }
 .lib-nav-item:focus-visible { box-shadow: inset 0 0 0 var(--dna-border-width-focus) var(--dna-color-border-focus); color: var(--dna-color-fg-default); }
-.lib-nav-item[aria-current="page"] { background: var(--dna-color-bg-neutral); color: var(--dna-color-fg-default); box-shadow: inset var(--dna-border-width-focus) 0 0 var(--dna-color-fg-default); }
+.lib-nav-item[aria-current="page"] { background: color-mix(in srgb, var(--dna-color-fg-default) 8%, transparent); color: var(--dna-color-fg-default); font-weight: var(--dna-font-weight-medium); }
 .lib-nav-label { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.lib-nav-meta { ${font("label-sm")} color: var(--dna-color-fg-subtle); }
-.lib-cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(15rem, 1fr)); gap: var(--dna-space-sm); }
-.lib-card { display: flex; flex-direction: column; gap: var(--dna-space-xs); padding: var(--dna-space-md); background: var(--dna-color-bg-surface); border: var(--dna-border-width-default) solid var(--dna-color-border-default); border-radius: var(--dna-radius-md); color: inherit; text-decoration: none; outline: none; }
-.lib-card > :last-child { display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
-.lib-card:hover { border-color: var(--dna-color-border-control-hover); }
-.lib-card:focus-visible { border-color: var(--dna-color-border-focus); box-shadow: inset 0 0 0 var(--dna-stroke-focus-extra) var(--dna-color-border-focus); }
-.lib-card-head, .lib-title-row { display: flex; align-items: center; justify-content: space-between; gap: var(--dna-space-sm); }
-.lib-title-row { justify-content: flex-start; }
-.lib-meta { display: flex; flex-wrap: wrap; gap: var(--dna-space-2xs) var(--dna-space-lg); margin: 0; }
-.lib-meta div { display: flex; gap: var(--dna-space-xs); }
-.lib-meta dt { ${font("label-sm")} color: var(--dna-color-fg-subtle); }
-.lib-meta dd { ${font("code-md")} margin: 0; }
-.lib-example { display: flex; flex-direction: column; gap: var(--dna-space-sm); padding-bottom: var(--dna-space-lg); border-bottom: var(--dna-border-width-default) solid var(--dna-color-border-default); }
-.lib-stage { padding: var(--dna-space-lg); background: var(--dna-color-bg-surface); border: var(--dna-border-width-default) solid var(--dna-color-border-default); border-radius: var(--dna-radius-md); min-width: 0; }
+/* Experimental and other non-stable parts carry a small dot, not a word, so the list stays quiet. */
+.lib-nav-meta { flex-shrink: 0; width: 6px; height: 6px; border-radius: var(--dna-radius-full); background: var(--dna-color-border-control-hover); }
+.lib-nav-meta[data-status="deprecated"] { background: var(--dna-color-fg-danger); }
+
+/* Pages */
+.lib-page { display: flex; flex-direction: column; gap: var(--dna-space-xl); }
+.lib-page-head { display: flex; flex-direction: column; gap: var(--dna-space-xs); }
+.lib-crumb { ${font("label-sm")} color: var(--dna-color-fg-subtle); }
+.lib-lede { ${font("body-md")} color: var(--dna-color-fg-muted); margin: 0; max-width: 46rem; }
+.lib-title-row { display: flex; align-items: center; gap: var(--dna-space-sm); }
+.lib-title-tools { margin-inline-start: auto; }
+.lib-jump { display: flex; flex-wrap: wrap; gap: var(--dna-space-xs); margin-top: var(--dna-space-sm); }
+.lib-jump a { display: inline-flex; align-items: center; gap: var(--dna-space-xs); height: var(--dna-size-control-sm); padding: 0 var(--dna-space-xs) 0 var(--dna-space-sm); border-radius: var(--dna-radius-full); background: var(--dna-color-bg-surface); border: var(--dna-border-width-default) solid var(--dna-color-border-default); ${font("label-md")} color: var(--dna-color-fg-default); text-decoration: none; outline: none; }
+.lib-jump a:hover { border-color: var(--dna-color-border-control-hover); }
+.lib-jump a:focus-visible { border-color: var(--dna-color-border-focus); box-shadow: inset 0 0 0 var(--dna-stroke-focus-extra) var(--dna-color-border-focus); }
+.lib-jump-count, .lib-count { ${font("label-sm")} color: var(--dna-color-fg-muted); background: var(--dna-color-bg-neutral); border-radius: var(--dna-radius-full); padding: 0 var(--dna-space-xs); min-width: 1.5em; text-align: center; }
+
+/* Catalog */
+.lib-layer { display: flex; flex-direction: column; gap: var(--dna-space-md); scroll-margin-top: calc(var(--lib-head) + var(--dna-space-md)); }
+.lib-layer-head { display: flex; flex-wrap: wrap; align-items: baseline; column-gap: var(--dna-space-xs); row-gap: var(--dna-space-2xs); }
+.lib-layer-head > :last-child { flex-basis: 100%; }
+.lib-cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(14rem, 1fr)); gap: var(--dna-space-sm); }
+.lib-card { position: relative; display: flex; flex-direction: column; min-width: 0; background: var(--dna-color-bg-surface); border: var(--dna-border-width-default) solid var(--dna-color-border-default); border-radius: var(--dna-radius-lg); overflow: hidden; transition: border-color var(--dna-duration-fast) var(--dna-easing-standard), box-shadow var(--dna-duration-fast) var(--dna-easing-standard); }
+.lib-card:hover { border-color: var(--dna-color-border-control); box-shadow: var(--dna-shadow-raised); }
+.lib-card:has(.lib-card-link:focus-visible) { border-color: var(--dna-color-border-focus); box-shadow: inset 0 0 0 var(--dna-stroke-focus-extra) var(--dna-color-border-focus); }
+.lib-card-body { display: flex; flex-direction: column; gap: var(--dna-space-2xs); padding: var(--dna-space-sm) var(--dna-space-md) var(--dna-space-md); border-top: var(--dna-border-width-default) solid var(--dna-color-border-default); }
+.lib-card-body > :last-child { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.lib-card-head { display: flex; align-items: center; justify-content: space-between; gap: var(--dna-space-xs); min-height: 1.5rem; }
+.lib-card-link { ${font("label-md")} font-weight: var(--dna-font-weight-semibold); color: var(--dna-color-fg-default); text-decoration: none; outline: none; }
+.lib-card-link::after { content: ""; position: absolute; inset: 0; }
+/* The thumbnail: the real component, zoomed by layer and centred on a dotted canvas. Regions fill its width; screens are drawn as a window. */
+.lib-thumb { position: relative; display: flex; align-items: safe center; justify-content: safe center; height: 9.5rem; padding: var(--dna-space-md); overflow: hidden; background-color: var(--dna-color-bg-canvas); background-image: radial-gradient(var(--dna-color-border-default) 1px, transparent 1px); background-size: 12px 12px; pointer-events: none; user-select: none; }
+.lib-thumb-inner { display: block; zoom: var(--thumb-zoom); max-width: calc(100% / var(--thumb-zoom)); min-width: 0; }
+.lib-thumb[data-fill] .lib-thumb-inner { width: calc(100% / var(--thumb-zoom)); }
+.lib-thumb[data-frame] { align-items: flex-start; padding: var(--dna-space-sm) var(--dna-space-sm) 0; }
+.lib-thumb[data-frame] .lib-thumb-inner { width: 960px; max-width: none; height: 640px; overflow: hidden; background: var(--dna-color-bg-canvas); border: 3px solid var(--dna-color-border-default); border-bottom: 0; border-radius: 24px 24px 0 0; }
+.lib-card-status { ${font("label-sm")} color: var(--dna-color-fg-subtle); text-transform: capitalize; }
+.lib-card-status[data-status="deprecated"] { color: var(--dna-color-fg-danger); }
+.lib-empty { ${font("body-sm")} color: var(--dna-color-fg-subtle); margin: 0; padding: var(--dna-space-lg); border: var(--dna-border-width-default) dashed var(--dna-color-border-default); border-radius: var(--dna-radius-lg); text-align: center; }
+
+/* Component pages */
+.lib-overview { display: grid; grid-template-columns: minmax(0, 1fr) minmax(16rem, 22rem); gap: var(--dna-space-lg); align-items: start; }
+.lib-overview[data-frame] { grid-template-columns: minmax(0, 1fr); }
+.lib-facts { display: flex; flex-direction: column; gap: var(--dna-space-lg); padding: var(--dna-space-lg); background: var(--dna-color-bg-surface); border: var(--dna-border-width-default) solid var(--dna-color-border-default); border-radius: var(--dna-radius-lg); }
+.lib-hero { min-height: 18rem; display: flex; align-items: safe center; justify-content: safe center; padding: var(--dna-space-2xl); }
+.lib-hero-inner { min-width: 0; max-width: 100%; }
+.lib-hero[data-fill] .lib-hero-inner { width: 100%; max-width: 40rem; }
+.lib-hero[data-frame] { padding: 0; display: block; }
+.lib-hero[data-frame] .lib-hero-inner { height: 100%; }
+.lib-meta { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: var(--dna-space-2xs) var(--dna-space-md); margin: 0; padding-top: var(--dna-space-md); border-top: var(--dna-border-width-default) solid var(--dna-color-border-default); }
+.lib-meta div { display: contents; }
+.lib-meta dt { ${font("label-md")} color: var(--dna-color-fg-muted); }
+.lib-meta dd { ${font("code-md")} margin: 0; overflow-wrap: anywhere; }
+.lib-examples { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 26rem), 1fr)); gap: var(--dna-space-md); align-items: start; }
+.lib-examples[data-frame] { grid-template-columns: minmax(0, 1fr); }
+.lib-example { display: flex; flex-direction: column; min-width: 0; background: var(--dna-color-bg-surface); border: var(--dna-border-width-default) solid var(--dna-color-border-default); border-radius: var(--dna-radius-lg); overflow: hidden; }
+.lib-example > .lib-stage { border: 0; border-radius: 0; border-bottom: var(--dna-border-width-default) solid var(--dna-color-border-default); min-height: 9rem; display: flex; flex-direction: column; justify-content: center; }
+.lib-example > .lib-stage[data-frame] { display: block; }
+.lib-example-foot { display: flex; flex-direction: column; gap: var(--dna-space-2xs); padding: var(--dna-space-sm) var(--dna-space-md) var(--dna-space-md); }
+.lib-example-foot .lib-details { margin-top: var(--dna-space-2xs); }
+.lib-stage { padding: var(--dna-space-lg); background: var(--dna-color-bg-surface); border: var(--dna-border-width-default) solid var(--dna-color-border-default); border-radius: var(--dna-radius-lg); min-width: 0; }
+/* A stage on the dotted canvas, so a component reads as an object on a page, not a box in a box. */
+.lib-stage[data-canvas] { background-color: var(--dna-color-bg-surface); background-image: radial-gradient(var(--dna-color-border-default) 1px, transparent 1px); background-size: 16px 16px; }
 /* An app shell fills its parent's height, so its stage is a window onto a screen: bounded, unpadded. */
-.lib-stage[data-frame] { padding: 0; height: min(80vh, 760px); overflow: hidden; }
-.lib-ghost { max-width: 28rem; padding: var(--dna-space-lg); background: var(--dna-color-bg-surface); border: var(--dna-border-width-default) solid var(--dna-color-border-default); border-radius: var(--dna-radius-md); }
+.lib-stage[data-frame] { padding: 0; height: min(80vh, 760px); overflow: hidden; background-image: none; }
+.lib-ghost { max-width: 28rem; padding: var(--dna-space-lg); background: var(--dna-color-bg-surface); border: var(--dna-border-width-default) solid var(--dna-color-border-default); border-radius: var(--dna-radius-lg); }
 .lib-details summary { ${font("label-sm")} color: var(--dna-color-fg-muted); cursor: default; width: fit-content; }
+.lib-details summary:hover { color: var(--dna-color-fg-default); }
 .lib-details summary:focus-visible { outline: var(--dna-border-width-focus) solid var(--dna-color-border-focus); outline-offset: 2px; }
 .lib-details[open] summary { margin-bottom: var(--dna-space-xs); }
-.lib-code { ${font("code-md")} margin: 0; padding: var(--dna-space-sm); background: var(--dna-color-bg-sunken); border: var(--dna-border-width-default) solid var(--dna-color-border-default); border-radius: var(--dna-radius-sm); overflow-x: auto; max-height: 28rem; }
+.lib-code { ${font("code-md")} margin: 0; padding: var(--dna-space-sm) var(--dna-space-md); background: var(--dna-color-bg-sunken); border: var(--dna-border-width-default) solid var(--dna-color-border-default); border-radius: var(--dna-radius-md); overflow-x: auto; max-height: 28rem; }
 .lib-section { display: flex; flex-direction: column; gap: var(--dna-space-sm); }
-.lib-intent { display: grid; grid-template-columns: repeat(auto-fit, minmax(16rem, 1fr)); gap: var(--dna-space-lg); }
-.lib-list { margin: 0; padding-inline-start: var(--dna-space-lg); ${font("body-sm")} display: flex; flex-direction: column; gap: var(--dna-space-2xs); }
-.lib-link { color: var(--dna-color-fg-default); text-decoration: underline; text-decoration-color: var(--dna-color-border-control); text-underline-offset: 0.25em; }
+.lib-intent { display: flex; flex-direction: column; gap: var(--dna-space-lg); }
+.lib-list { margin: 0; padding-inline-start: var(--dna-space-md); ${font("body-sm")} color: var(--dna-color-fg-muted); display: flex; flex-direction: column; gap: var(--dna-space-2xs); }
+.lib-list li::marker { color: var(--dna-color-fg-subtle); }
+.lib-link { color: var(--dna-color-fg-default); text-decoration: underline; text-decoration-color: var(--dna-color-border-control-hover); text-underline-offset: 0.25em; }
 .lib-link:hover { text-decoration-color: currentColor; }
-.lib-table-wrap { max-width: 100%; overflow-x: auto; border: var(--dna-border-width-default) solid var(--dna-color-border-default); border-radius: var(--dna-radius-md); }
+.lib-table-wrap { max-width: 100%; overflow-x: auto; background: var(--dna-color-bg-surface); border: var(--dna-border-width-default) solid var(--dna-color-border-default); border-radius: var(--dna-radius-lg); }
 .lib-table { width: 100%; border-collapse: collapse; ${font("body-sm")} }
-.lib-table th { ${font("label-sm")} color: var(--dna-color-fg-muted); text-align: start; padding: var(--dna-space-xs) var(--dna-space-sm); background: var(--dna-color-bg-sunken); white-space: nowrap; }
-.lib-table td { padding: var(--dna-space-xs) var(--dna-space-sm); border-top: var(--dna-border-width-default) solid var(--dna-color-border-default); vertical-align: top; }
+.lib-table th { ${font("label-sm")} color: var(--dna-color-fg-muted); text-align: start; padding: var(--dna-space-xs) var(--dna-space-md); background: var(--dna-color-bg-canvas); white-space: nowrap; }
+.lib-table td { padding: var(--dna-space-sm) var(--dna-space-md); border-top: var(--dna-border-width-default) solid var(--dna-color-border-default); vertical-align: top; }
 .lib-table td:first-child { white-space: nowrap; }
 .lib-table tr[data-depth="1"] td:first-child { padding-inline-start: var(--dna-space-xl); }
 .lib-table tr[data-depth="2"] td:first-child { padding-inline-start: var(--dna-space-3xl); }
@@ -711,18 +833,24 @@ export const libraryCss = `
 .lib-none { color: var(--dna-color-fg-subtle); }
 .lib-limits { display: block; ${font("label-sm")} color: var(--dna-color-fg-subtle); }
 .lib-values { display: flex; flex-wrap: wrap; gap: var(--dna-space-3xs); margin-top: var(--dna-space-2xs); }
-.lib-values code { padding: 0 var(--dna-space-3xs); background: var(--dna-color-bg-neutral); border-radius: var(--dna-radius-sm); }
+.lib-values code { padding: 0 var(--dna-space-2xs); background: var(--dna-color-bg-neutral); border-radius: var(--dna-radius-sm); }
 .lib-more { ${font("label-sm")} color: var(--dna-color-fg-default); background: none; border: 0; padding: 0; text-decoration: underline; cursor: default; }
+@media (max-width: 1100px) {
+  .lib-overview { grid-template-columns: minmax(0, 1fr); }
+}
 @media (max-width: 760px) {
   .lib { grid-template-columns: minmax(0, 1fr); }
   .lib-header { padding-inline: 16px; }
-  .lib-brand > :last-child { display: none; }
+  .lib-theme-tag { display: none; }
   .lib-menu { display: inline-flex; }
   .lib-side { display: none; position: static; height: auto; border-right: 0; border-bottom: var(--dna-border-width-default) solid var(--dna-color-border-default); padding-inline: 16px; }
   .lib[data-nav-open] .lib-side { display: block; }
-  .lib-main { padding-inline: 16px; }
+  .lib-main { padding: var(--dna-space-lg) 16px var(--dna-space-2xl); }
+  .lib-cards { grid-template-columns: repeat(auto-fill, minmax(10rem, 1fr)); }
+  .lib-thumb { height: 7.5rem; }
   .lib-stage { padding: var(--dna-space-md); }
   .lib-stage[data-frame] { padding: 0; }
+  .lib-hero { min-height: 12rem; padding: var(--dna-space-lg); }
   /* Notes keep a readable measure; the table scrolls inside its frame instead of crushing them. */
   .lib-table td:last-child { min-width: 14rem; }
 }

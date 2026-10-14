@@ -43,9 +43,11 @@ export const ThemeParams = z
           .describe("What primary buttons, links and focus use: the master colour, or grey that reaches near-black on focus. Without a master colour both are grey"),
         text: z.enum(["crisp", "soft"]).default("crisp").describe("Body text colour: near-black (crisp) or one step softer"),
         strokes: z
-          .enum(["minimum", "strong"])
+          .enum(["soft", "minimum", "strong"])
           .default("minimum")
-          .describe("Control strokes: the lightest grey that keeps 3:1, or a darker, more drawn look"),
+          .describe(
+            "Control strokes: a light hairline that leans on the field fill (hover and focus still reach 3:1), the lightest grey that keeps 3:1 at rest, or a darker, more drawn look",
+          ),
       })
       .strict(),
     type: z
@@ -55,6 +57,7 @@ export const ThemeParams = z
         code: z.array(z.string()).min(1).describe("Font stack for code; should be monospaced"),
         baseSize: z.number().min(12).max(20).describe("Body text size in px"),
         ratio: z.number().min(1.05).max(1.6).describe("Each step of the type scale is this much larger"),
+        tracking: z.number().min(-0.05).max(0.05).default(0).describe("Letter spacing of headings and display text, in ems; negative tightens"),
         weights: z
           .object({ regular: z.number(), medium: z.number(), semibold: z.number(), bold: z.number() })
           .strict()

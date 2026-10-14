@@ -1,6 +1,6 @@
 {
   "name": "zero",
-  "description": "Theme zero: mono greyscale with status colours, square corners, IBM Plex Mono at 14 px and filled icons. Quiet by design: regular-weight labels, softer text, the lightest strokes that keep 3:1, and a mid-grey primary that reaches near-black on focus.",
+  "description": "Theme zero: neutral greyscale with status colours, soft 6 px corners, Inter for text with IBM Plex Mono for code, and regular-weight icons. Quiet by design: softer text, light grey fields that turn white while focused, hairline strokes at rest that darken on hover and focus, and a mid-grey primary that reaches near-black on focus.",
   "color": {
     "neutralHue": 0,
     "neutralChroma": 0,
@@ -8,18 +8,19 @@
     "minContrast": 4.5,
     "accent": "neutral",
     "text": "soft",
-    "strokes": "minimum"
+    "strokes": "soft"
   },
   "type": {
-    "text": ["IBM Plex Mono", "ui-monospace", "SFMono-Regular", "Menlo", "monospace"],
-    "heading": ["IBM Plex Mono", "ui-monospace", "SFMono-Regular", "Menlo", "monospace"],
+    "text": ["Inter", "ui-sans-serif", "system-ui", "-apple-system", "Segoe UI", "Roboto", "sans-serif"],
+    "heading": ["Inter", "ui-sans-serif", "system-ui", "-apple-system", "Segoe UI", "Roboto", "sans-serif"],
     "code": ["IBM Plex Mono", "ui-monospace", "SFMono-Regular", "Menlo", "monospace"],
     "baseSize": 14,
     "ratio": 1.15,
-    "weights": { "regular": 400, "medium": 400, "semibold": 500, "bold": 600 }
+    "tracking": -0.015,
+    "weights": { "regular": 400, "medium": 500, "semibold": 600, "bold": 600 }
   },
   "space": { "base": 4, "density": 1 },
-  "shape": { "radius": 0, "depth": 0.35, "stroke": 1 },
+  "shape": { "radius": 6, "depth": 0.35, "stroke": 1 },
   "motion": { "speed": 1 },
-  "icons": { "weight": "fill" }
+  "icons": { "weight": "regular" }
 }

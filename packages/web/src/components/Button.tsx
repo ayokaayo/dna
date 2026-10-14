@@ -22,7 +22,7 @@ export const button = tv({
       /** Solid: the one main action. */
       primary: "fill-accent text-fg-on-accent",
       /** Outline: supporting actions. Its stroke carries the hover, press and focus states. */
-      secondary: "stroke-control bg-transparent text-fg-default data-pressed:bg-bg-neutral",
+      secondary: "stroke-control bg-bg-surface text-fg-default data-hovered:bg-bg-canvas data-pressed:bg-bg-neutral",
       /** No box: low-emphasis actions, and icon buttons inside a component that draws the box. */
       tertiary: "focus-edge bg-transparent border-transparent text-fg-default data-hovered:bg-bg-neutral data-pressed:bg-bg-neutral-hover",
       danger: [
