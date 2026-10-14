@@ -2,6 +2,7 @@ import { ConversationContract, type InputPropsOf } from "@dna/contracts"
 import { Children, useEffect, useLayoutEffect, useRef, useState, type ReactNode } from "react"
 import { parseProps } from "../lib/contract.ts"
 import { textStyle } from "../lib/text.ts"
+import { DnaSignatureMark } from "./BrandMark.tsx"
 import { Button } from "./Button.tsx"
 
 export type ConversationProps = InputPropsOf<typeof ConversationContract> & {
@@ -59,6 +60,7 @@ export function Conversation(props: ConversationProps) {
         <div ref={log} role="log" aria-label={p.label} aria-live="polite" className="flex flex-col gap-lg mx-auto w-full max-w-content-md px-md py-lg">
           {empty ? (
             <div className="flex flex-col items-center gap-md py-2xl text-center">
+              <DnaSignatureMark />
               <div className="flex flex-col items-center gap-2xs">
                 <h2 className={textStyle["heading.md"]}>{p.emptyTitle}</h2>
                 {p.emptyDescription && <p className="font-text text-body-sm text-fg-muted max-w-[48ch]">{p.emptyDescription}</p>}

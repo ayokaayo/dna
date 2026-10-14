@@ -9,7 +9,7 @@ export const ThinkingIndicatorContract = defineContract({
   since: "0.6.0",
   platforms: ["web", "native"],
   intent: {
-    purpose: "Shows that an agent is working before it has anything to show: three dots that pulse in turn, and what it is doing in words.",
+    purpose: "Shows that an agent is working before it has anything to show: DNA's mark in its loading loop, and what the agent is doing in words. An app can swap the mark (ThinkingMarkProvider).",
     useWhen: ["an agent's turn has started and no text has arrived", "a tool call or search is running inside a turn"],
     avoidWhen: [
       { case: "a request with no agent behind it", use: "dna.spinner" },
@@ -24,7 +24,7 @@ export const ThinkingIndicatorContract = defineContract({
   a11y: {
     role: "status",
     accessibleName: "required",
-    notes: ["A polite status: the label is read when it changes, the dots are drawn only. With reduced motion the dots fade in place instead of pulsing in turn."],
+    notes: ["A polite status: the label is read when it changes, the mark is drawn only. With reduced motion the mark holds still."],
   },
   examples: [
     { name: "Thinking", props: {} },
