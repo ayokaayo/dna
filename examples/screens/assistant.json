@@ -301,7 +301,7 @@
                         {
                           "id": "ask-ai",
                           "label": "Ask AI",
-                          "icon": "sparkle"
+                          "icon": "dna"
                         }
                       ]
                     }

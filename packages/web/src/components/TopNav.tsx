@@ -26,7 +26,7 @@ export function TopNav(props: TopNavProps) {
   const p = parseProps(TopNavContract, props)
   const shell = use(ShellContext)
   const assistant = use(AssistantContext)
-  const Sparkle = ICONS.sparkle
+  const Mark = ICONS.dna
   return (
     <nav aria-label={p.label} className="top-nav bg-bg-surface rule-bottom text-fg-default" data-dna="TopNav">
       <EnclosedContext value>
@@ -67,7 +67,7 @@ export function TopNav(props: TopNavProps) {
                   onChange={assistant.setOpen}
                   className={`top-nav-assistant ${button({ variant: "tertiary", size: "md", iconOnly: false })} data-selected:bg-bg-neutral`}
                 >
-                  <Sparkle aria-hidden className="size-icon-md shrink-0" size="1em" />
+                  <Mark aria-hidden className="size-icon-md shrink-0" size="1em" />
                   <span aria-hidden className="top-nav-assistant-label">
                     Assistant
                   </span>
