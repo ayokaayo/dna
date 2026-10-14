@@ -35,7 +35,7 @@ export function AppShell(props: AppShellProps) {
   const drawer = useMemo(() => ({ narrow: false, openNav: () => {}, closeNav: () => setOpen(false), inDrawer: true }), [])
   const sidebar = props.sidebar && !narrow && <View testID="dna:AppShellSidebar">{props.sidebar}</View>
   const main = (
-    <View role="main" accessibilityLabel={p.contentLabel} style={{ flex: 1, minWidth: 0, padding: tokens.space.lg }}>
+    <View role="main" accessibilityLabel={p.contentLabel} style={{ flex: 1, minWidth: 0, padding: p.inset === "padded" ? tokens.space.lg : 0 }}>
       {props.children}
     </View>
   )

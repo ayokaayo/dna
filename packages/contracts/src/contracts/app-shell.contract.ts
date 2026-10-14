@@ -17,6 +17,10 @@ export const AppShellContract = defineContract({
   props: z.object({
     contentLabel: z.string().min(1).max(40).default("Content").describe("Names the main landmark for screen readers"),
     layout: z.enum(["beside", "across"]).default("beside").describe("beside: the sidebar runs the full height and the top bar sits beside it. across: the top bar spans the top"),
+    inset: z
+      .enum(["padded", "none"])
+      .default("padded")
+      .describe("padded: the screen sits in a margin (space.lg). none: the screen runs to the edges, for a screen that scrolls and pads itself, like a Conversation"),
   }),
   slots: {
     header: { description: "The top bar", accepts: ["dna.top-nav"], max: 1 },
@@ -46,6 +50,14 @@ export const AppShellContract = defineContract({
           },
         ],
         default: [{ type: "Text", props: {}, slots: { default: "The screen goes here." } }],
+      },
+    },
+    {
+      name: "Edge to edge",
+      props: { inset: "none" },
+      slots: {
+        header: [{ type: "TopNav", props: { title: "Assistant" } }],
+        default: [{ type: "Conversation", props: { label: "Conversation" } }],
       },
     },
   ],

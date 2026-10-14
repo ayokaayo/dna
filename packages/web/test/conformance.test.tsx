@@ -550,6 +550,14 @@ describe("navigation", () => {
     expect(missingClasses()).toEqual([])
   })
 
+  it("pads the screen by default, and lets a self-padding screen run to the edges", () => {
+    const { unmount } = render(<AppShell><p>Screen</p></AppShell>)
+    expect(screen.getByRole("main").className).toContain("p-lg")
+    unmount()
+    render(<AppShell inset="none"><p>Screen</p></AppShell>)
+    expect(screen.getByRole("main").className).not.toContain("p-lg")
+  })
+
   it("has no Menu button without a sidebar, and switches layout at the size classes", () => {
     render(<AppShell header={<TopNav brand={{ name: "Northwind", href: "#home" }} />}><p>Screen</p></AppShell>)
     expect(screen.queryByRole("button", { name: "Open navigation" })).toBeNull()
