@@ -10,7 +10,7 @@ export const SurfaceContract = defineContract({
   since: "0.1.0",
   platforms: ["web", "native"],
   intent: {
-    purpose: "A container with a token background, padding, radius, border and elevation.",
+    purpose: "A container with a token background, padding, radius, border, elevation and an optional backdrop pattern.",
     useWhen: ["cards", "panels", "window bodies", "grouping related content visually"],
     avoidWhen: [{ case: "layout without visual treatment", use: "dna.stack" }],
   },
@@ -20,6 +20,10 @@ export const SurfaceContract = defineContract({
     radius: Radius.default("md"),
     border: z.boolean().default(false),
     shadow: Shadow.optional(),
+    pattern: z
+      .enum(["none", "dots", "grid", "diagonal"])
+      .default("none")
+      .describe("A faint backdrop drawn in border.pattern behind the content: dots every space.md, a grid every space.lg, or 45° lines every space.sm. For canvases, boards and empty stages, not for text-heavy panels"),
   }),
   slots: { default: { description: "Content", accepts: "any" } },
   encloses: true,
@@ -27,6 +31,9 @@ export const SurfaceContract = defineContract({
   a11y: { accessibleName: "none" },
   examples: [
     { name: "Card", props: { border: true } },
+    { name: "Dots", props: { border: true, pattern: "dots", padding: "xl" } },
+    { name: "Grid", props: { border: true, pattern: "grid", padding: "xl" } },
+    { name: "Diagonal", props: { border: true, pattern: "diagonal", padding: "xl" } },
     { name: "Raised panel", props: { background: "raised", shadow: "raised", radius: "lg", padding: "lg" } },
     {
       name: "PR bar",

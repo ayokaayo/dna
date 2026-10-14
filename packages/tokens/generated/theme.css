@@ -40,6 +40,7 @@
   --color-border-mark-warning: var(--dna-color-border-mark-warning);
   --color-border-mark-info: var(--dna-color-border-mark-info);
   --color-border-default: var(--dna-color-border-default);
+  --color-border-pattern: var(--dna-color-border-pattern);
   --color-border-strong: var(--dna-color-border-strong);
   --color-border-control: var(--dna-color-border-control);
   --color-border-control-hover: var(--dna-color-border-control-hover);

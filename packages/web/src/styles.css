@@ -706,3 +706,28 @@
     & .app-shell-menu { display: contents; }
   }
 }
+
+/*
+ * Surface backdrop patterns, drawn in border.pattern over the surface's own fill. Tiles follow the space scale
+ * and the stroke width, so a theme's spacing and strokes carry into them: dots every space.md, a grid every
+ * space.lg, 45° lines (rising left to right, as on native) every space.sm.
+ */
+@utility surface-pattern {
+  --pattern-ink: var(--dna-color-border-pattern);
+  --pattern-w: var(--dna-border-width-default);
+  &[data-pattern="dots"] {
+    background-image: radial-gradient(circle at center, var(--pattern-ink) var(--pattern-w), transparent calc(var(--pattern-w) + 0.5px));
+    background-size: var(--dna-space-md) var(--dna-space-md);
+    background-position: calc(var(--dna-space-md) / -2) calc(var(--dna-space-md) / -2);
+  }
+  &[data-pattern="grid"] {
+    background-image:
+      linear-gradient(to right, var(--pattern-ink) var(--pattern-w), transparent var(--pattern-w)),
+      linear-gradient(to bottom, var(--pattern-ink) var(--pattern-w), transparent var(--pattern-w));
+    background-size: var(--dna-space-lg) var(--dna-space-lg);
+    background-position: -1px -1px;
+  }
+  &[data-pattern="diagonal"] {
+    background-image: repeating-linear-gradient(135deg, var(--pattern-ink) 0 var(--pattern-w), transparent var(--pattern-w) var(--dna-space-sm));
+  }
+}

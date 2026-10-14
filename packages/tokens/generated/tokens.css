@@ -252,6 +252,7 @@
   --dna-color-border-mark-warning: var(--dna-color-orange-700);
   --dna-color-border-mark-info: var(--dna-color-blue-700);
   --dna-color-border-default: var(--dna-color-neutral-200);
+  --dna-color-border-pattern: var(--dna-color-neutral-200);
   --dna-color-border-strong: var(--dna-color-neutral-500);
   --dna-color-border-control: var(--dna-color-neutral-300);
   --dna-color-border-control-hover: var(--dna-color-neutral-450);
@@ -303,6 +304,7 @@
   --dna-color-border-mark-warning: var(--dna-color-orange-500);
   --dna-color-border-mark-info: var(--dna-color-blue-500);
   --dna-color-border-default: var(--dna-color-neutral-800);
+  --dna-color-border-pattern: var(--dna-color-neutral-800);
   --dna-color-border-strong: var(--dna-color-neutral-500);
   --dna-color-border-control: var(--dna-color-neutral-700);
   --dna-color-border-control-hover: var(--dna-color-neutral-500);
@@ -355,6 +357,7 @@
     --dna-color-border-mark-warning: var(--dna-color-orange-500);
     --dna-color-border-mark-info: var(--dna-color-blue-500);
     --dna-color-border-default: var(--dna-color-neutral-800);
+    --dna-color-border-pattern: var(--dna-color-neutral-800);
     --dna-color-border-strong: var(--dna-color-neutral-500);
     --dna-color-border-control: var(--dna-color-neutral-700);
     --dna-color-border-control-hover: var(--dna-color-neutral-500);
