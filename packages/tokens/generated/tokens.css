@@ -283,7 +283,7 @@
   --dna-color-fg-default: var(--dna-color-neutral-200);
   --dna-color-fg-muted: var(--dna-color-neutral-300);
   --dna-color-fg-subtle: var(--dna-color-neutral-400);
-  --dna-color-fg-disabled: var(--dna-color-neutral-600);
+  --dna-color-fg-disabled: var(--dna-color-neutral-500);
   --dna-color-fg-on-accent: var(--dna-color-neutral-950);
   --dna-color-fg-on-danger: var(--dna-color-neutral-950);
   --dna-color-fg-on-success: var(--dna-color-neutral-950);
@@ -333,7 +333,7 @@
     --dna-color-fg-default: var(--dna-color-neutral-200);
     --dna-color-fg-muted: var(--dna-color-neutral-300);
     --dna-color-fg-subtle: var(--dna-color-neutral-400);
-    --dna-color-fg-disabled: var(--dna-color-neutral-600);
+    --dna-color-fg-disabled: var(--dna-color-neutral-500);
     --dna-color-fg-on-accent: var(--dna-color-neutral-950);
     --dna-color-fg-on-danger: var(--dna-color-neutral-950);
     --dna-color-fg-on-success: var(--dna-color-neutral-950);

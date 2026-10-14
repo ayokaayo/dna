@@ -166,7 +166,7 @@ function Inline({ nodes, ctx }: { nodes: MdInline[]; ctx: Ctx }) {
             )
           case "code":
             return (
-              <Text key={i} style={{ fontFamily: code.fontFamily, fontSize: code.fontSize, backgroundColor: color.bg.sunken }}>
+              <Text key={i} style={{ fontFamily: code.fontFamily, fontSize: code.fontSize, backgroundColor: color.bg.neutral }}>
                 {n.v}
               </Text>
             )
