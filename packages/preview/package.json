@@ -4,11 +4,17 @@
   "private": true,
   "type": "module",
   "description": "Renders a DNA screen spec on web and phone side by side, as one HTML page or a PNG. What dna preview and dna shot use.",
-  "exports": { ".": "./src/index.ts" },
-  "scripts": { "typecheck": "tsc -p tsconfig.json", "test": "vitest run" },
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "scripts": {
+    "typecheck": "tsc -p tsconfig.json",
+    "test": "vitest run"
+  },
   "dependencies": {
     "@dna/contracts": "workspace:*",
     "@dna/native": "workspace:*",
+    "@dna/tokens": "workspace:*",
     "@dna/web": "workspace:*",
     "esbuild": "0.28.2",
     "expo-blur": "57.0.3",

@@ -1,0 +1,16 @@
+{
+  "name": "harbor",
+  "description": "Calm finance: deep teal brand, warm greys, Fraunces headings over DM Sans, generous 10 px corners.",
+  "color": { "neutralHue": 60, "neutralChroma": 0.008, "master": "#0f766e", "accent": "brand", "text": "crisp", "strokes": "minimum" },
+  "type": {
+    "text": ["DM Sans", "system-ui", "sans-serif"],
+    "heading": ["Fraunces", "Georgia", "serif"],
+    "code": ["JetBrains Mono", "ui-monospace", "monospace"],
+    "baseSize": 15, "ratio": 1.25, "tracking": -0.01,
+    "weights": { "regular": 400, "medium": 500, "semibold": 600, "bold": 700 }
+  },
+  "space": { "base": 4, "density": 1.1 },
+  "shape": { "radius": 10, "depth": 0.6, "stroke": 1 },
+  "motion": { "speed": 1 },
+  "icons": { "weight": "duotone" }
+}

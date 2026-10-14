@@ -4,6 +4,7 @@ import type { AddressInfo } from "node:net"
 import { tmpdir } from "node:os"
 import { join } from "node:path"
 import { afterEach, describe, expect, it } from "vitest"
+import harbor from "../../../examples/themes/harbor.theme.json" with { type: "json" }
 import { chromiumPath, previewHtml, readSpec, screenshot, servePreview, type PreviewData } from "../src/index.ts"
 
 const card: PreviewData = {
@@ -42,6 +43,25 @@ describe("servePreview", () => {
   let server: Server | undefined
   afterEach(() => new Promise<void>((done) => (server ? server.close(() => done()) : done())))
 
+  it("reloads when the theme file changes too, and draws in it", async () => {
+    const dir = mkdtempSync(join(tmpdir(), "dna-preview-"))
+    const themes = mkdtempSync(join(tmpdir(), "dna-themes-"))
+    const file = join(dir, "screen.json")
+    const theme = join(themes, "harbor.theme.json")
+    writeFileSync(file, JSON.stringify(card.spec))
+    writeFileSync(theme, JSON.stringify(harbor))
+    server = await servePreview(file, { port: 0, theme })
+    const base = `http://localhost:${(server.address() as AddressInfo).port}`
+    expect(await (await fetch(base)).text()).toContain("family=Fraunces")
+
+    const reader = (await fetch(`${base}/events`)).body!.getReader()
+    await reader.read()
+    writeFileSync(theme, JSON.stringify({ ...harbor, shape: { ...harbor.shape, radius: 2 } }))
+    const { value } = await reader.read()
+    expect(new TextDecoder().decode(value)).toContain("data: changed")
+    await reader.cancel()
+  })
+
   it("serves the page and tells it to reload when the file is replaced", async () => {
     const dir = mkdtempSync(join(tmpdir(), "dna-preview-"))
     const file = join(dir, "screen.json")
@@ -72,10 +92,20 @@ describe.skipIf(!chromiumPath())("in a browser", () => {
     try {
       const page = await browser.newPage()
       await page.setContent(await previewHtml(data))
-      await page.waitForSelector("main, section[aria-label='Spec issues']")
+      await page.waitForSelector("main, section.issues")
       return await page.evaluate(() => {
         const read = (selector: string) => document.querySelector<HTMLElement>(selector)?.innerText ?? null
-        return { web: read("section[aria-label=Web]"), phone: read("section[aria-label=Phone]"), issues: read("section[aria-label='Spec issues']") }
+        return {
+          web: read("section[aria-label=Web]"),
+          phone: read("section[aria-label=Phone]"),
+          issues: read("section[aria-label='Spec issues']"),
+          themeIssues: read("section[aria-label='Theme issues']"),
+          theme: document.querySelector("section[aria-label=Web]")?.getAttribute("data-dna-theme") ?? null,
+          accent: (() => {
+            const web = document.querySelector("section[aria-label=Web]")
+            return web ? getComputedStyle(web).getPropertyValue("--dna-color-bg-accent").trim() : null
+          })(),
+        }
       })
     } finally {
       await browser.close()
@@ -94,6 +124,20 @@ describe.skipIf(!chromiumPath())("in a browser", () => {
     expect(web).toBeNull()
     expect(issues).toContain("unknown-component")
     expect(issues).toContain('Did you mean "Card"?')
+  })
+
+  it("draws in a theme made from parameters", { timeout: 30_000 }, async () => {
+    const plain = await text(card)
+    const themed = await text({ ...card, theme: harbor })
+    expect(themed.theme).toBe("harbor")
+    expect(themed.phone).toContain("From a spec")
+    expect(themed.accent).not.toBe(plain.accent)
+  })
+
+  it("shows a theme's issues by path", { timeout: 30_000 }, async () => {
+    const { web, themeIssues } = await text({ ...card, theme: { ...harbor, name: "Harbor" } })
+    expect(web).toBeNull()
+    expect(themeIssues).toContain("$.name")
   })
 
   it("takes a PNG", { timeout: 30_000 }, async () => {

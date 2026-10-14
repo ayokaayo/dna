@@ -69,6 +69,23 @@ body { background: #e9e9e9; font-family: Inter, system-ui, sans-serif; }
 .issues code { font-family: "IBM Plex Mono", monospace; background: #fff; padding: 1px 4px; border-radius: 4px; }
 `
 
+/** Families a browser can't fetch: generic and system names in a font stack. */
+const LOCAL = new Set(["serif", "sans-serif", "monospace", "system-ui", "ui-sans-serif", "ui-serif", "ui-monospace", "-apple-system", "BlinkMacSystemFont", "Segoe UI", "Roboto", "Helvetica", "Arial", "Georgia", "Times New Roman", "Menlo", "SFMono-Regular"])
+
+/**
+ * Google Fonts links for the first family of each stack in the theme, in the weights it uses. One link per family,
+ * so a family Google doesn't have, or a weight it lacks, only loses that family to its fallbacks.
+ */
+function fontLinks(theme: unknown): string[] {
+  const type = (theme as { type?: { text?: unknown; heading?: unknown; code?: unknown; weights?: Record<string, unknown> } } | null)?.type
+  const stacks = [type?.text, type?.heading, type?.code, ["Inter"], ["IBM Plex Mono"]]
+  const families = new Set(stacks.flatMap((s) => (Array.isArray(s) && typeof s[0] === "string" && !LOCAL.has(s[0]) ? [s[0]] : [])))
+  const weights = [...new Set([400, 500, 600, 700, ...Object.values(type?.weights ?? {})].filter((w): w is number => Number.isInteger(w) && (w as number) >= 100 && (w as number) <= 900))].sort()
+  return [...families].map(
+    (f) => `<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=${encodeURIComponent(f).replaceAll("%20", "+")}:wght@${weights.join(";")}&display=swap">`,
+  )
+}
+
 /** One self-contained HTML page showing the spec. `reload` adds a script that reloads when the server says the file changed. */
 export async function previewHtml(data: PreviewData, options: { reload?: boolean } = {}): Promise<string> {
   const json = JSON.stringify(data).replaceAll("<", "\\u003c")
@@ -80,7 +97,7 @@ export async function previewHtml(data: PreviewData, options: { reload?: boolean
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>DNA preview: ${data.file.replaceAll("<", "&lt;")}</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500;600&display=swap">
+${fontLinks(data.theme).join("\n")}
 <style>${webCss()}${PAGE_CSS}</style>
 </head>
 <body>
@@ -102,8 +119,14 @@ export function readSpec(file: string): unknown {
   }
 }
 
-/** Serves a live preview of a spec file at http://localhost:port, reloading the page whenever the file changes. */
-export function servePreview(file: string, options: { port?: number; mode?: PreviewData["mode"]; show?: PreviewData["show"]; label?: string } = {}): Promise<Server> {
+/**
+ * Serves a live preview of a spec file at http://localhost:port, reloading the page whenever the file, or the
+ * theme file when there is one, changes.
+ */
+export function servePreview(
+  file: string,
+  options: { port?: number; mode?: PreviewData["mode"]; show?: PreviewData["show"]; label?: string; theme?: string } = {},
+): Promise<Server> {
   const clients = new Set<import("node:http").ServerResponse>()
   const server = createServer(async (req, res) => {
     if (req.url === "/events") {
@@ -115,7 +138,13 @@ export function servePreview(file: string, options: { port?: number; mode?: Prev
     }
     try {
       const html = await previewHtml(
-        { spec: readSpec(file), file: options.label ?? file, mode: options.mode ?? "light", show: options.show ?? "both" },
+        {
+          spec: readSpec(file),
+          file: options.label ?? file,
+          mode: options.mode ?? "light",
+          show: options.show ?? "both",
+          ...(options.theme && { theme: readSpec(options.theme) }),
+        },
         { reload: true },
       )
       res.writeHead(200, { "content-type": "text/html; charset=utf-8" }).end(html)
@@ -124,13 +153,16 @@ export function servePreview(file: string, options: { port?: number; mode?: Prev
     }
   })
   let timer: NodeJS.Timeout | undefined
-  // The folder, not the file: editors and agents often save by replacing the file, which ends a watch on it.
-  const watcher = watch(dirname(file), (_, name) => {
-    if (name !== basename(file)) return
-    clearTimeout(timer)
-    timer = setTimeout(() => clients.forEach((c) => c.write("data: changed\n\n")), 50)
-  })
-  server.on("close", () => watcher.close())
+  // Folders, not files: editors and agents often save by replacing the file, which ends a watch on it.
+  const watched = [file, options.theme].filter((f): f is string => !!f)
+  const watchers = [...new Set(watched.map((f) => dirname(f)))].map((dir) =>
+    watch(dir, (_, name) => {
+      if (!watched.some((f) => dirname(f) === dir && basename(f) === name)) return
+      clearTimeout(timer)
+      timer = setTimeout(() => clients.forEach((c) => c.write("data: changed\n\n")), 50)
+    }),
+  )
+  server.on("close", () => watchers.forEach((w) => w.close()))
   return new Promise((resolve) => server.listen(options.port ?? 4300, () => resolve(server)))
 }
 
