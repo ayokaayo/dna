@@ -4,6 +4,7 @@ import { Animated, Text, View, type ViewStyle } from "react-native"
 import { useEnter } from "../lib/motion.ts"
 import { TooltipContext } from "../lib/tooltip.ts"
 import { useTheme } from "../theme.tsx"
+import { Hug } from "../lib/hug.tsx"
 
 export type TooltipProps = InputPropsOf<typeof TooltipContract> & {
   /** Exactly one Button. */
@@ -36,31 +37,33 @@ export function Tooltip(props: TooltipProps) {
   }
   const s = tokens.text["label.sm"]
   return (
-    <View testID="dna:Tooltip" style={{ alignSelf: "flex-start" }}>
-      <TooltipContext value={{ hint: p.text, show: () => setShown(true) }}>{props.children}</TooltipContext>
-      {shown && (
-        <Animated.View
-          testID="dna:TooltipBubble"
-          accessibilityElementsHidden
-          importantForAccessibility="no-hide-descendants"
-          pointerEvents="none"
-          style={{
-            position: "absolute",
-            ...side[p.placement],
-            paddingHorizontal: tokens.space.xs,
-            paddingVertical: tokens.space["3xs"],
-            backgroundColor: color.bg.raised,
-            borderWidth: tokens.borderWidth.default,
-            borderColor: color.border.default,
-            boxShadow: tokens.shadow.overlay,
-            ...enter,
-          }}
-        >
-          <Text numberOfLines={1} style={{ ...s, fontWeight: s.fontWeight as "500", color: color.fg.default }}>
-            {p.text}
-          </Text>
-        </Animated.View>
-      )}
-    </View>
+    <Hug>
+      <View testID="dna:Tooltip">
+        <TooltipContext value={{ hint: p.text, show: () => setShown(true) }}>{props.children}</TooltipContext>
+        {shown && (
+          <Animated.View
+            testID="dna:TooltipBubble"
+            accessibilityElementsHidden
+            importantForAccessibility="no-hide-descendants"
+            pointerEvents="none"
+            style={{
+              position: "absolute",
+              ...side[p.placement],
+              paddingHorizontal: tokens.space.xs,
+              paddingVertical: tokens.space["3xs"],
+              backgroundColor: color.bg.raised,
+              borderWidth: tokens.borderWidth.default,
+              borderColor: color.border.default,
+              boxShadow: tokens.shadow.overlay,
+              ...enter,
+            }}
+          >
+            <Text numberOfLines={1} style={{ ...s, fontWeight: s.fontWeight as "500", color: color.fg.default }}>
+              {p.text}
+            </Text>
+          </Animated.View>
+        )}
+      </View>
+    </Hug>
   )
 }

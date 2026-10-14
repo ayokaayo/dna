@@ -7,7 +7,7 @@ import { catalog, type Contract } from "@dna/contracts"
 import { createRoot } from "react-dom/client"
 import { useEffect, useState } from "react"
 import { ScrollView, Text, View } from "react-native"
-import { DnaProvider, renderSpec, ToastRegion, useTheme } from "../src/index.ts"
+import { AiMark, Badge, Button, Checkbox, Counter, DnaProvider, Kbd, renderSpec, Switch, ToastRegion, ToolCall, useTheme } from "../src/index.ts"
 import type { CatalogName } from "../src/spec.tsx"
 
 const names = Object.keys(catalog) as CatalogName[]
@@ -17,11 +17,12 @@ const groups = [
   { title: "Core", names: names.slice(0, firstAi) },
 ]
 const PHONE = 390
+const WIDE = 820
 
-function Screen({ children }: { children: React.ReactNode }) {
+function Screen({ children, width = PHONE }: { children: React.ReactNode; width?: number }) {
   const { color, tokens } = useTheme()
   return (
-    <View style={{ width: PHONE, padding: tokens.space.md, backgroundColor: color.bg.canvas, borderRadius: 24, overflow: "hidden" }}>
+    <View style={{ width, padding: tokens.space.md, backgroundColor: color.bg.canvas, borderRadius: 24, overflow: "hidden" }}>
       {children}
     </View>
   )
@@ -45,6 +46,25 @@ function Example({ name, index }: { name: CatalogName; index: number }) {
   )
 }
 
+/** #rows: hugging pieces in a 56pt bar centred on its cross axis; each should sit on the bar's midline. */
+function Rows() {
+  const { color } = useTheme()
+  return (
+    <Screen width={WIDE}>
+      <View testID="rows" style={{ flexDirection: "row", alignItems: "center", gap: 12, height: 56, borderTopWidth: 1, borderBottomWidth: 1, borderColor: color.border.default }}>
+        <Badge label="Draft" />
+        <Counter value={4} />
+        <Kbd keys={["cmd", "K"]} />
+        <AiMark label="AI" />
+        <Switch label="On" />
+        <Checkbox label="Pick" />
+        <ToolCall name="Read file" status="done" />
+        <Button label="Save" size="sm" />
+      </View>
+    </Screen>
+  )
+}
+
 function useHash() {
   const [hash, setHash] = useState(() => location.hash.slice(1))
   useEffect(() => {
@@ -57,6 +77,7 @@ function useHash() {
 
 function Preview() {
   const hash = useHash()
+  if (hash === "rows") return <DnaProvider mode="light"><Rows /></DnaProvider>
   const only = hash.startsWith("c-") ? (hash.slice(2) as CatalogName) : null
   const shown = only && only in catalog ? [{ title: "", names: [only] }] : groups
   return (

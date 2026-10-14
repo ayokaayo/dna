@@ -5,6 +5,7 @@ import { StateMark, STATE_WORDS } from "../lib/agent.tsx"
 import { useTheme } from "../theme.tsx"
 import { CodeBlock } from "./CodeBlock.tsx"
 import { ICONS, LineIcons } from "./Icon.tsx"
+import { Hug } from "../lib/hug.tsx"
 
 export type ToolCallProps = InputPropsOf<typeof ToolCallContract> & { onToggle?: (open: boolean) => void }
 
@@ -13,23 +14,25 @@ export function DisclosureLine({ label, open, onPress, disabled, children }: { l
   const { tokens, color } = useTheme()
   const Chevron = ICONS["chevron-right"]
   return (
-    <Pressable
-      role="button"
-      accessibilityLabel={label}
-      accessibilityState={{ expanded: open, disabled: !!disabled }}
-      disabled={disabled}
-      onPress={onPress}
-      style={{ flexDirection: "row", alignItems: "center", gap: tokens.space.xs, paddingVertical: tokens.space["3xs"], alignSelf: "flex-start", maxWidth: "100%" }}
-    >
-      <LineIcons>
-        {children}
-        {!disabled && (
-          <View style={{ transform: [{ rotate: open ? "90deg" : "0deg" }] }}>
-            <Chevron size={tokens.iconSize.sm} color={open ? color.fg.default : color.fg.muted} />
-          </View>
-        )}
-      </LineIcons>
-    </Pressable>
+    <Hug>
+      <Pressable
+        role="button"
+        accessibilityLabel={label}
+        accessibilityState={{ expanded: open, disabled: !!disabled }}
+        disabled={disabled}
+        onPress={onPress}
+        style={{ flexDirection: "row", alignItems: "center", gap: tokens.space.xs, paddingVertical: tokens.space["3xs"], flexShrink: 1, minWidth: 0 }}
+      >
+        <LineIcons>
+          {children}
+          {!disabled && (
+            <View style={{ transform: [{ rotate: open ? "90deg" : "0deg" }] }}>
+              <Chevron size={tokens.iconSize.sm} color={open ? color.fg.default : color.fg.muted} />
+            </View>
+          )}
+        </LineIcons>
+      </Pressable>
+    </Hug>
   )
 }
 
