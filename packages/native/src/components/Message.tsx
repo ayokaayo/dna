@@ -8,6 +8,8 @@ import { useTheme } from "../theme.tsx"
 import { AiMark } from "./AiMark.tsx"
 import { Button } from "./Button.tsx"
 import { ICONS } from "./Icon.tsx"
+import { Markdown } from "./Markdown.tsx"
+import { Sources } from "./Sources.tsx"
 import { ThinkingIndicator } from "./ThinkingIndicator.tsx"
 
 export type MessageProps = InputPropsOf<typeof MessageContract> & {
@@ -58,6 +60,12 @@ export function Message(props: MessageProps) {
     props.onFeedback?.(next)
   }
   const body = t("body.md")
+  const markdown = (p.format ?? (p.role === "assistant" ? "markdown" : "plain")) === "markdown"
+  const caret = streaming && (
+    <Animated.Text aria-hidden style={[{ color: color.fg.default }, blink]}>
+      {" ▍"}
+    </Animated.Text>
+  )
   return (
     <View
       testID="dna:Message"
@@ -82,16 +90,16 @@ export function Message(props: MessageProps) {
             ...(user && { maxWidth: "85%", paddingHorizontal: tokens.space.md, paddingVertical: tokens.space.sm, backgroundColor: color.bg.neutral, borderRadius: tokens.radius.md }),
           }}
         >
-          {paras.map((para, i) => (
-            <Text key={i} selectable style={{ ...body, color: color.fg.default }}>
-              {para}
-              {streaming && i === paras.length - 1 && (
-                <Animated.Text aria-hidden style={[{ color: color.fg.default }, blink]}>
-                  {" ▍"}
-                </Animated.Text>
-              )}
-            </Text>
-          ))}
+          {markdown ? (
+            <Markdown text={p.text} {...(p.sources && { sources: p.sources })} tail={caret} />
+          ) : (
+            paras.map((para, i) => (
+              <Text key={i} selectable style={{ ...body, color: color.fg.default }}>
+                {para}
+                {i === paras.length - 1 && caret}
+              </Text>
+            ))
+          )}
         </View>
       )}
       {p.status === "stopped" && <Text style={{ ...t("label.sm"), color: color.fg.muted }}>Stopped</Text>}
@@ -104,6 +112,7 @@ export function Message(props: MessageProps) {
           <Button label="Retry" iconStart="refresh" size="sm" onPress={() => props.onRetry?.()} />
         </View>
       )}
+      {p.sources && p.sources.length > 0 && <Sources label={p.sourcesLabel ?? "Sources"} items={p.sources} />}
       {props.children && <View style={{ gap: tokens.space.sm }}>{props.children}</View>}
       {actions.length > 0 && (
         <IconActions label={`Actions on ${author}'s message`} align={user ? "end" : "start"}>

@@ -2,7 +2,7 @@
 import { cleanup, render, screen } from "@testing-library/react"
 import userEvent from "@testing-library/user-event"
 import { afterEach, describe, expect, it, vi } from "vitest"
-import { AgentQuestion, ApprovalRequest, Attachment, CodeBlock, Conversation, Message, Plan, PromptInput, Reasoning, Suggestions, ToolCall } from "../src/index.ts"
+import { AgentQuestion, ApprovalRequest, Attachment, CodeBlock, Conversation, Markdown, Message, Plan, PromptInput, Reasoning, Suggestions, ToolCall } from "../src/index.ts"
 
 afterEach(cleanup)
 
@@ -225,5 +225,41 @@ describe("Attachment", () => {
     expect(screen.getByRole("group", { name: "a.png" }).textContent).toContain("Uploading, 40%")
     await user.click(screen.getByRole("button", { name: "Remove a.png" }))
     expect(onRemove).toHaveBeenCalledTimes(1)
+  })
+})
+
+describe("Markdown", () => {
+  const sources = [{ id: "a", title: "Sidebar", href: "https://example.com/sidebar", site: "kumo-ui.com" }]
+
+  it("draws an agent's answer as Markdown, its citations linked to the sources listed under it", () => {
+    render(<Message role="assistant" text={"## Changes\n\n- **Sidebar** remembers [1]\n- Palette [2]"} sources={sources} />)
+    expect(screen.getByRole("heading", { name: "Changes" }).tagName).toBe("H4")
+    expect(screen.getAllByRole("listitem")).toHaveLength(3)
+    expect(screen.getAllByRole("link", { name: "Sidebar" }).map((a) => a.getAttribute("href"))).toEqual(["https://example.com/sidebar", "https://example.com/sidebar"])
+    // [2] has no source, so it is drawn but is not a link.
+    expect(screen.queryByRole("link", { name: "Source 2" })).toBeNull()
+    expect(screen.getByRole("list", { name: "Sources" })).toBeTruthy()
+  })
+
+  it("keeps a person's turn plain, and an agent's when asked", () => {
+    const { unmount } = render(<Message role="user" text="**not bold**" />)
+    expect(screen.getByText("**not bold**")).toBeTruthy()
+    unmount()
+    render(<Message role="assistant" format="plain" text="# not a heading" />)
+    expect(screen.queryByRole("heading")).toBeNull()
+  })
+
+  it("draws code as a CodeBlock, keeps the caret at the end while streaming, and never makes unsafe links", () => {
+    const { container } = render(<Message role="assistant" status="streaming" text={"Run:\n\n```bash\npnpm i\n```\n\nThen [go](javascript:alert(1)) now"} />)
+    expect(screen.getByRole("group", { name: "bash" }).textContent).toContain("pnpm i")
+    expect(screen.queryByRole("link")).toBeNull()
+    const last = container.querySelector("[data-dna=Markdown] > p:last-child")
+    expect(last?.querySelector(".motion-caret")).toBeTruthy()
+  })
+
+  it("reads tables as tables", () => {
+    render(<Markdown text={"| Piece | Level |\n| --- | --- |\n| Message | compound |"} />)
+    expect(screen.getByRole("columnheader", { name: "Piece" })).toBeTruthy()
+    expect(screen.getByRole("cell", { name: "compound" })).toBeTruthy()
   })
 })

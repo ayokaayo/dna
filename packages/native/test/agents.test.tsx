@@ -90,3 +90,12 @@ describe("human in the loop", () => {
     expect(screen.getByText("5 results")).toBeTruthy()
   })
 })
+
+describe("Markdown", () => {
+  it("draws an agent's answer as Markdown with headings, list items and linked citations", async () => {
+    await render(<Message role="assistant" text={"## Changes\n\n- **Sidebar** remembers [1]"} sources={[{ id: "a", title: "Sidebar", href: "https://example.com/sidebar" }]} />)
+    expect(screen.getByRole("heading", { name: "Changes" })).toBeTruthy()
+    expect(screen.getAllByRole("link", { name: "Sidebar" }).length).toBeGreaterThanOrEqual(2)
+    expect(screen.getByTestId("dna:Markdown")).toBeTruthy()
+  })
+})
