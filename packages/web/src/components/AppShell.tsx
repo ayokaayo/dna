@@ -1,5 +1,5 @@
 import { AppShellContract, type InputPropsOf } from "@dna/contracts"
-import { useEffect, useId, useMemo, useRef, useState, type ReactNode } from "react"
+import { useContext, useEffect, useId, useMemo, useRef, useState, type ReactNode } from "react"
 import { Dialog as AriaDialog, Modal, ModalOverlay } from "react-aria-components"
 import { parseProps } from "../lib/contract.ts"
 import { EnclosedContext } from "../lib/enclosure.ts"
@@ -17,6 +17,15 @@ export type AppShellProps = InputPropsOf<typeof AppShellContract> & {
   assistant?: ReactNode
 }
 
+
+/**
+ * The shell's assistant, for anything on the screen that opens it: an Ask button, a run picked in an inbox.
+ * Null outside an AppShell that has an assistant. Opening it on a narrow screen opens the sheet.
+ */
+export function useAssistant(): { open: boolean; setOpen: (open: boolean) => void } | null {
+  const assistant = useContext(AssistantContext)
+  return assistant && { open: assistant.open, setOpen: assistant.setOpen }
+}
 
 /** The breakpoint.expanded token, written out like the CSS container queries that use it. */
 const EXPANDED = 840
