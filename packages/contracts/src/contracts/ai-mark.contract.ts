@@ -9,7 +9,7 @@ export const AiMarkContract = defineContract({
   since: "0.6.0",
   platforms: ["web", "native"],
   intent: {
-    purpose: "Says that something was made or done by AI: a sparkle, with a short label unless the context already says it.",
+    purpose: "Says that something was made or done by AI: the DNA mark, with a short label unless the context already says it.",
     useWhen: [
       "beside an agent's name in a conversation",
       "on a summary, draft or value an agent wrote into an ordinary screen",
@@ -22,7 +22,7 @@ export const AiMarkContract = defineContract({
   },
   props: z.object({
     label: z.string().min(1).max(24).default("AI").describe("What it says: AI, AI generated, Drafted by AI. It is the accessible name"),
-    hideLabel: z.boolean().default(false).describe("Shows only the sparkle; the label stays as its accessible name"),
+    hideLabel: z.boolean().default(false).describe("Shows only the mark; the label stays as its accessible name"),
     size: z.enum(["sm", "md"]).default("sm").describe("sm sits in a label line; md sits beside a heading"),
   }),
   // Known before any data arrives, so it draws for real.
@@ -30,7 +30,7 @@ export const AiMarkContract = defineContract({
   a11y: {
     role: "img",
     accessibleName: "required",
-    notes: ["Read as its label, once. The sparkle is drawn, never read."],
+    notes: ["Read as its label, once. The mark is drawn, never read."],
   },
   examples: [
     { name: "Label", props: {} },

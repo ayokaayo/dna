@@ -28,7 +28,7 @@ export function TopNav(props: TopNavProps) {
   const { tokens, color } = useTheme()
   const shell = use(ShellContext)
   const assistant = use(AssistantContext)
-  const Sparkle = ICONS.sparkle
+  const Mark = ICONS.dna
   const label = tokens.text["label.md"]
   const [width, setWidth] = useState<number | undefined>(undefined)
   const narrow = width !== undefined && width < tokens.breakpoint.medium
@@ -79,7 +79,7 @@ export function TopNav(props: TopNavProps) {
                     backgroundColor: assistant.open || pressed ? color.bg.neutral : "transparent",
                   })}
                 >
-                  <Sparkle size={tokens.iconSize.md} color={color.fg.default} />
+                  <Mark size={tokens.iconSize.md} color={color.fg.default} />
                   <Text style={{ ...label, fontWeight: label.fontWeight as "400", color: color.fg.default }}>Assistant</Text>
                 </Pressable>
               )}

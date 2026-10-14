@@ -15,14 +15,14 @@ export type AssistantPanelProps = InputPropsOf<typeof AssistantPanelContract> & 
 }
 
 /**
- * An assistant one press away on every screen, as on @dna/web: a bar with the sparkle, the title, its actions
+ * An assistant one press away on every screen, as on @dna/web: a bar with the DNA mark, the title, its actions
  * and Close, over a Conversation that fills the rest. Inside an AppShell, the shell docks it and opens it.
  */
 export function AssistantPanel(props: AssistantPanelProps) {
   const p = parseProps(AssistantPanelContract, props)
   const { tokens, color } = useTheme()
   const shell = use(AssistantContext)
-  const Sparkle = ICONS.sparkle
+  const Mark = ICONS.dna
   const label = tokens.text["label.md"]
   return (
     <View testID="dna:AssistantPanel" role="complementary" accessibilityLabel={p.title} style={{ flex: 1, minWidth: 0, backgroundColor: color.bg.surface }}>
@@ -39,7 +39,7 @@ export function AssistantPanel(props: AssistantPanelProps) {
             borderBottomColor: color.border.default,
           }}
         >
-          <Sparkle size={tokens.iconSize.md} color={color.fg.default} />
+          <Mark size={tokens.iconSize.md} color={color.fg.default} />
           <Text nativeID={shell?.titleId} numberOfLines={1} style={{ ...label, fontWeight: label.fontWeight as "400", color: color.fg.default, flex: 1 }}>
             {p.title}
           </Text>

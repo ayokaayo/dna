@@ -34,7 +34,7 @@ export const ICON_NAMES = [
   "user", "users", "lock", "unlock", "eye", "eye-off", "sign-out",
   "home", "folder", "file", "image", "camera", "database",
   "mail", "phone", "bell", "calendar", "clock", "map-pin", "globe",
-  "star", "sparkle", "heart", "sun", "moon",
+  "star", "sparkle", "dna", "heart", "sun", "moon",
   // Working with agents.
   "send", "stop", "paperclip", "mic", "thumbs-up", "thumbs-down", "bot", "brain", "wrench", "terminal",
   "code", "play", "pause", "quote", "book", "list-checks", "hand", "shield", "lightbulb", "chat",
