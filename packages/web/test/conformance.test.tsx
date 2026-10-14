@@ -1056,7 +1056,7 @@ describe("icon style", () => {
     const base = svg(<Icon name="heart" />)
     expect(base).toBe(svg(<IconStyle weight={defaultIconWeight}><Icon name="heart" /></IconStyle>))
     expect(base).not.toBe(svg(<IconStyle weight="thin"><Icon name="heart" /></IconStyle>))
-    expect(defaultIconWeight).toBe("fill")
+    expect(defaultIconWeight).toBe("regular")
   })
 
   it("draws the more dots bold under fill, where the fill glyph is a solid pill", () => {

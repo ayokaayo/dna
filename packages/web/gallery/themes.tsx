@@ -26,10 +26,10 @@ export type Params = {
     minContrast: number
     accent: "brand" | "neutral"
     text: "crisp" | "soft"
-    strokes: "minimum" | "strong"
+    strokes: "soft" | "minimum" | "strong"
     status?: Record<string, string>
   }
-  type: { text: string[]; heading: string[]; code: string[]; baseSize: number; ratio: number; weights: Weights }
+  type: { text: string[]; heading: string[]; code: string[]; baseSize: number; ratio: number; tracking?: number; weights: Weights }
   space: { base: number; density: number }
   shape: { radius: number; depth: number; stroke: number }
   motion: { speed: number; intensity: number }
@@ -283,8 +283,8 @@ function Controls({ p, set }: { p: Params; set: (f: (p: Params) => Params) => vo
         <RadioGroup
           label="Control strokes"
           orientation="horizontal"
-          description="Minimum is the lightest grey that still keeps 3:1."
-          options={[{ value: "minimum", label: "Minimum" }, { value: "strong", label: "Strong" }]}
+          description="Soft is a hairline at rest on a grey field; minimum is the lightest grey that keeps 3:1."
+          options={[{ value: "soft", label: "Soft" }, { value: "minimum", label: "Minimum" }, { value: "strong", label: "Strong" }]}
           defaultValue={p.color.strokes}
           onChange={(v) => set((x) => ({ ...x, color: { ...x.color, strokes: v as Params["color"]["strokes"] } }))}
         />
@@ -484,7 +484,7 @@ export function Themes(props: {
                 : "Saved in this browser only. On the published gallery, themes are shared with everyone who has the link."}
             </Text>
           </Stack>
-          <Stack direction="row" gap="xs" align="end" wrap>
+          <div className="th-save-row">
             <div className="th-name">
               <TextField
                 label="Name"
@@ -495,9 +495,11 @@ export function Themes(props: {
                 onChange={setName}
               />
             </div>
-            <Button label="Save" iconStart="check" isDisabled={!nameOk || !result.ok} onPress={save} />
-            <Button label="Copy JSON" variant="secondary" iconStart="copy" onPress={copy} />
-          </Stack>
+            <span className="th-save-actions">
+              <Button label="Save" iconStart="check" isDisabled={!nameOk || !result.ok} onPress={save} />
+              <Button label="Copy JSON" variant="secondary" iconStart="copy" onPress={copy} />
+            </span>
+          </div>
           {note && (
             <p role="status" className={messageLine(note.tone)}>
               <MessageBody message={note} />
@@ -552,17 +554,23 @@ export const themesCss = `
 @media (max-width: 760px) { .th-layout { grid-template-columns: minmax(0, 1fr); } }
 .th-side { display: flex; flex-direction: column; gap: var(--dna-space-sm); position: sticky; top: var(--dna-space-md); min-width: 0; }
 @media (max-width: 760px) { .th-side { position: static; } }
-.th-preview { padding: var(--dna-space-lg); background: var(--dna-color-bg-canvas); color: var(--dna-color-fg-default); font-family: var(--dna-text-body-md-font-family); outline: 1px solid var(--dna-color-border-default); min-width: 0; }
+.th-preview { padding: var(--dna-space-xl); background: var(--dna-color-bg-canvas); color: var(--dna-color-fg-default); font-family: var(--dna-text-body-md-font-family); border: var(--dna-border-width-default) solid var(--dna-color-border-default); border-radius: var(--dna-radius-lg); min-width: 0; }
 .th-slider { display: flex; flex-direction: column; gap: var(--dna-space-2xs); }
 .th-slider-head { display: flex; justify-content: space-between; align-items: baseline; gap: var(--dna-space-sm); }
 .th-slider input[type=range] { width: 100%; margin: 0; accent-color: var(--dna-color-bg-accent-focus); }
 .th-well { display: flex; align-items: center; gap: var(--dna-space-sm); }
 .th-well input[type=color] { inline-size: var(--dna-size-control-md); block-size: var(--dna-size-control-md); padding: 0; border: var(--dna-border-width-default) solid var(--dna-color-border-control); background: none; }
-.th-recipes { display: grid; grid-template-columns: repeat(auto-fill, minmax(9rem, 1fr)); gap: var(--dna-space-xs); }
-.th-recipe { display: flex; flex-direction: column; gap: 2px; text-align: start; padding: var(--dna-space-sm); background: var(--dna-color-bg-surface); border: var(--dna-border-width-default) solid var(--dna-color-border-control); border-radius: var(--dna-radius-md); color: inherit; cursor: pointer; font: inherit; }
-.th-recipe:hover { border-color: var(--dna-color-border-control-hover); background: var(--dna-color-bg-neutral); }
+/* Six starting points: one row when there is room, then three by two, then two by three, never an orphan. */
+.th-recipes { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: var(--dna-space-xs); }
+@media (max-width: 1280px) { .th-recipes { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+@media (max-width: 560px) { .th-recipes { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+.th-recipe { display: flex; flex-direction: column; gap: 2px; text-align: start; padding: var(--dna-space-sm); background: var(--dna-color-bg-surface); border: var(--dna-border-width-default) solid var(--dna-color-border-default); border-radius: var(--dna-radius-md); color: inherit; cursor: pointer; font: inherit; transition: background-color var(--dna-duration-fast) var(--dna-easing-standard), border-color var(--dna-duration-fast) var(--dna-easing-standard); }
+.th-recipe:hover { border-color: var(--dna-color-border-control-hover); background: var(--dna-color-bg-canvas); }
 .th-recipe:focus-visible { outline: none; border-color: var(--dna-color-border-focus); box-shadow: inset 0 0 0 1px var(--dna-color-border-focus); }
+/* The buttons line up with the name field's box, not with its label or the hint under it. */
+.th-save-row { display: flex; flex-wrap: wrap; align-items: flex-start; gap: var(--dna-space-xs); }
 .th-name { flex: 1 1 14rem; min-width: 0; }
+.th-save-actions { display: flex; gap: var(--dna-space-xs); margin-top: calc(var(--dna-text-label-md-font-size) * var(--dna-text-label-md-line-height) + var(--dna-space-2xs)); }
 .th-saved { display: flex; flex-direction: column; }
-.th-row { display: flex; justify-content: space-between; align-items: center; gap: var(--dna-space-md); flex-wrap: wrap; padding-block: var(--dna-space-sm); border-top: 1px solid var(--dna-color-border-default); }
+.th-row { display: flex; justify-content: space-between; align-items: center; gap: var(--dna-space-md); flex-wrap: wrap; padding-block: var(--dna-space-sm); border-top: var(--dna-border-width-default) solid var(--dna-color-border-default); }
 `

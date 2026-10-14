@@ -13,8 +13,7 @@ export type TextFieldProps = InputPropsOf<typeof TextFieldContract> & {
 
 /** The visible box. It holds the input and any icons, so focus and error styling cover all of them. */
 const box = [
-  "stroke-control motion-colors flex items-center gap-xs h-control-md w-full min-w-none px-sm rounded-md bg-bg-surface",
-  "data-disabled:bg-bg-sunken",
+  "stroke-control field motion-colors flex items-center gap-xs h-control-md w-full min-w-none px-sm rounded-md",
 ].join(" ")
 
 const input = [

@@ -8,7 +8,7 @@ Last updated 2026-10-13.
 
 An AI-first, platform-agnostic design system for web and React Native/Expo, owned by Miguel. Code and tokens are the source of truth; every page and doc agents read is generated from the contracts.
 
-- Look: mono greyscale, square corners, IBM Plex Mono, Phosphor icons. Fill is the base icon weight; progress and index tabs and content icons (lists, empty states) use duotone. The two "more" dots draw bold, since their fill glyph is a solid pill.
+- Look: neutral greyscale, 6 px corners, Inter for text and IBM Plex Mono for code, Phosphor icons. Fields are light grey at rest and turn white while focused; control strokes rest as a hairline (theme zero uses strokes "soft") and reach 3:1 on hover and focus, except check boxes, radios and switches, which rest at 3:1. Regular is the base icon weight; progress and index tabs and content icons (lists, empty states) use duotone. The two "more" dots draw bold, since their fill glyph is a solid pill.
 - Strokes meet 3:1 and are never doubled: focus thickens a control's own stroke inward.
 - Disabled looks the same for every variant and always wins.
 - Motion is centralised in tokens. Build bottom-up.

@@ -13,9 +13,9 @@ export type SelectProps = InputPropsOf<typeof SelectContract> & { onChange?: (va
 /** The same box as TextField, so a Select sits in a form like any other field. A hidden-label chip hugs its value. */
 const trigger = tv({
   base: [
-    "stroke-control motion-colors flex items-center gap-xs px-sm rounded-md bg-bg-surface cursor-default select-none text-start",
+    "stroke-control field motion-colors flex items-center gap-xs px-sm rounded-md cursor-default select-none text-start",
     "font-text text-body-md text-fg-default",
-    "data-disabled:bg-bg-sunken data-disabled:text-fg-disabled",
+    "data-disabled:text-fg-disabled",
   ],
   variants: {
     size: { sm: "h-control-sm text-label-md", md: "h-control-md" },

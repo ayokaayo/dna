@@ -67,7 +67,7 @@ export function TextArea(props: TextAreaProps) {
               : focused
                 ? color.border.focus
                 : color.border.control,
-          backgroundColor: p.isDisabled ? color.bg.sunken : color.bg.surface,
+          backgroundColor: p.isDisabled ? color.bg.neutral : focused ? color.bg.surface : color.bg.field,
           color: p.isDisabled ? color.fg.disabled : color.fg.default,
         }}
       />

@@ -61,7 +61,7 @@ export function SearchBar(props: SearchBarProps) {
     gap: lg ? tokens.space.sm : tokens.space.xs,
     height: lg ? tokens.controlSize.lg : tokens.controlSize.md,
     paddingHorizontal: lg ? tokens.space.md : tokens.space.sm,
-    backgroundColor: color.bg.surface,
+    backgroundColor: color.bg.field,
     borderRadius: lg ? tokens.radius.lg : tokens.radius.md,
     ...(lg && { boxShadow: tokens.shadow.raised }),
   }
@@ -86,7 +86,7 @@ export function SearchBar(props: SearchBarProps) {
         gap: lg ? tokens.space.sm : tokens.space.xs,
         height: lg ? tokens.controlSize.lg : tokens.controlSize.md,
         paddingHorizontal: lg ? tokens.space.md : tokens.space.sm,
-        backgroundColor: color.bg.surface,
+        backgroundColor: focused ? color.bg.surface : color.bg.field,
         borderWidth: focused ? tokens.borderWidth.focus : tokens.borderWidth.default,
         borderColor: focused ? color.border.focus : color.border.control,
         borderRadius: lg ? tokens.radius.lg : tokens.radius.md,

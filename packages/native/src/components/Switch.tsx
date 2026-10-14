@@ -39,8 +39,8 @@ export function Switch(props: SwitchProps) {
               ? { borderColor: color.border.default, backgroundColor: color.bg.neutral }
               : on
                 ? { borderColor: color.bg.success, backgroundColor: color.bg.success }
-                : { borderColor: active ? color.border["control-hover"] : color.border.control, backgroundColor: color.bg.surface }
-            const knob = p.isDisabled ? color.fg.disabled : on ? color.fg["on-success"] : active ? color.border["control-hover"] : color.border.control
+                : { borderColor: active ? color.fg.muted : color.border["control-hover"], backgroundColor: color.bg.field }
+            const knob = p.isDisabled ? color.fg.disabled : on ? color.fg["on-success"] : active ? color.fg.muted : color.fg.subtle
             return (
               <>
                 <View

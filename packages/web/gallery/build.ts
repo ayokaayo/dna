@@ -25,7 +25,7 @@ const js = result.outputFiles[0]!.text.replaceAll("</script", "<\\/script")
 const css = readFileSync(join(here, "../dist/styles.css"), "utf8")
 const html = `<title>DNA Library</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600;700&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500;600&display=swap">
 <style>${css}
 body { background: var(--dna-color-bg-canvas); }
 ${foundationsCss}

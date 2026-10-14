@@ -68,9 +68,9 @@ export function RadioGroup(props: RadioGroupProps) {
                                   borderColor: isInvalid
                                     ? color.border.danger
                                     : pressed || hovered
-                                      ? color.border["control-hover"]
-                                      : color.border.control,
-                                  backgroundColor: color.bg.surface,
+                                      ? color.fg.muted
+                                      : color.border["control-hover"],
+                                  backgroundColor: color.bg.field,
                                 }),
                         }}
                       >

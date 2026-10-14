@@ -120,6 +120,17 @@
 }
 
 /*
+ * A field's fill. At rest a field is light grey (bg.field), so a form has rhythm without heavy edges; while it
+ * has focus, or its list is open, it comes up to the surface colour. Disabled takes the neutral fill. Pair it with
+ * stroke-control, which owns the edge.
+ */
+@utility field {
+  background-color: var(--dna-color-bg-field);
+  &[data-focus-visible], &[data-focus-within], &[aria-expanded="true"], &[data-open] { background-color: var(--dna-color-bg-surface); }
+  &[data-disabled] { background-color: var(--dna-color-bg-neutral); }
+}
+
+/*
  * Check boxes and radio dots. Unchecked, the box is a stroked control and goes
  * through the same states as a field. Checked, it takes the darkest accent
  * fill in every state. Disabled looks the same checked or not,
@@ -130,12 +141,14 @@
   outline: none;
   border-width: var(--dna-border-width-default);
   border-style: solid;
-  border-color: var(--dna-color-border-control);
-  background-color: var(--dna-color-bg-surface);
+  /* A box this small is identified by its edge alone, so it rests at the 3:1 hover stroke and darkens from there. */
+  border-color: var(--dna-color-border-control-hover);
+  background-color: var(--dna-color-bg-field);
   color: var(--dna-color-fg-on-accent);
-  &[data-hovered], &[data-pressed] { border-color: var(--dna-color-border-control-hover); }
+  &[data-hovered], &[data-pressed] { border-color: var(--dna-color-fg-muted); }
   &[data-focus-visible] {
     border-color: var(--dna-color-border-focus);
+    background-color: var(--dna-color-bg-surface);
     box-shadow: inset 0 0 0 var(--dna-stroke-focus-extra) var(--dna-color-border-focus);
   }
   &[data-invalid] { border-color: var(--dna-color-border-danger); }
@@ -155,11 +168,12 @@
 
 /*
  * Switch track: a check-control two thumbs wide. The thumb takes the track's
- * text colour: control grey when off (darker on hover), on-accent when on.
+ * text colour: subtle grey when off (darker on hover), on-accent when on. It keeps 3:1 even when the
+ * theme's resting strokes are a hairline.
  */
 @utility switch-track {
-  &:not([data-checked]) { color: var(--dna-color-border-control); }
-  &:not([data-checked])[data-hovered], &:not([data-checked])[data-pressed] { color: var(--dna-color-border-control-hover); }
+  &:not([data-checked]) { color: var(--dna-color-fg-subtle); }
+  &:not([data-checked])[data-hovered], &:not([data-checked])[data-pressed] { color: var(--dna-color-fg-muted); }
   &[data-disabled] { color: var(--dna-color-fg-disabled); }
 }
 

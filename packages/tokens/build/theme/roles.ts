@@ -42,6 +42,8 @@ export const ROLES: Record<Mode, Record<string, RoleRule>> = {
     "bg.sunken": { ref: ["neutral", 100] },
     "bg.neutral": { ref: ["neutral", 100] },
     "bg.neutral-hover": { shift: "bg.neutral", by: 1 },
+    // Fields at rest (text fields, selects, unchecked boxes): a light grey that turns to bg.surface while focused.
+    "bg.field": { ref: ["neutral", 100] },
     // The accent control's edge carries the 3:1 boundary check (border.accent), so a theme may use a light fill.
     "bg.accent": { ref: ["accent", 600], carriesText: true },
     "bg.accent-hover": { shift: "bg.accent", by: 1 },
@@ -94,6 +96,8 @@ export const ROLES: Record<Mode, Record<string, RoleRule>> = {
     // One step lighter than bg.raised, so neutral fills (hovers, disabled controls, avatars) still show on dialogs and sheets.
     "bg.neutral": { ref: ["neutral", 700] },
     "bg.neutral-hover": { shift: "bg.neutral", by: -1 },
+    // Fields sit a step into the page at rest and come up to bg.surface while focused.
+    "bg.field": { ref: ["neutral", 950] },
     "bg.accent": { ref: ["accent", 400], carriesText: true },
     "bg.accent-hover": { shift: "bg.accent", by: -1 },
     "bg.accent-active": { shift: "bg.accent", by: -2 },
@@ -159,6 +163,20 @@ export const ROLE_PATCHES = {
   softText: {
     light: { "fg.default": { ref: ["neutral", 800], against: "bg.canvas", min: "text" } },
     dark: { "fg.default": { ref: ["neutral", 200], against: "bg.raised", min: "text" } },
+  },
+  /**
+   * A hairline at rest, for themes whose fields carry a fill (bg.field): the fill and the label identify the control,
+   * so its idle edge drops below 3:1. Hover and focus still reach 3:1.
+   */
+  softStrokes: {
+    light: {
+      "border.control": { ref: ["neutral", 300] },
+      "border.control-hover": { ref: ["neutral", 450], against: "bg.surface", min: "ui" },
+    },
+    dark: {
+      "border.control": { ref: ["neutral", 700] },
+      "border.control-hover": { ref: ["neutral", 500], against: "bg.surface", min: "ui" },
+    },
   },
   strongStrokes: {
     light: {
