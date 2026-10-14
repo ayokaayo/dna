@@ -1,5 +1,6 @@
 import { z } from "zod"
 import { defineContract, type ContractId } from "../define.ts"
+import { CITED_SOURCE } from "./citation.contract.ts"
 
 /** What a message can hold below its text: rich output an agent produces. */
 export const MESSAGE_CONTENT: ContractId[] = [
@@ -31,7 +32,10 @@ export const MessageContract = defineContract({
     .object({
       role: z.enum(["user", "assistant", "system"]).describe("user: the person, in a quiet box at the end of the row. assistant: the agent, flush and full width. system: a centred note"),
       author: z.string().min(1).max(60).optional().describe("Who wrote it. Defaults to You for user and Assistant for assistant"),
-      text: z.string().max(20000).default("").describe("Plain text; a blank line starts a new paragraph. Rich output goes in the default slot"),
+      text: z.string().max(20000).default("").describe("What was said. An agent's turn is read as Markdown (headings, lists, code, tables, links, citations like [1]); a person's as plain text"),
+      format: z.enum(["markdown", "plain"]).optional().describe("How the text is read. Defaults to markdown for assistant and plain for user and system"),
+      sources: z.array(CITED_SOURCE).max(20).optional().describe("What the answer drew on, listed under the text; citations like [1] in the text link to them"),
+      sourcesLabel: z.string().min(1).max(40).optional().describe("The label over the sources. Defaults to Sources"),
       status: z
         .enum(["complete", "streaming", "stopped", "error"])
         .default("complete")
@@ -84,8 +88,12 @@ export const MessageContract = defineContract({
         role: "assistant",
         author: "DNA",
         time: "10:42",
-        text: "Three things changed in the navigation this week.\n\nThe sidebar now remembers whether it was collapsed, the command palette opens with ⌘K from anywhere, and popovers gained one level of submenus.",
+        text: "Three things changed in the navigation this week:\n\n- The sidebar **remembers** whether it was collapsed [1].\n- The command palette opens with `⌘K` from anywhere [2].\n- Popovers gained one level of submenus.",
         feedback: "up",
+        sources: [
+          { id: "1", title: "Sidebar", href: "https://example.com/kumo/sidebar", site: "kumo-ui.com" },
+          { id: "2", title: "Command palette", href: "https://example.com/kumo/command-palette", site: "kumo-ui.com" },
+        ],
       },
     },
     {

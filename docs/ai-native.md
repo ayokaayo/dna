@@ -34,13 +34,13 @@ Status: phases 1 and 2 are built on web and native (branch `claude/ai-native-com
 | AgentQuestion | compound | Human in the loop: the agent asks the person to choose or type something before it goes on | 2 |
 | Plan | compound | The steps the agent will take or is taking, each with its state; can be approved or edited before it runs | 2 |
 | Sources | compound | The numbered list of what an answer drew on | 2 |
-| Citation | atom | A numbered mark inside the text pointing at a source; waits for Markdown, since Message text is plain | 3 |
+| Citation | atom | A numbered mark inside the text pointing at a source; written [1] in an answer's Markdown | 3 (built) |
 | Attachment | molecule | A file in the composer or a message: name, type, size, upload progress, remove | 2 |
 | AssistantPanel | organism | The always-on chat docked beside an AppShell's screen (the library-vision idea) | 3 |
 | ContextMeter | molecule | How much of the model's context is used | 3 |
 | DiffReview | compound | Changes the agent proposes, accepted or rejected per hunk | 3 |
 | AgentRuns | organism | Background agents and what each is waiting on, an inbox of approvals | 3 |
-| Markdown | atom | Rendering the agent's markdown with DNA's text styles, on both platforms | 3 |
+| Markdown | molecule | The agent's Markdown drawn with DNA's text styles, on both platforms (a molecule, since code becomes a CodeBlock) | 3 (built) |
 
 ## How they fit together
 
@@ -72,9 +72,15 @@ Status: phases 1 and 2 are built on web and native (branch `claude/ai-native-com
 
 - 2026-10-14 Halo (Miguel): the style after Cloudflare's big search box, kept for the few objects that matter most on a screen. The object keeps its own light stroke and a small lift (`shadow.halo`). Around it is a gap on the canvas colour (`size.halo.gap`, 6px) and a second, outer stroke. On the web it is the `halo` utility, drawn with box-shadow so it takes no layout space (leave the gap plus a stroke around it). On native it is a wrapping view. The chat composer (PromptInput) is the first to wear it. Focus inside darkens the inner stroke.
 
+- 2026-10-14 Markdown and citations (Miguel picked them next):
+  - One parser for both platforms, in `@dna/contracts` (`parseMarkdown`). It has no dependency and no HTML, and it never throws. It parses half-written text, so it runs on every streamed token: an open code fence is code so far, and an unclosed `**` is two asterisks. It covers paragraphs, three heading levels, nested lists, fenced code, quotes, rules and pipe tables. Inline, it covers bold, italic, code, links, bare URLs and citations `[1]` or `[1, 3]`. A single line break stays a break, as chat expects.
+  - Only web, mail, phone, relative and #anchor links survive; any other scheme (javascript:, data:) is kept as text.
+  - Message reads an agent's turn as Markdown and a person's as plain text; `format` overrides. `sources` lists them under the text (as Sources) and links the citations to them, so one prop does both. A citation without a source is drawn but is not a link.
+  - Headings inside a turn are h3 to h5, so they sit under the page's own. Code becomes a CodeBlock and a table becomes a real table that scrolls sideways. A citation is a small number on the neutral fill, named by its source's title.
+
 ## Open list
 
-1. Markdown in Message text, then Citation marks inline. This needs a renderer choice that works on web and native.
+1. ~~Markdown in Message text, then Citation marks inline.~~ Built 2026-10-14 (see the decisions log).
 2. AppShell pads its screen (p-lg) and Conversation pads its transcript too, which is tight on phones. Either AppShell gets a full-bleed option or Conversation drops its side padding inside a shell.
 3. Phase 3: AssistantPanel (the always-on chat beside a screen, for the library vision), ContextMeter, DiffReview, AgentRuns inbox.
 4. Native Conversation leaves keyboard avoidance to the app. It may deserve a built-in.

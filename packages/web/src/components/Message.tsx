@@ -6,6 +6,8 @@ import { IconAction, IconActions, IconToggle, paragraphs } from "../lib/agent.ts
 import { AiMark } from "./AiMark.tsx"
 import { Button } from "./Button.tsx"
 import { ICONS } from "./Icon.tsx"
+import { Markdown } from "./Markdown.tsx"
+import { Sources } from "./Sources.tsx"
 import { ThinkingIndicator } from "./ThinkingIndicator.tsx"
 
 export type MessageProps = InputPropsOf<typeof MessageContract> & {
@@ -58,16 +60,21 @@ export function Message(props: MessageProps) {
     props.onFeedback?.(next)
   }
   const user = p.role === "user"
-  const body = paras.length > 0 && (
-    <div className={`flex flex-col gap-sm min-w-none font-text text-body-md whitespace-pre-line break-words ${user ? "px-md py-sm bg-bg-neutral rounded-md max-w-[85%]" : ""}`}>
+  const caret = streaming && <span aria-hidden className="motion-caret inline-block w-[0.5em] h-[1em] ms-3xs align-text-bottom bg-fg-default" />
+  const markdown = (p.format ?? (p.role === "assistant" ? "markdown" : "plain")) === "markdown"
+  const content = markdown ? (
+    <Markdown text={p.text} {...(p.sources && { sources: p.sources })} tail={caret} />
+  ) : (
+    <div className="flex flex-col gap-sm min-w-none font-text text-body-md whitespace-pre-line break-words">
       {paras.map((para, i) => (
         <p key={i}>
           {para}
-          {streaming && i === paras.length - 1 && <span aria-hidden className="motion-caret inline-block w-[0.5em] h-[1em] ms-3xs align-text-bottom bg-fg-default" />}
+          {i === paras.length - 1 && caret}
         </p>
       ))}
     </div>
   )
+  const body = paras.length > 0 && (user ? <div className="flex flex-col min-w-none px-md py-sm bg-bg-neutral rounded-md max-w-[85%]">{content}</div> : content)
 
   return (
     <article
@@ -88,6 +95,7 @@ export function Message(props: MessageProps) {
       {body}
       {p.status === "stopped" && <p className="font-text text-label-sm text-fg-muted">Stopped</p>}
       {p.status === "error" && <ErrorLine text={p.error ?? "Something went wrong."} onRetry={props.onRetry} />}
+      {p.sources && p.sources.length > 0 && <Sources label={p.sourcesLabel ?? "Sources"} items={p.sources} />}
       {props.children && <div className="flex flex-col gap-sm min-w-none">{props.children}</div>}
       {actions.length > 0 && (
         <IconActions label={`Actions on ${author}'s message`} align={user ? "end" : "start"}>

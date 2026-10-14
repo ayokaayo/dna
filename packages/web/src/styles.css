@@ -560,6 +560,25 @@
   &[data-disabled] { border-color: var(--dna-color-border-default); background-color: var(--dna-color-bg-sunken); }
 }
 
+/*
+ * Markdown an agent wrote: strong words take the theme's bold weight, headings after other blocks get a little
+ * more room above, and inline code sits on the sunken fill.
+ */
+@utility markdown {
+  & strong { font-weight: var(--dna-font-weight-bold); }
+  & em { font-style: italic; }
+  & > [data-md-heading]:not(:first-child) { margin-block-start: var(--dna-space-xs); }
+  & li::marker { color: var(--dna-color-fg-muted); }
+}
+
+/* A citation mark: a small number on the neutral fill, darker on hover; focus is one outline. */
+@utility citation {
+  outline: none;
+  text-decoration: none;
+  &[data-hovered], &[data-pressed] { background-color: var(--dna-color-bg-neutral-hover); color: var(--dna-color-fg-default); }
+  &[data-focus-visible] { outline: var(--dna-border-width-focus) solid var(--dna-color-border-focus); outline-offset: 1px; }
+}
+
 @utility tab-panel {
   outline: none;
   &[data-focus-visible] { outline: var(--dna-border-width-focus) solid var(--dna-color-border-focus); outline-offset: 2px; }

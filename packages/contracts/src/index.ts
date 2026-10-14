@@ -61,3 +61,6 @@ export * from "./contracts/attachment.contract.ts"
 
 export * from "./catalog.ts"
 export * from "./validate.ts"
+export * from "./markdown.ts"
+export * from "./contracts/citation.contract.ts"
+export * from "./contracts/markdown.contract.ts"

@@ -1,4 +1,6 @@
 import { AiMarkContract } from "./contracts/ai-mark.contract.ts"
+import { CitationContract } from "./contracts/citation.contract.ts"
+import { MarkdownContract } from "./contracts/markdown.contract.ts"
 import { ThinkingIndicatorContract } from "./contracts/thinking-indicator.contract.ts"
 import { CodeBlockContract } from "./contracts/code-block.contract.ts"
 import { SuggestionsContract } from "./contracts/suggestions.contract.ts"
@@ -99,6 +101,8 @@ export const catalog = {
   AppShell: AppShellContract,
   // Working with agents.
   AiMark: AiMarkContract,
+  Citation: CitationContract,
+  Markdown: MarkdownContract,
   ThinkingIndicator: ThinkingIndicatorContract,
   CodeBlock: CodeBlockContract,
   Suggestions: SuggestionsContract,
