@@ -4,6 +4,7 @@ import { Animated, Text, View } from "react-native"
 import { useThinkingDots } from "../lib/motion.ts"
 import { DnaLoadingMark } from "./BrandMark.tsx"
 import { useTheme } from "../theme.tsx"
+import { Hug } from "../lib/hug.tsx"
 
 export type ThinkingIndicatorProps = InputPropsOf<typeof ThinkingIndicatorContract>
 
@@ -35,16 +36,18 @@ export function ThinkingIndicator(props: ThinkingIndicatorProps) {
   const Mark = use(ThinkingMarkContext)
   const t = tokens.text["label.md"]
   return (
-    <View
-      testID="dna:ThinkingIndicator"
-      role="status"
-      accessible
-      accessibilityLabel={p.label}
-      accessibilityLiveRegion="polite"
-      style={{ flexDirection: "row", alignItems: "center", alignSelf: "flex-start", gap: tokens.space.xs }}
-    >
-      <Mark />
-      <Text style={{ ...t, fontWeight: t.fontWeight as "500", color: color.fg.muted }}>{p.label}</Text>
-    </View>
+    <Hug>
+      <View
+        testID="dna:ThinkingIndicator"
+        role="status"
+        accessible
+        accessibilityLabel={p.label}
+        accessibilityLiveRegion="polite"
+        style={{ flexDirection: "row", alignItems: "center", gap: tokens.space.xs }}
+      >
+        <Mark />
+        <Text style={{ ...t, fontWeight: t.fontWeight as "500", color: color.fg.muted }}>{p.label}</Text>
+      </View>
+    </Hug>
   )
 }

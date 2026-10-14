@@ -10,6 +10,7 @@ import { TooltipContext } from "../lib/tooltip.ts"
 import { useTheme } from "../theme.tsx"
 import { Button } from "./Button.tsx"
 import { ICONS } from "./Icon.tsx"
+import { Hug } from "../lib/hug.tsx"
 
 export type PopoverProps = InputPropsOf<typeof PopoverContract> & {
   /** What opens it: a Button, an Avatar, or for context and hover anything on the page. */
@@ -71,9 +72,11 @@ export function Popover(props: PopoverProps) {
     p.openOn === "press" ? (
       <DialogOpenContext value={show}>
         {bare ? child : (
-          <Pressable role="button" accessibilityLabel={p.label} onPress={show} style={{ alignSelf: "flex-start" }}>
-            {child}
-          </Pressable>
+          <Hug>
+            <Pressable role="button" accessibilityLabel={p.label} onPress={show}>
+              {child}
+            </Pressable>
+          </Hug>
         )}
       </DialogOpenContext>
     ) : (

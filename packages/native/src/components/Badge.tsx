@@ -3,6 +3,7 @@ import { Text, View } from "react-native"
 import { toneFill, toneText } from "../lib/tone.ts"
 import { useTheme } from "../theme.tsx"
 import { ICONS } from "./Icon.tsx"
+import { Hug } from "../lib/hug.tsx"
 
 export type BadgeProps = InputPropsOf<typeof BadgeContract>
 
@@ -15,33 +16,34 @@ export function Badge(props: BadgeProps) {
   const fill = toneFill(color, p.parts ? "neutral" : p.tone)
   const Start = p.iconStart ? ICONS[p.iconStart] : null
   return (
-    <View
-      testID="dna:Badge"
-      style={{
-        flexDirection: "row",
-        alignItems: "center",
-        alignSelf: "flex-start",
-        gap: tokens.space.xs,
-        paddingHorizontal: tokens.space.xs,
-        paddingVertical: tokens.space["3xs"],
-        borderRadius: tokens.radius.sm,
-        backgroundColor: fill,
-      }}
-    >
-      {Start && (
-        <View aria-hidden importantForAccessibility="no-hide-descendants">
-          <Start size={tokens.iconSize.sm} color={toneText(color, p.tone)} />
-        </View>
-      )}
-      {p.parts ? (
-        p.parts.map((part, i) => (
-          <Text key={i} style={{ ...text, color: toneText(color, part.tone) }}>
-            {part.text}
-          </Text>
-        ))
-      ) : (
-        <Text style={{ ...text, color: toneText(color, p.tone) }}>{p.label}</Text>
-      )}
-    </View>
+    <Hug>
+      <View
+        testID="dna:Badge"
+        style={{
+          flexDirection: "row",
+          alignItems: "center",
+          gap: tokens.space.xs,
+          paddingHorizontal: tokens.space.xs,
+          paddingVertical: tokens.space["3xs"],
+          borderRadius: tokens.radius.sm,
+          backgroundColor: fill,
+        }}
+      >
+        {Start && (
+          <View aria-hidden importantForAccessibility="no-hide-descendants">
+            <Start size={tokens.iconSize.sm} color={toneText(color, p.tone)} />
+          </View>
+        )}
+        {p.parts ? (
+          p.parts.map((part, i) => (
+            <Text key={i} style={{ ...text, color: toneText(color, part.tone) }}>
+              {part.text}
+            </Text>
+          ))
+        ) : (
+          <Text style={{ ...text, color: toneText(color, p.tone) }}>{p.label}</Text>
+        )}
+      </View>
+    </Hug>
   )
 }
