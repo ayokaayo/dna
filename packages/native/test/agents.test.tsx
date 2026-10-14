@@ -1,6 +1,6 @@
 /** Behaviour of the AI-native components on native, matching @dna/web's agents suite where a phone allows. */
 import { fireEvent, render, screen } from "@testing-library/react-native"
-import { DNA_LOADING_MOTION } from "@dna/contracts"
+import { BRAND_BLOB, DNA_LOADING_MOTION } from "@dna/contracts"
 import { View } from "react-native"
 import { AgentQuestion, AgentRuns, ApprovalRequest, ContextMeter, Conversation, DiffReview, Message, Plan, PromptInput, Suggestions, ThinkingIndicator, ThinkingMarkProvider, ToolCall } from "../src/index.ts"
 
@@ -138,9 +138,13 @@ describe("ThinkingIndicator", () => {
     expect(screen.getByLabelText("Reading")).toBeTruthy()
   })
 
-  it("draws DNA's loading mark by default, starting from its still keyframe", async () => {
+  it("draws DNA's liquid loading mark by default: its blobs at their first keyframe, under the liquid filter", async () => {
     await render(<ThinkingIndicator label="Reading" />)
-    expect(JSON.stringify(screen.toJSON())).toContain(DNA_LOADING_MOTION.still.slice(0, 40))
+    const tree = JSON.stringify(screen.toJSON())
+    // Each blob's group sits at its first keyframe (react-native-svg turns the transform into a matrix).
+    for (const b of DNA_LOADING_MOTION.blobs) expect(tree).toContain(`${b.translate[0]},${b.translate[1]}]`)
+    expect(tree).toContain('"RNSVGFeGaussianBlur"')
+    expect(tree.split(BRAND_BLOB).length - 1).toBe(DNA_LOADING_MOTION.blobs.length)
   })
 })
 

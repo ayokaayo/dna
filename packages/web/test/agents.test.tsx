@@ -1,7 +1,8 @@
 /** Behaviour of the AI-native components: what the conformance suite's examples can't show by rendering alone. */
 import { cleanup, render, screen, within } from "@testing-library/react"
 import userEvent from "@testing-library/user-event"
-import { brandMotionAt, contextLevel, decodeBrandFrames, formatTokens, DNA_LOADING_MOTION, DNA_SIGNATURE_MOTION } from "@dna/contracts"
+import { brandMotionAt, brandMotionValues, contextLevel, formatTokens, DNA_LOADING_MOTION, DNA_SIGNATURE_MOTION } from "@dna/contracts"
+import { readFileSync } from "node:fs"
 import { afterEach, describe, expect, it, vi } from "vitest"
 import { AgentQuestion, AgentRuns, ApprovalRequest, ContextMeter, Attachment, DiffReview, CodeBlock, Conversation, Markdown, Message, Plan, PromptInput, Reasoning, Suggestions, ThinkingDots, ThinkingIndicator, ThinkingMarkProvider, ToolCall } from "../src/index.ts"
 
@@ -300,10 +301,12 @@ describe("Markdown", () => {
 })
 
 describe("ThinkingIndicator", () => {
-  it("draws DNA's loading mark by default, and a ThinkingMarkProvider swaps it without touching the label", () => {
+  it("draws DNA's liquid loading mark by default, and a ThinkingMarkProvider swaps it without touching the label", () => {
     const { container, rerender } = render(<ThinkingIndicator label="Reading" />)
-    const still = DNA_LOADING_MOTION.still
-    expect(container.querySelector("svg[aria-hidden] path")?.getAttribute("d")).toBe(still)
+    const mark = container.querySelector("svg[aria-hidden]")!
+    expect(mark.getAttribute("data-motion")).toBe("liquid")
+    expect(mark.querySelectorAll("filter feGaussianBlur, filter feColorMatrix")).toHaveLength(2)
+    expect(mark.querySelectorAll("animateTransform")).toHaveLength(DNA_LOADING_MOTION.blobs.length * 3)
     rerender(
       <ThinkingMarkProvider mark={ThinkingDots}>
         <ThinkingIndicator label="Reading" />
@@ -316,17 +319,21 @@ describe("ThinkingIndicator", () => {
 })
 
 describe("DNA's moving marks", () => {
-  it("replay the source loops exactly: every keyframe of both SVGs, and the loading mark's tilt", async () => {
-    const { DNA_LOADING_FRAMES, DNA_SIGNATURE_FRAMES } = await import("@dna/contracts/brand-frames")
-    for (const [motion, encoded] of [[DNA_LOADING_MOTION, DNA_LOADING_FRAMES], [DNA_SIGNATURE_MOTION, DNA_SIGNATURE_FRAMES]] as const) {
-      const frames = decodeBrandFrames(motion, encoded)
-      expect(frames.length / motion.count).toBe(64)
-      expect(brandMotionAt(motion, frames, 0).d).toBe(motion.still.replace(/\s+/g, " ").trim())
-      // The loop closes: the end of one cycle is the start of the next.
-      expect(brandMotionAt(motion, frames, motion.durationMs).d).toBe(brandMotionAt(motion, frames, 0).d)
+  const source = (name: string) => readFileSync(`${process.cwd()}/../../docs/brand/dna-${name}-animated.svg`, "utf8")
+  const norm = (values: string) => values.split(";").map((v) => v.trim().split(/\s+/).map(Number).join(" ")).join(";")
+
+  it("carry every keyframe of the source SVGs, and replay them as SMIL does", () => {
+    for (const [motion, name] of [[DNA_LOADING_MOTION, "loading"], [DNA_SIGNATURE_MOTION, "signature"]] as const) {
+      const svg = source(name)
+      const values = [...svg.matchAll(/type="(translate|rotate|scale)"[^>]*values="([^"]+)"/g)].map((m) => norm(m[2]!))
+      const ours = motion.blobs.flatMap((b) => [brandMotionValues(b.translate, true), brandMotionValues(b.rotate, false), brandMotionValues(b.scale, true)])
+      expect(ours).toEqual(values)
+      // At a keyframe the replay lands on it exactly, and the loop closes.
+      const keys = motion.blobs[0]!.rotate.length - 1
+      const third = motion.blobs.map((b) => `translate(${b.translate[60]} ${b.translate[61]}) rotate(${b.rotate[30]}) scale(${b.scale[60]} ${b.scale[61]})`)
+      expect(brandMotionAt(motion, (30 / keys) * motion.durationMs)).toEqual(third)
+      expect(brandMotionAt(motion, motion.durationMs)).toEqual(brandMotionAt(motion, 0))
     }
-    const frames = decodeBrandFrames(DNA_LOADING_MOTION, DNA_LOADING_FRAMES)
-    expect(brandMotionAt(DNA_LOADING_MOTION, frames, 0).tilt).toBe("rotate(-1.916 674 641)")
   })
 })
 

@@ -4,7 +4,7 @@
   "private": true,
   "type": "module",
   "description": "Platform-neutral component contracts. Every renderer implements these; every other artefact is generated from them.",
-  "exports": { ".": "./src/index.ts", "./brand-frames": "./src/brand-frames.ts" },
+  "exports": { ".": "./src/index.ts" },
   "scripts": { "typecheck": "tsc -p tsconfig.json", "test": "vitest run" },
   "dependencies": { "@dna/tokens": "workspace:*", "zod": "4.6.6" },
   "devDependencies": { "vitest": "5.0.4" }

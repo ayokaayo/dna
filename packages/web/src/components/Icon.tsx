@@ -52,7 +52,13 @@ function styled(Glyph: PhosphorIcon, name: string): ComponentType<PhosphorProps>
 
 /** DNA's own mark, drawn as a Phosphor icon (a 256 grid) so it sizes and colours like the rest. It is solid in every weight. */
 const [markX, markY, markSize] = DNA_MARK.viewBox
-const markShape = <path d={DNA_MARK.d} transform={`scale(${256 / markSize}) translate(${-markX} ${-markY})`} />
+const markShape = (
+  <g transform={`scale(${256 / markSize}) translate(${-markX} ${-markY})`}>
+    {DNA_MARK.shapes.map((shape, i) => (
+      <path key={i} d={shape.d} {...("transform" in shape && { transform: shape.transform })} />
+    ))}
+  </g>
+)
 const markWeights = new Map<IconWeight, ReactElement>((["thin", "light", "regular", "bold", "fill", "duotone"] as const).map((w) => [w, markShape]))
 const DnaMark: PhosphorIcon = forwardRef((props, ref) => <IconBase ref={ref} {...props} weights={markWeights} />)
 DnaMark.displayName = "DnaMark"
