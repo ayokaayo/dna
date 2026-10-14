@@ -2,7 +2,7 @@
 import { cleanup, render, screen, within } from "@testing-library/react"
 import userEvent from "@testing-library/user-event"
 import { afterEach, describe, expect, it, vi } from "vitest"
-import { AgentQuestion, ApprovalRequest, Attachment, DiffReview, CodeBlock, Conversation, Markdown, Message, Plan, PromptInput, Reasoning, Suggestions, ToolCall } from "../src/index.ts"
+import { AgentQuestion, ApprovalRequest, Attachment, DiffReview, CodeBlock, Conversation, Markdown, Message, Plan, PromptInput, Reasoning, Suggestions, ThinkingIndicator, ThinkingMarkProvider, ToolCall } from "../src/index.ts"
 
 afterEach(cleanup)
 
@@ -295,5 +295,20 @@ describe("Markdown", () => {
     render(<Markdown text={"| Piece | Level |\n| --- | --- |\n| Message | compound |"} />)
     expect(screen.getByRole("columnheader", { name: "Piece" })).toBeTruthy()
     expect(screen.getByRole("cell", { name: "compound" })).toBeTruthy()
+  })
+})
+
+describe("ThinkingIndicator", () => {
+  it("draws three dots by default, and a ThinkingMarkProvider swaps the mark without touching the label", () => {
+    const { container, rerender } = render(<ThinkingIndicator label="Reading" />)
+    expect(container.querySelectorAll(".motion-thinking > span")).toHaveLength(3)
+    rerender(
+      <ThinkingMarkProvider mark={() => <span aria-hidden data-testid="brand-mark" />}>
+        <ThinkingIndicator label="Reading" />
+      </ThinkingMarkProvider>,
+    )
+    expect(screen.getByTestId("brand-mark")).toBeTruthy()
+    expect(container.querySelector(".motion-thinking")).toBeNull()
+    expect(screen.getByRole("status", { name: "Reading" })).toBeTruthy()
   })
 })
