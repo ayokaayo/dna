@@ -148,8 +148,8 @@
                   },
                   "options": [
                     {
-                      "id": "northwind",
-                      "label": "Northwind studio"
+                      "id": "meridian",
+                      "label": "Meridian studio"
                     },
                     {
                       "id": "atlas",
@@ -160,7 +160,7 @@
                       "label": "Miguel Ferreira"
                     }
                   ],
-                  "selected": "northwind",
+                  "selected": "meridian",
                   "actions": [
                     {
                       "id": "create",
@@ -174,7 +174,7 @@
                     {
                       "type": "Button",
                       "props": {
-                        "label": "Northwind studio",
+                        "label": "Meridian studio",
                         "iconStart": "users",
                         "iconEnd": "chevron-down",
                         "variant": "tertiary"
@@ -296,7 +296,7 @@
                           "id": "invite",
                           "label": "Invite people",
                           "icon": "users",
-                          "description": "Add someone to Northwind studio"
+                          "description": "Add someone to Meridian studio"
                         },
                         {
                           "id": "ask-ai",
@@ -353,7 +353,7 @@
                 "type": "PageHeader",
                 "props": {
                   "title": "Dashboard",
-                  "description": "Northwind studio, last 30 days."
+                  "description": "Meridian studio, last 30 days."
                 },
                 "slots": {
                   "actions": [
@@ -504,10 +504,10 @@
                                   "type": "ListItem",
                                   "props": {
                                     "icon": "folder",
-                                    "title": "Northwind redesign",
+                                    "title": "Meridian redesign",
                                     "description": "Checkout and account pages",
                                     "meta": "Today",
-                                    "href": "#p-northwind"
+                                    "href": "#p-meridian"
                                   }
                                 },
                                 {
@@ -603,7 +603,7 @@
                                 {
                                   "id": "i3",
                                   "cells": {
-                                    "client": "Northwind",
+                                    "client": "Meridian",
                                     "status": {
                                       "label": "Sent",
                                       "tone": "neutral"
@@ -740,7 +740,7 @@
                       "props": {
                         "role": "assistant",
                         "author": "DNA",
-                        "text": "Two of them:\n\n- **Atlas** has three reviews waiting on you.\n- **Northwind** misses its milestone on Friday unless the API work starts now."
+                        "text": "Two of them:\n\n- **Atlas** has three reviews waiting on you.\n- **Meridian** misses its milestone on Friday unless the API work starts now."
                       }
                     }
                   ],

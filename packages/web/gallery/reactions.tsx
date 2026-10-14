@@ -155,8 +155,8 @@ export function ReactionsGuide({ componentLinks }: { componentLinks: ReactNode }
       </Rule>
       <Rule n={5} title="Fields signal in three tones" demo={
         <div className="rx-signals">
-          <TextField label="Email" defaultValue="ana@example" message={{ tone: "error", text: "Enter a full email address" }} />
-          <TextField label="Username" defaultValue="ana.costa" message={{ tone: "success", text: "Username is available" }} />
+          <TextField label="Email" defaultValue="vinna@example" message={{ tone: "error", text: "Enter a full email address" }} />
+          <TextField label="Username" defaultValue="vinna.garciano" message={{ tone: "success", text: "Username is available" }} />
           <TextField label="Phone" message={{ tone: "info", text: "We text a code to this number" }} />
         </div>
       }>

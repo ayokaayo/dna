@@ -148,8 +148,8 @@
                   },
                   "options": [
                     {
-                      "id": "northwind",
-                      "label": "Northwind studio"
+                      "id": "meridian",
+                      "label": "Meridian studio"
                     },
                     {
                       "id": "atlas",
@@ -160,7 +160,7 @@
                       "label": "Miguel Ferreira"
                     }
                   ],
-                  "selected": "northwind",
+                  "selected": "meridian",
                   "actions": [
                     {
                       "id": "create",
@@ -174,7 +174,7 @@
                     {
                       "type": "Button",
                       "props": {
-                        "label": "Northwind studio",
+                        "label": "Meridian studio",
                         "iconStart": "users",
                         "iconEnd": "chevron-down",
                         "variant": "tertiary"
@@ -296,7 +296,7 @@
                           "id": "invite",
                           "label": "Invite people",
                           "icon": "users",
-                          "description": "Add someone to Northwind studio"
+                          "description": "Add someone to Meridian studio"
                         },
                         {
                           "id": "ask-ai",

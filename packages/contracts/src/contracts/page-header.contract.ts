@@ -98,7 +98,7 @@ export const PageHeaderContract = defineContract({
       props: {
         back: { label: "Projects", href: "#projects" },
         eyebrow: "Project",
-        title: "Northwind redesign",
+        title: "Meridian redesign",
         description: "New checkout and account pages, shipping in March.",
         sections: [
           { id: "overview", label: "Overview" },

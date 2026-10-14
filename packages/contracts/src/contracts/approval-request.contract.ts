@@ -71,7 +71,7 @@ export const ApprovalRequestContract = defineContract({
       name: "Send emails",
       props: {
         title: "Send 3 emails",
-        description: "The weekly status to the Northwind team.",
+        description: "The weekly status to the Meridian team.",
         details: [
           { label: "Tool", value: "send_email" },
           { label: "To", value: "Vinna Garciano, Catalin Sendresc, Norma Torres" },
@@ -81,8 +81,8 @@ export const ApprovalRequestContract = defineContract({
     },
     {
       name: "High risk",
-      props: { title: "Delete the staging database", risk: "high", approveLabel: "Delete", details: [{ label: "Target", value: "northwind-staging" }] },
-      slots: { default: [{ type: "CodeBlock", props: { language: "sql", code: "DROP DATABASE northwind_staging;" } }] },
+      props: { title: "Delete the staging database", risk: "high", approveLabel: "Delete", details: [{ label: "Target", value: "meridian-staging" }] },
+      slots: { default: [{ type: "CodeBlock", props: { language: "sql", code: "DROP DATABASE meridian_staging;" } }] },
     },
     { name: "Approved", props: { title: "Merge pull request #42", risk: "low", status: "approved", decidedBy: "Miguel Ferreira" } },
     { name: "Denied", props: { title: "Post to #general", status: "denied", decidedBy: "Vinna Garciano" } },

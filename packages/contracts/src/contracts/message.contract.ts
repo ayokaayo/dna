@@ -110,7 +110,7 @@ export const MessageContract = defineContract({
           { type: "Reasoning", props: { duration: "6s", text: "Staging is three migrations behind main; rebuilding is faster than migrating." } },
           { type: "ToolCall", props: { name: "query_db", title: "Checked the staging schema version", duration: "0.4s" } },
         ],
-        default: [{ type: "ApprovalRequest", props: { title: "Drop and rebuild northwind-staging", risk: "high", approveLabel: "Rebuild" } }],
+        default: [{ type: "ApprovalRequest", props: { title: "Drop and rebuild meridian-staging", risk: "high", approveLabel: "Rebuild" } }],
       },
     },
     { name: "Thinking", description: "Streaming, before any text arrives.", props: { role: "assistant", status: "streaming", activity: "Reading 3 files" } },

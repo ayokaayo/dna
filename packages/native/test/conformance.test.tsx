@@ -193,7 +193,7 @@ describe("navigation", () => {
   })
 
   it("a top bar moves its links to a scrolling row below the medium size class", async () => {
-    await render(<TopNav brand={{ name: "Northwind", href: "#home" }} items={items} current="home" />)
+    await render(<TopNav brand={{ name: "Meridian", href: "#home" }} items={items} current="home" />)
     expect(screen.queryByTestId("dna:TopNavItems")).toBeNull()
     await fireEvent(screen.getByTestId("dna:TopNav"), "layout", { nativeEvent: { layout: { width: nativeTheme.breakpoint.medium - 1, height: 58 } } })
     expect(screen.getByTestId("dna:TopNavItems")).toBeTruthy()
@@ -285,8 +285,8 @@ describe("Popover", () => {
   })
 
   it("as a context menu or rich tooltip, a long press opens it", async () => {
-    await render(<Popover label="Project actions" openOn="context" actions={[{ id: "rename", label: "Rename" }]} trigger={<Button label="Northwind" />} />)
-    await fireEvent(screen.getByRole("button", { name: "Northwind" }), "longPress")
+    await render(<Popover label="Project actions" openOn="context" actions={[{ id: "rename", label: "Rename" }]} trigger={<Button label="Meridian" />} />)
+    await fireEvent(screen.getByRole("button", { name: "Meridian" }), "longPress")
     expect(screen.getByRole("menuitem", { name: "Rename" })).toBeTruthy()
   })
 })
@@ -654,7 +654,7 @@ describe("project detail screen", () => {
   it("renders from the same JSON and switches sections in place", async () => {
     const spec = require("../../../examples/screens/project-detail.json")
     await render(<>{renderSpec(spec.root)}</>)
-    expect(screen.getByRole("heading", { name: "Northwind redesign" }).props["aria-level"]).toBe(1)
+    expect(screen.getByRole("heading", { name: "Meridian redesign" }).props["aria-level"]).toBe(1)
     expect(screen.getByText("Approved the checkout flow")).toBeTruthy()
     await fireEvent.press(screen.getByRole("tab", { name: "Files, 4" }))
     expect(screen.queryByText("Approved the checkout flow")).toBeNull()
@@ -732,13 +732,13 @@ describe("PageHeader", () => {
     const back = jest.fn()
     const onSectionChange = jest.fn()
     await render(
-      <PageHeader title="Northwind" back={{ label: "Projects", href: "/projects" }} onBack={back} sections={[{ id: "overview", label: "Overview", isDisabled: true }, { id: "activity", label: "Activity" }, { id: "files", label: "Files" }]} onSectionChange={onSectionChange}>
+      <PageHeader title="Meridian" back={{ label: "Projects", href: "/projects" }} onBack={back} sections={[{ id: "overview", label: "Overview", isDisabled: true }, { id: "activity", label: "Activity" }, { id: "files", label: "Files" }]} onSectionChange={onSectionChange}>
         <Text>Overview panel</Text>
         <Text>Activity panel</Text>
         <Text>Files panel</Text>
       </PageHeader>,
     )
-    expect(screen.getByRole("heading", { name: "Northwind" }).props["aria-level"]).toBe(1)
+    expect(screen.getByRole("heading", { name: "Meridian" }).props["aria-level"]).toBe(1)
     await fireEvent.press(screen.getByRole("link", { name: "Projects" }))
     expect(back).toHaveBeenCalledTimes(1)
     expect(screen.getByText("Activity panel")).toBeTruthy()

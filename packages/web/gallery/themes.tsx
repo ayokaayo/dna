@@ -365,7 +365,7 @@ function Preview() {
         <Link label="View history" href="#themes" />
       </Stack>
       <TextField label="Title" defaultValue="Q3 numbers" message={{ tone: "success", text: "Title is available" }} />
-      <TextField label="Owner email" defaultValue="ana@" message={{ tone: "error", text: "Enter a valid email address" }} />
+      <TextField label="Owner email" defaultValue="vinna@" message={{ tone: "error", text: "Enter a valid email address" }} />
       <Select label="Audience" options={[{ value: "team", label: "Team" }, { value: "all", label: "Everyone" }]} defaultValue="team" />
       <Stack direction="row" gap="lg" wrap>
         <Checkbox label="Notify subscribers" defaultSelected />
