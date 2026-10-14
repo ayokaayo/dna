@@ -640,6 +640,15 @@
   }
 }
 
+/* An agent inbox's row keeps its time and action at the end, and drops them under the run below the medium size class. */
+@utility agent-runs {
+  container: dna-agent-runs / inline-size;
+  @container dna-agent-runs (width < 600px) {
+    & .agent-run { grid-template-columns: auto minmax(0, 1fr); }
+    & .agent-run-end { grid-column: 2; margin-top: var(--dna-space-2xs); }
+  }
+}
+
 /* A metric in a narrow cell (two to a phone row) steps its value down to heading.md, so a long figure still fits. */
 @utility metric {
   container: dna-metric / inline-size;

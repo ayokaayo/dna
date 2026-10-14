@@ -1,9 +1,9 @@
 /** Behaviour of the AI-native components: what the conformance suite's examples can't show by rendering alone. */
 import { cleanup, render, screen, within } from "@testing-library/react"
 import userEvent from "@testing-library/user-event"
-import { brandMotionAt, decodeBrandFrames, DNA_LOADING_MOTION, DNA_SIGNATURE_MOTION } from "@dna/contracts"
+import { brandMotionAt, contextLevel, decodeBrandFrames, formatTokens, DNA_LOADING_MOTION, DNA_SIGNATURE_MOTION } from "@dna/contracts"
 import { afterEach, describe, expect, it, vi } from "vitest"
-import { AgentQuestion, ApprovalRequest, Attachment, DiffReview, CodeBlock, Conversation, Markdown, Message, Plan, PromptInput, Reasoning, Suggestions, ThinkingDots, ThinkingIndicator, ThinkingMarkProvider, ToolCall } from "../src/index.ts"
+import { AgentQuestion, AgentRuns, ApprovalRequest, ContextMeter, Attachment, DiffReview, CodeBlock, Conversation, Markdown, Message, Plan, PromptInput, Reasoning, Suggestions, ThinkingDots, ThinkingIndicator, ThinkingMarkProvider, ToolCall } from "../src/index.ts"
 
 afterEach(cleanup)
 
@@ -327,5 +327,68 @@ describe("DNA's moving marks", () => {
     }
     const frames = decodeBrandFrames(DNA_LOADING_MOTION, DNA_LOADING_FRAMES)
     expect(brandMotionAt(DNA_LOADING_MOTION, frames, 0).tilt).toBe("rotate(-1.916 674 641)")
+  })
+})
+
+describe("ContextMeter", () => {
+  it("reads tokens the way people do and turns at its warning and danger levels", () => {
+    expect([950, 6200, 84000, 1_250_000].map(formatTokens)).toEqual(["950", "6.2k", "84k", "1.3M"])
+    expect([contextLevel(149_999, 200_000), contextLevel(150_000, 200_000), contextLevel(180_000, 200_000)]).toEqual(["ok", "warning", "danger"])
+  })
+
+  it("is a meter spoken as a count and a share; past the warning level it says so and offers its action", async () => {
+    const user = userEvent.setup()
+    const onAction = vi.fn()
+    const { rerender } = render(<ContextMeter used={84000} limit={200000} />)
+    const meter = screen.getByRole("meter", { name: "Context" })
+    expect(meter.getAttribute("aria-valuenow")).toBe("42")
+    expect(meter.getAttribute("aria-valuetext")).toBe("84k of 200k tokens, 42%")
+    rerender(<ContextMeter used={184000} limit={200000} />)
+    expect(screen.getByRole("meter").getAttribute("aria-valuetext")).toMatch(/92%\. Nearly full/)
+    rerender(<ContextMeter used={84000} limit={200000} variant="full" actionLabel="Summarize the chat" onAction={onAction} />)
+    expect(screen.queryByRole("button")).toBeNull()
+    rerender(<ContextMeter used={160000} limit={200000} variant="full" actionLabel="Summarize the chat" onAction={onAction} />)
+    expect(screen.getByText(/Filling up/)).toBeTruthy()
+    await user.click(screen.getByRole("button", { name: "Summarize the chat" }))
+    expect(onAction).toHaveBeenCalledTimes(1)
+  })
+})
+
+describe("AgentRuns", () => {
+  const runs = [
+    { id: "notes", title: "Draft the release notes", status: "done" as const },
+    { id: "tests", title: "Fix the flaky test", status: "running" as const, progress: { done: 3, total: 5 } },
+    { id: "deploy", title: "Ship the pricing page", status: "waiting" as const, detail: "Waiting for approval" },
+  ]
+
+  it("puts what needs the person first, then running, then finished, each list named with its count", () => {
+    render(<AgentRuns runs={runs} />)
+    expect(screen.getByRole("region", { name: "Agents" })).toBeTruthy()
+    const lists = screen.getAllByRole("list")
+    expect(lists.map((l) => l.getAttribute("aria-labelledby") && document.getElementById(l.getAttribute("aria-labelledby")!)?.textContent)).toEqual([
+      "Needs you · 1",
+      "Running · 1",
+      "Finished · 1",
+    ])
+    expect(within(lists[0]!).getByRole("button", { name: "Needs you: Ship the pricing page" })).toBeTruthy()
+    expect(within(lists[1]!).getByText("3 of 5")).toBeTruthy()
+  })
+
+  it("opens a run from its title or Review, and stops a running one", async () => {
+    const user = userEvent.setup()
+    const onOpen = vi.fn()
+    const onStop = vi.fn()
+    render(<AgentRuns runs={runs} onOpen={onOpen} onStop={onStop} />)
+    await user.click(screen.getByRole("button", { name: "Review" }))
+    await user.click(screen.getByRole("button", { name: "Done: Draft the release notes" }))
+    await user.click(screen.getByRole("button", { name: "Stop Fix the flaky test" }))
+    expect(onOpen.mock.calls).toEqual([["deploy"], ["notes"]])
+    expect(onStop).toHaveBeenCalledWith("tests")
+  })
+
+  it("says so when nothing is running", () => {
+    render(<AgentRuns runs={[]} />)
+    expect(screen.getByText("No agents running")).toBeTruthy()
+    expect(screen.queryByRole("list")).toBeNull()
   })
 })
