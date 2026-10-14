@@ -8,3 +8,12 @@ Read `docs/README.md` inside that installed package first, then read the relevan
 
 This block is written and re-added by `turbo` before repository-scoped commands when an AI agent is detected. In the Turborepo source repository, its template is defined in `crates/turborepo-cli/src/cli/agent_guidance.rs`. Removing the managed block while updates are enabled means a later qualifying invocation will add it again. Set `"agentGuidance": false` in the root `turbo.json` or `turbo.jsonc` to opt out; this does not remove an existing block. Keep the block committed with your work to avoid an uncommitted change on the next agent invocation.
 <!-- END:turborepo-agent-rules -->
+
+# Building UI with DNA
+
+Agents build screens as JSON specs from DNA's components, never with raw CSS values.
+
+1. `pnpm exec dna catalog --out dna-catalog` writes `llms.txt`, `catalog.json` and one `components/<Name>.json` per contract. Read a component's file before using it, and never use a prop it doesn't list.
+2. Write the spec (`{ "version": 1, "root": { "type": …, "props": …, "slots": … } }`); see `examples/screens`.
+3. `pnpm exec dna validate <file> --json` returns every issue with a `code`, a JSON `path`, and often `expected` values or a `suggestion`. Fix them all and validate again until it is clean.
+4. In app code (`apps/**`), `dna/no-raw-values` fails the lint on raw colours, raw lengths and arbitrary Tailwind values: use component props that take tokens.

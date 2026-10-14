@@ -2,7 +2,7 @@
 
 Read this first in a new session. Project memory is off, so this file and the rest of `docs/` are the memory. Keep it current: update it whenever a decision is made or a piece lands.
 
-Last updated 2026-10-13.
+Last updated 2026-10-14.
 
 ## What DNA is
 
@@ -74,6 +74,9 @@ See `deploy.md`. Every push to `prototype/milestone-1` deploys to https://dna.mi
 - Sidebar `rememberAs` (2026-10-13): keeps collapsed or expanded between visits under a key (web: localStorage, wrapped so blocked storage just forgets; native: the `storage` prop, any AsyncStorage-like store). The workspace uses `rememberAs: "workspace"`. Native rail: a long press on a collapsed icon shows its label beside the rail for 1.5s, in a Modal so the rail doesn't clip it.
 - Popover actions take `items`: a one-level submenu (web: opens beside, Right/Left arrows; native: replaces the sheet with a Back row). Without a search, typing a letter jumps to the next matching option (React Aria's type-ahead).
 
+- Strategy (2026-10-14, Miguel): DNA is a **framework** that makes any design system agent-native; Miguel's own system (theme zero and its components) is the proof of concept and showcase. It is agent agnostic: DNA ships tools (in-repo enforcement, a typed engine, the `dna` CLI plus an Agent Skill, then an MCP server) and never its own harness; the studio, later, drives whichever agent the person runs. Full analysis and phases: the Claude Doc "DNA as an agent-driven tool" (https://claude.ai/code/artifact/65c6dee3-40a1-4af7-a21d-4fd6a00f6a5b). Spec v2 (behaviour) takes its requirements from `apps/prototype/SPEC-GAPS.md`.
+- Phase 1, first slice (2026-10-14): `validateScreen` issues carry a stable `code` (`ISSUE_CODES`), and where known `expected` values and a "did you mean" `suggestion`. `dna validate --json` prints a machine report. `dna catalog --out dir` writes `catalog.json`, `components/<Name>.json` and `llms.txt` (`agentCatalog()`, `llmsTxt()` in `@dna/contracts`). `@dna/eslint-plugin` adds `dna/no-raw-values` (raw colours, raw lengths in `style`, Tailwind arbitrary values), on for `apps/**`.
+
 ## Open list
 
 1. Grid `compactColumns: 2` keeps two columns on phones for small cells (the dashboard's metrics). Built on the recommended option of a decision card; if Miguel picks a scrolling row or keeping them stacked, change it.
@@ -82,3 +85,4 @@ See `deploy.md`. Every push to `prototype/milestone-1` deploys to https://dna.mi
 4. Library redesign later, per `library-vision.md`.
 5. Native device check; promote saved themes into the repo.
 6. Popover: submenus are one level deep; the context mode has no native equivalent beyond long press.
+7. Phase 1, still to build: `dna preview` (watch a spec, web and native side by side), `dna shot` (PNG for agents), `@dna/mcp`, an Agent Skill, a JSX checker in `dna validate`, publishing the packages privately, and the eval harness.

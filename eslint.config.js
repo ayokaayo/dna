@@ -4,6 +4,7 @@
  * this adds the recommended correctness rules on top. Generated and built files are not linted.
  */
 import tseslint from "typescript-eslint"
+import dna from "@dna/eslint-plugin"
 
 export default tseslint.config(
   { ignores: ["**/node_modules/**", "**/dist/**", "**/generated/**", "**/.turbo/**"] },
@@ -13,6 +14,11 @@ export default tseslint.config(
       // Unused names prefixed with _ are deliberate (ignored arguments, placeholders).
       "@typescript-eslint/no-unused-vars": ["error", { argsIgnorePattern: "^_", varsIgnorePattern: "^_" }],
     },
+  },
+  {
+    // App code builds with DNA, so raw colours, lengths and arbitrary utility values are errors there.
+    files: ["apps/**/*.{ts,tsx,js,jsx}"],
+    ...dna.configs.app[0],
   },
   {
     // CommonJS config files that tools load with require.

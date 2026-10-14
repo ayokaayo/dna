@@ -78,3 +78,50 @@ describe("validateScreen", () => {
     expect(validateScreen({ version: 2 }).map((i) => i.path)).toEqual(["$.version", "$.root"])
   })
 })
+
+describe("issue codes", () => {
+  it("gives every issue a stable code, with expected values and a suggestion where it can", () => {
+    const issues = validateScreen(
+      screen({
+        type: "Stack",
+        slots: {
+          default: [
+            { type: "Buton", props: { label: "Go" } },
+            { type: "Button", props: { label: "Go", variant: "blue", lable: "x" } },
+          ],
+          defualt: [],
+        },
+      }),
+    )
+    const byCode = Object.fromEntries(issues.map((i) => [i.code, i]))
+    expect(Object.keys(byCode).sort()).toEqual(["invalid-prop", "unknown-component", "unknown-prop", "unknown-slot"])
+    expect(byCode["unknown-component"]!.suggestion).toBe("Button")
+    expect(byCode["unknown-prop"]!.suggestion).toBe("label")
+    expect(byCode["unknown-slot"]!.suggestion).toBe("default")
+    expect(byCode["invalid-prop"]!.expected).toContain("primary")
+  })
+
+  it("offers no suggestion when nothing is close", () => {
+    const [issue] = validateScreen(screen({ type: "Carousel" }))
+    expect(issue!.code).toBe("unknown-component")
+    expect(issue!.suggestion).toBeUndefined()
+  })
+
+  it("codes slot and composition issues", () => {
+    const codes = validateScreen(
+      screen({
+        type: "Dialog",
+        props: { title: "Delete?" },
+        slots: {
+          actions: [
+            { type: "Button", props: { label: "Yes", variant: "primary" } },
+            { type: "Button", props: { label: "Sure", variant: "primary" } },
+            { type: "Text", slots: { default: "hi" } },
+            { type: "Button", props: { label: "No" } },
+          ],
+        },
+      }),
+    ).map((i) => i.code)
+    expect(codes).toEqual(expect.arrayContaining(["slot-too-many", "slot-type", "composition"]))
+  })
+})

@@ -1,0 +1,11 @@
+{
+  "name": "@dna/eslint-plugin",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Lint rules that keep app code on DNA's tokens and components, whichever agent or person wrote it.",
+  "exports": { ".": "./index.js" },
+  "scripts": { "test": "vitest run" },
+  "peerDependencies": { "eslint": ">=9" },
+  "devDependencies": { "eslint": "10.12.0", "typescript-eslint": "8.71.1", "vitest": "5.0.4" }
+}
