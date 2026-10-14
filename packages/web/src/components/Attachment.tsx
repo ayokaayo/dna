@@ -21,7 +21,7 @@ export function Attachment(props: AttachmentProps) {
     <div
       role="group"
       aria-labelledby={id}
-      className={`relative inline-flex items-start gap-xs min-w-none max-w-full ps-sm pe-2xs py-2xs stroke rounded-md overflow-hidden ${p.status === "error" ? "border-border-danger" : "border-border-default"}`}
+      className={`relative inline-flex items-start gap-xs min-w-none max-w-full ps-sm pe-2xs py-sm stroke rounded-md overflow-hidden ${p.status === "error" ? "border-border-danger" : "border-border-default"}`}
       data-dna="Attachment"
       data-status={p.status}
     >
