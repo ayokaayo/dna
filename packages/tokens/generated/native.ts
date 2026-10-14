@@ -306,6 +306,8 @@ export const nativeThemes = {
     }
   }
 } as const
-export const nativeTheme = nativeThemes["zero"]
-export type NativeTheme = (typeof nativeThemes)[keyof typeof nativeThemes]
+/** A token's shape without its build's values, so a theme made at runtime (@dna/tokens/studio) fits too. */
+type Widen<T> = T extends string ? string : T extends number ? number : { readonly [K in keyof T]: Widen<T[K]> }
+export type NativeTheme = Omit<Widen<(typeof nativeThemes)[keyof typeof nativeThemes]>, "iconWeight"> & { readonly iconWeight: "thin" | "light" | "regular" | "bold" | "fill" | "duotone" }
+export const nativeTheme: NativeTheme = nativeThemes["zero"]
 export type ColorMode = keyof NativeTheme["color"]
