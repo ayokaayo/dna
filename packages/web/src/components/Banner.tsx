@@ -28,8 +28,9 @@ export function Banner(props: BannerProps) {
           </span>
         )}
         <div className="flex flex-1 flex-wrap items-center gap-xs min-w-none">
-          {/* The text's first line is centred on a small control's height, like the icon and the buttons. */}
-          <div className="flex flex-col gap-3xs grow basis-[16rem] min-w-none py-[calc((var(--dna-size-control-sm)-1lh)/2)] font-text text-label-md">
+          {/* The text keeps about a sidebar's width before the actions wrap under it. Its first line is centred on a
+              small control's height, like the icon and the buttons. */}
+          <div className="flex flex-col gap-3xs grow basis-sidebar-md min-w-none py-[calc((var(--dna-size-control-sm)-1lh)/2)] font-text text-label-md">
             <span className="font-text text-label-md text-fg-default">
               <span className="sr-only">{BANNER_SPOKEN[p.tone]}</span>
               {p.title}

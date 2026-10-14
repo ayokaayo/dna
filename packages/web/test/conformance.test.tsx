@@ -416,6 +416,7 @@ describe("Grid", () => {
     expect(reflowing!.firstElementChild!.getAttribute("data-reflow")).toBe("wide")
     expect(fixed!.hasAttribute("data-reflow")).toBe(false)
     expect(css).toContain('[data-reflow]:not([data-compact="two"])')
+    expect(css).toContain('[data-reflow="wide"] > :last-child:nth-child(odd)')
     expect(missingClasses()).toEqual([])
   })
 })
@@ -859,6 +860,15 @@ describe("Table", () => {
     { id: "c", cells: { name: "Gamma", amount: 100 } },
   ]
   const names = () => screen.getAllByRole("rowheader").map((c) => c.textContent)
+
+  it("hides secondary columns below medium, measured on the table, and never the row header", () => {
+    render(<Table label="Invoices" columns={[columns[0]!, { ...columns[1]!, isSecondary: true }, columns[2]!]} rows={rows} />)
+    expect(screen.getByRole("columnheader", { name: /Amount/ }).className).toContain("table-secondary")
+    expect(screen.getAllByRole("gridcell")[0]!.className).toContain("table-secondary")
+    expect(css).toContain("@container dna-table (width < 600px)")
+    expect(missingClasses()).toEqual([])
+    expect(() => render(<Table label="Bad" columns={[{ ...columns[0]!, isSecondary: true }]} rows={[]} />)).toThrow(/row header/)
+  })
 
   it("sorts numbers by value and text by letter, and says the direction", async () => {
     const user = userEvent.setup()

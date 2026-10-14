@@ -374,6 +374,16 @@
 @utility table-col-line {
   & + & { border-inline-start: var(--dna-border-width-default) solid var(--dna-color-border-default); }
 }
+/* A docked assistant owns the end of the screen, so toasts move beside it instead of covering its composer. */
+@utility toast-region {
+  body:has([data-dna="AppShellAssistant"]) & { inset-inline-end: calc(var(--dna-size-panel-md) + var(--dna-space-md)); }
+}
+
+/* Secondary columns leave below the medium size class, measured on the table, so it fits a phone without scrolling. */
+@utility table-frame { container: dna-table / inline-size; }
+@utility table-secondary {
+  @container dna-table (width < 600px) { display: none; }
+}
 @utility table-cell {
   outline: none;
   &[data-focus-visible] { outline: var(--dna-border-width-focus) solid var(--dna-color-border-focus); outline-offset: calc(-1 * var(--dna-border-width-focus)); }
@@ -587,6 +597,8 @@
   & strong { font-weight: var(--dna-font-weight-bold); }
   & em { font-style: italic; }
   & > [data-md-heading]:not(:first-child) { margin-block-start: var(--dna-space-xs); }
+  /* The smallest heading is body-sized, so weight is what marks it as one. */
+  & > h5[data-md-heading] { font-weight: var(--dna-font-weight-semibold); }
   & li::marker { color: var(--dna-color-fg-muted); }
 }
 
@@ -617,7 +629,7 @@
     font-size: var(--dna-text-body-md-font-size);
     line-height: var(--dna-text-body-md-line-height);
   }
-  h1, h2, h3, h4, p { margin: 0; }
+  h1, h2, h3, h4, h5, h6, p { margin: 0; }
   ul { margin: 0; padding: 0; }
   /* No browser chrome on controls: every visible style comes from a component's tokens. */
   button, input { margin: 0; font: inherit; color: inherit; }
@@ -648,9 +660,12 @@
   container: dna-grid / inline-size;
   @container dna-grid (width < 840px) {
     & > [data-reflow="wide"] { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    /* An odd last cell takes the whole row, so three metrics read as two and one wide, not two and a hole. */
+    & > [data-reflow="wide"] > :last-child:nth-child(odd) { grid-column: 1 / -1; }
   }
   @container dna-grid (width < 600px) {
     & > [data-reflow]:not([data-compact="two"]) { grid-template-columns: minmax(0, 1fr); }
+    & > [data-reflow="wide"][data-compact="two"] > :last-child:nth-child(odd) { grid-column: 1 / -1; }
   }
 }
 

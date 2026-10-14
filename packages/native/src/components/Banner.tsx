@@ -44,7 +44,7 @@ export function Banner(props: BannerProps) {
           <View
             accessible
             accessibilityLabel={`${BANNER_SPOKEN[p.tone]}${p.title}${p.description ? `. ${p.description}` : ""}`}
-            style={{ flexGrow: 1, flexBasis: 256, gap: tokens.space["3xs"], paddingVertical: (tokens.controlSize.sm - title.lineHeight) / 2 }}
+            style={{ flexGrow: 1, flexBasis: tokens.sidebarSize.md, gap: tokens.space["3xs"], paddingVertical: (tokens.controlSize.sm - title.lineHeight) / 2 }}
           >
             <Text style={{ ...title, fontWeight: title.fontWeight as "500", color: color.fg.default }}>{p.title}</Text>
             {p.description && <Text style={{ ...body, fontWeight: body.fontWeight as "400", color: color.fg.muted }}>{p.description}</Text>}

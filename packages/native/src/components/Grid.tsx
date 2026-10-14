@@ -23,7 +23,8 @@ export function Grid(props: GridProps) {
     <View testID="dna:Grid" style={{ gap, padding: tokens.space[p.padding] }} {...(p.reflow && { onLayout: (e) => setWidth(e.nativeEvent.layout.width) })}>
       {rows.map((row, r) => (
         <View key={r} style={{ flexDirection: "row", gap }}>
-          {Array.from({ length: columns }, (_, c) => (
+          {/* Reflowed to two, an odd last cell takes the whole row, as on @dna/web. */}
+          {Array.from({ length: columns < p.columns && columns === 2 && row.length === 1 ? 1 : columns }, (_, c) => (
             <View key={c} style={{ flex: 1, minWidth: 0 }}>
               {row[c]}
             </View>

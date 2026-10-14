@@ -89,7 +89,7 @@ export function Table(props: TableProps) {
   const colLine = p.lines === "grid" ? "table-col-line" : ""
   const box = p.boxed ? "bg-bg-surface stroke border-border-default rounded-md" : ""
   return (
-    <div className={`min-w-none overflow-x-auto ${box}`} data-dna="Table">
+    <div className={`table-frame min-w-none overflow-x-auto ${box}`} data-dna="Table">
       <EnclosedContext value>
         <AriaTable
           aria-label={p.label}
@@ -121,7 +121,7 @@ export function Table(props: TableProps) {
                 id={c.id}
                 isRowHeader={c.id === headerId}
                 allowsSorting={c.allowsSorting}
-                className={`table-header ${pad} h-control-md font-text text-label-sm text-fg-muted ${align(c)} ${width(c)} ${colLine}`}
+                className={`table-header ${pad} h-control-md font-text text-label-sm text-fg-muted ${align(c)} ${width(c)} ${colLine} ${c.isSecondary ? "table-secondary" : ""}`}
               >
                 {({ sortDirection }) => {
                   // The arrow shows the sort; on a sortable column that is not sorted it appears on hover, pointing up.
@@ -150,7 +150,7 @@ export function Table(props: TableProps) {
                   </Cell>
                 )}
                 {p.columns.map((c) => (
-                  <Cell key={c.id} className={`table-cell ${pad} ${rowHeight} ${align(c)} ${width(c)} ${colLine}`}>
+                  <Cell key={c.id} className={`table-cell ${pad} ${rowHeight} ${align(c)} ${width(c)} ${colLine} ${c.isSecondary ? "table-secondary" : ""}`}>
                     <CellValue value={r.cells[c.id]} kind={c.kind} />
                   </Cell>
                 ))}

@@ -96,10 +96,10 @@ The shell, sidebar, top bar, page header with sections, metrics, tables, badges,
 1. **No Banner.** Fixed: Banner exists on web and native, and the Releases page uses it for "2.5.0 needs your review" in place of a Card.
 2. **DiffReview and ApprovalRequest can't be locked.** Fixed: DiffReview has `isLocked`, and both now follow the decisions passed in when those change.
 3. **The assistant's open state was internal to AppShell.** `useAssistant()` now exists in `@dna/web`, with a test. Native needs the same.
-4. **Toasts cover the docked assistant's composer.** The toast region sits bottom-end, on top of the panel.
-5. **Grid reflow leaves an orphan.** Three metrics wrap to 2 + 1 whenever the docked assistant narrows the screen. The pilot uses four metrics, which makes a 2 × 2.
-6. **Tables don't fit phones.** The releases table clips at 390px. It needs column priorities or a list layout on compact screens.
-7. **Markdown headings are weak.** `###` headings in the release notes look like body text with a big gap under them.
+4. **Toasts cover the docked assistant's composer.** Fixed: toasts move beside a docked assistant. The toast region sits bottom-end, on top of the panel.
+5. **Grid reflow leaves an orphan.** Fixed: when a grid reflows to two columns, an odd last cell takes the whole row. Three metrics wrap to 2 + 1 whenever the docked assistant narrows the screen. The pilot uses four metrics, which makes a 2 × 2.
+6. **Tables don't fit phones.** Fixed: columns marked `isSecondary` are hidden below the medium size class (web; native already lists every column). The releases table clips at 390px. It needs column priorities or a list layout on compact screens.
+7. **Markdown headings are weak.** Fixed: `h5` lost its browser margins, and the smallest heading is semibold. `###` headings in the release notes look like body text with a big gap under them.
 8. **Invalid CSS in the stylesheet.** Fixed: breakpoints are now written as values in the Tailwind theme. `@dna/web`'s `dist/styles.css` contains Tailwind's `.container` rule with `var()` inside media queries, because `theme.css` maps `--breakpoint-*` to CSS variables. Browsers ignore the rule, but lightningcss (Vite's default CSS minifier) fails the build. The pilot used esbuild to minify until the fix.
 
 Also: the built JavaScript is about 1.1 MB (325 KB gzipped). That's fine for a pilot, but worth checking before export, since the icons are a likely cause.

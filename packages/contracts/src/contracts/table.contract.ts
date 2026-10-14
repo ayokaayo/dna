@@ -18,6 +18,10 @@ const Column = z
     isRowHeader: z.boolean().default(false).describe("The column that names each row for screen readers; the first column when none is marked"),
     allowsSorting: z.boolean().default(false),
     width: z.enum(["auto", "fill"]).default("auto").describe("fill takes the room left over; at most one column should fill"),
+    isSecondary: z
+      .boolean()
+      .default(false)
+      .describe("Hidden below the medium size class, so the table fits a phone without scrolling. Native lists every column under the row, so it shows them all"),
   })
   .strict()
 
@@ -60,6 +64,7 @@ export const TableContract = defineContract({
     .refine((p) => new Set(p.columns.map((c) => c.id)).size === p.columns.length, { message: "Column ids must be unique", path: ["columns"] })
     .refine((p) => new Set(p.rows.map((r) => r.id)).size === p.rows.length, { message: "Row ids must be unique", path: ["rows"] })
     .refine((p) => p.columns.filter((c) => c.isRowHeader).length <= 1, { message: "Mark at most one column as the row header", path: ["columns"] })
+    .refine((p) => !(p.columns.find((c) => c.isRowHeader) ?? p.columns[0])!.isSecondary, { message: "The row header names each row, so it can't be secondary", path: ["columns"] })
     .refine((p) => !p.defaultSort || p.columns.some((c) => c.id === p.defaultSort!.column && c.allowsSorting), {
       message: "defaultSort must name a column that allowsSorting",
       path: ["defaultSort"],

@@ -57,8 +57,8 @@ export function Releases({ navigate }: { navigate: (route: Route) => void }) {
         columns={[
           { id: "version", header: "Version", isRowHeader: true, width: "fill" },
           { id: "status", header: "Status", kind: "badge" },
-          { id: "date", header: "Date" },
-          { id: "author", header: "By" },
+          { id: "date", header: "Date", isSecondary: true },
+          { id: "author", header: "By", isSecondary: true },
           { id: "changes", header: "Changes", kind: "number" },
         ]}
         rows={state.releases.map((r) => ({

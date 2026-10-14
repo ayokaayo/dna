@@ -718,6 +718,9 @@ describe("Grid", () => {
     expect(await rowsAt(nativeTheme.breakpoint.expanded - 1)).toBe(2)
     expect(await rowsAt(nativeTheme.breakpoint.medium - 1)).toBe(3)
     expect(await rowsAt(nativeTheme.breakpoint.expanded)).toBe(1)
+    // Reflowed to two, the third cell takes the whole last row.
+    await rowsAt(nativeTheme.breakpoint.expanded - 1)
+    expect(screen.getByTestId("dna:Grid").props.children[1].props.children).toHaveLength(1)
   })
 
   it("keeps two columns below medium for small cells", async () => {
