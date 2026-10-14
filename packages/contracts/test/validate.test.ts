@@ -101,6 +101,11 @@ describe("issue codes", () => {
     expect(byCode["invalid-prop"]!.expected).toContain("primary")
   })
 
+  it("counts swapped letters as one typo", () => {
+    const [issue] = validateScreen(screen({ type: "Crad" }))
+    expect(issue!.suggestion).toBe("Card")
+  })
+
   it("offers no suggestion when nothing is close", () => {
     const [issue] = validateScreen(screen({ type: "Carousel" }))
     expect(issue!.code).toBe("unknown-component")

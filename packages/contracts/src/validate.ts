@@ -54,17 +54,20 @@ export interface ScreenSpec {
 
 /** Edit distance, for "did you mean". Small inputs only. */
 function distance(a: string, b: string): number {
-  const row = Array.from({ length: b.length + 1 }, (_, i) => i)
+  // Optimal string alignment: insertions, deletions, substitutions and swapped neighbours each cost one,
+  // so "Crad" is one edit from "Card", not two.
+  let before = Array.from({ length: b.length + 1 }, () => 0)
+  let prev = Array.from({ length: b.length + 1 }, (_, j) => j)
   for (let i = 1; i <= a.length; i++) {
-    let prev = row[0]!
-    row[0] = i
+    const row = [i]
     for (let j = 1; j <= b.length; j++) {
-      const cur = row[j]!
-      row[j] = Math.min(row[j]! + 1, row[j - 1]! + 1, prev + (a[i - 1] === b[j - 1] ? 0 : 1))
-      prev = cur
+      let d = Math.min(prev[j]! + 1, row[j - 1]! + 1, prev[j - 1]! + (a[i - 1] === b[j - 1] ? 0 : 1))
+      if (i > 1 && j > 1 && a[i - 1] === b[j - 2] && a[i - 2] === b[j - 1]) d = Math.min(d, before[j - 2]! + 1)
+      row.push(d)
     }
+    ;[before, prev] = [prev, row]
   }
-  return row[b.length]!
+  return prev[b.length]!
 }
 
 /** The closest candidate to a misspelt name, if one is close enough to be a likely typo. */

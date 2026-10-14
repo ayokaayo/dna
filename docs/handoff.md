@@ -76,6 +76,7 @@ See `deploy.md`. Every push to `prototype/milestone-1` deploys to https://dna.mi
 
 - Strategy (2026-10-14, Miguel): DNA is a **framework** that makes any design system agent-native; Miguel's own system (theme zero and its components) is the proof of concept and showcase. It is agent agnostic: DNA ships tools (in-repo enforcement, a typed engine, the `dna` CLI plus an Agent Skill, then an MCP server) and never its own harness; the studio, later, drives whichever agent the person runs. Full analysis and phases: the Claude Doc "DNA as an agent-driven tool" (https://claude.ai/code/artifact/65c6dee3-40a1-4af7-a21d-4fd6a00f6a5b). Spec v2 (behaviour) takes its requirements from `apps/prototype/SPEC-GAPS.md`.
 - Phase 1, first slice (2026-10-14): `validateScreen` issues carry a stable `code` (`ISSUE_CODES`), and where known `expected` values and a "did you mean" `suggestion`. `dna validate --json` prints a machine report. `dna catalog --out dir` writes `catalog.json`, `components/<Name>.json` and `llms.txt` (`agentCatalog()`, `llmsTxt()` in `@dna/contracts`). `@dna/eslint-plugin` adds `dna/no-raw-values` (raw colours, raw lengths in `style`, Tailwind arbitrary values), on for `apps/**`.
+- Phase 1, preview (2026-10-14): `@dna/preview` draws a spec with `@dna/web` and, through react-native-web, with `@dna/native` in a 390-wide phone, as one self-contained page; an invalid spec shows its coded issues instead. `dna preview <file>` serves it with live reload (watches the folder, so replace-on-save works); `dna shot <file>` writes a PNG with playwright-core and a system Chrome, Playwright's browsers or `DNA_CHROMIUM`. App frames (`AppShell`) get a window-sized pane with no padding. "Did you mean" now counts swapped letters as one edit. Found while previewing: web TextField doesn't show the required asterisk that native does, and the native TopNav truncates its title to nothing on a phone when the actions keep their labels.
 
 ## Open list
 
@@ -85,4 +86,4 @@ See `deploy.md`. Every push to `prototype/milestone-1` deploys to https://dna.mi
 4. Library redesign later, per `library-vision.md`.
 5. Native device check; promote saved themes into the repo.
 6. Popover: submenus are one level deep; the context mode has no native equivalent beyond long press.
-7. Phase 1, still to build: `dna preview` (watch a spec, web and native side by side), `dna shot` (PNG for agents), `@dna/mcp`, an Agent Skill, a JSX checker in `dna validate`, publishing the packages privately, and the eval harness.
+7. Phase 1, still to build: theme minting (validate, compile and preview a theme from parameters), `@dna/mcp`, an Agent Skill, a JSX checker in `dna validate`, publishing the packages privately, and the eval harness.
