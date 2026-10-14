@@ -38,7 +38,7 @@ Status: phases 1 and 2 are built on web and native (branch `claude/ai-native-com
 | Attachment | molecule | A file in the composer or a message: name, type, size, upload progress, remove | 2 |
 | AssistantPanel | organism | The always-on chat docked beside an AppShell's screen (the library-vision idea) | 3 (built) |
 | ContextMeter | molecule | How much of the model's context is used | 3 |
-| DiffReview | compound | Changes the agent proposes, accepted or rejected per hunk | 3 |
+| DiffReview | compound | Changes the agent proposes, accepted or rejected per hunk | 3 (built) |
 | AgentRuns | organism | Background agents and what each is waiting on, an inbox of approvals | 3 |
 | Markdown | molecule | The agent's Markdown drawn with DNA's text styles, on both platforms (a molecule, since code becomes a CodeBlock) | 3 (built) |
 
@@ -89,10 +89,18 @@ Status: phases 1 and 2 are built on web and native (branch `claude/ai-native-com
 
 - 2026-10-14 The AI mark is DNA's own logo (Miguel's artwork: one cell dividing in two), not a sparkle. Its path lives once in `@dna/contracts` (`DNA_MARK`) and draws as the icon `dna` on both platforms, solid in every weight and in the current text colour. AiMark, the assistant bar, the Assistant toggle and Ask AI entries use it, and so do the library's header and favicon. `sparkle` stays in the kit for non-AI uses. (It was Phosphor's helix for a few minutes before the logo arrived.)
 
+- 2026-10-14 DiffReview (Miguel's pick on the card):
+  - A request box (like ApprovalRequest) headed by the title and a +n −m count, then each file's path and its changes. A change is a sunken block: a bar with its header and two quiet icon actions (reject, accept), over the lines in code type that scroll sideways.
+  - Added and removed lines carry a sign and a success or danger tint, and say "Added:" or "Removed:" to a screen reader, so colour is never the only cue.
+  - A decided change shows its status word and Undo in place of the actions. A rejected change drops its tints and goes subtle, so what stays reads first.
+  - Accept all and Reject all show only while more than one change is open. Once none are, the footer reads the outcome ("2 accepted, 1 rejected").
+  - Each decision fires `decide` with the change id. A Message can carry it; the agent-run screen shows one.
+  - Per-change button rows were tried first and read as noise, so the actions moved into each change's bar.
+
 ## Open list
 
 1. ~~Markdown in Message text, then Citation marks inline.~~ Built 2026-10-14 (see the decisions log).
 2. ~~AppShell pads its screen (p-lg) and Conversation pads its transcript too, which is tight on phones.~~ Fixed 2026-10-14 with AppShell `inset` (see the decisions log).
-3. Phase 3: ~~AssistantPanel~~ (built 2026-10-14), ContextMeter, DiffReview, AgentRuns inbox.
+3. Phase 3: ~~AssistantPanel~~, ~~DiffReview~~ (both built 2026-10-14), ContextMeter, AgentRuns inbox.
 4. Native Conversation leaves keyboard avoidance to the app. It may deserve a built-in.
 5. Voice input is out of scope until a product needs it.

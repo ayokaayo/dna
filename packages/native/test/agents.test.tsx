@@ -1,6 +1,6 @@
 /** Behaviour of the AI-native components on native, matching @dna/web's agents suite where a phone allows. */
 import { fireEvent, render, screen } from "@testing-library/react-native"
-import { AgentQuestion, ApprovalRequest, Conversation, Message, Plan, PromptInput, Suggestions, ToolCall } from "../src/index.ts"
+import { AgentQuestion, ApprovalRequest, Conversation, DiffReview, Message, Plan, PromptInput, Suggestions, ToolCall } from "../src/index.ts"
 
 describe("PromptInput", () => {
   it("Send waits for text, sends it trimmed and clears; while streaming Stop takes its place", async () => {
@@ -97,5 +97,30 @@ describe("Markdown", () => {
     expect(screen.getByRole("heading", { name: "Changes" })).toBeTruthy()
     expect(screen.getAllByRole("link", { name: "Sidebar" }).length).toBeGreaterThanOrEqual(2)
     expect(screen.getByTestId("dna:Markdown")).toBeTruthy()
+  })
+})
+
+describe("DiffReview", () => {
+  it("speaks lines in words, decides a change, undoes it, and decides the rest at once", async () => {
+    const onDecide = jest.fn()
+    const files = [
+      {
+        path: "src/grid.ts",
+        hunks: [
+          { id: "a", lines: [{ kind: "remove" as const, text: "4," }, { kind: "add" as const, text: "{ base: 2 }," }] },
+          { id: "b", lines: [{ kind: "add" as const, text: "gap: sm" }] },
+        ],
+      },
+    ]
+    await render(<DiffReview title="Make the grid reflow" files={files} onDecide={onDecide} />)
+    expect(screen.getByLabelText("Removed: 4,")).toBeTruthy()
+    expect(screen.getByLabelText("2 added, 1 removed")).toBeTruthy()
+    await fireEvent.press(screen.getAllByRole("button", { name: "Accept" })[0]!)
+    expect(onDecide).toHaveBeenLastCalledWith({ hunkId: "a", decision: "accepted" })
+    await fireEvent.press(screen.getByRole("button", { name: "Undo" }))
+    expect(onDecide).toHaveBeenLastCalledWith({ hunkId: "a", decision: "pending" })
+    await fireEvent.press(screen.getByRole("button", { name: "Reject all" }))
+    expect(onDecide).toHaveBeenCalledWith({ hunkId: "b", decision: "rejected" })
+    expect(screen.getByText("2 rejected")).toBeTruthy()
   })
 })

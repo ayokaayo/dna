@@ -5,7 +5,7 @@ import { CITED_SOURCE } from "./citation.contract.ts"
 /** What a message can hold below its text: rich output an agent produces. */
 export const MESSAGE_CONTENT: ContractId[] = [
   "dna.code-block", "dna.suggestions", "dna.text", "dna.stack", "dna.list", "dna.table", "dna.badge", "dna.link", "dna.divider",
-  "dna.sources", "dna.attachment", "dna.approval-request", "dna.agent-question", "dna.plan",
+  "dna.sources", "dna.attachment", "dna.approval-request", "dna.diff-review", "dna.agent-question", "dna.plan",
 ]
 
 /** What an agent did before it answered, shown above its text. */

@@ -1,8 +1,8 @@
 /** Behaviour of the AI-native components: what the conformance suite's examples can't show by rendering alone. */
-import { cleanup, render, screen } from "@testing-library/react"
+import { cleanup, render, screen, within } from "@testing-library/react"
 import userEvent from "@testing-library/user-event"
 import { afterEach, describe, expect, it, vi } from "vitest"
-import { AgentQuestion, ApprovalRequest, Attachment, CodeBlock, Conversation, Markdown, Message, Plan, PromptInput, Reasoning, Suggestions, ToolCall } from "../src/index.ts"
+import { AgentQuestion, ApprovalRequest, Attachment, DiffReview, CodeBlock, Conversation, Markdown, Message, Plan, PromptInput, Reasoning, Suggestions, ToolCall } from "../src/index.ts"
 
 afterEach(cleanup)
 
@@ -152,6 +152,40 @@ describe("ApprovalRequest", () => {
     unmount()
     render(<ApprovalRequest title="Merge" status="denied" decidedBy="Vinna Garciano" />)
     expect(screen.getByRole("status").textContent).toBe("Denied by Vinna Garciano")
+  })
+})
+
+describe("DiffReview", () => {
+  const files = [
+    {
+      path: "src/grid.ts",
+      hunks: [
+        { id: "a", header: "Metrics grid", lines: [{ kind: "context" as const, text: "grid(" }, { kind: "remove" as const, text: "  4," }, { kind: "add" as const, text: "  { base: 2, medium: 4 }," }] },
+        { id: "b", lines: [{ kind: "add" as const, text: "gap: sm" }] },
+        { id: "c", lines: [{ kind: "remove" as const, text: "legacy()" }] },
+      ],
+    },
+  ]
+
+  it("names each change and speaks lines in words, then decides one, undoes it, and decides the rest at once", async () => {
+    const user = userEvent.setup()
+    const onDecide = vi.fn()
+    render(<DiffReview title="Make the grid reflow" files={files} onDecide={onDecide} />)
+    expect(screen.getByRole("group", { name: "Make the grid reflow" }).textContent).toContain("2 added")
+    const first = screen.getByRole("group", { name: "Change 1 of 3, in src/grid.ts" })
+    expect(first.textContent).toContain("Removed:")
+    expect(first.textContent).toContain("Added:")
+    await user.click(within(first).getByRole("button", { name: "Accept" }))
+    expect(onDecide).toHaveBeenLastCalledWith({ hunkId: "a", decision: "accepted" })
+    expect(first.textContent).toContain("Accepted")
+    await user.click(screen.getByRole("button", { name: "Undo" }))
+    expect(onDecide).toHaveBeenLastCalledWith({ hunkId: "a", decision: "pending" })
+    await user.click(within(first).getByRole("button", { name: "Reject" }))
+    await user.click(screen.getByRole("button", { name: "Accept all" }))
+    expect(onDecide).toHaveBeenCalledWith({ hunkId: "b", decision: "accepted" })
+    expect(onDecide).toHaveBeenCalledWith({ hunkId: "c", decision: "accepted" })
+    expect(screen.queryByRole("button", { name: "Accept all" })).toBeNull()
+    expect(screen.getAllByRole("status").at(-1)!.textContent).toBe("2 accepted, 1 rejected")
   })
 })
 

@@ -162,6 +162,58 @@
           "type": "Message",
           "props": {
             "role": "assistant",
+            "author": "DNA",
+            "text": "The release notes still said February. I fixed them. Keep the changes you want."
+          },
+          "slots": {
+            "default": [
+              {
+                "type": "DiffReview",
+                "props": {
+                  "title": "Update the release notes",
+                  "files": [
+                    {
+                      "path": "CHANGELOG.md",
+                      "hunks": [
+                        {
+                          "id": "heading",
+                          "lines": [
+                            {
+                              "kind": "remove",
+                              "text": "## February release"
+                            },
+                            {
+                              "kind": "add",
+                              "text": "## March release"
+                            }
+                          ]
+                        },
+                        {
+                          "id": "grid",
+                          "header": "Dashboard",
+                          "lines": [
+                            {
+                              "kind": "context",
+                              "text": "- Metrics sit in a grid."
+                            },
+                            {
+                              "kind": "add",
+                              "text": "- The grid reflows to two columns on phones."
+                            }
+                          ]
+                        }
+                      ]
+                    }
+                  ]
+                }
+              }
+            ]
+          }
+        },
+        {
+          "type": "Message",
+          "props": {
+            "role": "assistant",
             "author": "Release agent",
             "time": "09:12",
             "text": "Staging is live with the March release. One thing before I email the team:"

@@ -43,6 +43,7 @@ import { PromptInput } from "./components/PromptInput.tsx"
 import { Conversation } from "./components/Conversation.tsx"
 import { AssistantPanel } from "./components/AssistantPanel.tsx"
 import { ApprovalRequest } from "./components/ApprovalRequest.tsx"
+import { DiffReview } from "./components/DiffReview.tsx"
 import { AgentQuestion } from "./components/AgentQuestion.tsx"
 import { Plan } from "./components/Plan.tsx"
 import { ToolCall } from "./components/ToolCall.tsx"
@@ -71,7 +72,7 @@ export type CatalogName = keyof typeof catalog
 export const components: Record<CatalogName, ComponentType<never>> = {
   Stack, Grid, Surface, Text, Icon, Divider, Link, Spinner, Skeleton, Avatar, Kbd, Badge, Counter, StatusDot, Button, TextField, TextArea, Checkbox, RadioGroup, Select, Switch, ListItem, Card, Dialog, DialogTrigger, Menu, Tabs, Tooltip, Toast, List, Table, EmptyState, PageHeader, Section, Metric, Sidebar, SearchBar, Popover, CommandPalette, TopNav, AppShell,
   AiMark, Citation, Markdown, ThinkingIndicator, CodeBlock, Suggestions, Message, PromptInput, Conversation, AssistantPanel,
-  ApprovalRequest, AgentQuestion, Plan, ToolCall, Reasoning, Sources, Attachment,
+  ApprovalRequest, DiffReview, AgentQuestion, Plan, ToolCall, Reasoning, Sources, Attachment,
 }
 
 export type SpecNode = ExampleNode
