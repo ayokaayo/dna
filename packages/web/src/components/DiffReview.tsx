@@ -130,7 +130,7 @@ function Hunk({ label, header, lines, decision, acceptLabel, rejectLabel, onDeci
   const done = decision === "pending" ? null : DONE[decision]
   const Done = done ? ICONS[done.icon] : null
   return (
-    <div role="group" aria-label={label} className="flex flex-col min-w-none bg-bg-sunken rounded-md overflow-hidden" data-decision={decision}>
+    <div role="group" aria-label={label} className="flex flex-col min-w-none bg-bg-sunken stroke border-border-default rounded-md overflow-hidden" data-decision={decision}>
       {/* The change's bar: where it sits, then its decision or the two quiet actions that make it. */}
       <div className="flex items-center gap-sm min-h-control-sm ps-md pe-sm pt-3xs">
         <span className="flex-1 min-w-none font-code text-label-sm text-fg-muted truncate">{header}</span>

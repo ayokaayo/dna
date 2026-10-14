@@ -4255,13 +4255,13 @@
             "value": {
               "colorSpace": "srgb",
               "components": [
-                0.3886,
-                0.3886,
-                0.3886
+                0.5021,
+                0.5021,
+                0.5021
               ],
-              "hex": "#636363"
+              "hex": "#808080"
             },
-            "aliasOf": "color.neutral.600"
+            "aliasOf": "color.neutral.500"
           },
           {
             "name": "color.fg.on-accent",

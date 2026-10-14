@@ -74,7 +74,7 @@ export function DiffReview(props: DiffReviewProps) {
                   testID="dna:DiffHunk"
                   role="group"
                   accessibilityLabel={`Change ${n} of ${hunks.length}, in ${file.path}`}
-                  style={{ backgroundColor: color.bg.sunken, borderRadius: tokens.radius.md, overflow: "hidden", paddingBottom: tokens.space["2xs"] }}
+                  style={{ backgroundColor: color.bg.sunken, borderWidth: tokens.borderWidth.default, borderColor: color.border.default, borderRadius: tokens.radius.md, overflow: "hidden", paddingBottom: tokens.space["2xs"] }}
                 >
                   <View style={{ flexDirection: "row", alignItems: "center", gap: tokens.space.sm, minHeight: tokens.controlSize.sm, paddingStart: tokens.space.md, paddingEnd: tokens.space.sm, paddingTop: tokens.space["3xs"] }}>
                     <Text numberOfLines={1} style={{ ...label, fontFamily: code.fontFamily, color: color.fg.muted, flex: 1 }}>{h.header ?? ""}</Text>

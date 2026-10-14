@@ -268,7 +268,7 @@ export const nativeThemes = {
           "default": "#e5e5e5",
           "muted": "#d1d1d1",
           "subtle": "#a8a8a8",
-          "disabled": "#636363",
+          "disabled": "#808080",
           "on-accent": "#0d0d0d",
           "on-danger": "#0d0d0d",
           "on-success": "#0d0d0d",

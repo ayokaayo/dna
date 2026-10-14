@@ -116,6 +116,12 @@ Status: phases 1 and 2 are built on web and native (branch `claude/ai-native-com
   - A Citation standing alone stretched to its column's width.
   - Left for the dark mode sweep: dark `bg.sunken` equals `bg.canvas`, so a CodeBlock or diff hunk directly on the canvas loses its fill, and the disabled primary Button's label is faint.
 
+- 2026-10-14 Dark mode sweep (recommended on the card; Miguel can still redirect):
+  - Code containers (CodeBlock, DiffReview hunks, and so ToolCall's input and output) now carry a light stroke as well as the sunken fill. In dark, `bg.sunken` equals `bg.canvas`, and in light it is barely darker (about 1.06:1), so on the canvas (a chat in the main column) the fill alone vanished. A stroke reads in both modes and on any background; a darker dark step would only reach about 1.08:1.
+  - Inline code in Markdown uses the neutral fill (like Citation and Kbd) instead of sunken, for the same reason.
+  - Dark `fg.disabled` moves from neutral 600 to 500. On a disabled button's neutral fill it was 1.4:1; it is now about 2:1, as in light mode. Disabled text stays exempt from the text minimum and still reads dimmer than `fg.subtle`.
+  - Only theme zero exists, so the "second theme" check waits for one.
+
 ## Open list
 
 1. ~~Markdown in Message text, then Citation marks inline.~~ Built 2026-10-14 (see the decisions log).
@@ -123,4 +129,4 @@ Status: phases 1 and 2 are built on web and native (branch `claude/ai-native-com
 3. Phase 3: ~~AssistantPanel~~, ~~DiffReview~~, ~~ContextMeter~~, ~~AgentRuns inbox~~ (all built 2026-10-14). Phase 3 is done.
 4. Native Conversation leaves keyboard avoidance to the app. It may deserve a built-in.
 5. Voice input is out of scope until a product needs it.
-6. Dark mode: `bg.sunken` matches `bg.canvas` in dark, and disabled primary labels are faint (found in the native preview).
+6. ~~Dark mode: `bg.sunken` matches `bg.canvas` in dark, and disabled primary labels are faint.~~ Fixed 2026-10-14 (see the decisions log).

@@ -43,7 +43,7 @@ export function CodeBlock(props: CodeBlockProps) {
       testID="dna:CodeBlock"
       role="group"
       accessibilityLabel={title}
-      style={{ minWidth: 0, backgroundColor: color.bg.sunken, borderRadius: tokens.radius.md, overflow: "hidden" }}
+      style={{ minWidth: 0, backgroundColor: color.bg.sunken, borderWidth: tokens.borderWidth.default, borderColor: color.border.default, borderRadius: tokens.radius.md, overflow: "hidden" }}
     >
       <View
         style={{

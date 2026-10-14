@@ -17,7 +17,7 @@ export function CodeBlock(props: CodeBlockProps) {
   const lines = p.code.split("\n")
   const flow = p.wrap ? "whitespace-pre-wrap break-words" : "whitespace-pre"
   return (
-    <div role="group" aria-labelledby={id} className="flex flex-col min-w-none bg-bg-sunken rounded-md text-fg-default" data-dna="CodeBlock">
+    <div role="group" aria-labelledby={id} className="flex flex-col min-w-none bg-bg-sunken stroke border-border-default rounded-md text-fg-default" data-dna="CodeBlock">
       <div className="flex items-center justify-between gap-sm px-md pt-2xs">
         <span id={id} className="font-code text-label-sm text-fg-muted truncate min-w-none">
           {p.filename ?? p.language ?? "Code"}

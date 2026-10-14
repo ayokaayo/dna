@@ -148,7 +148,7 @@ function Inline({ nodes, sources }: { nodes: MdInline[]; sources: Sources }) {
             )
           case "code":
             return (
-              <code key={i} className="font-code text-code-md px-3xs rounded-sm bg-bg-sunken">
+              <code key={i} className="font-code text-code-md px-3xs rounded-sm bg-bg-neutral">
                 {n.v}
               </code>
             )
