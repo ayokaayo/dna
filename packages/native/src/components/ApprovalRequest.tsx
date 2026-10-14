@@ -32,7 +32,8 @@ export function ApprovalRequest(props: ApprovalRequestProps) {
   const { tokens, color } = useTheme()
   const [decided, setDecided] = useState<"approved" | "denied" | null>(null)
   const [remember, setRemember] = useState(false)
-  const status = decided ?? p.status
+  // A decision passed in wins over one made here, so the app can set the outcome (expired, or decided elsewhere).
+  const status = p.status !== "pending" ? p.status : (decided ?? "pending")
   const risk = RISK[p.risk]
   const box = useBox()
   const t = (name: "heading.sm" | "body.sm" | "label.md") => ({ ...tokens.text[name], fontWeight: tokens.text[name].fontWeight as "400" })

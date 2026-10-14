@@ -84,8 +84,7 @@ export function StoreProvider({ children, onPublished }: { children: ReactNode; 
         // Accept all fires once per change in the same tick, before React re-renders, so the decisions so far
         // are kept here rather than read from the last render.
         const decisions = (pending.current = { ...latest.current.decisions, ...pending.current, [hunk]: decision })
-        // The agent carries on once every change is decided. Changing one after that does nothing: the review
-        // card has no way to lock, so it still lets you (see SPEC-GAPS.md).
+        // The agent carries on once every change is decided, and the review card locks.
         if (latest.current.phase === "review" && HUNKS.every((h) => (decisions[h.id] ?? "pending") !== "pending")) {
           pending.current = {}
           dispatch({ type: "phase", phase: "approval" })

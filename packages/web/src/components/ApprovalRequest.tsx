@@ -37,7 +37,8 @@ export function ApprovalRequest(props: ApprovalRequestProps) {
   const id = useId()
   const [decided, setDecided] = useState<"approved" | "denied" | null>(null)
   const [remember, setRemember] = useState(false)
-  const status = decided ?? p.status
+  // A decision passed in wins over one made here, so the app can set the outcome (expired, or decided elsewhere).
+  const status = p.status !== "pending" ? p.status : (decided ?? "pending")
   const risk = RISK[p.risk]
   const outcome = status === "pending" ? null : OUTCOME[status]
   const Done = outcome ? ICONS[outcome.icon] : null

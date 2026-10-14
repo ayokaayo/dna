@@ -27,6 +27,13 @@ export function DiffReview(props: DiffReviewProps) {
   const box = useBox()
   const hunks = p.files.flatMap((f) => f.hunks)
   const [decisions, setDecisions] = useState<Record<string, Decision>>(() => Object.fromEntries(hunks.map((h) => [h.id, h.decision])))
+  // Decisions passed in win when they change, as on @dna/web.
+  const given = hunks.map((h) => `${h.id}:${h.decision}`).join(" ")
+  const [seen, setSeen] = useState(given)
+  if (seen !== given) {
+    setSeen(given)
+    setDecisions(Object.fromEntries(hunks.map((h) => [h.id, h.decision])))
+  }
   const decide = (hunkId: string, decision: Decision) => {
     setDecisions((d) => ({ ...d, [hunkId]: decision }))
     props.onDecide?.({ hunkId, decision })
@@ -86,13 +93,15 @@ export function DiffReview(props: DiffReviewProps) {
                           </LineIcons>
                           <Text style={{ ...labelMd, color: color.fg[done.tone] }}>{done.word}</Text>
                         </View>
-                        <Button label="Undo" size="sm" variant="tertiary" onPress={() => decide(h.id, "pending")} />
+                        {!p.isLocked && <Button label="Undo" size="sm" variant="tertiary" onPress={() => decide(h.id, "pending")} />}
                       </View>
                     ) : (
-                      <IconActions label="Decide this change" align="end">
-                        <IconAction label={p.rejectLabel} icon="x" onPress={() => decide(h.id, "rejected")} />
-                        <IconAction label={p.acceptLabel} icon="check" onPress={() => decide(h.id, "accepted")} />
-                      </IconActions>
+                      !p.isLocked && (
+                        <IconActions label="Decide this change" align="end">
+                          <IconAction label={p.rejectLabel} icon="x" onPress={() => decide(h.id, "rejected")} />
+                          <IconAction label={p.acceptLabel} icon="check" onPress={() => decide(h.id, "accepted")} />
+                        </IconActions>
+                      )
                     )}
                   </View>
                   {/* flexGrow on the content lets short hunks' tints span the full width; a percentage min-width has no width to resolve against here. */}
@@ -116,15 +125,15 @@ export function DiffReview(props: DiffReviewProps) {
             })}
           </View>
         ))}
-        {open.length > 1 ? (
+        {open.length > 1 && !p.isLocked ? (
           <View style={{ flexDirection: "row", flexWrap: "wrap", justifyContent: "flex-end", gap: tokens.space.xs }}>
             <Button label={`${p.rejectLabel} all`} size="sm" onPress={() => open.forEach((h) => decide(h.id, "rejected"))} />
             <Button label={`${p.acceptLabel} all`} size="sm" variant="primary" onPress={() => open.forEach((h) => decide(h.id, "accepted"))} />
           </View>
         ) : (
-          open.length === 0 && (
+          (open.length === 0 || p.isLocked) && (
             <Text accessibilityLiveRegion="polite" style={{ ...labelMd, color: color.fg.muted }}>
-              {[accepted && `${accepted} accepted`, rejected && `${rejected} rejected`].filter(Boolean).join(", ")}
+              {[accepted && `${accepted} accepted`, rejected && `${rejected} rejected`, open.length && `${open.length} not decided`].filter(Boolean).join(", ")}
             </Text>
           )
         )}
