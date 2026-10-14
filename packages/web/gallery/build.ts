@@ -41,7 +41,7 @@ ${reactionsCss}
 mkdirSync(join(here, "dist"), { recursive: true })
 writeFileSync(join(here, "dist/index.html"), html)
 // The favicon is DNA's mark, dark on light tabs and light on dark ones.
-const favicon = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="${DNA_MARK.viewBox.join(" ")}"><style>path{fill:#111}@media (prefers-color-scheme:dark){path{fill:#eee}}</style><path d="${DNA_MARK.d}"/></svg>`
+const favicon = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="${DNA_MARK.viewBox.join(" ")}"><style>path{fill:#111}@media (prefers-color-scheme:dark){path{fill:#eee}}</style>${DNA_MARK.shapes.map((shape) => `<path d="${shape.d}"${"transform" in shape ? ` transform="${shape.transform}"` : ""}/>`).join("")}</svg>`
 // The same page as a whole document, for hosting on the web (miguelangelo.tech/dna). It stays out of search while DNA is a prototype.
 const site = `<!doctype html>
 <html lang="en">

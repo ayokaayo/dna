@@ -49,7 +49,9 @@ function styled(Glyph: ComponentType<PhosphorProps>, name: string): ComponentTyp
 function DnaMark({ size = 24, color = "#000", style }: PhosphorProps) {
   return (
     <Svg width={size} height={size} viewBox={DNA_MARK.viewBox.join(" ")} style={style}>
-      <Path d={DNA_MARK.d} fill={color} />
+      {DNA_MARK.shapes.map((shape, i) => (
+        <Path key={i} d={shape.d} fill={color} {...("transform" in shape && { transform: shape.transform })} />
+      ))}
     </Svg>
   )
 }
