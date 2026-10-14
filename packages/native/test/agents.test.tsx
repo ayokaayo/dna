@@ -1,5 +1,6 @@
 /** Behaviour of the AI-native components on native, matching @dna/web's agents suite where a phone allows. */
 import { fireEvent, render, screen } from "@testing-library/react-native"
+import { DNA_LOADING_MOTION } from "@dna/contracts"
 import { View } from "react-native"
 import { AgentQuestion, ApprovalRequest, Conversation, DiffReview, Message, Plan, PromptInput, Suggestions, ThinkingIndicator, ThinkingMarkProvider, ToolCall } from "../src/index.ts"
 
@@ -135,5 +136,10 @@ describe("ThinkingIndicator", () => {
     )
     expect(screen.getByTestId("brand-mark")).toBeTruthy()
     expect(screen.getByLabelText("Reading")).toBeTruthy()
+  })
+
+  it("draws DNA's loading mark by default, starting from its still keyframe", async () => {
+    await render(<ThinkingIndicator label="Reading" />)
+    expect(JSON.stringify(screen.toJSON())).toContain(DNA_LOADING_MOTION.still.slice(0, 40))
   })
 })

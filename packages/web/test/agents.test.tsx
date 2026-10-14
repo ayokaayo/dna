@@ -1,8 +1,9 @@
 /** Behaviour of the AI-native components: what the conformance suite's examples can't show by rendering alone. */
 import { cleanup, render, screen, within } from "@testing-library/react"
 import userEvent from "@testing-library/user-event"
+import { brandMotionAt, decodeBrandFrames, DNA_LOADING_MOTION, DNA_SIGNATURE_MOTION } from "@dna/contracts"
 import { afterEach, describe, expect, it, vi } from "vitest"
-import { AgentQuestion, ApprovalRequest, Attachment, DiffReview, CodeBlock, Conversation, Markdown, Message, Plan, PromptInput, Reasoning, Suggestions, ThinkingIndicator, ThinkingMarkProvider, ToolCall } from "../src/index.ts"
+import { AgentQuestion, ApprovalRequest, Attachment, DiffReview, CodeBlock, Conversation, Markdown, Message, Plan, PromptInput, Reasoning, Suggestions, ThinkingDots, ThinkingIndicator, ThinkingMarkProvider, ToolCall } from "../src/index.ts"
 
 afterEach(cleanup)
 
@@ -299,16 +300,32 @@ describe("Markdown", () => {
 })
 
 describe("ThinkingIndicator", () => {
-  it("draws three dots by default, and a ThinkingMarkProvider swaps the mark without touching the label", () => {
+  it("draws DNA's loading mark by default, and a ThinkingMarkProvider swaps it without touching the label", () => {
     const { container, rerender } = render(<ThinkingIndicator label="Reading" />)
-    expect(container.querySelectorAll(".motion-thinking > span")).toHaveLength(3)
+    const still = DNA_LOADING_MOTION.still
+    expect(container.querySelector("svg[aria-hidden] path")?.getAttribute("d")).toBe(still)
     rerender(
-      <ThinkingMarkProvider mark={() => <span aria-hidden data-testid="brand-mark" />}>
+      <ThinkingMarkProvider mark={ThinkingDots}>
         <ThinkingIndicator label="Reading" />
       </ThinkingMarkProvider>,
     )
-    expect(screen.getByTestId("brand-mark")).toBeTruthy()
-    expect(container.querySelector(".motion-thinking")).toBeNull()
+    expect(container.querySelectorAll(".motion-thinking > span")).toHaveLength(3)
+    expect(container.querySelector("svg")).toBeNull()
     expect(screen.getByRole("status", { name: "Reading" })).toBeTruthy()
+  })
+})
+
+describe("DNA's moving marks", () => {
+  it("replay the source loops exactly: every keyframe of both SVGs, and the loading mark's tilt", async () => {
+    const { DNA_LOADING_FRAMES, DNA_SIGNATURE_FRAMES } = await import("@dna/contracts/brand-frames")
+    for (const [motion, encoded] of [[DNA_LOADING_MOTION, DNA_LOADING_FRAMES], [DNA_SIGNATURE_MOTION, DNA_SIGNATURE_FRAMES]] as const) {
+      const frames = decodeBrandFrames(motion, encoded)
+      expect(frames.length / motion.count).toBe(64)
+      expect(brandMotionAt(motion, frames, 0).d).toBe(motion.still.replace(/\s+/g, " ").trim())
+      // The loop closes: the end of one cycle is the start of the next.
+      expect(brandMotionAt(motion, frames, motion.durationMs).d).toBe(brandMotionAt(motion, frames, 0).d)
+    }
+    const frames = decodeBrandFrames(DNA_LOADING_MOTION, DNA_LOADING_FRAMES)
+    expect(brandMotionAt(DNA_LOADING_MOTION, frames, 0).tilt).toBe("rotate(-1.916 674 641)")
   })
 })

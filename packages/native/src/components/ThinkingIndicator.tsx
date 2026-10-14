@@ -2,6 +2,7 @@ import { parseProps, ThinkingIndicatorContract, type InputPropsOf } from "@dna/c
 import { createContext, use, type ComponentType, type ReactNode } from "react"
 import { Animated, Text, View } from "react-native"
 import { useThinkingDots } from "../lib/motion.ts"
+import { DnaLoadingMark } from "./BrandMark.tsx"
 import { useTheme } from "../theme.tsx"
 
 export type ThinkingIndicatorProps = InputPropsOf<typeof ThinkingIndicatorContract>
@@ -20,14 +21,14 @@ export function ThinkingDots() {
   )
 }
 
-const ThinkingMarkContext = createContext<ComponentType>(ThinkingDots)
+const ThinkingMarkContext = createContext<ComponentType>(DnaLoadingMark)
 
 /** Swaps the moving mark every ThinkingIndicator inside draws, as on @dna/web. It should hold still under reduced motion. */
 export function ThinkingMarkProvider({ mark, children }: { mark: ComponentType; children: ReactNode }) {
   return <ThinkingMarkContext value={mark}>{children}</ThinkingMarkContext>
 }
 
-/** A moving mark (three dots unless a ThinkingMarkProvider swaps it), then what the agent is doing in words; a polite live region, as on @dna/web. */
+/** A moving mark (DNA's loading loop unless a ThinkingMarkProvider swaps it), then what the agent is doing in words; a polite live region, as on @dna/web. */
 export function ThinkingIndicator(props: ThinkingIndicatorProps) {
   const p = parseProps(ThinkingIndicatorContract, props)
   const { tokens, color } = useTheme()

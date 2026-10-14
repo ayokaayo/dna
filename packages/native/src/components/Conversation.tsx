@@ -2,6 +2,7 @@ import { ConversationContract, parseProps, type InputPropsOf } from "@dna/contra
 import { Children, useRef, useState, type ReactNode } from "react"
 import { ScrollView, Text, View } from "react-native"
 import { useTheme } from "../theme.tsx"
+import { DnaSignatureMark } from "./BrandMark.tsx"
 import { Button } from "./Button.tsx"
 
 export type ConversationProps = InputPropsOf<typeof ConversationContract> & {
@@ -46,6 +47,7 @@ export function Conversation(props: ConversationProps) {
       >
         {empty ? (
           <View style={{ alignItems: "center", gap: tokens.space.md, paddingVertical: tokens.space["2xl"] }}>
+            <DnaSignatureMark />
             <View style={{ alignItems: "center", gap: tokens.space["2xs"] }}>
               <Text role="heading" aria-level={2} style={{ ...heading, fontWeight: heading.fontWeight as "600", color: color.fg.default, textAlign: "center" }}>
                 {p.emptyTitle}

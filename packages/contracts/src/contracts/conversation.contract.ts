@@ -9,7 +9,7 @@ export const ConversationContract = defineContract({
   since: "0.6.0",
   platforms: ["web", "native"],
   intent: {
-    purpose: "A whole chat with an agent: the transcript, which keeps to the newest message as it grows, an empty state with suggestions, and the composer pinned to the bottom.",
+    purpose: "A whole chat with an agent: the transcript, which keeps to the newest message as it grows, an empty state (DNA's signature mark, a title and suggestions), and the composer pinned to the bottom.",
     useWhen: ["a page or panel whose job is talking to an agent", "an assistant docked beside a screen"],
     avoidWhen: [
       { case: "a single answer in an ordinary screen", use: "dna.message" },
