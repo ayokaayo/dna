@@ -32,12 +32,15 @@ export function ContextMeter(props: ContextMeterProps) {
     const r = 7
     const c = 2 * Math.PI * r
     return (
-      <View testID="dna:ContextMeter" {...meter} style={{ flexDirection: "row", alignItems: "center", alignSelf: "flex-start", gap: tokens.space["2xs"] }}>
-        <Svg width={size} height={size} viewBox="0 0 18 18" style={{ transform: [{ rotate: "-90deg" }] }}>
-          <Circle cx={9} cy={9} r={r} fill="none" strokeWidth={2.5} stroke={color.border.default} />
-          <Circle cx={9} cy={9} r={r} fill="none" strokeWidth={2.5} stroke={tone} strokeLinecap="round" strokeDasharray={`${share * c} ${c}`} />
-        </Svg>
-        <Text style={{ ...t("label.sm"), color: level === "ok" ? color.fg.muted : tone, fontVariant: ["tabular-nums"] }}>{percent}%</Text>
+      // The outer row hugs the meter without pinning alignSelf, so a composer's centred tool row centres it.
+      <View style={{ flexDirection: "row" }}>
+        <View testID="dna:ContextMeter" {...meter} style={{ flexDirection: "row", alignItems: "center", gap: tokens.space["2xs"] }}>
+          <Svg width={size} height={size} viewBox="0 0 18 18" style={{ transform: [{ rotate: "-90deg" }] }}>
+            <Circle cx={9} cy={9} r={r} fill="none" strokeWidth={2.5} stroke={color.border.default} />
+            <Circle cx={9} cy={9} r={r} fill="none" strokeWidth={2.5} stroke={tone} strokeLinecap="round" strokeDasharray={`${share * c} ${c}`} />
+          </Svg>
+          <Text style={{ ...t("label.sm"), color: level === "ok" ? color.fg.muted : tone, fontVariant: ["tabular-nums"] }}>{percent}%</Text>
+        </View>
       </View>
     )
   }

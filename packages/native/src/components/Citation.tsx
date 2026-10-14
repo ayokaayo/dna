@@ -23,6 +23,8 @@ export function Citation(props: CitationProps) {
     color: color.fg.muted,
     backgroundColor: color.bg.neutral,
     borderRadius: tokens.radius.sm,
+    // Standing alone in a column, a Text stretches to the column's width; nested in text this has no effect.
+    alignSelf: "flex-start" as const,
   }
   // Thin spaces pad the number inside its fill, since nested Text takes no padding.
   const face = ` ${p.n} `

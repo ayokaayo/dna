@@ -110,6 +110,12 @@ Status: phases 1 and 2 are built on web and native (branch `claude/ai-native-com
   - AgentRuns is an inbox of background agents grouped as Needs you (a raised hand in the warning colour, with Review), Running (with Stop, in words, since a stop glyph alone read as a checkbox) and Finished. A run's title opens it. Below the medium size class (and always on native) the time and action drop under the run.
   - The agent-run screen's composer shows a ContextMeter; the workspace dashboard shows an Agents inbox.
 
+- 2026-10-14 Native preview (Miguel, decision card): `pnpm --filter @dna/native preview` builds `packages/native/preview/dist/index.html`, every contract example drawn by the native components through react-native-web, light and dark side by side on a 390px screen (`#c-Name` shows one). It is a look, not a device test: browser text layout differs slightly from Yoga, expo-blur is a CSS blur, and haptics and the keyboard are absent. First pass found and fixed:
+  - Button pinned itself with `alignSelf: flex-start`, so in a centred row (AssistantPanel's header) it rode to the top, and in a bottom-aligned row (AgentQuestion's Send) it ignored the row. It now hugs its label through a row wrapper and follows the parent's alignment. Compact ContextMeter does the same, for the composer's tool row. Other hugging pieces (Badge, Counter, Kbd, Checkbox…) still pin and may need the same if they turn up in centred rows.
+  - DiffReview's add and remove tints stopped at the end of short lines: a percentage min-width resolves to nothing inside a horizontal ScrollView. The content now grows to the full width.
+  - A Citation standing alone stretched to its column's width.
+  - Left for the dark mode sweep: dark `bg.sunken` equals `bg.canvas`, so a CodeBlock or diff hunk directly on the canvas loses its fill, and the disabled primary Button's label is faint.
+
 ## Open list
 
 1. ~~Markdown in Message text, then Citation marks inline.~~ Built 2026-10-14 (see the decisions log).
@@ -117,3 +123,4 @@ Status: phases 1 and 2 are built on web and native (branch `claude/ai-native-com
 3. Phase 3: ~~AssistantPanel~~, ~~DiffReview~~, ~~ContextMeter~~, ~~AgentRuns inbox~~ (all built 2026-10-14). Phase 3 is done.
 4. Native Conversation leaves keyboard avoidance to the app. It may deserve a built-in.
 5. Voice input is out of scope until a product needs it.
+6. Dark mode: `bg.sunken` matches `bg.canvas` in dark, and disabled primary labels are faint (found in the native preview).
