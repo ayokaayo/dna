@@ -532,6 +532,34 @@
   &[data-hovered] svg, &[data-pressed] svg, &[data-selected] svg, &[data-focus-visible] svg { color: var(--dna-color-fg-default); }
 }
 
+/*
+ * The halo, for the few objects that matter most on a screen (the chat composer first), after Cloudflare's big
+ * search box: the object's own light stroke and lift, then a gap filled with the canvas colour and a second, outer
+ * stroke. The rings are drawn with box-shadow, so they take no layout space: leave halo-gap plus a stroke around
+ * the object. Focus inside darkens the object's own stroke, as on any field.
+ */
+@utility halo {
+  outline: none;
+  border-style: solid;
+  border-width: var(--dna-border-width-default);
+  border-color: var(--dna-color-border-default);
+  background-color: var(--dna-color-bg-surface);
+  box-shadow:
+    var(--dna-shadow-halo),
+    0 0 0 var(--dna-size-halo-gap) var(--dna-color-bg-canvas),
+    0 0 0 calc(var(--dna-size-halo-gap) + var(--dna-border-width-default)) var(--dna-color-border-default);
+  &[data-hovered] { border-color: var(--dna-color-border-control); }
+  &[data-focus-within], &[data-focus-visible] {
+    border-color: var(--dna-color-border-focus);
+    box-shadow:
+      inset 0 0 0 var(--dna-stroke-focus-extra) var(--dna-color-border-focus),
+      var(--dna-shadow-halo),
+      0 0 0 var(--dna-size-halo-gap) var(--dna-color-bg-canvas),
+      0 0 0 calc(var(--dna-size-halo-gap) + var(--dna-border-width-default)) var(--dna-color-border-default);
+  }
+  &[data-disabled] { border-color: var(--dna-color-border-default); background-color: var(--dna-color-bg-sunken); }
+}
+
 @utility tab-panel {
   outline: none;
   &[data-focus-visible] { outline: var(--dna-border-width-focus) solid var(--dna-color-border-focus); outline-offset: 2px; }

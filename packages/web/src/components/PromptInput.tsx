@@ -66,7 +66,7 @@ export function PromptInput(props: PromptInputProps) {
           }
         }}
       >
-        <Group className="stroke-control motion-colors flex flex-col gap-2xs min-w-none p-2xs rounded-md bg-bg-surface data-disabled:bg-bg-sunken" isDisabled={p.isDisabled}>
+        <Group className="halo motion-colors flex flex-col gap-2xs min-w-none m-[calc(var(--dna-size-halo-gap)+var(--dna-border-width-default))] p-2xs rounded-md" isDisabled={p.isDisabled}>
           {props.attachments && (
             <EnclosedContext value>
               <div className="flex flex-wrap gap-xs min-w-none p-2xs">{props.attachments}</div>

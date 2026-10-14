@@ -220,6 +220,9 @@ export function generateTheme(input: ThemeParamsInput): GeneratedTheme {
     dialog: { sm: { $value: px(type.baseSize * 24) }, md: { $value: px(type.baseSize * 32) }, lg: { $value: px(type.baseSize * 44) } },
     // The reading measure of a conversation: transcript and composer share it, centred in wider screens.
     content: { md: { $value: px(type.baseSize * 48) } },
+    // The halo around the few objects that matter most on a screen (the chat composer first), after Cloudflare's
+    // big search box: the gap between the object's own stroke and the outer ring.
+    halo: { gap: u(1.5) },
     // App navigation, at the sizes of Cloudflare's dashboard (its open-source Kumo library): the sidebar open
     // and as an icon rail, the bars that line up across it (top bar and sidebar header; sidebar footer), and a nav row.
     sidebar: { md: { $value: px(260) }, rail: { $value: px(57) } },
@@ -250,6 +253,7 @@ export function generateTheme(input: ThemeParamsInput): GeneratedTheme {
     $type: "shadow",
     raised: { $value: [layer(1, 2, 0.06), layer(1, 3, 0.1)] },
     overlay: { $value: [layer(8, 24, 0.16), layer(2, 6, 0.08)] },
+    halo: { $value: [layer(3, 6, 0.3), layer(3, 3, 0.15)], $description: "The lift of a haloed object inside its ring" },
   }
 
   // Motion: speed 0 turns animation off

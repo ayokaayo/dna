@@ -70,6 +70,8 @@ Status: phases 1 and 2 are built on web and native (branch `claude/ai-native-com
   - Sources: plain subtle numbers in a fixed column, no chips. The site is in the subtle colour.
   - Rhythm: a message's parts are 12px apart (sm), its work lines 4px (2xs), a request's parts 16px (md). A fold's rule runs down the middle of its line's mark, and its content starts where the line's words start.
 
+- 2026-10-14 Halo (Miguel): the style after Cloudflare's big search box, kept for the few objects that matter most on a screen. The object keeps its own light stroke and a small lift (`shadow.halo`). Around it is a gap on the canvas colour (`size.halo.gap`, 6px) and a second, outer stroke. On the web it is the `halo` utility, drawn with box-shadow so it takes no layout space (leave the gap plus a stroke around it). On native it is a wrapping view. The chat composer (PromptInput) is the first to wear it. Focus inside darkens the inner stroke.
+
 ## Open list
 
 1. Markdown in Message text, then Citation marks inline. This needs a renderer choice that works on web and native.

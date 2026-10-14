@@ -179,6 +179,7 @@
   --dna-size-dialog-md: 448px;
   --dna-size-dialog-lg: 616px;
   --dna-size-content-md: 672px;
+  --dna-size-halo-gap: 6px;
   --dna-size-sidebar-md: 260px;
   --dna-size-sidebar-rail: 57px;
   --dna-size-bar-md: 58px;
@@ -195,6 +196,7 @@
   --dna-border-width-focus: 2px;
   --dna-shadow-raised: 0 0 1px 0 rgb(0 0 0 / 0.021), 0 0 1px 0 rgb(0 0 0 / 0.035);
   --dna-shadow-overlay: 0 3px 8px 0 rgb(0 0 0 / 0.056), 0 1px 2px 0 rgb(0 0 0 / 0.028);
+  --dna-shadow-halo: 0 1px 2px 0 rgb(0 0 0 / 0.105), 0 1px 1px 0 rgb(0 0 0 / 0.053);
   --dna-duration-instant: 0ms;
   --dna-duration-fast: 120ms;
   --dna-duration-normal: 200ms;

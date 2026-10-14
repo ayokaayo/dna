@@ -44,6 +44,9 @@ export const nativeThemes = {
     "contentSize": {
       "md": 672
     },
+    "haloSize": {
+      "gap": 6
+    },
     "sidebarSize": {
       "md": 260,
       "rail": 57
@@ -61,7 +64,8 @@ export const nativeThemes = {
     },
     "shadow": {
       "raised": "0px 0px 1px 0px rgba(0, 0, 0, 0.021), 0px 0px 1px 0px rgba(0, 0, 0, 0.035)",
-      "overlay": "0px 3px 8px 0px rgba(0, 0, 0, 0.056), 0px 1px 2px 0px rgba(0, 0, 0, 0.028)"
+      "overlay": "0px 3px 8px 0px rgba(0, 0, 0, 0.056), 0px 1px 2px 0px rgba(0, 0, 0, 0.028)",
+      "halo": "0px 1px 2px 0px rgba(0, 0, 0, 0.105), 0px 1px 1px 0px rgba(0, 0, 0, 0.053)"
     },
     "layer": {
       "base": 0,
