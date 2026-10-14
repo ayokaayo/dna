@@ -155,6 +155,14 @@ describe("ApprovalRequest", () => {
     render(<ApprovalRequest title="Merge" status="denied" decidedBy="Vinna Garciano" />)
     expect(screen.getByRole("status").textContent).toBe("Denied by Vinna Garciano")
   })
+
+  it("an outcome passed in wins over one decided here", async () => {
+    const user = userEvent.setup()
+    const { rerender } = render(<ApprovalRequest title="Publish" />)
+    await user.click(screen.getByRole("button", { name: "Approve" }))
+    rerender(<ApprovalRequest title="Publish" status="expired" />)
+    expect(screen.getByRole("status").textContent).toBe("Expired")
+  })
 })
 
 describe("DiffReview", () => {
@@ -188,6 +196,18 @@ describe("DiffReview", () => {
     expect(onDecide).toHaveBeenCalledWith({ hunkId: "c", decision: "accepted" })
     expect(screen.queryByRole("button", { name: "Accept all" })).toBeNull()
     expect(screen.getAllByRole("status").at(-1)!.textContent).toBe("2 accepted, 1 rejected")
+  })
+
+  it("follows decisions passed in, and once locked offers no decision or Undo", async () => {
+    const user = userEvent.setup()
+    const decided = (decision: "pending" | "accepted") => [{ ...files[0]!, hunks: files[0]!.hunks.map((h) => (h.id === "a" ? { ...h, decision } : h)) }]
+    const { rerender } = render(<DiffReview title="Grid" files={decided("pending")} />)
+    await user.click(within(screen.getByRole("group", { name: "Change 2 of 3, in src/grid.ts" })).getByRole("button", { name: "Reject" }))
+    rerender(<DiffReview title="Grid" files={decided("accepted")} />)
+    expect(screen.getByRole("group", { name: "Change 1 of 3, in src/grid.ts" }).textContent).toContain("Accepted")
+    rerender(<DiffReview title="Grid" files={decided("accepted")} isLocked />)
+    expect(screen.queryByRole("button")).toBeNull()
+    expect(screen.getAllByRole("status").at(-1)!.textContent).toBe("1 accepted, 2 not decided")
   })
 })
 

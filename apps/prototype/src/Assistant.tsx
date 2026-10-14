@@ -36,6 +36,7 @@ function Request({ ask }: { ask: Ask }) {
           title={`Prepare ${NEXT_VERSION}`}
           description="The version, the changelog entry and a notice on the status page."
           files={DIFF_FILES}
+          isLocked={state.phase !== "review"}
           onDecide={({ hunkId, decision }) => decide(hunkId, decision)}
         />
       )

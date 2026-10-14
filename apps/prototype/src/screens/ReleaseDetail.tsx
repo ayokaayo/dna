@@ -45,7 +45,7 @@ export function ReleaseDetail({ id, navigate }: { id: string; navigate: (route: 
           { id: "number", header: "PR", kind: "number" },
           { id: "title", header: "Change", isRowHeader: true, width: "fill" },
           { id: "kind", header: "Kind", kind: "badge" },
-          { id: "author", header: "By" },
+          { id: "author", header: "By", isSecondary: true },
         ]}
         rows={release.changes.map((c) => ({ id: c.id, cells: { number: c.number, title: c.title, kind: KIND[c.kind], author: c.author } }))}
       />

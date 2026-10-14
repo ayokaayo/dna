@@ -47,6 +47,7 @@ import { AppShellContract } from "./contracts/app-shell.contract.ts"
 import { TableContract } from "./contracts/table.contract.ts"
 import { TabsContract } from "./contracts/tabs.contract.ts"
 import { ToastContract } from "./contracts/toast.contract.ts"
+import { BannerContract } from "./contracts/banner.contract.ts"
 import { TooltipContract } from "./contracts/tooltip.contract.ts"
 import { RadioGroupContract } from "./contracts/radio-group.contract.ts"
 import { SelectContract } from "./contracts/select.contract.ts"
@@ -91,6 +92,7 @@ export const catalog = {
   Tabs: TabsContract,
   Tooltip: TooltipContract,
   Toast: ToastContract,
+  Banner: BannerContract,
   List: ListContract,
   Table: TableContract,
   EmptyState: EmptyStateContract,

@@ -36,6 +36,13 @@ export function DiffReview(props: DiffReviewProps) {
   const id = useId()
   const hunks = p.files.flatMap((f) => f.hunks.map((h) => ({ ...h, path: f.path })))
   const [decisions, setDecisions] = useState<Record<string, Decision>>(() => Object.fromEntries(hunks.map((h) => [h.id, h.decision])))
+  // Decisions passed in win when they change, so the app (or an agent) can set them, not only where they start.
+  const given = hunks.map((h) => `${h.id}:${h.decision}`).join(" ")
+  const [seen, setSeen] = useState(given)
+  if (seen !== given) {
+    setSeen(given)
+    setDecisions(Object.fromEntries(hunks.map((h) => [h.id, h.decision])))
+  }
   const decide = (hunkId: string, decision: Decision) => {
     setDecisions((d) => ({ ...d, [hunkId]: decision }))
     props.onDecide?.({ hunkId, decision })
@@ -74,21 +81,22 @@ export function DiffReview(props: DiffReviewProps) {
                   decision={decision}
                   acceptLabel={p.acceptLabel}
                   rejectLabel={p.rejectLabel}
+                  locked={p.isLocked}
                   onDecide={(d) => decide(h.id, d)}
                 />
               )
             })}
           </div>
         ))}
-        {open.length > 1 ? (
+        {open.length > 1 && !p.isLocked ? (
           <div className="flex flex-wrap items-center justify-end gap-xs">
             <Button label={`${p.rejectLabel} all`} size="sm" onPress={() => open.forEach((h) => decide(h.id, "rejected"))} />
             <Button label={`${p.acceptLabel} all`} size="sm" variant="primary" onPress={() => open.forEach((h) => decide(h.id, "accepted"))} />
           </div>
         ) : (
-          open.length === 0 && (
+          (open.length === 0 || p.isLocked) && (
             <p role="status" className="font-text text-label-md text-fg-muted">
-              {[accepted && `${accepted} accepted`, rejected && `${rejected} rejected`].filter(Boolean).join(", ")}
+              {[accepted && `${accepted} accepted`, rejected && `${rejected} rejected`, open.length && `${open.length} not decided`].filter(Boolean).join(", ")}
             </p>
           )
         )}
@@ -118,13 +126,14 @@ function Counts({ added, removed }: { added: number; removed: number }) {
   )
 }
 
-function Hunk({ label, header, lines, decision, acceptLabel, rejectLabel, onDecide }: {
+function Hunk({ label, header, lines, decision, acceptLabel, rejectLabel, locked, onDecide }: {
   label: string
   header: string | undefined
   lines: { kind: DiffLineKind; text: string }[]
   decision: Decision
   acceptLabel: string
   rejectLabel: string
+  locked: boolean
   onDecide: (d: Decision) => void
 }) {
   const done = decision === "pending" ? null : DONE[decision]
@@ -142,13 +151,15 @@ function Hunk({ label, header, lines, decision, acceptLabel, rejectLabel, onDeci
               </LineIcons>
               {done.word}
             </span>
-            <Button label="Undo" size="sm" variant="tertiary" onPress={() => onDecide("pending")} />
+            {!locked && <Button label="Undo" size="sm" variant="tertiary" onPress={() => onDecide("pending")} />}
           </span>
         ) : (
+          !locked && (
           <IconActions label="Decide this change" align="end">
             <IconAction label={rejectLabel} icon="x" onPress={() => onDecide("rejected")} />
             <IconAction label={acceptLabel} icon="check" onPress={() => onDecide("accepted")} />
           </IconActions>
+          )
         )}
       </div>
       {/* Scrolling code must be reachable from the keyboard to be scrolled. */}

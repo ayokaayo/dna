@@ -49,6 +49,10 @@ export const DiffReviewContract = defineContract({
     files: z.array(DiffFile).min(1).max(8),
     acceptLabel: z.string().min(1).max(24).default("Accept"),
     rejectLabel: z.string().min(1).max(24).default("Reject"),
+    isLocked: z
+      .boolean()
+      .default(false)
+      .describe("The decisions are final, such as once the agent has moved on: outcomes show without Undo, and undecided changes take no decision"),
   }),
   events: {
     decide: { description: "A change was accepted or rejected, or its decision undone", payload: '{ hunkId: string, decision: "pending" | "accepted" | "rejected" }' },
@@ -100,6 +104,23 @@ export const DiffReviewContract = defineContract({
                 ],
                 decision: "accepted",
               },
+            ],
+          },
+        ],
+      },
+    },
+    {
+      name: "Locked",
+      description: "The agent has moved on: the outcomes stay, the buttons go.",
+      props: {
+        title: "Bump the version",
+        isLocked: true,
+        files: [
+          {
+            path: "package.json",
+            hunks: [
+              { id: "version", lines: [{ kind: "remove", text: '"version": "2.4.1",' }, { kind: "add", text: '"version": "2.5.0",' }], decision: "accepted" },
+              { id: "notice", lines: [{ kind: "add", text: '"notice": "Rolls out today"' }], decision: "rejected" },
             ],
           },
         ],
