@@ -9,6 +9,7 @@ import { PromptInputContract } from "./contracts/prompt-input.contract.ts"
 import { ConversationContract } from "./contracts/conversation.contract.ts"
 import { AssistantPanelContract } from "./contracts/assistant-panel.contract.ts"
 import { ApprovalRequestContract } from "./contracts/approval-request.contract.ts"
+import { DiffReviewContract } from "./contracts/diff-review.contract.ts"
 import { AgentQuestionContract } from "./contracts/agent-question.contract.ts"
 import { PlanContract } from "./contracts/plan.contract.ts"
 import { ToolCallContract } from "./contracts/tool-call.contract.ts"
@@ -112,6 +113,7 @@ export const catalog = {
   Conversation: ConversationContract,
   AssistantPanel: AssistantPanelContract,
   ApprovalRequest: ApprovalRequestContract,
+  DiffReview: DiffReviewContract,
   AgentQuestion: AgentQuestionContract,
   Plan: PlanContract,
   ToolCall: ToolCallContract,
