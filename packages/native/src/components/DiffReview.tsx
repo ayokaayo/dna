@@ -95,8 +95,9 @@ export function DiffReview(props: DiffReviewProps) {
                       </IconActions>
                     )}
                   </View>
-                  <ScrollView horizontal showsHorizontalScrollIndicator={false}>
-                    <View style={{ minWidth: "100%" }}>
+                  {/* flexGrow on the content lets short hunks' tints span the full width; a percentage min-width has no width to resolve against here. */}
+                  <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ flexGrow: 1 }}>
+                    <View style={{ flexGrow: 1 }}>
                       {h.lines.map((l, i) => {
                         // A rejected change drops its tints and goes quiet, as on @dna/web.
                         const tint = decision === "rejected" ? undefined : l.kind === "add" ? color.bg["success-subtle"] : l.kind === "remove" ? color.bg["danger-subtle"] : undefined
