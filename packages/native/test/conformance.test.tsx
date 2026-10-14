@@ -66,8 +66,8 @@ function findByContract(role: string, name: string) {
       return list.props.role === "tablist" && list.props.accessibilityLabel === name ? list : null
     }
     case "region": {
-      // A section is a container named by its heading, found like a list.
-      const region = screen.getByTestId("dna:Section")
+      // A section (or an agent inbox) is a container named by its heading, found like a list.
+      const region = screen.getByTestId(/^dna:(Section|AgentRuns)$/)
       return region.props.role === "region" && region.props.accessibilityLabel === name ? region : null
     }
     case "navigation": {
@@ -93,6 +93,11 @@ function findByContract(role: string, name: string) {
     }
     case "status":
       return screen.getByRole("status", { name })
+    case "meter": {
+      // RNTL's getByRole doesn't know meter; the meter carries its role, label and value itself.
+      const nodes = screen.getAllByTestId(/^dna:/)
+      return nodes.find((n) => n.props.role === "meter" && n.props.accessibilityLabel === name) ?? null
+    }
     case "group":
     case "log": {
       // Containers named by their label, found like a list: a suggestion group, a conversation's transcript.

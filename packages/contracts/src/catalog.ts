@@ -10,6 +10,8 @@ import { ConversationContract } from "./contracts/conversation.contract.ts"
 import { AssistantPanelContract } from "./contracts/assistant-panel.contract.ts"
 import { ApprovalRequestContract } from "./contracts/approval-request.contract.ts"
 import { DiffReviewContract } from "./contracts/diff-review.contract.ts"
+import { ContextMeterContract } from "./contracts/context-meter.contract.ts"
+import { AgentRunsContract } from "./contracts/agent-runs.contract.ts"
 import { AgentQuestionContract } from "./contracts/agent-question.contract.ts"
 import { PlanContract } from "./contracts/plan.contract.ts"
 import { ToolCallContract } from "./contracts/tool-call.contract.ts"
@@ -114,6 +116,8 @@ export const catalog = {
   AssistantPanel: AssistantPanelContract,
   ApprovalRequest: ApprovalRequestContract,
   DiffReview: DiffReviewContract,
+  ContextMeter: ContextMeterContract,
+  AgentRuns: AgentRunsContract,
   AgentQuestion: AgentQuestionContract,
   Plan: PlanContract,
   ToolCall: ToolCallContract,

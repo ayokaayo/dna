@@ -269,6 +269,17 @@
           "props": {
             "allowAttachments": true,
             "placeholder": "Reply to the release agent"
+          },
+          "slots": {
+            "tools": [
+              {
+                "type": "ContextMeter",
+                "props": {
+                  "used": 132000,
+                  "limit": 200000
+                }
+              }
+            ]
           }
         }
       ]

@@ -2,7 +2,7 @@
 import { fireEvent, render, screen } from "@testing-library/react-native"
 import { DNA_LOADING_MOTION } from "@dna/contracts"
 import { View } from "react-native"
-import { AgentQuestion, ApprovalRequest, Conversation, DiffReview, Message, Plan, PromptInput, Suggestions, ThinkingIndicator, ThinkingMarkProvider, ToolCall } from "../src/index.ts"
+import { AgentQuestion, AgentRuns, ApprovalRequest, ContextMeter, Conversation, DiffReview, Message, Plan, PromptInput, Suggestions, ThinkingIndicator, ThinkingMarkProvider, ToolCall } from "../src/index.ts"
 
 describe("PromptInput", () => {
   it("Send waits for text, sends it trimmed and clears; while streaming Stop takes its place", async () => {
@@ -141,5 +141,47 @@ describe("ThinkingIndicator", () => {
   it("draws DNA's loading mark by default, starting from its still keyframe", async () => {
     await render(<ThinkingIndicator label="Reading" />)
     expect(JSON.stringify(screen.toJSON())).toContain(DNA_LOADING_MOTION.still.slice(0, 40))
+  })
+})
+
+describe("ContextMeter", () => {
+  it("carries the meter role with its value as a count and a share; past the warning level it says so and offers its action", async () => {
+    const onAction = jest.fn()
+    const { rerender } = await render(<ContextMeter used={84000} limit={200000} />)
+    const meter = screen.getByTestId("dna:ContextMeter")
+    expect(meter.props.role).toBe("meter")
+    expect(meter.props.accessibilityValue).toEqual({ min: 0, max: 100, now: 42, text: "84k of 200k tokens, 42%" })
+    await rerender(<ContextMeter used={160000} limit={200000} variant="full" actionLabel="Summarize the chat" onAction={onAction} />)
+    expect(screen.getByTestId("dna:ContextMeterBar").props.accessibilityValue.text).toBe("160k of 200k tokens, 80%")
+    expect(screen.getByText(/Filling up/)).toBeTruthy()
+    await fireEvent.press(screen.getByRole("button", { name: "Summarize the chat" }))
+    expect(onAction).toHaveBeenCalledTimes(1)
+  })
+})
+
+describe("AgentRuns", () => {
+  const runs = [
+    { id: "notes", title: "Draft the release notes", status: "done" as const },
+    { id: "tests", title: "Fix the flaky test", status: "running" as const, progress: { done: 3, total: 5 } },
+    { id: "deploy", title: "Ship the pricing page", status: "waiting" as const, detail: "Waiting for approval" },
+  ]
+
+  it("orders what needs the person first, opens runs and stops a running one", async () => {
+    const onOpen = jest.fn()
+    const onStop = jest.fn()
+    await render(<AgentRuns runs={runs} onOpen={onOpen} onStop={onStop} />)
+    const opens = screen.getAllByRole("button").map((b) => b.props.accessibilityLabel).filter(Boolean)
+    expect(opens.slice(0, 1)).toEqual(["Needs you: Ship the pricing page. Waiting for approval"])
+    expect(opens).toContain("Running: Fix the flaky test. 3 of 5")
+    await fireEvent.press(screen.getByRole("button", { name: "Review" }))
+    await fireEvent.press(screen.getByRole("button", { name: "Done: Draft the release notes" }))
+    await fireEvent.press(screen.getByRole("button", { name: "Stop Fix the flaky test" }))
+    expect(onOpen.mock.calls).toEqual([["deploy"], ["notes"]])
+    expect(onStop).toHaveBeenCalledWith("tests")
+  })
+
+  it("says so when nothing is running", async () => {
+    await render(<AgentRuns runs={[]} />)
+    expect(screen.getByText("No agents running")).toBeTruthy()
   })
 })

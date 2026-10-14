@@ -35,7 +35,7 @@ export const PromptInputContract = defineContract({
   },
   slots: {
     attachments: { description: "Files added to the prompt, above the field", accepts: ["dna.attachment"], max: 10 },
-    tools: { description: "Controls at the start of the toolbar: a model Select, a Menu of tools, a toggle", accepts: ["dna.button", "dna.menu", "dna.select", "dna.switch"], max: 3 },
+    tools: { description: "Controls at the start of the toolbar: a model Select, a Menu of tools, a toggle, a compact ContextMeter", accepts: ["dna.button", "dna.menu", "dna.select", "dna.switch", "dna.context-meter"], max: 3 },
   },
   encloses: true,
   ghost: () => ({ kind: "box", width: "fill", height: { lines: 3, style: "body.md", pad: "sm" }, radius: "md" }),

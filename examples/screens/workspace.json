@@ -436,6 +436,38 @@
                 }
               },
               {
+                "type": "AgentRuns",
+                "props": {
+                  "runs": [
+                    {
+                      "id": "invoices",
+                      "title": "Chase the overdue invoices",
+                      "status": "waiting",
+                      "detail": "Waiting for you to approve 3 reminder emails",
+                      "updated": "5m ago"
+                    },
+                    {
+                      "id": "costs",
+                      "title": "Find where cloud costs dropped",
+                      "status": "running",
+                      "detail": "Reading March billing",
+                      "progress": {
+                        "done": 2,
+                        "total": 4
+                      },
+                      "updated": "now"
+                    },
+                    {
+                      "id": "brief",
+                      "title": "Write the Monday client brief",
+                      "status": "done",
+                      "detail": "Ready to read",
+                      "updated": "1h ago"
+                    }
+                  ]
+                }
+              },
+              {
                 "type": "Grid",
                 "props": {
                   "columns": 2,
