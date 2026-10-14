@@ -13,7 +13,7 @@ import axe from "axe-core"
 import { readFileSync, readdirSync } from "node:fs"
 import { join } from "node:path"
 import { afterEach, describe, expect, it, vi } from "vitest"
-import { AppShell, AssistantPanel, Avatar, Button, CommandPalette, Popover, SearchBar, Sidebar, Surface, TopNav, Card, Table, Checkbox, EmptyState, List, ListItem, Dialog, DialogTrigger, Divider, Ghost, Grid, Icon, IconStyle, Counter, Kbd, Menu, Metric, PageHeader, RadioGroup, Section, Select, Tabs, Toast, ToastRegion, Tooltip, showToast, Switch, Text, TextArea, TextField, components, renderSpec } from "../src/index.ts"
+import { AppShell, AssistantPanel, Avatar, Button, CommandPalette, Popover, SearchBar, Sidebar, Surface, TopNav, Card, Table, Checkbox, EmptyState, List, ListItem, Dialog, DialogTrigger, Divider, Ghost, Grid, Icon, IconStyle, Counter, Kbd, Menu, Metric, PageHeader, RadioGroup, Section, Select, Tabs, Toast, ToastRegion, Tooltip, showToast, useAssistant, Switch, Text, TextArea, TextField, components, renderSpec } from "../src/index.ts"
 
 afterEach(cleanup)
 
@@ -593,6 +593,22 @@ describe("navigation", () => {
     expect(screen.queryByRole("complementary", { name: "Ask DNA" })).toBeNull()
     expect(toggle.getAttribute("aria-pressed")).toBe("false")
     expect(missingClasses()).toEqual([])
+  })
+
+  it("lets the screen open the assistant, and says so outside a shell", async () => {
+    const user = userEvent.setup()
+    function Ask() {
+      const assistant = useAssistant()
+      return assistant ? <Button label="Ask" onPress={() => assistant.setOpen(true)} /> : <p>No assistant</p>
+    }
+    const { unmount } = render(<AppShell header={<TopNav title="Dashboard" />} assistant={<AssistantPanel title="Ask DNA"><p>Chat</p></AssistantPanel>}><Ask /></AppShell>)
+    expect(screen.queryByRole("complementary", { name: "Ask DNA" })).toBeNull()
+    await user.click(screen.getByRole("button", { name: "Ask" }))
+    expect(screen.getByRole("complementary", { name: "Ask DNA" })).toBeTruthy()
+    expect(screen.getByRole("button", { name: "Assistant" }).getAttribute("aria-pressed")).toBe("true")
+    unmount()
+    render(<Ask />)
+    expect(screen.getByText("No assistant")).toBeTruthy()
   })
 
   it("starts the assistant open when asked, and a panel on its own has no Close", () => {
