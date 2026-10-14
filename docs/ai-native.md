@@ -78,10 +78,12 @@ Status: phases 1 and 2 are built on web and native (branch `claude/ai-native-com
   - Message reads an agent's turn as Markdown and a person's as plain text; `format` overrides. `sources` lists them under the text (as Sources) and links the citations to them, so one prop does both. A citation without a source is drawn but is not a link.
   - Headings inside a turn are h3 to h5, so they sit under the page's own. Code becomes a CodeBlock and a table becomes a real table that scrolls sideways. A citation is a small number on the neutral fill, named by its source's title.
 
+- 2026-10-14 Edge-to-edge screens: AppShell's `inset` is `padded` by default (space.lg around the screen) or `none`, for a screen that scrolls and pads itself. A Conversation inside a shell takes `none`, so its own md side padding is the only margin and a phone keeps 48px more width for the transcript. Conversation keeps its padding because it is also used outside a shell. The assistant screen spec uses it.
+
 ## Open list
 
 1. ~~Markdown in Message text, then Citation marks inline.~~ Built 2026-10-14 (see the decisions log).
-2. AppShell pads its screen (p-lg) and Conversation pads its transcript too, which is tight on phones. Either AppShell gets a full-bleed option or Conversation drops its side padding inside a shell.
+2. ~~AppShell pads its screen (p-lg) and Conversation pads its transcript too, which is tight on phones.~~ Fixed 2026-10-14 with AppShell `inset` (see the decisions log).
 3. Phase 3: AssistantPanel (the always-on chat beside a screen, for the library vision), ContextMeter, DiffReview, AgentRuns inbox.
 4. Native Conversation leaves keyboard avoidance to the app. It may deserve a built-in.
 5. Voice input is out of scope until a product needs it.

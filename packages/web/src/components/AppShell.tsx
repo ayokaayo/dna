@@ -43,7 +43,7 @@ export function AppShell(props: AppShellProps) {
 
   const header = props.header && <div className="min-w-none">{props.header}</div>
   const main = (
-    <main aria-label={p.contentLabel} className="flex-1 min-w-none min-h-none overflow-y-auto p-lg">
+    <main aria-label={p.contentLabel} className={`flex-1 min-w-none min-h-none overflow-y-auto ${p.inset === "padded" ? "p-lg" : ""}`}>
       {props.children}
     </main>
   )
