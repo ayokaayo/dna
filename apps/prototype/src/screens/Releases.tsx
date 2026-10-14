@@ -1,5 +1,5 @@
 /** Every release, newest first, with what's live and what's waiting on the person. */
-import { Button, Card, Counter, Grid, Metric, PageHeader, Stack, Table, useAssistant } from "@dna/web"
+import { Banner, Button, Counter, Grid, Metric, PageHeader, Stack, Table, useAssistant } from "@dna/web"
 import { NEXT_VERSION, STATUS_BADGE, UNRELEASED } from "../fixtures.ts"
 import type { Route } from "../router.ts"
 import { useStore } from "../store.tsx"
@@ -41,10 +41,7 @@ export function Releases({ navigate }: { navigate: (route: Route) => void }) {
           )
         }
       />
-      {/* No Banner in DNA yet: a Card stands in for "this needs you" (SPEC-GAPS.md). */}
-      {waiting && (
-        <Card title={waiting.title} description={waiting.description} actions={<Button label={waiting.action} variant="primary" onPress={open} />} />
-      )}
+      {waiting && <Banner title={waiting.title} description={waiting.description} actions={<Button label={waiting.action} variant="primary" onPress={open} />} />}
       <Grid columns={4} compactColumns={2}>
         <Metric label="Live version" value={live?.version ?? "None"} />
         <Metric label="Waiting to ship" value={shipped ? "0 changes" : `${UNRELEASED.length} changes`} />

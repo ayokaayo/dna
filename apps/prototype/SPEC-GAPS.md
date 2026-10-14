@@ -93,7 +93,7 @@ The shell, sidebar, top bar, page header with sections, metrics, tables, badges,
 
 ## Component findings
 
-1. **No Banner.** "2.5.0 needs your review" on the Releases page is a Card standing in for a page-level notice, and it reads as content rather than a message. Banner is the first component to add (`Releases.tsx`).
+1. **No Banner.** Fixed: Banner exists on web and native, and the Releases page uses it for "2.5.0 needs your review" in place of a Card.
 2. **DiffReview and ApprovalRequest can't be locked.** Fixed: DiffReview has `isLocked`, and both now follow the decisions passed in when those change.
 3. **The assistant's open state was internal to AppShell.** `useAssistant()` now exists in `@dna/web`, with a test. Native needs the same.
 4. **Toasts cover the docked assistant's composer.** The toast region sits bottom-end, on top of the panel.

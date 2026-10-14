@@ -13,7 +13,7 @@ import axe from "axe-core"
 import { readFileSync, readdirSync } from "node:fs"
 import { join } from "node:path"
 import { afterEach, describe, expect, it, vi } from "vitest"
-import { AppShell, AssistantPanel, Avatar, Button, CommandPalette, Popover, SearchBar, Sidebar, Surface, TopNav, Card, Table, Checkbox, EmptyState, List, ListItem, Dialog, DialogTrigger, Divider, Ghost, Grid, Icon, IconStyle, Counter, Kbd, Menu, Metric, PageHeader, RadioGroup, Section, Select, Tabs, Toast, ToastRegion, Tooltip, showToast, useAssistant, Switch, Text, TextArea, TextField, components, renderSpec } from "../src/index.ts"
+import { AppShell, AssistantPanel, Avatar, Button, CommandPalette, Popover, SearchBar, Sidebar, Surface, TopNav, Card, Table, Checkbox, EmptyState, List, ListItem, Dialog, DialogTrigger, Divider, Ghost, Grid, Icon, IconStyle, Counter, Kbd, Menu, Metric, PageHeader, RadioGroup, Section, Select, Tabs, Toast, ToastRegion, Tooltip, showToast, useAssistant, Banner, Switch, Text, TextArea, TextField, components, renderSpec } from "../src/index.ts"
 
 afterEach(cleanup)
 
@@ -933,6 +933,22 @@ describe("Toast", () => {
     await user.click(screen.getByRole("button", { name: "Undo" }))
     expect(onAction).toHaveBeenCalledOnce()
     await waitFor(() => expect(screen.queryByText("Moved to trash")).toBeNull())
+  })
+})
+
+describe("Banner", () => {
+  it("speaks its tone before the title, is an alert only when it reports a failure, and dismisses", async () => {
+    const user = userEvent.setup()
+    const onDismiss = vi.fn()
+    const { unmount } = render(<Banner title="Trial ends in 3 days" tone="warning" isDismissable onDismiss={onDismiss} actions={<Button label="Add a card" />} />)
+    expect(screen.getByRole("status").textContent).toContain("Warning: Trial ends in 3 days")
+    await user.click(screen.getByRole("button", { name: "Dismiss" }))
+    expect(onDismiss).toHaveBeenCalledOnce()
+    expect(missingClasses()).toEqual([])
+    unmount()
+    render(<Banner title="Sync failed" tone="danger" />)
+    expect(screen.getByRole("alert").textContent).toContain("Error: Sync failed")
+    expect(screen.queryByRole("button")).toBeNull()
   })
 })
 
