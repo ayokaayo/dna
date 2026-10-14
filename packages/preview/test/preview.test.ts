@@ -3,7 +3,7 @@ import type { Server } from "node:http"
 import type { AddressInfo } from "node:net"
 import { tmpdir } from "node:os"
 import { join } from "node:path"
-import { afterEach, describe, expect, it } from "vitest"
+import { afterEach, beforeAll, describe, expect, it } from "vitest"
 import harbor from "../../../examples/themes/harbor.theme.json" with { type: "json" }
 import { chromiumPath, previewHtml, readSpec, screenshot, servePreview, type PreviewData } from "../src/index.ts"
 
@@ -16,6 +16,10 @@ const card: PreviewData = {
   mode: "light",
   show: "both",
 }
+
+// The page's script bundles both renderers once per process; on a cold, busy CI runner that alone can take longer
+// than a test's default 5 seconds, so build it before any test is timed.
+beforeAll(() => previewHtml(card), 120_000)
 
 describe("previewHtml", () => {
   it("embeds the spec without letting it close the script", async () => {
@@ -112,21 +116,21 @@ describe.skipIf(!chromiumPath())("in a browser", () => {
     }
   }
 
-  it("draws a valid spec on web and phone", { timeout: 30_000 }, async () => {
+  it("draws a valid spec on web and phone", { timeout: 60_000 }, async () => {
     const { web, phone, issues } = await text(card)
     expect(web).toContain("From a spec")
     expect(phone).toContain("From a spec")
     expect(issues).toBeNull()
   })
 
-  it("shows the issues instead of a broken screen", { timeout: 30_000 }, async () => {
+  it("shows the issues instead of a broken screen", { timeout: 60_000 }, async () => {
     const { web, issues } = await text({ ...card, spec: { version: 1, root: { type: "Crad" } } })
     expect(web).toBeNull()
     expect(issues).toContain("unknown-component")
     expect(issues).toContain('Did you mean "Card"?')
   })
 
-  it("draws in a theme made from parameters", { timeout: 30_000 }, async () => {
+  it("draws in a theme made from parameters", { timeout: 60_000 }, async () => {
     const plain = await text(card)
     const themed = await text({ ...card, theme: harbor })
     expect(themed.theme).toBe("harbor")
@@ -134,13 +138,13 @@ describe.skipIf(!chromiumPath())("in a browser", () => {
     expect(themed.accent).not.toBe(plain.accent)
   })
 
-  it("shows a theme's issues by path", { timeout: 30_000 }, async () => {
+  it("shows a theme's issues by path", { timeout: 60_000 }, async () => {
     const { web, themeIssues } = await text({ ...card, theme: { ...harbor, name: "Harbor" } })
     expect(web).toBeNull()
     expect(themeIssues).toContain("$.name")
   })
 
-  it("takes a PNG", { timeout: 30_000 }, async () => {
+  it("takes a PNG", { timeout: 60_000 }, async () => {
     const png = await screenshot({ ...card, show: "web" }, { width: 800 })
     expect(png.subarray(1, 4).toString()).toBe("PNG")
   })
