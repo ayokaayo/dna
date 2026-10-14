@@ -36,7 +36,7 @@ export const ThemeParams = z
           .strict()
           .default({ danger: "red", warning: "orange", success: "green", info: "blue" })
           .describe("Which palette colour carries each status"),
-        minContrast: z.number().min(3).max(7).default(4.5).describe("WCAG ratio every text role must meet"),
+        minContrast: z.number().min(4.5).max(7).default(4.5).describe("WCAG ratio every text role must meet: 4.5 (AA) to 7 (AAA)"),
         accent: z
           .enum(["brand", "neutral"])
           .default("brand")

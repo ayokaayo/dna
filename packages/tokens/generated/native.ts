@@ -215,7 +215,7 @@ export const nativeThemes = {
         "fg": {
           "default": "#303030",
           "muted": "#636363",
-          "subtle": "#808080",
+          "subtle": "#636363",
           "disabled": "#a8a8a8",
           "on-accent": "#ffffff",
           "on-danger": "#ffffff",
@@ -227,7 +227,7 @@ export const nativeThemes = {
           "info": "#2d61a1"
         },
         "border": {
-          "mark-neutral": "#4d4d4d",
+          "mark-neutral": "#303030",
           "mark-accent": "#303030",
           "mark-danger": "#772423",
           "mark-success": "#1d5222",

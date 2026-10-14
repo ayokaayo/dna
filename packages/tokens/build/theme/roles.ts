@@ -57,7 +57,8 @@ export const ROLES: Record<Mode, Record<string, RoleRule>> = {
     "bg.success": { ref: ["success", 600], against: "bg.surface", min: "ui", carriesText: true },
     "fg.default": { ref: ["neutral", 900], against: "bg.canvas", min: "text" },
     "fg.muted": { ref: ["neutral", 600], against: "bg.canvas", min: "text" },
-    "fg.subtle": { ref: ["neutral", 500], against: "bg.surface", min: "ui" },
+    // Subtle is still text (placeholders, timestamps, hints), and it sits on fields too, so it is proved as text against the field.
+    "fg.subtle": { ref: ["neutral", 500], against: "bg.field", min: "text" },
     "fg.disabled": { ref: ["neutral", 400] },
     "fg.on-accent": { pick: [["neutral", 0], ["neutral", 950]], against: "bg.accent", min: "text" },
     "fg.on-danger": { pick: [["neutral", 0], ["neutral", 950]], against: "bg.danger", min: "text" },
@@ -112,7 +113,7 @@ export const ROLES: Record<Mode, Record<string, RoleRule>> = {
     "bg.success": { ref: ["success", 400], against: "bg.surface", min: "ui", carriesText: true },
     "fg.default": { ref: ["neutral", 50], against: "bg.raised", min: "text" },
     "fg.muted": { ref: ["neutral", 300], against: "bg.raised", min: "text" },
-    "fg.subtle": { ref: ["neutral", 400], against: "bg.surface", min: "ui" },
+    "fg.subtle": { ref: ["neutral", 400], against: "bg.field", min: "text" },
     // At 600, disabled text fell to 1.4:1 on a disabled button's neutral fill; 500 keeps the ~2:1 that light mode has.
     "fg.disabled": { ref: ["neutral", 500] },
     "fg.on-accent": { pick: [["neutral", 0], ["neutral", 950]], against: "bg.accent", min: "text" },

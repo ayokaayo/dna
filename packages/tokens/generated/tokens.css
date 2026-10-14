@@ -235,7 +235,7 @@
   --dna-color-bg-info-subtle: var(--dna-color-blue-100);
   --dna-color-fg-default: var(--dna-color-neutral-800);
   --dna-color-fg-muted: var(--dna-color-neutral-600);
-  --dna-color-fg-subtle: var(--dna-color-neutral-500);
+  --dna-color-fg-subtle: var(--dna-color-neutral-600);
   --dna-color-fg-disabled: var(--dna-color-neutral-400);
   --dna-color-fg-on-accent: var(--dna-color-neutral-0);
   --dna-color-fg-on-danger: var(--dna-color-neutral-0);
@@ -245,7 +245,7 @@
   --dna-color-fg-success: var(--dna-color-green-600);
   --dna-color-fg-warning: var(--dna-color-orange-600);
   --dna-color-fg-info: var(--dna-color-blue-600);
-  --dna-color-border-mark-neutral: var(--dna-color-neutral-700);
+  --dna-color-border-mark-neutral: var(--dna-color-neutral-800);
   --dna-color-border-mark-accent: var(--dna-color-neutral-800);
   --dna-color-border-mark-danger: var(--dna-color-red-700);
   --dna-color-border-mark-success: var(--dna-color-green-700);

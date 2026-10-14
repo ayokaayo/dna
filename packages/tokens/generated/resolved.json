@@ -109,9 +109,10 @@
         {
           "mode": "light",
           "role": "fg.subtle",
-          "against": "bg.surface",
-          "ratio": 3.95,
-          "min": 3
+          "against": "bg.field",
+          "ratio": 5.37,
+          "min": 4.5,
+          "movedFrom": 500
         },
         {
           "mode": "light",
@@ -270,9 +271,9 @@
         {
           "mode": "dark",
           "role": "fg.subtle",
-          "against": "bg.surface",
-          "ratio": 7.09,
-          "min": 3
+          "against": "bg.field",
+          "ratio": 5.55,
+          "min": 4.5
         },
         {
           "mode": "dark",
@@ -3617,13 +3618,13 @@
             "value": {
               "colorSpace": "srgb",
               "components": [
-                0.5021,
-                0.5021,
-                0.5021
+                0.3886,
+                0.3886,
+                0.3886
               ],
-              "hex": "#808080"
+              "hex": "#636363"
             },
-            "aliasOf": "color.neutral.500"
+            "aliasOf": "color.neutral.600"
           },
           {
             "name": "color.fg.disabled",
@@ -3767,13 +3768,13 @@
             "value": {
               "colorSpace": "srgb",
               "components": [
-                0.3017,
-                0.3017,
-                0.3017
+                0.189,
+                0.189,
+                0.189
               ],
-              "hex": "#4d4d4d"
+              "hex": "#303030"
             },
-            "aliasOf": "color.neutral.700"
+            "aliasOf": "color.neutral.800"
           },
           {
             "name": "color.border.mark-accent",
