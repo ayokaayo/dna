@@ -14,7 +14,7 @@ import { fileURLToPath } from "node:url"
 import { flatten, resolveAll, type FlatToken, type ResolvedToken } from "./dtcg.ts"
 import { generateTheme, type GeneratedTheme } from "./theme/generate.ts"
 import { ICON_WEIGHTS } from "./theme/schema.ts"
-import { cssVar, themeBlock } from "./css.ts"
+import { cssVar, themeBlock, type Dim } from "./css.ts"
 import { nativeTheme } from "./native.ts"
 
 const root = join(dirname(fileURLToPath(import.meta.url)), "..")
