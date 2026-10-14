@@ -166,16 +166,19 @@ export const ROLE_PATCHES = {
   },
   /**
    * A hairline at rest, for themes whose fields carry a fill (bg.field): the fill and the label identify the control,
-   * so its idle edge drops below 3:1. Hover and focus still reach 3:1.
+   * so its idle edge drops below 3:1. Hover and focus still reach 3:1; focus is one step past hover, not near-black.
    */
   softStrokes: {
     light: {
       "border.control": { ref: ["neutral", 300] },
       "border.control-hover": { ref: ["neutral", 450], against: "bg.surface", min: "ui" },
+      // Focus steps up from hover rather than jumping to near-black, so a focused field stays lighter than the solid primary.
+      "border.focus": { ref: ["accent", 500], against: "bg.surface", min: "ui" },
     },
     dark: {
       "border.control": { ref: ["neutral", 700] },
       "border.control-hover": { ref: ["neutral", 500], against: "bg.surface", min: "ui" },
+      "border.focus": { ref: ["accent", 400], against: "bg.surface", min: "ui" },
     },
   },
   strongStrokes: {

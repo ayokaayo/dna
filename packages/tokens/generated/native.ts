@@ -236,7 +236,7 @@ export const nativeThemes = {
           "strong": "#808080",
           "control": "#d1d1d1",
           "control-hover": "#949494",
-          "focus": "#1d1d1d",
+          "focus": "#808080",
           "danger": "#ce4a47",
           "accent": "#636363"
         },
@@ -291,7 +291,7 @@ export const nativeThemes = {
           "strong": "#808080",
           "control": "#4d4d4d",
           "control-hover": "#808080",
-          "focus": "#f2f2f2",
+          "focus": "#a8a8a8",
           "danger": "#eb7770",
           "accent": "#d1d1d1"
         },

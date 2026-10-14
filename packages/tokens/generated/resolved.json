@@ -222,7 +222,7 @@
           "mode": "light",
           "role": "border.focus",
           "against": "bg.surface",
-          "ratio": 16.86,
+          "ratio": 3.95,
           "min": 3
         },
         {
@@ -383,7 +383,7 @@
           "mode": "dark",
           "role": "border.focus",
           "against": "bg.surface",
-          "ratio": 15.06,
+          "ratio": 7.09,
           "min": 3
         },
         {
@@ -3902,13 +3902,13 @@
             "value": {
               "colorSpace": "srgb",
               "components": [
-                0.113,
-                0.113,
-                0.113
+                0.5021,
+                0.5021,
+                0.5021
               ],
-              "hex": "#1d1d1d"
+              "hex": "#808080"
             },
-            "aliasOf": "color.neutral.900"
+            "aliasOf": "color.neutral.500"
           },
           {
             "name": "color.border.danger",
@@ -4580,13 +4580,13 @@
             "value": {
               "colorSpace": "srgb",
               "components": [
-                0.9501,
-                0.9501,
-                0.9501
+                0.6569,
+                0.6569,
+                0.6569
               ],
-              "hex": "#f2f2f2"
+              "hex": "#a8a8a8"
             },
-            "aliasOf": "color.neutral.100"
+            "aliasOf": "color.neutral.400"
           },
           {
             "name": "color.border.danger",

@@ -732,9 +732,12 @@ export const libraryCss = `
 .lib-menu { display: none; }
 
 /* Sidebar */
-.lib-nav { display: flex; flex-direction: column; gap: var(--dna-space-md); }
+.lib-nav { display: flex; flex-direction: column; gap: var(--dna-space-lg); }
 .lib-nav-group { display: flex; flex-direction: column; gap: 1px; }
-.lib-nav-heading { ${font("label-sm")} color: var(--dna-color-fg-subtle); padding: 0 var(--dna-space-xs) var(--dna-space-2xs); display: flex; justify-content: space-between; }
+/* Group headings read as labels, not rows: small caps-style uppercase, tracked, semibold, with a rule above. */
+.lib-nav-group + .lib-nav-group { padding-top: var(--dna-space-md); border-top: var(--dna-border-width-default) solid var(--dna-color-border-default); }
+.lib-nav-heading { ${font("label-sm")} font-weight: var(--dna-font-weight-semibold); text-transform: uppercase; letter-spacing: 0.06em; color: var(--dna-color-fg-subtle); padding: 0 var(--dna-space-xs) var(--dna-space-xs); display: flex; justify-content: space-between; align-items: center; }
+.lib-nav-heading > :last-child { font-weight: var(--dna-font-weight-regular); letter-spacing: 0; }
 .lib-nav-item { position: relative; display: flex; align-items: center; justify-content: space-between; gap: var(--dna-space-xs); height: var(--dna-size-nav-sm); padding: 0 var(--dna-space-xs); border-radius: var(--dna-radius-sm); ${font("body-sm")} color: var(--dna-color-fg-muted); text-decoration: none; outline: none; }
 .lib-nav-item[data-depth="1"] { padding-inline-start: var(--dna-space-lg); }
 .lib-nav-item[data-depth="1"]::before { content: ""; position: absolute; inset-block: 0; inset-inline-start: calc(var(--dna-space-xs) + 3px); width: var(--dna-border-width-default); background: var(--dna-color-border-default); }
