@@ -7,6 +7,10 @@ import { catalog, type Contract, type ExampleNode } from "@dna/contracts"
 import { GhostView } from "./lib/ghost.tsx"
 import { createElement, type ComponentType, type ReactNode } from "react"
 import { Avatar } from "./components/Avatar.tsx"
+import { Illustration } from "./components/Illustration.tsx"
+import { Motif } from "./components/Motif.tsx"
+import { DocumentCover } from "./components/DocumentCover.tsx"
+import { Image } from "./components/Image.tsx"
 import { Badge } from "./components/Badge.tsx"
 import { Button } from "./components/Button.tsx"
 import { Card } from "./components/Card.tsx"
@@ -73,6 +77,7 @@ export type CatalogName = keyof typeof catalog
 
 /** Every catalog entry must have a web component; the Record type enforces it. */
 export const components: Record<CatalogName, ComponentType<never>> = {
+  Illustration, Motif, DocumentCover, Image,
   Stack, Grid, Surface, Text, Icon, Divider, Link, Spinner, Skeleton, Avatar, Kbd, Badge, Counter, StatusDot, Button, TextField, TextArea, Checkbox, RadioGroup, Select, Switch, ListItem, Card, Dialog, DialogTrigger, Menu, Tabs, Tooltip, Toast, Banner, List, Table, EmptyState, PageHeader, Section, Metric, Sidebar, SearchBar, Popover, CommandPalette, TopNav, AppShell,
   AiMark, Citation, Markdown, ThinkingIndicator, CodeBlock, Suggestions, Message, PromptInput, Conversation, AssistantPanel,
   ApprovalRequest, DiffReview, ContextMeter, AgentRuns, AgentQuestion, Plan, ToolCall, Reasoning, Sources, Attachment,

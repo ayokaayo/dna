@@ -1,0 +1,213 @@
+{
+  "version": 1,
+  "title": "onboarding",
+  "root": {
+    "type": "Stack",
+    "props": {
+      "gap": "lg"
+    },
+    "slots": {
+      "default": [
+        {
+          "type": "Stack",
+          "props": {
+            "direction": "row",
+            "gap": "sm",
+            "align": "center",
+            "wrap": true
+          },
+          "slots": {
+            "default": [
+              {
+                "type": "Motif",
+                "props": {
+                  "kind": "petals"
+                }
+              },
+              {
+                "type": "Text",
+                "props": {
+                  "style": "heading.sm",
+                  "level": 1
+                },
+                "slots": {
+                  "default": "Meridian"
+                }
+              }
+            ]
+          }
+        },
+        {
+          "type": "Surface",
+          "props": {
+            "background": "sunken",
+            "padding": "lg",
+            "border": true
+          },
+          "slots": {
+            "default": [
+              {
+                "type": "Stack",
+                "props": {
+                  "gap": "lg"
+                },
+                "slots": {
+                  "default": [
+                    {
+                      "type": "Stack",
+                      "props": {
+                        "direction": "row",
+                        "gap": "sm",
+                        "align": "center",
+                        "wrap": true
+                      },
+                      "slots": {
+                        "default": [
+                          {
+                            "type": "Badge",
+                            "props": {
+                              "label": "01 / 03",
+                              "tone": "accent"
+                            }
+                          },
+                          {
+                            "type": "Text",
+                            "props": {
+                              "style": "label.sm"
+                            },
+                            "slots": {
+                              "default": "Make yourself at home"
+                            }
+                          }
+                        ]
+                      }
+                    },
+                    {
+                      "type": "Illustration",
+                      "props": {
+                        "recipe": "workspace",
+                        "motif": "petals",
+                        "size": "lg"
+                      }
+                    },
+                    {
+                      "type": "Text",
+                      "props": {
+                        "style": "heading.lg",
+                        "level": 2
+                      },
+                      "slots": {
+                        "default": "A little setup.\nA world of possibility."
+                      }
+                    },
+                    {
+                      "type": "Text",
+                      "props": {
+                        "style": "body.sm",
+                        "color": "muted"
+                      },
+                      "slots": {
+                        "default": "A space for your ideas, your people, and the work that brings you together."
+                      }
+                    },
+                    {
+                      "type": "Stack",
+                      "props": {
+                        "direction": "row",
+                        "gap": "sm",
+                        "align": "center",
+                        "wrap": true
+                      },
+                      "slots": {
+                        "default": [
+                          {
+                            "type": "Avatar",
+                            "props": {
+                              "name": "Miguel Ferreira",
+                              "size": "lg",
+                              "tone": "accent",
+                              "ring": true,
+                              "initialsStyle": "heading",
+                              "decoration": "sparkle"
+                            }
+                          },
+                          {
+                            "type": "Stack",
+                            "props": {
+                              "gap": "2xs"
+                            },
+                            "slots": {
+                              "default": [
+                                {
+                                  "type": "Text",
+                                  "props": {
+                                    "style": "label.md"
+                                  },
+                                  "slots": {
+                                    "default": "Miguel Ferreira"
+                                  }
+                                },
+                                {
+                                  "type": "Text",
+                                  "props": {
+                                    "style": "body.sm",
+                                    "color": "muted"
+                                  },
+                                  "slots": {
+                                    "default": "Your workspace starts with you."
+                                  }
+                                }
+                              ]
+                            }
+                          }
+                        ]
+                      }
+                    },
+                    {
+                      "type": "Button",
+                      "props": {
+                        "label": "Set up your profile",
+                        "variant": "primary",
+                        "iconEnd": "arrow-right"
+                      }
+                    }
+                  ]
+                }
+              }
+            ]
+          }
+        },
+        {
+          "type": "Stack",
+          "props": {
+            "direction": "row",
+            "gap": "sm",
+            "align": "center",
+            "wrap": true
+          },
+          "slots": {
+            "default": [
+              {
+                "type": "Motif",
+                "props": {
+                  "kind": "sparkle",
+                  "size": "sm"
+                }
+              },
+              {
+                "type": "Text",
+                "props": {
+                  "style": "label.sm",
+                  "color": "muted"
+                },
+                "slots": {
+                  "default": "Make space for what matters."
+                }
+              }
+            ]
+          }
+        }
+      ]
+    }
+  }
+}

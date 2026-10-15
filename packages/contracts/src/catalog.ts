@@ -19,6 +19,10 @@ import { ReasoningContract } from "./contracts/reasoning.contract.ts"
 import { SourcesContract } from "./contracts/sources.contract.ts"
 import { AttachmentContract } from "./contracts/attachment.contract.ts"
 import { AvatarContract } from "./contracts/avatar.contract.ts"
+import { IllustrationContract } from "./contracts/illustration.contract.ts"
+import { MotifContract } from "./contracts/motif.contract.ts"
+import { DocumentCoverContract } from "./contracts/document-cover.contract.ts"
+import { ImageContract } from "./contracts/image.contract.ts"
 import { BadgeContract } from "./contracts/badge.contract.ts"
 import { ButtonContract } from "./contracts/button.contract.ts"
 import { CheckboxContract } from "./contracts/checkbox.contract.ts"
@@ -73,6 +77,10 @@ export const catalog = {
   Spinner: SpinnerContract,
   Skeleton: SkeletonContract,
   Avatar: AvatarContract,
+  Illustration: IllustrationContract,
+  Motif: MotifContract,
+  DocumentCover: DocumentCoverContract,
+  Image: ImageContract,
   Kbd: KbdContract,
   Badge: BadgeContract,
   Counter: CounterContract,

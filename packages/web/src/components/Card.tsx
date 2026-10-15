@@ -7,6 +7,7 @@ import { EnclosedContext } from "../lib/enclosure.ts"
 
 export type CardProps = InputPropsOf<typeof CardContract> & {
   children?: ReactNode
+  visual?: ReactNode
   /** Badges, counters or status dots beside the title. */
   meta?: ReactNode
   /** Buttons along the bottom, primary last. */
@@ -23,6 +24,7 @@ export function Card(props: CardProps) {
   return (
     <article className="card relative flex flex-col gap-md min-w-none p-md bg-bg-surface text-fg-default rounded-md motion-colors" data-dna="Card">
       <EnclosedContext value>
+        {props.visual}
         <div className="flex items-start gap-sm">
           <div className="flex flex-col gap-2xs min-w-none flex-1">
             {p.eyebrow && <span className="font-text text-label-sm text-fg-muted">{p.eyebrow}</span>}

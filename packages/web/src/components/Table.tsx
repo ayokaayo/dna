@@ -15,6 +15,7 @@ import { defined, parseProps } from "../lib/contract.ts"
 import { EnclosedContext } from "../lib/enclosure.ts"
 import { stateAttrs } from "./Checkbox.tsx"
 import { Badge } from "./Badge.tsx"
+import { RichCell } from "./RichCell.tsx"
 import { ICONS } from "./Icon.tsx"
 
 export type TableProps = InputPropsOf<typeof TableContract> & {
@@ -37,7 +38,7 @@ function compare(a: TableCellValue | undefined, b: TableCellValue | undefined): 
 
 function CellValue({ value, kind }: { value: TableCellValue | undefined; kind: Col["kind"] }) {
   if (value === undefined) return null
-  if (typeof value === "object") return <Badge label={value.label} tone={value.tone} />
+  if (typeof value === "object") return "kind" in value ? <RichCell value={value} /> : <Badge label={value.label} tone={value.tone} />
   if (typeof value === "number" && kind === "number") return <>{value.toLocaleString(undefined, { maximumFractionDigits: 2 })}</>
   return <>{value}</>
 }
@@ -64,7 +65,7 @@ function SelectBox({ label }: { label: string }) {
 
 const pad = "px-md"
 const align = (c: Col) => (c.kind === "number" ? "text-end tabular-nums" : "text-start")
-const width = (c: Col) => (c.width === "fill" ? "w-full" : "w-px whitespace-nowrap")
+const width = (c: Col) => (c.width === "fill" ? "w-full" : c.kind === "person" || c.kind === "file" ? "whitespace-normal" : "w-px whitespace-nowrap")
 
 /**
  * Rows compared by column, from data. Sorting happens here, by value (numbers

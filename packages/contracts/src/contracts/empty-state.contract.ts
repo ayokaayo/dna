@@ -10,7 +10,7 @@ export const EmptyStateContract = defineContract({
   since: "0.4.0",
   platforms: ["web", "native"],
   intent: {
-    purpose: "What a list, table or page shows when it has nothing yet: a large duotone icon, a title, a line on why, and the action that fills it.",
+    purpose: "What a list, table or page shows when it has nothing yet: an icon or coded visual, a title, a line on why, and the action that fills it.",
     useWhen: ["a list with no items yet", "a search with no results", "a page the user has not set up"],
     avoidWhen: [
       { case: "content still loading", use: "the screen's loading ghosts" },
@@ -24,6 +24,7 @@ export const EmptyStateContract = defineContract({
     level: z.number().int().min(2).max(4).default(3).describe("The title's heading level in the page outline"),
   }),
   slots: {
+    visual: { description: "One visual replacing the default icon", accepts: ["dna.illustration", "dna.motif", "dna.image"], max: 1 },
     actions: { description: "The action that fills the empty space, and an optional second one", accepts: ["dna.button"], max: 2 },
   },
   composition: [
@@ -33,6 +34,7 @@ export const EmptyStateContract = defineContract({
   ghost: () => ({ kind: "none" }),
   a11y: { accessibleName: "none", notes: ["The title is a heading; the icon is decorative."] },
   examples: [
+    { name: "Illustrated start", props: { title: "Make room for your next idea", description: "Create a project to bring your work together." }, slots: { visual: [{ type: "Illustration", props: { recipe: "workspace" } }], actions: [{ type: "Button", props: { label: "Create project", variant: "primary" } }] } },
     {
       name: "No files",
       props: { title: "No files yet", description: "Upload a file or drop it here to share it with your team.", icon: "upload" },
