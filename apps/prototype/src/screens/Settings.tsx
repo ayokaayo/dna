@@ -21,7 +21,7 @@ export function Settings() {
   }, [state.status, state.errors])
   const fieldMessage = (field: "name" | "slug") => state.errors[field] ? { message: { tone: "error" as const, text: state.errors[field] } } : {}
   return <Stack gap="lg" maxWidth="md">
-    <PageHeader title="Workspace settings" description="Manage your workspace profile and default project access."
+    <PageHeader title="Workspace settings" description="Try editing and saving your settings. Then ask for a summary, review the change and accept it to see a new card appear here."
       actions={<>
         <Button label="Ask for a summary" onPress={() => { proposeSummary(); assistant?.setOpen(true) }} />
         {demo && <Button label="Test controls" variant="tertiary" isDisabled={pending} onPress={() => setTestControlsOpen(true)} />}

@@ -23,7 +23,7 @@ export function Releases({ navigate }: { navigate: (route: Route) => void }) {
     <Stack gap="lg">
       <PageHeader
         title="Releases"
-        description="What kaayo's customers have, and what ships next."
+        description="Try the release demo: choose Draft release, review the assistant's plan and changes, then simulate publishing."
         meta={<Counter value={state.releases.length} label="releases" />}
         actions={
           idle ? (

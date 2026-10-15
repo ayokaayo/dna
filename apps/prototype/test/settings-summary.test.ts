@@ -8,6 +8,15 @@ import { parse, href } from "../src/router.ts"
 
 const saved = { name: "Studio kaayo", slug: "studio", access: "invite" as const }
 describe("reviewed workspace structure", () => {
+  it("previews the validated card before accepting without applying it to settings", () => {
+    const candidate = buildSummary(saved)
+    const html = renderToStaticMarkup(createElement(SummaryDecision, { candidate, decision: "pending", onDecide: () => {} }))
+    expect(html).toContain("Preview")
+    expect(html).toContain('data-dna="Card"')
+    expect(html).toContain("Studio kaayo")
+    expect(html).toContain("Not added yet")
+    expect(summaryRegion(candidate, "pending").spec.root.slots?.default).toEqual([])
+  })
   it("renders the actual validated candidate only when accepted", () => {
     const candidate = buildSummary(saved)
     expect(summaryRegion(candidate, "accepted").spec.root.slots?.default).toHaveLength(1)

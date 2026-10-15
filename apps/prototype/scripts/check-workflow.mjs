@@ -119,6 +119,17 @@ try {
       await name.evaluate(el => { window.originalNameInput = el })
       await page.getByRole('button', { name: 'Ask for a summary', exact: true }).click()
       const review = page.getByRole('group', { name: 'Add a workspace summary', exact: true })
+      const preview = page.getByRole('region', { name: 'Preview', exact: true })
+      await preview.getByRole('heading', { name: 'Workspace summary', exact: true }).waitFor()
+      assert.match(await preview.innerText(), /Not added yet/)
+      assert.equal(await page.locator('[data-workspace-summary] [data-dna=Card]').count(), 0)
+      await page.getByRole('button', { name: 'Preview proposed card', exact: true }).click()
+      assert.equal(await preview.evaluate(el => {
+        const r = el.getBoundingClientRect()
+        const panel = el.closest('[data-dna="Conversation"]').getBoundingClientRect()
+        return r.top >= panel.top && r.bottom <= panel.bottom
+      }), true, 'Preview action brings the whole proposed card into view')
+      await page.screenshot({ path: `${out}/${width}-${mode}-preview.png` })
       await review.waitFor()
       await page.evaluate(async () => { await Promise.all(document.getAnimations().map(a => a.finished.catch(() => {}))) })
       await page.addScriptTag({ content: axe })
@@ -148,7 +159,8 @@ try {
       assert.equal(await name.evaluate(el => el === window.originalNameInput), true)
       await page.getByRole('button', { name: 'Discard changes', exact: true }).click()
       assert.equal(await name.inputValue(), 'Retry uses current draft')
-      assert.equal(await name.evaluate(el => document.activeElement === el), true)
+      // Discard restores focus on the next animation frame, after resetting the form.
+      await page.waitForFunction(() => document.activeElement === document.querySelector('input[name="name"]'))
       await slug.fill('taken')
       await slug.press('Enter')
       await page.evaluate(() => { location.hash = '#/releases' })

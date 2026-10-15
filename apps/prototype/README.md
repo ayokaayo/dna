@@ -22,11 +22,15 @@ Stop, New chat, the follow-up suggestions and a few canned questions ("What ship
 
 Settings is now an active route (`#/settings`): edit name, URL and access, save asynchronously, recover from rejection or a simulated connection failure, and discard to the last saved values. State survives route navigation within the tab, including in-flight saves; reload resets this disposable demo.
 
-**Ask for a summary** opens a scripted assistant request in DiffReview. Accept inserts a validated summary Card above the form; Reject and Undo remove it. The form's input instances and unsaved edits stay intact. Saved values feed both the runtime spec and generated diff lines. This is one bounded structural region, not a spec runtime for the app.
+**Ask for a summary** opens a scripted assistant request with a rendered preview and DiffReview. **Preview proposed card** brings the preview into view before deciding. Accept inserts the same validated summary Card above the form; Reject and Undo remove it. The form's input instances and unsaved edits stay intact. Saved values feed the preview, runtime spec and generated diff lines. This is one bounded structural region, not a spec runtime for the app.
 
 See [WORKFLOW-CHECK.md](WORKFLOW-CHECK.md) for failure controls, reproducible browser checks and the real-phone/unfamiliar-person completion gates. Those human/device gates remain pending.
 
 The sidebar follows the saved workspace name (initially kaayo). Settings uses a token-bounded form width and its own assistant conversation, with help for access, saving and URLs. Release chat stays separate. Facilitator controls live in a dialog opened by **Test controls**, visible only with `?demo=1`. The assistant uses typography and functional icons, without an automatic logo symbol.
+
+For design previews, see [the expressive vocabulary gallery](../../examples/expressive/README.md) and [the theme comparison](../../examples/themes/demo/README.md). This pilot exercises interactions with scripted responses; it does not generate arbitrary screens from a prompt.
+
+`node --import tsx apps/prototype/scripts/check-chat-layout.mjs` (from the repository root) checks that the panel and conversation fill their dock/sheet at desktop and phone widths in both modes. This catches unused canvas strips that an overflow-only check misses.
 
 ## Files
 

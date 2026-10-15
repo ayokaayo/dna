@@ -22,7 +22,7 @@ export function AssistantPanel(props: AssistantPanelProps) {
   const p = parseProps(AssistantPanelContract, props)
   const shell = use(AssistantContext)
   return (
-    <aside aria-label={p.title} className="flex flex-col h-full min-h-none min-w-none bg-bg-surface text-fg-default" data-dna="AssistantPanel">
+    <aside aria-label={p.title} className="flex flex-col flex-1 w-full h-full min-h-none min-w-none bg-bg-surface text-fg-default" data-dna="AssistantPanel">
       <EnclosedContext value>
         <div className="flex items-center gap-xs shrink-0 h-bar-md ps-md pe-sm rule-bottom min-w-none">
           <span id={shell?.titleId} className="flex-1 font-text text-label-md truncate min-w-none">

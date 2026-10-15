@@ -11,6 +11,7 @@ pnpm --filter @dna/prototype dev --host 0.0.0.0 --port 4304
 # Facilitator view with failure controls:
 # http://localhost:4304/?demo=1#/settings
 node --import tsx apps/prototype/scripts/check-workflow.mjs
+node --import tsx apps/prototype/scripts/check-chat-layout.mjs
 ```
 
 The checker uses repository Playwright/Chromium and writes results and screenshots to `generated/workflow/`. `PILOT_URL` can point to a production preview instead. The app has no backend. All saves are simulated; refreshing resets settings, drafts and structural decisions. Leaving Settings within the app preserves them and does not cancel an in-flight save.
@@ -32,7 +33,7 @@ On a physical phone on the same LAN, open the server's Network URL printed by Vi
 1. Navigate to Settings using the mobile sidebar. Edit all fields using the on-screen keyboard.
 2. Save `taken` as the URL. Correct it after rejection and save again. Check focus, visible errors and retained name/access values.
 3. Arm a connection failure through the facilitator URL. Save, recover and retry. Navigate away during another save; return and check the result.
-4. Open the assistant, reject the summary, undo that rejection, accept it, then use View settings. Check the sheet closes and the summary appears. Undo the change and verify the draft remains.
+4. Open the assistant and use Preview proposed card to inspect the visual result before accepting. Reject the summary, undo that rejection, accept it, then use View settings. Check the sheet closes and the summary appears. Undo the change and verify the draft remains.
 5. Repeat the critical save/review flow in dark mode; check keyboard occlusion, scrolling, tappability and text truncation. Record any assist or obstruction.
 
 **Pass means all tasks work on the recorded physical device without blocking layout, input or focus issues.** The milestone stays **built, gates pending** until this and the unfamiliar-person gate pass. Passing these two small runs is still not cross-browser or accessibility certification.

@@ -80,9 +80,9 @@ export function Assistant({ context }: { context: "settings" | "releases" }) {
       <Conversation
         label={`Chat with the ${AGENT.toLowerCase()}`}
         emptyTitle={workspace ? "Your workspace, at a glance" : "What are we shipping?"}
-        emptyDescription={workspace ? "Review your saved settings or get help with access and saving." : `${UNRELEASED.length} changes merged since 2.4.1.`}
+        emptyDescription={workspace ? "Add a summary to preview a proposed change to this page, or get help with your settings." : `${UNRELEASED.length} changes ready. Draft a release to try the plan, review and approval steps.`}
         suggestions={<Suggestions items={starters} layout="stack" onSelect={(pick) => submit(pick.prompt)} />}
-        composer={<PromptInput placeholder={workspace ? "Ask about your workspace" : "Ask about releases"} hint="A scripted pilot: the agent's answers are canned." isStreaming={!workspace && busy} onSubmit={submit} onStop={stop} />}
+        composer={<PromptInput placeholder={workspace ? "Ask about your workspace" : "Ask about releases"} hint="Scripted demo · use the suggestions to try a workflow." isStreaming={!workspace && busy} onSubmit={submit} onStop={stop} />}
       >
         {turns.map((t) =>
           t.role === "user" ? (
