@@ -3,7 +3,6 @@ import { useState } from "react"
 import { parseProps } from "../lib/contract.ts"
 import { tv } from "../lib/tv.ts"
 import { toneFill, toneText } from "../lib/tone.ts"
-import { Motif } from "./Motif.tsx"
 import { StatusDot } from "./StatusDot.tsx"
 
 export type AvatarProps = InputPropsOf<typeof AvatarContract>
@@ -41,8 +40,8 @@ function AvatarFace(p: ReturnType<typeof AvatarContract.props.parse>) {
         initialsOf(p.name)
       )}
       </span>
-      {(p.decoration !== "none" || p.status) && <span aria-hidden="true" className="absolute bottom-none right-none inline-flex items-center justify-center rounded-full bg-bg-surface p-3xs">
-        {p.status ? <StatusDot {...p.status} /> : <Motif kind={p.decoration === "none" ? "sparkle" : p.decoration} tone={p.tone} size="sm" />}
+      {p.status && <span aria-hidden="true" className="absolute bottom-none right-none inline-flex items-center justify-center rounded-full bg-bg-surface p-3xs">
+        <StatusDot {...p.status} />
       </span>}
     </span>
   )

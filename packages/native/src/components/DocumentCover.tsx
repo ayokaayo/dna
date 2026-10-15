@@ -14,7 +14,7 @@ export function DocumentCover(props: DocumentCoverProps) {
       <Text style={{ ...t("label.sm"), color: toneText(color, p.tone) }}>{p.brand}</Text>
       <Text style={{ ...t("heading.lg"), color: color.fg.default }}>{p.title}</Text>
       {p.subtitle && <Text style={{ ...t("body.sm"), color: color.fg.muted }}>{p.subtitle}</Text>}
-      <View aria-hidden accessibilityElementsHidden importantForAccessibility="no-hide-descendants" style={{ aspectRatio: 320 / 130 }}><Visual scene={COVER_ART[p.variant]} tone={p.tone} /></View>
+      {p.variant !== "typography" && <View aria-hidden accessibilityElementsHidden importantForAccessibility="no-hide-descendants" style={{ aspectRatio: 320 / 130 }}><Visual scene={COVER_ART[p.variant]} tone={p.tone} /></View>}
       {p.footer && <Text style={{ ...t("label.sm"), color: color.fg.muted }}>{p.footer}</Text>}
     </View>
     <Text style={{ ...t("label.sm"), color: color.fg.muted }}>Cover illustration</Text>

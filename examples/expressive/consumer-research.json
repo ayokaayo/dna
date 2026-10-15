@@ -1,0 +1,263 @@
+{
+  "version": 1,
+  "root": {
+    "type": "Stack",
+    "props": {
+      "gap": "2xl",
+      "padding": "lg"
+    },
+    "slots": {
+      "default": [
+        {
+          "type": "PageHeader",
+          "props": {
+            "title": "A home for what we learn",
+            "eyebrow": "Research library",
+            "description": "Welcome back. Explore the latest discoveries, follow a question, or add a little knowledge of your own."
+          }
+        },
+        {
+          "type": "Grid",
+          "props": {
+            "columns": 2,
+            "gap": "xl",
+            "reflow": true
+          },
+          "slots": {
+            "default": [
+              {
+                "type": "Section",
+                "props": {
+                  "title": "From the research journal",
+                  "description": "A closer look at the questions shaping our product."
+                },
+                "slots": {
+                  "default": [
+                    {
+                      "type": "Card",
+                      "props": {
+                        "title": "Finding the first moment of value",
+                        "eyebrow": "Featured journal",
+                        "description": "Notes on helping new teammates find their footing, drawn together for our next product conversation.",
+                        "level": 3
+                      },
+                      "slots": {
+                        "visual": [
+                          {
+                            "type": "DocumentCover",
+                            "props": {
+                              "brand": "The product team",
+                              "title": "Research journal",
+                              "subtitle": "Small discoveries. Better decisions.",
+                              "footer": "Issue 01 · Getting started",
+                              "variant": "wireframe",
+                              "tone": "accent"
+                            }
+                          }
+                        ],
+                        "default": [
+                          {
+                            "type": "Stack",
+                            "props": {
+                              "direction": "row",
+                              "gap": "sm",
+                              "align": "center",
+                              "wrap": true
+                            },
+                            "slots": {
+                              "default": [
+                                {
+                                  "type": "Avatar",
+                                  "props": {
+                                    "name": "Vinna Garciano",
+                                    "size": "md",
+                                    "tone": "accent",
+                                    "ring": true,
+                                    "initialsStyle": "heading",
+                                    "decorative": true
+                                  }
+                                },
+                                {
+                                  "type": "Stack",
+                                  "props": {
+                                    "gap": "3xs"
+                                  },
+                                  "slots": {
+                                    "default": [
+                                      {
+                                        "type": "Text",
+                                        "props": {
+                                          "style": "label.md"
+                                        },
+                                        "slots": {
+                                          "default": "Vinna Garciano"
+                                        }
+                                      },
+                                      {
+                                        "type": "Text",
+                                        "props": {
+                                          "style": "body.sm",
+                                          "color": "muted"
+                                        },
+                                        "slots": {
+                                          "default": "With Miguel Ferreira"
+                                        }
+                                      }
+                                    ]
+                                  }
+                                }
+                              ]
+                            }
+                          }
+                        ],
+                        "actions": [
+                          {
+                            "type": "Button",
+                            "props": {
+                              "label": "Preview journal",
+                              "iconStart": "book"
+                            }
+                          }
+                        ]
+                      }
+                    }
+                  ]
+                }
+              },
+              {
+                "type": "Section",
+                "props": {
+                  "title": "Make space for your next question",
+                  "description": "Your collections bring related discoveries together."
+                },
+                "slots": {
+                  "default": [
+                    {
+                      "type": "Surface",
+                      "props": {
+                        "background": "sunken",
+                        "padding": "lg",
+                        "radius": "lg",
+                        "border": true
+                      },
+                      "slots": {
+                        "default": [
+                          {
+                            "type": "EmptyState",
+                            "props": {
+                              "title": "Start your first collection",
+                              "description": "Gather interviews, observations and ideas around a question your team wants to explore.",
+                              "level": 3
+                            },
+                            "slots": {
+                              "visual": [
+                                {
+                                  "type": "Illustration",
+                                  "props": {
+                                    "recipe": "documents",
+                                    "tone": "accent",
+                                    "size": "md"
+                                  }
+                                }
+                              ],
+                              "actions": [
+                                {
+                                  "type": "Button",
+                                  "props": {
+                                    "label": "Create collection",
+                                    "variant": "primary",
+                                    "iconStart": "plus"
+                                  }
+                                }
+                              ]
+                            }
+                          }
+                        ]
+                      }
+                    }
+                  ]
+                }
+              }
+            ]
+          }
+        },
+        {
+          "type": "Section",
+          "props": {
+            "title": "The people behind the discoveries",
+            "description": "Catch up with each contributor’s latest document."
+          },
+          "slots": {
+            "default": [
+              {
+                "type": "Table",
+                "props": {
+                  "label": "Contributors and their latest documents",
+                  "boxed": false,
+                  "density": "regular",
+                  "lines": "rows",
+                  "columns": [
+                    {
+                      "id": "person",
+                      "header": "Contributor",
+                      "kind": "person",
+                      "isRowHeader": true,
+                      "allowsSorting": true
+                    },
+                    {
+                      "id": "document",
+                      "header": "Latest document",
+                      "kind": "file",
+                      "width": "fill",
+                      "allowsSorting": true
+                    },
+                    {
+                      "id": "updated",
+                      "header": "Added",
+                      "kind": "text",
+                      "isSecondary": true
+                    }
+                  ],
+                  "rows": [
+                    {
+                      "id": "vinna",
+                      "cells": {
+                        "person": {
+                          "kind": "person",
+                          "label": "Vinna Garciano",
+                          "description": "Product design"
+                        },
+                        "document": {
+                          "kind": "file",
+                          "label": "First-week interviews.pdf",
+                          "description": "Getting started · Interview notes"
+                        },
+                        "updated": "15 Oct 2026"
+                      }
+                    },
+                    {
+                      "id": "miguel",
+                      "cells": {
+                        "person": {
+                          "kind": "person",
+                          "label": "Miguel Ferreira",
+                          "description": "Product research"
+                        },
+                        "document": {
+                          "kind": "file",
+                          "label": "Finding useful research.pdf",
+                          "description": "Research library · Discovery notes"
+                        },
+                        "updated": "14 Oct 2026"
+                      }
+                    }
+                  ]
+                }
+              }
+            ]
+          }
+        }
+      ]
+    }
+  }
+}

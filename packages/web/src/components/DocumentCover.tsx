@@ -11,7 +11,7 @@ export function DocumentCover(props: DocumentCoverProps) {
       <div className={`font-text text-label-sm ${toneText[p.tone]}`}>{p.brand}</div>
       <div className={`${textStyle["heading.lg"]} text-fg-default`}>{p.title}</div>
       {p.subtitle && <div className="font-text text-body-sm text-fg-muted">{p.subtitle}</div>}
-      <div aria-hidden="true" style={{ aspectRatio: "320 / 130" }}><Visual scene={COVER_ART[p.variant]} tone={p.tone} /></div>
+      {p.variant !== "typography" && <div aria-hidden="true" style={{ aspectRatio: "320 / 130" }}><Visual scene={COVER_ART[p.variant]} tone={p.tone} /></div>}
       {p.footer && <div className="font-text text-label-sm text-fg-muted">{p.footer}</div>}
     </div>
     <figcaption className="font-text text-label-sm text-fg-muted">Cover illustration</figcaption>

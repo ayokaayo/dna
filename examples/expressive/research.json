@@ -38,8 +38,8 @@
                         "brand": "Fieldwork",
                         "title": "A closer look.",
                         "subtitle": "Patterns from twelve conversations",
-                        "variant": "blocks",
-                        "footer": "Research journal \u00b7 04"
+                        "variant": "wireframe",
+                        "footer": "Research journal · 04"
                       }
                     }
                   ]
@@ -56,8 +56,7 @@
                     {
                       "type": "Illustration",
                       "props": {
-                        "recipe": "documents",
-                        "motif": "orbit"
+                        "recipe": "documents"
                       }
                     }
                   ],

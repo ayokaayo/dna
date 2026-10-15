@@ -6,10 +6,11 @@ const issues = (type: string, props: Record<string, unknown> = {}, slots?: Recor
 
 describe("expressive vocabulary", () => {
   it("accepts coded recipes and rejects invented drawing/style parameters", () => {
-    for (const recipe of ["workspace", "documents", "growth"]) expect(issues("Illustration", { recipe, tone: "accent", motif: "petals" })).toEqual([])
+    for (const recipe of ["workspace", "documents", "growth"]) expect(issues("Illustration", { recipe, tone: "accent" })).toEqual([])
     expect(issues("Illustration", { recipe: "anything" })[0]?.path).toBe("$.root.props.recipe")
     expect(issues("Illustration", { recipe: "workspace", fill: "#ff0000" })[0]?.code).toBe("unknown-prop")
-    expect(issues("Motif", { kind: "sparkle", size: "lg" })).toEqual([])
+    expect(issues("Motif", { kind: "sparkle", size: "lg" })[0]?.code).toBe("unknown-component")
+    expect(issues("Illustration", { recipe: "workspace", motif: "petals" })[0]?.code).toBe("unknown-prop")
   })
 
   it("limits visual slots to one supported noninteractive visual", () => {
@@ -21,8 +22,9 @@ describe("expressive vocabulary", () => {
     }
   })
 
-  it("distinguishes avatar decoration from named status", () => {
-    expect(issues("Avatar", { name: "Miguel Ferreira", ring: true, tone: "accent", initialsStyle: "heading", decoration: "sparkle" })).toEqual([])
+  it("accepts typographic avatars and named status but rejects ornamental overlays", () => {
+    expect(issues("Avatar", { name: "Miguel Ferreira", ring: true, tone: "accent", initialsStyle: "heading" })).toEqual([])
+    expect(issues("Avatar", { name: "Miguel Ferreira", decoration: "sparkle" })[0]?.code).toBe("unknown-prop")
     expect(issues("Avatar", { name: "Miguel Ferreira", status: { label: "Online", tone: "success" } })).toEqual([])
     for (const props of [
       { status: { label: "   ", tone: "success" } },
@@ -32,7 +34,9 @@ describe("expressive vocabulary", () => {
   })
 
   it("requires useful cover content and media descriptions", () => {
-    expect(issues("DocumentCover", { brand: "Meridian", title: "Brand guidelines", variant: "orbit" })).toEqual([])
+    expect(issues("DocumentCover", { brand: "Meridian", title: "Brand guidelines", variant: "typography" })).toEqual([])
+    for (const variant of ["wireframe", "chart"]) expect(issues("DocumentCover", { brand: "Meridian", title: "Research", variant })).toEqual([])
+    for (const variant of ["orbit", "blocks"]) expect(issues("DocumentCover", { brand: "Meridian", title: "Research", variant }).length).toBeGreaterThan(0)
     expect(issues("DocumentCover", { brand: " ", title: " " }).length).toBeGreaterThan(0)
     expect(issues("Image", { src: "/preview.png", alt: "First page of the brand guidelines" })).toEqual([])
     expect(issues("Image", { src: "/preview.png", decorative: true })).toEqual([])
@@ -51,7 +55,7 @@ describe("expressive vocabulary", () => {
   it("keeps old avatar defaults", () => {
     const p = catalog.Avatar.props.parse({ name: "Vinna Garciano" }) as Record<string, unknown>
     expect(p.ring).toBe(false)
-    expect(p.decoration).toBe("none")
+    expect(p.decoration).toBeUndefined()
     expect(p.tone).toBe("neutral")
   })
 })

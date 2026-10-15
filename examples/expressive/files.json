@@ -21,8 +21,8 @@
             "brand": "Meridian Studio",
             "title": "Room for possibility.",
             "subtitle": "A practical guide to our shared identity.",
-            "footer": "Brand guidelines \u00b7 Edition 01",
-            "variant": "orbit"
+            "footer": "Brand guidelines · Edition 01",
+            "variant": "typography"
           }
         },
         {
@@ -49,7 +49,7 @@
                   "file": {
                     "kind": "file",
                     "label": "Brand guidelines.pdf",
-                    "description": "PDF \u00b7 2.4 MB"
+                    "description": "PDF · 2.4 MB"
                   },
                   "owner": {
                     "kind": "person",

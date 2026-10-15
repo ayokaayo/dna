@@ -24,7 +24,7 @@ export const EmptyStateContract = defineContract({
     level: z.number().int().min(2).max(4).default(3).describe("The title's heading level in the page outline"),
   }),
   slots: {
-    visual: { description: "One visual replacing the default icon", accepts: ["dna.illustration", "dna.motif", "dna.image"], max: 1 },
+    visual: { description: "One visual replacing the default icon", accepts: ["dna.illustration", "dna.image"], max: 1 },
     actions: { description: "The action that fills the empty space, and an optional second one", accepts: ["dna.button"], max: 2 },
   },
   composition: [

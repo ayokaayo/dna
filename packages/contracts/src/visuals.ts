@@ -7,28 +7,14 @@ export type VisualShape = Paint & (
   | { kind: "circle"; cx: number; cy: number; r: number }
   | { kind: "path"; d: string }
 )
-export type MotifName = "sparkle" | "orbit" | "petals"
 export type RecipeName = "workspace" | "documents" | "growth"
 export interface VisualScene { width: number; height: number; shapes: readonly VisualShape[] }
 
 const rect = (x: number, y: number, width: number, height: number, fill: VisualPaint, stroke?: VisualPaint): VisualShape =>
   ({ kind: "rect", x, y, width, height, rounded: true, fill, ...(stroke && { stroke }) })
 
-export const MOTIFS: Record<MotifName, VisualScene> = {
-  sparkle: { width: 24, height: 24, shapes: [{ kind: "path", d: "M12 0 C13 8 16 11 24 12 C16 13 13 16 12 24 C11 16 8 13 0 12 C8 11 11 8 12 0Z", fill: "accent" }] },
-  orbit: { width: 24, height: 24, shapes: [
-    { kind: "circle", cx: 12, cy: 12, r: 8, fill: "none", stroke: "accent" },
-    { kind: "circle", cx: 19, cy: 6, r: 4, fill: "accent" },
-    { kind: "circle", cx: 4, cy: 18, r: 2, fill: "accent" },
-  ] },
-  petals: { width: 24, height: 24, shapes: [
-    { kind: "path", d: "M12 12 C-6 12 0 -6 12 12 C12 -6 30 0 12 12 C30 12 24 30 12 12 C12 30 -6 24 12 12Z", fill: "accent" },
-  ] },
-}
-
 const RECIPES: Record<RecipeName, readonly VisualShape[]> = {
   workspace: [
-    { kind: "circle", cx: 154, cy: 106, r: 80, fill: "soft" },
     { ...rect(58, 36, 198, 118, "paper", "line"), transform: "rotate(-9 157 95)" },
     { ...rect(82, 56, 110, 6, "soft"), transform: "rotate(-9 157 95)" },
     rect(44, 75, 224, 108, "paper", "line"),
@@ -42,7 +28,6 @@ const RECIPES: Record<RecipeName, readonly VisualShape[]> = {
     rect(198, 158, 52, 12, "soft"),
   ],
   documents: [
-    { kind: "circle", cx: 158, cy: 104, r: 82, fill: "soft" },
     { ...rect(79, 37, 120, 145, "paper", "line"), transform: "rotate(-12 139 110)" },
     { ...rect(145, 24, 114, 148, "paper", "line"), transform: "rotate(8 202 98)" },
     rect(105, 44, 120, 142, "paper", "line"),
@@ -52,7 +37,6 @@ const RECIPES: Record<RecipeName, readonly VisualShape[]> = {
     { kind: "path", d: "M130 151 L146 136 L159 146 L179 129 L198 151Z", fill: "accent" },
   ],
   growth: [
-    { kind: "circle", cx: 158, cy: 103, r: 82, fill: "soft" },
     rect(52, 45, 216, 137, "paper", "line"),
     rect(72, 64, 80, 6, "ink"), rect(72, 78, 114, 5, "soft"),
     rect(75, 132, 34, 32, "soft"), rect(120, 112, 34, 52, "soft"),
@@ -62,25 +46,30 @@ const RECIPES: Record<RecipeName, readonly VisualShape[]> = {
   ],
 }
 
-export function illustrationScene(recipe: RecipeName, motif: MotifName): VisualScene {
-  return { width: 320, height: 210, shapes: [
-    ...RECIPES[recipe],
-    ...MOTIFS[motif].shapes.map(s => ({ ...s, transform: "translate(254 22) scale(1.8)" })),
-    ...MOTIFS[motif].shapes.map(s => ({ ...s, transform: "translate(26 168) scale(0.65)" })),
-  ] }
+export function illustrationScene(recipe: RecipeName): VisualScene {
+  return { width: 320, height: 210, shapes: RECIPES[recipe] }
 }
 
-export const COVER_ART: Record<"orbit" | "blocks", VisualScene> = {
-  orbit: { width: 320, height: 130, shapes: [
-    { kind: "circle", cx: 224, cy: 70, r: 56, fill: "accent" },
-    { kind: "circle", cx: 224, cy: 70, r: 30, fill: "soft" },
-    { kind: "rect", x: 264, y: 2, width: 38, height: 126, fill: "ink", transform: "rotate(6 283 65)" },
-    ...MOTIFS.sparkle.shapes.map(s => ({ ...s, transform: "translate(36 70) scale(1.4)" })),
+/** Illustrative content inside a cover, not actual application data. */
+export const COVER_ART: Record<"wireframe" | "chart", VisualScene> = {
+  wireframe: { width: 320, height: 130, shapes: [
+    rect(8, 6, 304, 118, "paper", "line"),
+    rect(8, 6, 304, 18, "soft"),
+    rect(20, 12, 42, 5, "ink"),
+    rect(20, 36, 56, 76, "soft"),
+    rect(88, 36, 92, 7, "ink"),
+    rect(88, 52, 208, 5, "soft"),
+    rect(88, 68, 62, 44, "soft", "line"),
+    rect(162, 68, 62, 44, "soft", "line"),
+    rect(236, 68, 60, 44, "accent"),
   ] },
-  blocks: { width: 320, height: 130, shapes: [
-    { kind: "rect", x: 20, y: 72, width: 88, height: 56, fill: "accent" },
-    { kind: "rect", x: 112, y: 40, width: 88, height: 88, fill: "ink" },
-    { kind: "rect", x: 204, y: 8, width: 88, height: 120, fill: "accent" },
-    { kind: "circle", cx: 64, cy: 38, r: 22, fill: "accent" },
+  chart: { width: 320, height: 130, shapes: [
+    rect(8, 6, 304, 118, "paper", "line"),
+    rect(24, 20, 92, 6, "ink"),
+    { kind: "path", d: "M28 40 L28 108 L292 108", fill: "none", stroke: "line" },
+    rect(48, 82, 40, 26, "soft"),
+    rect(112, 66, 40, 42, "soft"),
+    rect(176, 50, 40, 58, "soft"),
+    rect(240, 36, 40, 72, "accent"),
   ] },
 }

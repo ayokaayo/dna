@@ -40,7 +40,6 @@
                         "size": "lg",
                         "ring": true,
                         "tone": "accent",
-                        "decoration": "sparkle",
                         "initialsStyle": "heading"
                       }
                     },
@@ -61,8 +60,7 @@
                         "name": "Catalin Sendresc",
                         "size": "lg",
                         "ring": true,
-                        "tone": "info",
-                        "decoration": "orbit"
+                        "tone": "info"
                       }
                     }
                   ]
@@ -83,7 +81,6 @@
                 "type": "Illustration",
                 "props": {
                   "recipe": "growth",
-                  "motif": "orbit",
                   "size": "sm"
                 }
               }

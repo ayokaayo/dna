@@ -64,6 +64,5 @@ export * from "./components/Sources.tsx"
 export * from "./components/Attachment.tsx"
 
 export * from "./components/Illustration.tsx"
-export * from "./components/Motif.tsx"
 export * from "./components/DocumentCover.tsx"
 export * from "./components/Image.tsx"

@@ -6,35 +6,40 @@ DNA's visual expression starts with instructions, contracts and reference implem
 
 | Need | Component | Public choices |
 | --- | --- | --- |
-| A welcoming illustration | Illustration | workspace/documents/growth recipe, tone, motif, bounded size |
-| A small decorative accent | Motif | sparkle/orbit/petals, tone, icon size |
-| A believable document placeholder | DocumentCover | brand, title, subtitle, footer, orbit/blocks, tone |
-| A person with character or presence | Avatar | ring, tone, initialsStyle, decoration **or** named status |
+| A welcoming illustration | Illustration | workspace/documents/growth recipe, tone, bounded size |
+| A believable document placeholder | DocumentCover | brand, title, subtitle, footer, typography/wireframe/chart, tone |
+| A person with character or presence | Avatar | ring, tone, initialsStyle, named status |
 | Actual supplied media | Image | src, alt/decorative, named aspect ratio, fit |
 | People/files in a data grid | Table | person/file columns and matching typed cells |
 
-Card accepts one Illustration, DocumentCover or Image in `visual`, above the title. EmptyState accepts one Illustration, Motif or Image in `visual`, replacing its icon. These slots reject interactive content. JSX callers use the equivalent `visual` prop; like other DNA JSX slots, its ReactNode type is not structurally validated. Use JSON specs for full slot enforcement.
+Card accepts one Illustration, DocumentCover or Image in `visual`, above the title. EmptyState accepts one Illustration or Image in `visual`, replacing its icon. These slots reject interactive content. JSX callers use the equivalent `visual` prop; like other DNA JSX slots, its ReactNode type is not structurally validated. Use JSON specs for full slot enforcement.
 
 ```json
 {
   "type": "EmptyState",
   "props": { "title": "Your next chapter starts here", "description": "Create a project to collect ideas with your team." },
   "slots": {
-    "visual": [{ "type": "Illustration", "props": { "recipe": "workspace", "motif": "petals", "tone": "accent" } }],
+    "visual": [{ "type": "Illustration", "props": { "recipe": "workspace", "tone": "accent" } }],
     "actions": [{ "type": "Button", "props": { "label": "Create project", "variant": "primary" } }]
   }
 }
 ```
 
+Identity comes from typography, background colours and content-relevant UI sketches or diagrams. Do not invent a logo symbol or scatter loose ornaments. Brand names stay text unless the application supplies an actual identity and requests its use. Meaningful action icons and named status indicators remain supported.
+
+`DocumentCover` defaults to `typography`, with no illustration. `wireframe` adds a miniature UI layout; `chart` adds an illustrative bar chart. The chart has no data API and must never be presented as actual metrics. Illustration recipes contain UI cards, document layouts or chart sketches, without detached symbols.
+
 ## What is enforced
 
-Contracts reject unknown recipes, raw drawing/style props, invalid slot types/counts, empty cover content, meaningful images without descriptions, incompatible avatar status/decoration, and mismatched person/file cells. Renderers hide decoration, preserve text semantics, apply theme tokens and own media fallbacks. Avatar status joins the accessible name. Changing a failed media source retries loading.
+The unreleased Motif component, Illustration.motif and Avatar.decoration props have been removed. Old specs using them fail validation; remove those props/nodes and replace orbit/blocks cover variants with typography, wireframe or chart. This is enforced in the vocabulary, not just discouraged in prose.
 
-`Illustration` and `Motif` are always decorative; their abstract cards and bars are not live content or data. Put meaning in adjacent text. `DocumentCover` displays “Cover illustration” and does not claim to render an actual file. For real files the application supplies a preview URI to Image. Media loading and error labels retain the image's alt text as its accessible name.
+Contracts reject unknown recipes, raw drawing/style props, invalid slot types/counts, empty cover content, meaningful images without descriptions, hidden avatar status, and mismatched person/file cells. Renderers hide decoration, preserve text semantics, apply theme tokens and own media fallbacks. Avatar status joins the accessible name. Changing a failed media source retries loading.
+
+`Illustration` scenes are hidden from assistive technology; their abstract cards and bars are not live content or data. Put meaning in adjacent text. `DocumentCover` displays “Cover illustration” and does not claim to render an actual file. For real files the application supplies a preview URI to Image. Media loading and error labels retain the image's alt text as its accessible name.
 
 ## What remains judgement
 
-Use one focal visual per section as a starting point, leave room for meaningful content, and prefer a small motif when a large illustration adds noise. This is guidance, not a schema rule. Validation cannot certify aesthetic quality, whether supplied alt text is accurate, or the truth of the application's content.
+Use one focal visual per section as a starting point, leave room for meaningful content, and omit artwork when it adds no useful context. This is guidance, not a schema rule. Validation cannot certify aesthetic quality, whether supplied alt text is accurate, or the truth of the application's content.
 
 Themes control semantic colour, typography, strokes and corners; they do not change the selected recipe's geometry. Fixed viewBox coordinates are internal artwork implementation, not agent props. Static artwork avoids motion and needs no reduced-motion exception. A future recipe can be added as reviewed code without exposing a generic SVG drawing language.
 

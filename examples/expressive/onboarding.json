@@ -19,12 +19,6 @@
           "slots": {
             "default": [
               {
-                "type": "Motif",
-                "props": {
-                  "kind": "petals"
-                }
-              },
-              {
                 "type": "Text",
                 "props": {
                   "style": "heading.sm",
@@ -86,7 +80,6 @@
                       "type": "Illustration",
                       "props": {
                         "recipe": "workspace",
-                        "motif": "petals",
                         "size": "lg"
                       }
                     },
@@ -127,8 +120,7 @@
                               "size": "lg",
                               "tone": "accent",
                               "ring": true,
-                              "initialsStyle": "heading",
-                              "decoration": "sparkle"
+                              "initialsStyle": "heading"
                             }
                           },
                           {
@@ -187,13 +179,6 @@
           },
           "slots": {
             "default": [
-              {
-                "type": "Motif",
-                "props": {
-                  "kind": "sparkle",
-                  "size": "sm"
-                }
-              },
               {
                 "type": "Text",
                 "props": {

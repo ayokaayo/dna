@@ -16,7 +16,7 @@ export function EmptyState(props: EmptyStateProps) {
   const Heading = `h${p.level}` as "h2" | "h3" | "h4"
   return (
     <div className="flex flex-col items-center gap-md px-lg py-2xl text-center text-fg-default" data-dna="EmptyState">
-      {Children.count(props.visual) > 0 ? <div className="flex justify-center w-full" style={{ maxWidth: "calc(var(--dna-size-control-lg) * 7)" }}>{props.visual}</div> : <Glyph aria-hidden className="size-[calc(var(--dna-size-icon-lg)*2)] text-fg-muted" weight="duotone" size="1em" />}
+      {Children.toArray(props.visual).length > 0 ? <div className="flex justify-center w-full" style={{ maxWidth: "calc(var(--dna-size-control-lg) * 7)" }}>{props.visual}</div> : <Glyph aria-hidden className="size-[calc(var(--dna-size-icon-lg)*2)] text-fg-muted" weight="duotone" size="1em" />}
       <div className="flex flex-col items-center gap-2xs">
         <Heading className={textStyle["heading.sm"]}>{p.title}</Heading>
         {p.description && <p className="font-text text-body-sm text-fg-muted max-w-[48ch]">{p.description}</p>}

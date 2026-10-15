@@ -3,7 +3,6 @@ import { useState } from "react"
 import { Image, Text, View } from "react-native"
 import { useTheme } from "../theme.tsx"
 import { toneFill, toneText } from "../lib/tone.ts"
-import { Motif } from "./Motif.tsx"
 import { StatusDot } from "./StatusDot.tsx"
 
 export type AvatarProps = InputPropsOf<typeof AvatarContract>
@@ -41,8 +40,8 @@ function AvatarFace(p: ReturnType<typeof AvatarContract.props.parse>) {
         <Text style={{ ...label, ...(p.initialsStyle === "heading" && { fontFamily: tokens.text["heading.sm"].fontFamily }), fontWeight: label.fontWeight as "500", color: p.tone === "neutral" ? color.fg.muted : toneText(color, p.tone) }}>{initialsOf(p.name)}</Text>
       )}
       </View>
-      {(p.decoration !== "none" || p.status) && <View aria-hidden accessibilityElementsHidden importantForAccessibility="no-hide-descendants" style={{ position: "absolute", bottom: 0, right: 0, padding: tokens.space["3xs"], borderRadius: tokens.radius.full, backgroundColor: color.bg.surface }}>
-        {p.status ? <StatusDot {...p.status} /> : <Motif kind={p.decoration === "none" ? "sparkle" : p.decoration} tone={p.tone} size="sm" />}
+      {p.status && <View aria-hidden accessibilityElementsHidden importantForAccessibility="no-hide-descendants" style={{ position: "absolute", bottom: 0, right: 0, padding: tokens.space["3xs"], borderRadius: tokens.radius.full, backgroundColor: color.bg.surface }}>
+        <StatusDot {...p.status} />
       </View>}
     </View>
   )

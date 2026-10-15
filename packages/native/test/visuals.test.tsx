@@ -1,5 +1,5 @@
 import { fireEvent, render, screen } from "@testing-library/react-native"
-import { renderSpec } from "../src/index.ts"
+import { EmptyState, renderSpec } from "../src/index.ts"
 import { nativeTheme } from "@dna/tokens/native"
 
 const node = (type: string, props: Record<string, unknown>) => <>{renderSpec({ type, props })}</>
@@ -23,6 +23,8 @@ it("keeps the default icon when the optional visual slot is empty", async () => 
   await render(node("EmptyState", { title: "Nothing here" }))
   const defaultAppearance = screen.toJSON()
   await screen.rerender(<>{renderSpec({ type: "EmptyState", props: { title: "Nothing here" }, slots: { visual: [] } })}</>)
+  expect(screen.toJSON()).toEqual(defaultAppearance)
+  await screen.rerender(<EmptyState title="Nothing here" visual={false} />)
   expect(screen.toJSON()).toEqual(defaultAppearance)
 })
 

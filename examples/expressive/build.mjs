@@ -15,7 +15,7 @@ const themes = [
   ['punch', '../themes/punch.theme.json'],
   ['orbit', '../themes/orbit.theme.json'],
 ]
-const screens = ['onboarding', 'files', 'empty', 'research']
+const screens = ['onboarding', 'files', 'empty', 'research', 'consumer-research']
 const n = (type, props = {}, children, slots = {}) => ({ type, props, ...((children !== undefined || Object.keys(slots).length) && { slots: { ...slots, ...(children !== undefined && { default: children }) } }) })
 const link = (label, href) => n('Link', { label, href })
 const row = children => n('Stack', { direction: 'row', gap: 'md', wrap: true, align: 'center' }, children)
@@ -52,10 +52,10 @@ const report = { version: 1, root: n('Stack', { gap: 'xl' }, [
   n('PageHeader', { title: 'A richer vocabulary', description: 'Coded artwork, typed rich content and predictable rendering. No reference images or generated assets.' }),
   n('Surface', { background: 'sunken', padding: 'lg', border: true }, [n('Stack', { gap: 'md' }, [
     text('What changed', 'heading.sm'),
-    text('Illustration, Motif, DocumentCover and Image join the catalog. Avatar gains optional ring, motif and named presence. Cards and empty states accept visuals. Tables accept person and file cells.'),
-    text('The same specs and recipe geometry run in all three themes. Theme tokens supply colours, type, corners and strokes. File covers identify themselves as illustrations.'),
+    text('Illustration, DocumentCover and Image join the catalog. Avatar gains optional ring, typography and named presence. Cards and empty states accept visuals. Tables accept person and file cells.'),
+    text('The same specs and recipe geometry run in all three themes. Theme tokens supply colours, type, corners and strokes. File covers identify themselves as illustrations. Typography and background colour establish identity; optional sketches depict UI or charts. No invented logo symbols or loose ornaments.'),
     text('Scope of evidence', 'heading.sm'),
-    text('These are implementation examples and a separate instruction-only research brief, not an independent benchmark. Native screenshots use React Native Web. Existing benchmark outputs are unchanged. Buttons in these specs are illustrative.'),
+    text('Includes one fresh-context, instruction-only consumer example, subsequently migrated to the revised ornament-free contracts. This is a smoke test, not an agent-success benchmark. Native screenshots use React Native Web. Existing benchmark outputs are unchanged. Buttons in these specs are illustrative.'),
   ])]),
   ...sections,
 ] ) }

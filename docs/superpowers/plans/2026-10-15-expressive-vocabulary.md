@@ -61,6 +61,10 @@ Files: `examples/expressive/*.json`, `examples/expressive/{build.mjs,README.md}`
 - [x] Obtain the executing-plans final independent review; address material findings, rerun affected checks.
 - [x] Record limitations and preserved earlier work in handoff; leave local committed work and a reproducible browser report.
 
+## User correction after visual review
+
+The user rejected loose ornaments and invented logo symbols. Remove the unreleased Motif API, illustration motif prop and avatar decoration prop, including embedded artwork. Default covers to typography with optional UI wireframe or chart sketches. Update catalog instructions, examples and evidence; retain meaningful action/status icons. The original implementation ledger below records the first pass; the follow-up verification supersedes its counts.
+
 ## Execution ledger
 
 Planning complete. Scope ruling: include media and typed person/file cells because they were part of the accepted richer-content direction; defer additional row-menu APIs, which are not needed to demonstrate the new vocabulary.
@@ -74,3 +78,10 @@ Task 4: complete — all four examples valid, 24 paired screenshots inspected an
 Final review: independent fresh-context reviewer reported two findings. Empty visual arrays now retain the default icon (web and native RED→GREEN); native disabled rich rows now use disabled text colours (RED→GREEN). Browser regressions caught and fixed collapsed rich-column widths and inherited figure margins (RED→GREEN). No deferred minor code findings.
 Final ruling: real-device and assistive technology review remain outside available evidence; native tests and native-web captures are reported explicitly. The reviewer's pending browser/suite evidence was completed by the implementing agent. No independent model composition benchmark is claimed; the new brief is a transfer example.
 Final verification: pnpm test 11/11 tasks (2 cached), web 488 and native 434 tests; pnpm typecheck 10/10 fresh; lint clean; six existing and four new specs valid; 25 browser checks passed. Existing act warnings persist in unrelated animated native components. Logs: /private/tmp/dna-expressive-*.log. Local branch only; no publication or merge.
+
+
+Follow-up after user visual review: removed Motif and ornamental props/geometry from both renderers and catalog, replaced abstract cover variants with typography/wireframe/chart, and updated all current instructions and examples. Contract rejection tests and default typography rendering test failed against the old implementation, then passed. Conditional JSX false visual fallback also reproduced and fixed on both renderers. A native JSX edit error was caught by the full suite/typecheck and fixed before final verification.
+
+Fresh-context consumer: first spec validated without issues using only the text brief and catalog, no reference images or existing examples. Saved as consumer-research.json after explicitly documented migration to the user's revised ornamental restrictions. One smoke test only, no consistency/success-rate claim.
+
+Superseding verification: 65 catalog entries; five new and six existing specs valid. Full tests 11/11 tasks (6 cached), web 486/native 430; typecheck 10/10 (2 cached), lint clean. Regenerated 30 paired screenshots and 30 full-height native previews; representative web/native compositions inspected across the three themes. All 31 browser checks passed; report smoke check 30 images/90 links, no failures. Existing native act warnings remain. Earlier theme study preserved; local branch only.

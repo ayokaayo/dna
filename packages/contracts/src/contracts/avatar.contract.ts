@@ -1,7 +1,6 @@
 import { z } from "zod"
 import { defineContract } from "../define.ts"
 import { ControlSize, Tone } from "../tokens.ts"
-import { MotifKind } from "./motif.contract.ts"
 
 export const AvatarContract = defineContract({
   id: "dna.avatar",
@@ -25,13 +24,12 @@ export const AvatarContract = defineContract({
     ring: z.boolean().default(false).describe("A decorative inset ring; does not convey selection or presence"),
     tone: Tone.default("neutral"),
     initialsStyle: z.enum(["label", "heading"]).default("label"),
-    decoration: z.union([z.literal("none"), MotifKind]).default("none").describe("Pure decoration, never a status"),
     status: z.object({ label: z.string().trim().min(1).max(40), tone: Tone.default("success") }).strict().optional().describe("A meaningful indicator whose label joins the accessible name"),
     decorative: z
       .boolean()
       .default(false)
       .describe("True when the name is already written next to it, so screen readers do not read the name twice"),
-  }).refine(p => !p.status || (!p.decorative && p.decoration === "none"), { path: ["status"], message: "Status needs an accessible avatar and cannot coexist with decoration" }),
+  }).refine(p => !p.status || !p.decorative, { path: ["status"], message: "Status needs an accessible avatar" }),
   ghost: (p) => ({ kind: "box", width: { control: p.size }, height: { control: p.size }, radius: "full" }),
   a11y: {
     role: "img",
@@ -42,7 +40,7 @@ export const AvatarContract = defineContract({
     { name: "Initials", props: { name: "Vinna Garciano" } },
     { name: "One name", props: { name: "Miguel", size: "sm" } },
     { name: "Large", props: { name: "Meridian Design Team", size: "lg" } },
-    { name: "Decorated", props: { name: "Miguel Ferreira", size: "lg", ring: true, initialsStyle: "heading", tone: "accent", decoration: "sparkle" } },
+    { name: "Typographic", props: { name: "Miguel Ferreira", size: "lg", ring: true, initialsStyle: "heading", tone: "accent" } },
   ],
 })
 

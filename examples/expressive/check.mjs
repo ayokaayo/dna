@@ -14,7 +14,7 @@ const axeSource = await readFile(webRequire.resolve('axe-core/axe.min.js'), 'utf
 const browser = await chromium.launch({ executablePath: chromiumPath() })
 const results = []
 try {
-  for (const theme of ['zero', 'punch', 'orbit']) for (const mode of ['light', 'dark']) for (const screen of ['onboarding', 'files', 'empty', 'research']) {
+  for (const theme of ['zero', 'punch', 'orbit']) for (const mode of ['light', 'dark']) for (const screen of ['onboarding', 'files', 'empty', 'research', 'consumer-research']) {
     const page = await browser.newPage({ viewport: { width: 1440, height: 1000 } })
     try {
       const errors = []

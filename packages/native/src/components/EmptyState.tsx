@@ -17,7 +17,7 @@ export function EmptyState(props: EmptyStateProps) {
   const Glyph = ICONS[p.icon]
   return (
     <View testID="dna:EmptyState" style={{ alignItems: "center", gap: tokens.space.md, paddingHorizontal: tokens.space.lg, paddingVertical: tokens.space["2xl"] }}>
-      {Children.count(props.visual) > 0 ? <View style={{ width: "100%", maxWidth: tokens.controlSize.lg * 7, alignItems: "center" }}>{props.visual}</View> : <View aria-hidden importantForAccessibility="no-hide-descendants">
+      {Children.toArray(props.visual).length > 0 ? <View style={{ width: "100%", maxWidth: tokens.controlSize.lg * 7, alignItems: "center" }}>{props.visual}</View> : <View aria-hidden importantForAccessibility="no-hide-descendants">
         <Glyph size={tokens.iconSize.lg * 2} color={color.fg.muted} weight="duotone" />
       </View>}
       <View style={{ alignItems: "center", gap: tokens.space["2xs"], maxWidth: 480 }}>

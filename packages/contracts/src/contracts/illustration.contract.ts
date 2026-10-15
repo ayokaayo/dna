@@ -1,7 +1,6 @@
 import { z } from "zod"
 import { defineContract } from "../define.ts"
 import { Tone } from "../tokens.ts"
-import { MotifKind } from "./motif.contract.ts"
 
 export const IllustrationRecipe = z.enum(["workspace", "documents", "growth"])
 export const IllustrationContract = defineContract({
@@ -14,14 +13,13 @@ export const IllustrationContract = defineContract({
   props: z.object({
     recipe: IllustrationRecipe,
     tone: Tone.default("accent"),
-    motif: MotifKind.default("sparkle"),
     size: z.enum(["sm", "md", "lg"]).default("md").describe("Maximum width derived from control sizes; always shrinks to its container"),
   }),
   ghost: () => ({ kind: "frame" }),
   a11y: { accessibleName: "none", notes: ["Always decorative. Put meaning in adjacent real text. The abstract bars are not data."] },
   examples: [
     { name: "Welcome", props: { recipe: "workspace" } },
-    { name: "Documents", props: { recipe: "documents", motif: "orbit" } },
-    { name: "Growth", props: { recipe: "growth", motif: "petals", tone: "success" } },
+    { name: "Documents", props: { recipe: "documents" } },
+    { name: "Growth", props: { recipe: "growth", tone: "success" } },
   ],
 })

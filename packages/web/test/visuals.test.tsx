@@ -1,6 +1,6 @@
 import { cleanup, fireEvent, render, screen, within } from "@testing-library/react"
 import { afterEach, expect, it } from "vitest"
-import { renderSpec } from "../src/index.ts"
+import { EmptyState, renderSpec } from "../src/index.ts"
 
 afterEach(cleanup)
 const node = (type: string, props: Record<string, unknown>) => <>{renderSpec({ type, props })}</>
@@ -24,6 +24,11 @@ it("replaces the empty-state icon with the visual slot", () => {
 
 it("keeps the empty-state default icon when its optional visual slot is empty", () => {
   const { container } = render(<>{renderSpec({ type: "EmptyState", props: { title: "Nothing here" }, slots: { visual: [] } })}</>)
+  expect(container.querySelectorAll("svg")).toHaveLength(1)
+})
+
+it("keeps the default icon when a JSX visual condition is false", () => {
+  const { container } = render(<EmptyState title="Nothing here" visual={false} />)
   expect(container.querySelectorAll("svg")).toHaveLength(1)
 })
 
@@ -63,4 +68,12 @@ it("sorts rich records by their labels and renders people and file metadata", ()
   expect(within(rows[1]!).getByText("Miguel Ferreira")).toBeTruthy()
   expect(within(rows[2]!).getByText("2 MB")).toBeTruthy()
   expect(document.querySelectorAll('[data-dna="Avatar"]')).toHaveLength(2)
+})
+
+it("uses a typography-only cover by default and offers meaningful wireframe art", () => {
+  const { container, rerender } = render(node("DocumentCover", { brand: "Meridian", title: "Research journal" }))
+  expect(screen.getByText("Research journal")).toBeTruthy()
+  expect(container.querySelector("svg")).toBeNull()
+  rerender(node("DocumentCover", { brand: "Meridian", title: "Research journal", variant: "wireframe" }))
+  expect(container.querySelector("svg rect")).not.toBeNull()
 })
