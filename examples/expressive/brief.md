@@ -7,3 +7,5 @@ Use only the generated DNA catalog, component contracts and code references. No 
 Validate the resulting spec. Inspect web and native previews in Zero, Punch and Orbit, light and dark.
 
 `research.json` is the implementing agent’s composition. `consumer-research.json` was composed by a separate fresh-context agent using only the original text brief and generated catalog, with no screenshots or existing example specs. Its first validation passed. After user review, the implementing agent removed its motif/decoration props and switched the cover to wireframe, matching the revised contracts. This is one consumer smoke test, not an independent multi-run benchmark or a measured agent-success rate.
+
+The exact pre-correction [brief](../../docs/reviews/evidence/consumer-original-brief.md) and [original output](../../docs/reviews/evidence/consumer-original.json) are archived for provenance; the original output is intentionally incompatible with the revised ornamental restrictions.

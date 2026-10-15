@@ -60,4 +60,4 @@ All twelve screenshots were visually inspected on 2026-10-15. Punch's display te
 
 Contrast checks: Zero 46, Punch 50 (including graphic structural borders), Orbit 46. New tests cover hard shadows in CSS/native, depth zero and graphic border contrast in both modes. All 11 repository test tasks passed without cache. All 10 repository typecheck tasks and targeted lint passed.
 
-This completes the first visual identity comparison. The controlled density comparison, exported theme consumed in a separate example, and 60-second recording remain the next parts of the larger theme-demo milestone.
+This completes the first visual identity comparison. The [follow-up study](../study/README.md) completes the controlled density comparison, exported-theme consumer and silent 60-second walkthrough, with measurements and Claude review.
