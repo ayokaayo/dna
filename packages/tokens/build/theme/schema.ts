@@ -43,10 +43,10 @@ export const ThemeParams = z
           .describe("What primary buttons, links and focus use: the master colour, or grey that reaches near-black on focus. Without a master colour both are grey"),
         text: z.enum(["crisp", "soft"]).default("crisp").describe("Body text colour: near-black (crisp) or one step softer"),
         strokes: z
-          .enum(["soft", "minimum", "strong"])
+          .enum(["soft", "minimum", "strong", "graphic"])
           .default("minimum")
           .describe(
-            "Control strokes: a light hairline that leans on the field fill (hover and focus still reach 3:1), the lightest grey that keeps 3:1 at rest, or a darker, more drawn look",
+            "Strokes: soft hairlines, minimum 3:1 control edges, strong control edges, or graphic high-contrast edges on both controls and structural boxes",
           ),
       })
       .strict(),
@@ -74,6 +74,7 @@ export const ThemeParams = z
       .object({
         radius: z.number().min(0).max(24).describe("Medium radius in px; other steps scale from it"),
         depth: z.number().min(0).max(1).describe("Shadow strength; 0 is flat"),
+        shadowStyle: z.enum(["soft", "hard"]).default("soft").describe("Soft ambient shadows or opaque, unblurred diagonal offsets; depth controls their distance and 0 removes them"),
         stroke: z.number().int().min(1).max(3).default(1).describe("Stroke width in px for control edges and borders; focus adds 1"),
       })
       .strict(),

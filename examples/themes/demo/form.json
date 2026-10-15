@@ -1,0 +1,216 @@
+{
+  "version": 1,
+  "title": "Theme comparison / Workspace settings",
+  "root": {
+    "type": "Stack",
+    "props": {
+      "gap": "lg"
+    },
+    "slots": {
+      "default": [
+        {
+          "type": "PageHeader",
+          "props": {
+            "title": "Workspace settings",
+            "eyebrow": "MERIDIAN / SETTINGS",
+            "description": "Manage your workspace identity, access and notifications."
+          }
+        },
+        {
+          "type": "Grid",
+          "props": {
+            "columns": 2,
+            "gap": "xl"
+          },
+          "slots": {
+            "default": [
+              {
+                "type": "Surface",
+                "props": {
+                  "padding": "lg",
+                  "border": true,
+                  "shadow": "raised"
+                },
+                "slots": {
+                  "default": [
+                    {
+                      "type": "Section",
+                      "props": {
+                        "title": "Workspace profile",
+                        "description": "The details your team sees."
+                      },
+                      "slots": {
+                        "default": [
+                          {
+                            "type": "Stack",
+                            "props": {
+                              "gap": "lg"
+                            },
+                            "slots": {
+                              "default": [
+                                {
+                                  "type": "TextField",
+                                  "props": {
+                                    "label": "Workspace name",
+                                    "defaultValue": "Meridian studio",
+                                    "isRequired": true
+                                  }
+                                },
+                                {
+                                  "type": "TextField",
+                                  "props": {
+                                    "label": "Workspace URL",
+                                    "defaultValue": "meridian",
+                                    "message": {
+                                      "tone": "error",
+                                      "text": "This URL is already taken. Try meridian-studio."
+                                    }
+                                  }
+                                },
+                                {
+                                  "type": "Select",
+                                  "props": {
+                                    "label": "Default language",
+                                    "defaultValue": "en",
+                                    "options": [
+                                      {
+                                        "value": "en",
+                                        "label": "English"
+                                      },
+                                      {
+                                        "value": "pt",
+                                        "label": "Portugu\u00eas"
+                                      },
+                                      {
+                                        "value": "es",
+                                        "label": "Espa\u00f1ol"
+                                      }
+                                    ]
+                                  }
+                                },
+                                {
+                                  "type": "TextField",
+                                  "props": {
+                                    "label": "Workspace ID",
+                                    "defaultValue": "ws_meridian_1042",
+                                    "isDisabled": true,
+                                    "description": "Assigned when the workspace was created."
+                                  }
+                                }
+                              ]
+                            }
+                          }
+                        ]
+                      }
+                    }
+                  ]
+                }
+              },
+              {
+                "type": "Surface",
+                "props": {
+                  "padding": "lg",
+                  "border": true,
+                  "shadow": "raised"
+                },
+                "slots": {
+                  "default": [
+                    {
+                      "type": "Section",
+                      "props": {
+                        "title": "Access & notifications",
+                        "description": "Choose what your team can do."
+                      },
+                      "slots": {
+                        "default": [
+                          {
+                            "type": "Stack",
+                            "props": {
+                              "gap": "lg"
+                            },
+                            "slots": {
+                              "default": [
+                                {
+                                  "type": "RadioGroup",
+                                  "props": {
+                                    "label": "Project access",
+                                    "defaultValue": "team",
+                                    "options": [
+                                      {
+                                        "value": "team",
+                                        "label": "Everyone in the workspace",
+                                        "description": "Team members can find and join projects."
+                                      },
+                                      {
+                                        "value": "invite",
+                                        "label": "Invited members only"
+                                      }
+                                    ]
+                                  }
+                                },
+                                {
+                                  "type": "Switch",
+                                  "props": {
+                                    "label": "Weekly activity summary",
+                                    "defaultSelected": true,
+                                    "description": "A Monday email with project and billing updates."
+                                  }
+                                },
+                                {
+                                  "type": "Checkbox",
+                                  "props": {
+                                    "label": "Require approval for external guests",
+                                    "defaultSelected": true
+                                  }
+                                },
+                                {
+                                  "type": "Banner",
+                                  "props": {
+                                    "title": "Changes apply to all 12 members",
+                                    "description": "Existing project permissions are preserved.",
+                                    "tone": "info"
+                                  }
+                                }
+                              ]
+                            }
+                          }
+                        ]
+                      }
+                    }
+                  ]
+                }
+              }
+            ]
+          }
+        },
+        {
+          "type": "Stack",
+          "props": {
+            "direction": "row",
+            "justify": "end",
+            "gap": "sm",
+            "wrap": true
+          },
+          "slots": {
+            "default": [
+              {
+                "type": "Button",
+                "props": {
+                  "label": "Cancel"
+                }
+              },
+              {
+                "type": "Button",
+                "props": {
+                  "label": "Save changes",
+                  "variant": "primary",
+                  "iconStart": "check"
+                }
+              }
+            ]
+          }
+        }
+      ]
+    }
+  }
+}

@@ -198,4 +198,16 @@ export const ROLE_PATCHES = {
       "border.control-hover": { ref: ["neutral", 200], against: "bg.surface", min: "ui" },
     },
   },
+  graphicStrokes: {
+    light: {
+      "border.default": { ref: ["neutral", 900], against: "bg.surface", min: "ui" },
+      "border.control": { ref: ["neutral", 900], against: "bg.surface", min: "ui" },
+      "border.control-hover": { ref: ["neutral", 950], against: "bg.surface", min: "ui" },
+    },
+    dark: {
+      "border.default": { ref: ["neutral", 100], against: "bg.surface", min: "ui" },
+      "border.control": { ref: ["neutral", 100], against: "bg.surface", min: "ui" },
+      "border.control-hover": { ref: ["neutral", 0], against: "bg.surface", min: "ui" },
+    },
+  },
 } satisfies Record<string, Record<Mode, Record<string, RoleRule>>>
