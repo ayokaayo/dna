@@ -21,4 +21,6 @@ What is scored, per run (`result.json`):
 
 Run it: `pnpm --filter @dna/evals run -- --briefs 1-10 --conditions spec,react-dna,react --agents claude --parallel 2`. Results land in `runs/<stamp>/` (ignored) and the summary in `results/<stamp>/summary.md` (kept). `pnpm --filter @dna/evals report -- <stamp>` rebuilds the summary.
 
-Needs Chrome (or `DNA_CHROMIUM`), and the `claude` and/or `codex` command logged in. Agents run with file edits allowed and shell limited to `npx`, `node`, `ls`, `cat`, `find`, `grep`, `mkdir` inside their folder.
+Needs Chrome (or `DNA_CHROMIUM`), and the `claude` and/or `codex` command logged in. Agents run with file edits allowed and a shell limited to reading, the checks and small scripts (`npx`, `node`, `python3`, `ls`, `cat`, `grep`, `sed` and the like).
+
+The person's own agent setup stays out of the runs, or it would leak into every condition (a planning skill that waits for approval stalled the first attempt). Claude Code runs with `--setting-sources project`, no MCP servers and no skills; Codex runs with a `CODEX_HOME` under the run folder holding only a copy of the login and the model line of the config. Both still read the workspace's `AGENTS.md` / `CLAUDE.md`.

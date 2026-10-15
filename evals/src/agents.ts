@@ -29,7 +29,14 @@ export interface AgentRun {
 
 const PROMPT = "Read AGENTS.md, TASK.md and BRIEF.md in this folder, then build the screen they describe. Work until the check named in AGENTS.md passes. Do not ask questions; make reasonable choices and list them in one short paragraph at the end."
 
-const CLAUDE_TOOLS = ["Read", "Write", "Edit", "Glob", "Grep", "Bash(npx:*)", "Bash(node:*)", "Bash(ls:*)", "Bash(cat:*)", "Bash(head:*)", "Bash(tail:*)", "Bash(wc:*)", "Bash(find:*)", "Bash(grep:*)", "Bash(mkdir:*)"]
+/** Files anywhere under the workspace (acceptEdits), and a shell limited to reading, running the checks and small scripts. */
+const CLAUDE_TOOLS = ["Read", "Write", "Edit", "Glob", "Grep", ...["npx", "node", "python3", "cd", "pwd", "ls", "cat", "head", "tail", "wc", "find", "grep", "rg", "mkdir", "cp", "mv", "touch", "echo", "printf", "sed", "awk", "sort", "cut", "tr", "diff", "readlink", "jq"].map((c) => `Bash(${c}:*)`)]
+
+/**
+ * Claude Code without the person's own setup: only the workspace's settings (no user plugins, hooks or
+ * permissions), no MCP servers, no skills. The workspace's CLAUDE.md still loads. Auth stays the user's.
+ */
+const CLAUDE_ISOLATION = ["--setting-sources", "project", "--strict-mcp-config", "--mcp-config", '{"mcpServers":{}}', "--disable-slash-commands"]
 
 const CHECK = /\b(dna (validate|theme check)|tsc\b|eslint\b)/
 const LOOK = /\bdna (shot|preview)\b/
@@ -40,6 +47,8 @@ export interface AgentOptions {
   timeoutMs: number
   /** Where the raw transcript (one JSON event per line) is written. */
   transcript: string
+  /** Codex: a CODEX_HOME holding only auth and a minimal config, so the person's skills and plugins stay out. */
+  codexHome?: string | undefined
 }
 
 function argsFor(agent: Agent, ws: string, o: AgentOptions): string[] {
@@ -50,6 +59,7 @@ function argsFor(agent: Agent, ws: string, o: AgentOptions): string[] {
       "--max-turns", String(o.maxTurns),
       "--permission-mode", "acceptEdits",
       "--no-session-persistence",
+      ...CLAUDE_ISOLATION,
       ...(o.model ? ["--model", o.model] : []),
       "--allowedTools", ...CLAUDE_TOOLS,
     ]
@@ -103,6 +113,7 @@ export function runAgent(agent: Agent, ws: string, o: AgentOptions): Promise<Age
   const log = createWriteStream(o.transcript)
   // The agent is not in a Claude Code session of its own: an inherited CLAUDECODE would make it think it is nested.
   const { CLAUDECODE: _c, CLAUDE_CODE_ENTRYPOINT: _e, ...env } = process.env
+  if (agent === "codex" && o.codexHome) env.CODEX_HOME = o.codexHome
   const child = spawn(agent, argsFor(agent, ws, o), { cwd: ws, env, stdio: ["ignore", "pipe", "pipe"] })
   const timer = setTimeout(() => {
     run.timedOut = true

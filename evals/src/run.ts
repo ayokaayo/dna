@@ -2,7 +2,7 @@
  * The eval runner: for every brief × condition × agent, prepare a workspace, run the agent, score the
  * result, and write the summary. `tsx src/run.ts --briefs 1-3 --conditions spec,react --agents claude --parallel 2`.
  */
-import { appendFileSync, cpSync, existsSync, mkdirSync, writeFileSync } from "node:fs"
+import { appendFileSync, copyFileSync, cpSync, existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs"
 import { homedir } from "node:os"
 import { join } from "node:path"
 import { AGENTS, runAgent, type Agent } from "./agents.ts"
@@ -53,6 +53,22 @@ log(`eval ${stamp}: ${all.length} briefs × ${conditions.join(",")} × ${agents.
 log(`workspaces in ${runRoot}; results in ${outRoot}`)
 
 const catalog = catalogDir(runRoot)
+
+/** A CODEX_HOME with the person's login and model, and nothing else of theirs (no skills, plugins, hooks or MCP servers). */
+function codexHome(): string | undefined {
+  if (!agents.includes("codex")) return undefined
+  const home = join(runRoot, "codex-home")
+  const userHome = process.env.CODEX_HOME ?? join(homedir(), ".codex")
+  if (!existsSync(join(home, "auth.json"))) {
+    mkdirSync(home, { recursive: true })
+    copyFileSync(join(userHome, "auth.json"), join(home, "auth.json"))
+    const userConfig = existsSync(join(userHome, "config.toml")) ? readFileSync(join(userHome, "config.toml"), "utf8") : ""
+    const keep = userConfig.split("\n").filter((l) => /^(model|model_reasoning_effort|service_tier) = /.test(l))
+    writeFileSync(join(home, "config.toml"), keep.join("\n") + "\n")
+  }
+  return home
+}
+const codex = codexHome()
 const auditor = await Auditor.open()
 const results: Result[] = []
 
@@ -68,7 +84,7 @@ async function one({ brief, condition, agent }: (typeof jobs)[number]) {
     return
   }
   log(`▶ ${name}`)
-  const run = await runAgent(agent, ws, { model, maxTurns, timeoutMs, transcript: join(out, "transcript.jsonl") })
+  const run = await runAgent(agent, ws, { model, maxTurns, timeoutMs, transcript: join(out, "transcript.jsonl"), codexHome: codex })
   log(`  ${name}: agent ${run.timedOut ? "timed out" : `exit ${run.exitCode}`}, ${run.turns} turns, ${run.commands.length} commands (${run.checks} checks, ${run.looks} looks), ${run.writes} writes, ${run.costUsd === null ? "cost unknown" : `$${run.costUsd.toFixed(2)}`}, ${(run.durationMs / 60000).toFixed(1)} min`)
   const output = join(ws, outputFile(condition))
   if (existsSync(output)) cpSync(output, join(out, outputFile(condition).replace("src/", "")))
