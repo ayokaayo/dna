@@ -77,3 +77,11 @@ it("uses a typography-only cover by default and offers meaningful wireframe art"
   rerender(node("DocumentCover", { brand: "Meridian", title: "Research journal", variant: "wireframe" }))
   expect(container.querySelector("svg rect")).not.toBeNull()
 })
+
+it("keeps decorative thumbnails free of clipped fallback text while loading and after failure", () => {
+  const { container } = render(node("Image", { src: "/missing.png", decorative: true }))
+  expect(screen.queryByText("Loading image")).toBeNull()
+  fireEvent.error(container.querySelector("img")!)
+  expect(screen.queryByText("Image unavailable")).toBeNull()
+  expect(container.querySelector('[data-dna="Image"]')).not.toBeNull()
+})

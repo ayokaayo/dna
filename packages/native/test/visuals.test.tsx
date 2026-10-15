@@ -68,3 +68,11 @@ it("sorts and speaks rich cell labels and metadata", async () => {
   expect(rows[1]!.props.accessibilityLabel).toBe("Vinna Garciano, Designer")
   expect(screen.getAllByTestId("dna:Avatar", { includeHiddenElements: true })).toHaveLength(2)
 })
+
+it("keeps decorative thumbnails free of clipped fallback text while loading and after failure", async () => {
+  await render(node("Image", { src: "/missing.png", decorative: true }))
+  expect(screen.queryByText("Loading image", { includeHiddenElements: true })).toBeNull()
+  await fireEvent(screen.getByTestId("dna:ImageContent", { includeHiddenElements: true }), "error")
+  expect(screen.queryByText("Image unavailable", { includeHiddenElements: true })).toBeNull()
+  expect(screen.getByTestId("dna:Image", { includeHiddenElements: true })).toBeTruthy()
+})

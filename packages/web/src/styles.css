@@ -367,6 +367,7 @@
   &[data-selected] { background-color: var(--dna-color-bg-neutral-hover); }
   &[data-focus-visible] { outline: var(--dna-border-width-focus) solid var(--dna-color-border-focus); outline-offset: calc(-1 * var(--dna-border-width-focus)); }
   &[data-disabled] { color: var(--dna-color-fg-disabled); background-color: transparent; }
+  &[data-disabled] [data-rich-description] { color: var(--dna-color-fg-disabled); }
 }
 @utility table-row-line {
   & + & { border-top: var(--dna-border-width-default) solid var(--dna-color-border-default); }

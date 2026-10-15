@@ -149,3 +149,24 @@ describe.skipIf(!chromiumPath())("in a browser", () => {
     expect(png.subarray(1, 4).toString()).toBe("PNG")
   })
 })
+
+it.skipIf(!chromiumPath())("dims rich cell descriptions with disabled web rows", { timeout: 60_000 }, async () => {
+  const { chromium } = await import("playwright-core")
+  const browser = await chromium.launch({ executablePath: chromiumPath()! })
+  try {
+    const page = await browser.newPage()
+    await page.setContent(await previewHtml({ ...card, show: "web", spec: { version: 1, root: { type: "Table", props: {
+      label: "People", columns: [{ id: "owner", header: "Owner", kind: "person" }],
+      rows: [
+        { id: "disabled", isDisabled: true, cells: { owner: { kind: "person", label: "Vinna", description: "Designer" } } },
+        { id: "enabled", cells: { owner: { kind: "person", label: "Miguel", description: "Researcher" } } },
+      ],
+    } } } }))
+    await page.getByText("Designer").waitFor()
+    const disabled = await page.getByText("Designer").evaluate(el => ({ color: getComputedStyle(el).color, rowColor: getComputedStyle(el.closest('tr')!).color, disabled: el.closest('tr')!.hasAttribute('data-disabled') }))
+    expect(disabled.disabled).toBe(true)
+    expect(disabled.color).toBe(disabled.rowColor)
+    const enabled = await page.getByText("Researcher").evaluate(el => ({ color: getComputedStyle(el).color, rowColor: getComputedStyle(el.closest('tr')!).color }))
+    expect(enabled.color).not.toBe(enabled.rowColor)
+  } finally { await browser.close() }
+})

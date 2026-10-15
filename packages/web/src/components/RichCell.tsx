@@ -9,7 +9,7 @@ export function RichCell({ value }: { value: RichCellValue }) {
     {value.kind === "person" ? <Avatar name={value.label} {...(value.src && { src: value.src })} size="sm" decorative /> : value.src ? <span className="size-control-sm shrink-0"><Image src={value.src} aspectRatio="square" decorative /></span> : <Icon name="file" />}
     <span className="flex flex-col min-w-none" style={{ overflowWrap: "anywhere" }}>
       <span>{value.label}</span>
-      {value.description && <span className="text-label-sm text-fg-muted">{value.description}</span>}
+      {value.description && <span data-rich-description="" className="text-label-sm text-fg-muted">{value.description}</span>}
     </span>
   </span>
 }
