@@ -14,7 +14,8 @@
   "dependencies": {
     "@dna/web": "workspace:*",
     "react": "19.2.3",
-    "react-dom": "19.2.3"
+    "react-dom": "19.2.3",
+    "@dna/contracts": "workspace:*"
   },
   "devDependencies": {
     "@types/react": "19.2.18",

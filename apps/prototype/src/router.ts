@@ -1,10 +1,11 @@
-/** Three screens in the hash, so links, Back and reloads work with no server. */
+/** Four screens in the hash, so links, Back and reloads work with no server. */
 import { useEffect, useState } from "react"
 
-export type Route = { name: "releases" } | { name: "release"; id: string } | { name: "agents" }
+export type Route = { name: "releases" } | { name: "release"; id: string } | { name: "agents" } | { name: "settings" }
 
 export function parse(hash: string): Route {
   const [, screen, id] = hash.replace(/^#/, "").split("/")
+  if (screen === "settings") return { name: "settings" }
   if (screen === "agents") return { name: "agents" }
   if (screen === "releases" && id) return { name: "release", id: decodeURIComponent(id) }
   return { name: "releases" }

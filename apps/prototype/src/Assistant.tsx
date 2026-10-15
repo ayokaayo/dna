@@ -1,5 +1,6 @@
 /** The release assistant: the conversation, drawn from the store, with the agent's requests under its turns. */
 import { ApprovalRequest, AssistantPanel, Button, Conversation, DiffReview, Message, Plan, PromptInput, Reasoning, showToast, Suggestions, ToolCall } from "@dna/web"
+import { WorkspaceSummaryRequest } from "./WorkspaceSummaryRequest.tsx"
 import { DIFF_FILES } from "./agent.ts"
 import { AGENT, ME, NEXT_VERSION, UNRELEASED } from "./fixtures.ts"
 import type { Ask, Work } from "./state.ts"
@@ -19,6 +20,7 @@ function WorkItem({ work }: { work: Work }) {
 function Request({ ask }: { ask: Ask }) {
   const { state, run, decide, approve, deny, send } = useStore()
   switch (ask.kind) {
+    case "workspace-summary": return <WorkspaceSummaryRequest />
     case "plan":
       return (
         <Plan

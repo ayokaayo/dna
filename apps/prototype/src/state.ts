@@ -9,7 +9,7 @@ export type Work =
   | { kind: "reasoning"; id: string; text: string; duration: string }
 
 /** What an agent turn asks of the person, drawn under its text from the shared flow state. */
-export type Ask = { kind: "plan" } | { kind: "diff" } | { kind: "approval" } | { kind: "suggestions"; items: { id: string; label: string; prompt?: string }[] }
+export type Ask = { kind: "workspace-summary" } | { kind: "plan" } | { kind: "diff" } | { kind: "approval" } | { kind: "suggestions"; items: { id: string; label: string; prompt?: string }[] }
 
 export type Turn =
   | { id: string; role: "user"; text: string; time: string }
@@ -136,7 +136,7 @@ export function reduce(s: State, a: Action): State {
         decisions: {},
         approval: "pending",
         releases: s.releases.filter((r) => r.id !== NEXT_VERSION),
-        turns: s.turns.map((t) => (t.role === "assistant" && t.ask && t.ask.kind !== "suggestions" ? (({ ask: _ask, ...rest }) => rest)(t) : t)),
+        turns: s.turns.map((t) => (t.role === "assistant" && t.ask && t.ask.kind !== "suggestions" && t.ask.kind !== "workspace-summary" ? (({ ask: _ask, ...rest }) => rest)(t) : t)),
       }
     case "reset":
       // A new chat starts the conversation over; a release that went live stays live.
