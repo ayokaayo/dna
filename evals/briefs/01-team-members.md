@@ -1,6 +1,6 @@
 # Team members
 
-Product: Meridian, a release-management tool for software teams. This is Settings → Team, where an admin manages who is in the workspace.
+Product: kaayo, a release-management tool for software teams. This is Settings → Team, where an admin manages who is in the workspace.
 
 Show:
 - A page title, a short description, and a primary action to invite someone.

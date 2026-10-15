@@ -12,7 +12,7 @@
           "type": "PageHeader",
           "props": {
             "title": "Workspace settings",
-            "eyebrow": "MERIDIAN / SETTINGS",
+            "eyebrow": "kaayo / SETTINGS",
             "description": "Manage your workspace identity, access and notifications."
           }
         },
@@ -52,7 +52,7 @@
                                   "type": "TextField",
                                   "props": {
                                     "label": "Workspace name",
-                                    "defaultValue": "Meridian studio",
+                                    "defaultValue": "kaayo studio",
                                     "isRequired": true
                                   }
                                 },
@@ -60,10 +60,10 @@
                                   "type": "TextField",
                                   "props": {
                                     "label": "Workspace URL",
-                                    "defaultValue": "meridian",
+                                    "defaultValue": "kaayo",
                                     "message": {
                                       "tone": "error",
-                                      "text": "This URL is already taken. Try meridian-studio."
+                                      "text": "This URL is already taken. Try kaayo-studio."
                                     }
                                   }
                                 },
@@ -92,7 +92,7 @@
                                   "type": "TextField",
                                   "props": {
                                     "label": "Workspace ID",
-                                    "defaultValue": "ws_meridian_1042",
+                                    "defaultValue": "ws_kaayo_1042",
                                     "isDisabled": true,
                                     "description": "Assigned when the workspace was created."
                                   }

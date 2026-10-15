@@ -6,12 +6,12 @@ import { initialState, reduce } from "../src/state.ts"
 import { buildSummary, summaryLines, summaryRegion } from "../src/settings-summary.ts"
 import { parse, href } from "../src/router.ts"
 
-const saved = { name: "Studio Meridian", slug: "studio", access: "invite" as const }
+const saved = { name: "Studio kaayo", slug: "studio", access: "invite" as const }
 describe("reviewed workspace structure", () => {
   it("renders the actual validated candidate only when accepted", () => {
     const candidate = buildSummary(saved)
     expect(summaryRegion(candidate, "accepted").spec.root.slots?.default).toHaveLength(1)
-    expect(JSON.stringify(summaryRegion(candidate, "accepted"))).toContain("Studio Meridian")
+    expect(JSON.stringify(summaryRegion(candidate, "accepted"))).toContain("Studio kaayo")
     expect(summaryRegion(candidate, "rejected").spec.root.slots?.default).toEqual([])
     expect(summaryRegion(candidate, "pending").spec.root.slots?.default).toEqual([])
   })

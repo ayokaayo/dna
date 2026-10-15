@@ -39,7 +39,7 @@ export const AvatarContract = defineContract({
   examples: [
     { name: "Initials", props: { name: "Vinna Garciano" } },
     { name: "One name", props: { name: "Miguel", size: "sm" } },
-    { name: "Large", props: { name: "Meridian Design Team", size: "lg" } },
+    { name: "Large", props: { name: "kaayo Design Team", size: "lg" } },
     { name: "Typographic", props: { name: "Miguel Ferreira", size: "lg", ring: true, initialsStyle: "heading", tone: "accent" } },
   ],
 })

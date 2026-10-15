@@ -12,7 +12,7 @@
           "type": "PageHeader",
           "props": {
             "title": "Dashboard",
-            "description": "Meridian studio, last 30 days."
+            "description": "kaayo studio, last 30 days."
           },
           "slots": {
             "actions": [
@@ -131,10 +131,10 @@
                             "type": "ListItem",
                             "props": {
                               "icon": "folder",
-                              "title": "Meridian redesign",
+                              "title": "kaayo redesign",
                               "description": "Checkout and account pages",
                               "meta": "Today",
-                              "href": "#p-meridian"
+                              "href": "#p-kaayo"
                             }
                           },
                           {
@@ -230,7 +230,7 @@
                           {
                             "id": "i3",
                             "cells": {
-                              "client": "Meridian",
+                              "client": "kaayo",
                               "status": {
                                 "label": "Sent",
                                 "tone": "neutral"

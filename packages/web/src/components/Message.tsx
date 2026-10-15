@@ -3,7 +3,6 @@ import { useId, useState, type ReactNode } from "react"
 import { useCopy } from "../lib/copy.ts"
 import { parseProps } from "../lib/contract.ts"
 import { IconAction, IconActions, IconToggle, paragraphs } from "../lib/agent.tsx"
-import { AiMark } from "./AiMark.tsx"
 import { Button } from "./Button.tsx"
 import { ICONS } from "./Icon.tsx"
 import { Markdown } from "./Markdown.tsx"
@@ -26,8 +25,8 @@ const DEFAULT_ACTIONS: Record<"user" | "assistant" | "system", Action[]> = { use
 const DEFAULT_AUTHOR = { user: "You", assistant: "Assistant", system: "System" }
 
 /**
- * One turn. The person's turn is a quiet box at the end of the row; the agent's is flush and full width with an
- * AI mark, since it holds code, plans and approvals. While streaming it is busy (a log reads it once, when done),
+ * One turn. The person's turn is a quiet box at the end of the row; the agent's is flush and full width,
+ * since it holds code, plans and approvals. While streaming it is busy (a log reads it once, when done),
  * shows a caret, and has no actions.
  */
 export function Message(props: MessageProps) {
@@ -86,7 +85,6 @@ export function Message(props: MessageProps) {
       data-status={p.status}
     >
       <div className={`flex items-center gap-xs min-w-none ${user && !p.author ? "sr-only" : ""}`}>
-        {!user && <AiMark label="AI" hideLabel size="md" />}
         <span id={id} className={`font-text truncate ${user ? "text-label-sm text-fg-muted" : "text-label-md"}`}>{author}</span>
         {p.time && <span className="font-text text-label-sm text-fg-subtle tabular-nums shrink-0">{p.time}</span>}
       </div>

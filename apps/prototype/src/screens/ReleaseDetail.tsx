@@ -29,7 +29,7 @@ export function ReleaseDetail({ id, navigate }: { id: string; navigate: (route: 
       key={release.id}
       back={{ label: "Releases", href: href({ name: "releases" }) }}
       eyebrow="Release"
-      title={`Meridian ${release.version}`}
+      title={`kaayo ${release.version}`}
       description={`${release.date} · by ${release.author}`}
       meta={<Badge {...STATUS_BADGE[release.status]} />}
       actions={<Button label={inFlight ? "Continue in assistant" : "Ask about this release"} variant={inFlight ? "primary" : "secondary"} iconStart="chat" onPress={() => assistant?.setOpen(true)} />}

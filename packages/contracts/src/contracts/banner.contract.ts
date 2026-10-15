@@ -66,6 +66,6 @@ export const BannerContract = defineContract({
       slots: { actions: [{ type: "Button", props: { label: "Add a card" } }] },
     },
     { name: "Failed", props: { title: "Sync failed", description: "Changes since 10:42 are only on this device.", tone: "danger" }, slots: { actions: [{ type: "Button", props: { label: "Retry" } }] } },
-    { name: "Done", props: { title: "Meridian 2.5.0 is live", tone: "success", isDismissable: true } },
+    { name: "Done", props: { title: "kaayo 2.5.0 is live", tone: "success", isDismissable: true } },
   ],
 })

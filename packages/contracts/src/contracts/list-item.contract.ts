@@ -53,7 +53,7 @@ export const ListItemContract = defineContract({
   },
   examples: [
     { name: "File", props: { icon: "file", title: "Q3 report.pdf", description: "Shared by Vinna Garciano", meta: "2.4 MB" } },
-    { name: "Person", props: { avatar: { name: "Catalin Sendresc" }, title: "Catalin Sendresc", description: "catalin@meridian.com", href: "#people-catalin" } },
+    { name: "Person", props: { avatar: { name: "Catalin Sendresc" }, title: "Catalin Sendresc", description: "catalin@kaayo.com", href: "#people-catalin" } },
     { name: "Setting", props: { icon: "bell", title: "Notifications", meta: "On", href: "#notifications" } },
   ],
 })

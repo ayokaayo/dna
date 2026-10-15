@@ -14,7 +14,7 @@ export function buildSummary(saved: Workspace): ScreenSpec {
         props: { title: "Workspace summary", description: "Your last saved settings in this session.", level: 2 },
         slots: { default: [
           { type: "Text", props: { style: "heading.sm", truncate: "end" }, slots: { default: saved.name } },
-          { type: "Text", props: { color: "muted", truncate: "end" }, slots: { default: `meridian.example/${saved.slug}` } },
+          { type: "Text", props: { color: "muted", truncate: "end" }, slots: { default: `kaayo.example/${saved.slug}` } },
           { type: "Text", slots: { default: saved.access === "invite" ? "Invite only" : "Anyone in the workspace" } },
         ] },
       }] },

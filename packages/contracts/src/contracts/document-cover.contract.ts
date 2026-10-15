@@ -20,7 +20,7 @@ export const DocumentCoverContract = defineContract({
   ghost: () => ({ kind: "box", width: "fill", height: { control: "lg", times: 6 }, radius: "md" }),
   a11y: { accessibleName: "none", notes: ["Text is readable in document order. The geometric artwork is decorative. Visible provenance says Cover illustration."] },
   examples: [
-    { name: "Brand guide", props: { brand: "Meridian", title: "Room for possibility.", subtitle: "Brand guidelines", footer: "Edition 01" } },
+    { name: "Brand guide", props: { brand: "kaayo", title: "Room for possibility.", subtitle: "Brand guidelines", footer: "Edition 01" } },
     { name: "Report", props: { brand: "Studio", title: "Quarterly overview", variant: "chart" } },
     { name: "Project brief", props: { brand: "Studio", title: "A new perspective", variant: "wireframe", footer: "Research notes" } },
   ],

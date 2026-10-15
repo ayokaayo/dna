@@ -11,7 +11,7 @@ describe("workspace settings", () => {
     await store.save()
     expect(store.getSnapshot().status).toBe("error")
     expect(store.getSnapshot().errors).toEqual({ name: expect.any(String), slug: expect.any(String) })
-    expect(store.getSnapshot().saved.slug).toBe("meridian")
+    expect(store.getSnapshot().saved.slug).toBe("kaayo")
     store.edit("name", "Corrected name")
     expect(store.getSnapshot().errors).toEqual({ slug: expect.any(String) })
   })
@@ -19,18 +19,18 @@ describe("workspace settings", () => {
   it("keeps every edit on a reserved URL rejection, then saves the correction", async () => {
     vi.useFakeTimers()
     const store = createSettingsStore()
-    store.edit("name", "Studio Meridian")
+    store.edit("name", "Studio kaayo")
     store.edit("slug", "taken")
     store.edit("access", "workspace")
     const rejected = store.save()
     await vi.runAllTimersAsync()
     await rejected
-    expect(store.getSnapshot()).toMatchObject({ status: "error", errors: { slug: expect.any(String) }, draft: { name: "Studio Meridian", slug: "taken", access: "workspace" }, saved: { slug: "meridian" } })
-    store.edit("slug", "studio-meridian")
+    expect(store.getSnapshot()).toMatchObject({ status: "error", errors: { slug: expect.any(String) }, draft: { name: "Studio kaayo", slug: "taken", access: "workspace" }, saved: { slug: "kaayo" } })
+    store.edit("slug", "studio-kaayo")
     const corrected = store.save()
     await vi.runAllTimersAsync()
     await corrected
-    expect(store.getSnapshot()).toMatchObject({ status: "success", saved: { name: "Studio Meridian", slug: "studio-meridian", access: "workspace" }, errors: {} })
+    expect(store.getSnapshot()).toMatchObject({ status: "success", saved: { name: "Studio kaayo", slug: "studio-kaayo", access: "workspace" }, errors: {} })
   })
 
   it("fails once, preserves the draft and retries successfully", async () => {
@@ -41,7 +41,7 @@ describe("workspace settings", () => {
     const failed = store.save()
     await vi.runAllTimersAsync()
     await failed
-    expect(store.getSnapshot()).toMatchObject({ status: "error", failure: "network", draft: { name: "Retained work" }, saved: { name: "Meridian" } })
+    expect(store.getSnapshot()).toMatchObject({ status: "error", failure: "network", draft: { name: "Retained work" }, saved: { name: "kaayo" } })
     const retry = store.save()
     await vi.runAllTimersAsync()
     await retry
@@ -87,7 +87,7 @@ describe("workspace settings", () => {
     store.cancelPending()
     await vi.runAllTimersAsync()
     await save
-    expect(store.getSnapshot()).toMatchObject({ status: "idle", draft: { name: "Retain after cancellation" }, saved: { name: "Meridian" } })
+    expect(store.getSnapshot()).toMatchObject({ status: "idle", draft: { name: "Retain after cancellation" }, saved: { name: "kaayo" } })
   })
 
   it("bounds names and URL lengths to the documented input limits", async () => {

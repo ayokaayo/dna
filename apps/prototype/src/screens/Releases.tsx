@@ -23,7 +23,7 @@ export function Releases({ navigate }: { navigate: (route: Route) => void }) {
     <Stack gap="lg">
       <PageHeader
         title="Releases"
-        description="What Meridian's customers have, and what ships next."
+        description="What kaayo's customers have, and what ships next."
         meta={<Counter value={state.releases.length} label="releases" />}
         actions={
           idle ? (
@@ -63,7 +63,7 @@ export function Releases({ navigate }: { navigate: (route: Route) => void }) {
         ]}
         rows={state.releases.map((r) => ({
           id: r.id,
-          cells: { version: `Meridian ${r.version}`, status: STATUS_BADGE[r.status], date: r.date, author: r.author, changes: r.changes.length },
+          cells: { version: `kaayo ${r.version}`, status: STATUS_BADGE[r.status], date: r.date, author: r.author, changes: r.changes.length },
         }))}
         onRowAction={(id) => navigate({ name: "release", id })}
       />

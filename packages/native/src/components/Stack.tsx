@@ -23,6 +23,7 @@ export function Stack(props: StackProps) {
         flexWrap: p.wrap ? "wrap" : "nowrap",
         flexGrow: p.grow ? 1 : 0,
         minWidth: 0,
+        ...(p.maxWidth === "md" ? { width: "100%", maxWidth: tokens.contentSize.md } as const : {}),
       }}
     >
       {props.children}

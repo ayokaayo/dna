@@ -1,4 +1,4 @@
-# DNA pilot: Meridian's release assistant and workspace settings
+# DNA pilot: kaayo's release assistant and workspace settings
 
 A disposable prototype that uses `@dna/web` in a real flow. It is hand-written JSX with local state, fake data and a scripted agent. Nothing is fetched and nothing is a model.
 
@@ -10,7 +10,7 @@ pnpm --filter @dna/prototype test     # walks the scripted flow through the redu
 
 ## The flow
 
-1. **Releases** lists Meridian's releases. Press **Draft release** (or pick it in the assistant).
+1. **Releases** lists kaayo's releases. Press **Draft release** (or pick it in the assistant).
 2. The assistant reads the 14 pull requests merged since 2.4.1, checks CI and proposes a **plan**. Press **Start**.
 3. It writes the release notes, then proposes three changes (version, changelog, status page notice) in a **diff review**. Accept or reject each one. Rejecting the version stops the release.
 4. It asks for **approval** to publish to production. **Publish** deploys, checks error rates and makes 2.5.0 live; **Deny** keeps it a draft.
@@ -25,6 +25,8 @@ Settings is now an active route (`#/settings`): edit name, URL and access, save 
 **Ask for a summary** opens a scripted assistant request in DiffReview. Accept inserts a validated summary Card above the form; Reject and Undo remove it. The form's input instances and unsaved edits stay intact. Saved values feed both the runtime spec and generated diff lines. This is one bounded structural region, not a spec runtime for the app.
 
 See [WORKFLOW-CHECK.md](WORKFLOW-CHECK.md) for failure controls, reproducible browser checks and the real-phone/unfamiliar-person completion gates. Those human/device gates remain pending.
+
+The sidebar follows the saved workspace name (initially kaayo). Settings uses a token-bounded form width and its own assistant conversation, with help for access, saving and URLs. Release chat stays separate. Facilitator controls live in a dialog opened by **Test controls**, visible only with `?demo=1`. The assistant uses typography and functional icons, without an automatic logo symbol.
 
 ## Files
 

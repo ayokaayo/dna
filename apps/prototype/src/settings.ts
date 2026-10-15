@@ -21,7 +21,7 @@ function validate(value: Workspace): Errors {
 }
 
 export function createSettingsStore() {
-  const initial: Workspace = { name: "Meridian", slug: "meridian", access: "invite" }
+  const initial: Workspace = { name: "kaayo", slug: "kaayo", access: "invite" }
   let state: SettingsState = { draft: initial, saved: initial, status: "idle", errors: {}, failure: null, failNext: false, revision: 0, attempts: 0, summary: "pending" }
   let generation = 0
   const listeners = new Set<() => void>()

@@ -1,6 +1,6 @@
 # Agent runs
 
-Product: Meridian. Agents do background work (writing release notes, triaging failures, checking licences); this is the inbox where a person watches them and answers when they are needed.
+Product: kaayo. Agents do background work (writing release notes, triaging failures, checking licences); this is the inbox where a person watches them and answers when they are needed.
 
 Show:
 - A list of runs grouped in three groups: waiting on you (2), running (3), done (4). Each run says what the agent is doing or waiting on, which agent, and how long ago.

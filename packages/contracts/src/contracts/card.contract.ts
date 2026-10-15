@@ -59,10 +59,10 @@ export const CardContract = defineContract({
     ],
   },
   examples: [
-    { name: "Document", props: { title: "Brand guidelines", description: "A template ready for your team." }, slots: { visual: [{ type: "DocumentCover", props: { brand: "Meridian", title: "Room for possibility.", footer: "Edition 01" } }] } },
+    { name: "Document", props: { title: "Brand guidelines", description: "A template ready for your team." }, slots: { visual: [{ type: "DocumentCover", props: { brand: "kaayo", title: "Room for possibility.", footer: "Edition 01" } }] } },
     {
       name: "Project",
-      props: { eyebrow: "Project", title: "Meridian redesign", description: "New checkout and account pages, shipping in March." },
+      props: { eyebrow: "Project", title: "kaayo redesign", description: "New checkout and account pages, shipping in March." },
       slots: {
         meta: [{ type: "Badge", props: { label: "On track", tone: "success" } }],
         actions: [

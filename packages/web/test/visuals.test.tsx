@@ -10,7 +10,7 @@ it("renders coded artwork as hidden decoration and keeps document content readab
   expect(container.querySelector('[data-dna="Illustration"]')?.getAttribute("aria-hidden")).toBe("true")
   expect(container.querySelector("svg path, svg rect")).not.toBeNull()
   expect(screen.queryByRole("img")).toBeNull()
-  render(node("DocumentCover", { brand: "Meridian", title: "A new perspective" }))
+  render(node("DocumentCover", { brand: "kaayo", title: "A new perspective" }))
   expect(screen.getByText("A new perspective")).toBeTruthy()
   expect(screen.getByText("Cover illustration")).toBeTruthy()
 })
@@ -71,10 +71,10 @@ it("sorts rich records by their labels and renders people and file metadata", ()
 })
 
 it("uses a typography-only cover by default and offers meaningful wireframe art", () => {
-  const { container, rerender } = render(node("DocumentCover", { brand: "Meridian", title: "Research journal" }))
+  const { container, rerender } = render(node("DocumentCover", { brand: "kaayo", title: "Research journal" }))
   expect(screen.getByText("Research journal")).toBeTruthy()
   expect(container.querySelector("svg")).toBeNull()
-  rerender(node("DocumentCover", { brand: "Meridian", title: "Research journal", variant: "wireframe" }))
+  rerender(node("DocumentCover", { brand: "kaayo", title: "Research journal", variant: "wireframe" }))
   expect(container.querySelector("svg rect")).not.toBeNull()
 })
 

@@ -34,9 +34,9 @@ describe("expressive vocabulary", () => {
   })
 
   it("requires useful cover content and media descriptions", () => {
-    expect(issues("DocumentCover", { brand: "Meridian", title: "Brand guidelines", variant: "typography" })).toEqual([])
-    for (const variant of ["wireframe", "chart"]) expect(issues("DocumentCover", { brand: "Meridian", title: "Research", variant })).toEqual([])
-    for (const variant of ["orbit", "blocks"]) expect(issues("DocumentCover", { brand: "Meridian", title: "Research", variant }).length).toBeGreaterThan(0)
+    expect(issues("DocumentCover", { brand: "kaayo", title: "Brand guidelines", variant: "typography" })).toEqual([])
+    for (const variant of ["wireframe", "chart"]) expect(issues("DocumentCover", { brand: "kaayo", title: "Research", variant })).toEqual([])
+    for (const variant of ["orbit", "blocks"]) expect(issues("DocumentCover", { brand: "kaayo", title: "Research", variant }).length).toBeGreaterThan(0)
     expect(issues("DocumentCover", { brand: " ", title: " " }).length).toBeGreaterThan(0)
     expect(issues("Image", { src: "/preview.png", alt: "First page of the brand guidelines" })).toEqual([])
     expect(issues("Image", { src: "/preview.png", decorative: true })).toEqual([])

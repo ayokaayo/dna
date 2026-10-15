@@ -3,7 +3,7 @@
   "version": "0.0.0",
   "private": true,
   "type": "module",
-  "description": "A disposable pilot built with @dna/web: Meridian's release assistant. Hand-written JSX, local state, fake data, a scripted agent.",
+  "description": "A disposable pilot built with @dna/web: kaayo's release assistant. Hand-written JSX, local state, fake data, a scripted agent.",
   "scripts": {
     "dev": "pnpm --filter @dna/web build && vite",
     "build": "vite build",

@@ -8,7 +8,7 @@ it("hides coded artwork and renders readable document content", async () => {
   await render(node("Illustration", { recipe: "workspace" }))
   expect(screen.getByTestId("dna:Illustration", { includeHiddenElements: true }).props.accessibilityElementsHidden).toBe(true)
   expect(screen.queryByRole("img")).toBeNull()
-  await render(node("DocumentCover", { brand: "Meridian", title: "A new perspective" }))
+  await render(node("DocumentCover", { brand: "kaayo", title: "A new perspective" }))
   expect(screen.getByText("A new perspective")).toBeTruthy()
   expect(screen.getByText("Cover illustration")).toBeTruthy()
 })

@@ -52,7 +52,7 @@ export const TopNavContract = defineContract({
     {
       name: "Product bar",
       props: {
-        brand: { name: "Meridian", href: "#home" },
+        brand: { name: "kaayo", href: "#home" },
         current: "projects",
         items: [
           { id: "overview", label: "Overview", href: "#overview" },
@@ -69,7 +69,7 @@ export const TopNavContract = defineContract({
         ],
       },
     },
-    { name: "Brand only", description: "With a sidebar across the top, the bar keeps only the name and the actions.", props: { brand: { name: "Meridian", href: "#home" } } },
+    { name: "Brand only", description: "With a sidebar across the top, the bar keeps only the name and the actions.", props: { brand: { name: "kaayo", href: "#home" } } },
     {
       name: "Beside a sidebar",
       description: "Cloudflare's arrangement: the section's title and the app's actions.",

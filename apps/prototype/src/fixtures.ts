@@ -1,4 +1,4 @@
-/** Fake data for Meridian, the studio DNA's examples use. Nothing here is fetched. */
+/** Fake data for kaayo, the studio DNA's examples use. Nothing here is fetched. */
 
 export type ChangeKind = "feature" | "fix" | "chore"
 export type Change = { id: string; number: number; title: string; kind: ChangeKind; author: string }
@@ -10,7 +10,7 @@ export type RunStatus = "waiting" | "running" | "failed" | "done" | "stopped"
 export type Run = { id: string; title: string; status: RunStatus; detail?: string; progress?: { done: number; total: number }; updated?: string; release?: string }
 
 export const ME = "Miguel Ferreira"
-export const AGENT = "Release assistant"
+export const AGENT = "kaayo assistant"
 export const NEXT_VERSION = "2.5.0"
 
 const change = (number: number, kind: ChangeKind, title: string, author: string): Change => ({ id: `pr-${number}`, number, title, kind, author })
@@ -34,7 +34,7 @@ export const UNRELEASED: Change[] = [
 ]
 
 /** The notes the assistant drafts from UNRELEASED. */
-export const DRAFT_NOTES = `## Meridian ${NEXT_VERSION}
+export const DRAFT_NOTES = `## kaayo ${NEXT_VERSION}
 
 ### New
 - **Saved filters** on the projects list, so a view you use every day is one click away (#412).
@@ -60,7 +60,7 @@ export const RELEASES: Release[] = [
     status: "live",
     date: "8 Oct",
     author: "Norma Torres",
-    notes: "## Meridian 2.4.1\n\n### Fixed\n- Payments page failed to load for teams with more than 50 invoices.\n- Restored the 2.3 export menu that 2.4.0 hid.",
+    notes: "## kaayo 2.4.1\n\n### Fixed\n- Payments page failed to load for teams with more than 50 invoices.\n- Restored the 2.3 export menu that 2.4.0 hid.",
     changes: [change(405, "fix", "Payments page failed with 50+ invoices", "Norma Torres"), change(406, "fix", "Restore the export menu", "Vinna Garciano")],
   },
   {
@@ -69,7 +69,7 @@ export const RELEASES: Release[] = [
     status: "superseded",
     date: "2 Oct",
     author: "Catalin Sendresc",
-    notes: "## Meridian 2.4.0\n\n### New\n- Team roles: owner, editor and viewer.\n- Bulk archive on the projects list.",
+    notes: "## kaayo 2.4.0\n\n### New\n- Team roles: owner, editor and viewer.\n- Bulk archive on the projects list.",
     changes: [change(390, "feature", "Team roles", "Catalin Sendresc"), change(396, "feature", "Bulk archive projects", "Vinna Garciano"), change(399, "chore", "Move exports into the More menu", "Norma Torres")],
   },
   {
@@ -78,7 +78,7 @@ export const RELEASES: Release[] = [
     status: "rolled-back",
     date: "24 Sep",
     author: "Vinna Garciano",
-    notes: "## Meridian 2.3.2\n\nRolled back the same day: the new PDF renderer timed out on large invoices.",
+    notes: "## kaayo 2.3.2\n\nRolled back the same day: the new PDF renderer timed out on large invoices.",
     changes: [change(381, "chore", "New PDF renderer", "Vinna Garciano")],
   },
   {
@@ -87,7 +87,7 @@ export const RELEASES: Release[] = [
     status: "superseded",
     date: "17 Sep",
     author: "Norma Torres",
-    notes: "## Meridian 2.3.1\n\n### Fixed\n- Login loop on Safari 18.",
+    notes: "## kaayo 2.3.1\n\n### Fixed\n- Login loop on Safari 18.",
     changes: [change(377, "fix", "Login loop on Safari 18", "Norma Torres")],
   },
 ]

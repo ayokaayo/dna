@@ -148,8 +148,8 @@
                   },
                   "options": [
                     {
-                      "id": "meridian",
-                      "label": "Meridian studio"
+                      "id": "kaayo",
+                      "label": "kaayo studio"
                     },
                     {
                       "id": "atlas",
@@ -160,7 +160,7 @@
                       "label": "Miguel Ferreira"
                     }
                   ],
-                  "selected": "meridian",
+                  "selected": "kaayo",
                   "actions": [
                     {
                       "id": "create",
@@ -174,7 +174,7 @@
                     {
                       "type": "Button",
                       "props": {
-                        "label": "Meridian studio",
+                        "label": "kaayo studio",
                         "iconStart": "users",
                         "iconEnd": "chevron-down",
                         "variant": "tertiary"
@@ -296,7 +296,7 @@
                           "id": "invite",
                           "label": "Invite people",
                           "icon": "users",
-                          "description": "Add someone to Meridian studio"
+                          "description": "Add someone to kaayo studio"
                         },
                         {
                           "id": "ask-ai",

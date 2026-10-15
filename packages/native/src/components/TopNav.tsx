@@ -28,7 +28,7 @@ export function TopNav(props: TopNavProps) {
   const { tokens, color } = useTheme()
   const shell = use(ShellContext)
   const assistant = use(AssistantContext)
-  const Mark = ICONS.dna
+  const Mark = ICONS.chat
   const label = tokens.text["label.md"]
   const [width, setWidth] = useState<number | undefined>(undefined)
   const narrow = width !== undefined && width < tokens.breakpoint.medium

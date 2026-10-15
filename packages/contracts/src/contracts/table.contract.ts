@@ -125,7 +125,7 @@ export const TableContract = defineContract({
           { id: "amount", header: "Amount", kind: "number", allowsSorting: true },
         ],
         rows: [
-          { id: "1042", cells: { number: "INV-1042", client: "Meridian", status: { label: "Paid", tone: "success" }, amount: 1280 } },
+          { id: "1042", cells: { number: "INV-1042", client: "kaayo", status: { label: "Paid", tone: "success" }, amount: 1280 } },
           { id: "1043", cells: { number: "INV-1043", client: "Contoso", status: { label: "Overdue", tone: "danger" }, amount: 640.5 } },
           { id: "1044", cells: { number: "INV-1044", client: "Fabrikam", status: { label: "Draft" }, amount: 3920 } },
           { id: "1045", cells: { number: "INV-1045", client: "Tailspin", status: { label: "Sent", tone: "info" }, amount: 215 } },

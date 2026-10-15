@@ -12,13 +12,13 @@
           "type": "PageHeader",
           "props": {
             "title": "Brand guidelines",
-            "description": "Meridian / Shared files"
+            "description": "kaayo / Shared files"
           }
         },
         {
           "type": "DocumentCover",
           "props": {
-            "brand": "Meridian Studio",
+            "brand": "kaayo Studio",
             "title": "Room for possibility.",
             "subtitle": "A practical guide to our shared identity.",
             "footer": "Brand guidelines · Edition 01",

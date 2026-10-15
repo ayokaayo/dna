@@ -536,8 +536,8 @@ describe("navigation", () => {
   it("routes through onNavigate instead of following the href", async () => {
     const user = userEvent.setup()
     const onNavigate = vi.fn()
-    render(<TopNav brand={{ name: "Meridian", href: "#home" }} items={groups[0]!.items as { id: string; label: string; href: string }[]} current="home" onNavigate={onNavigate} />)
-    expect(screen.getByRole("link", { name: "Meridian" }).getAttribute("href")).toBe("#home")
+    render(<TopNav brand={{ name: "kaayo", href: "#home" }} items={groups[0]!.items as { id: string; label: string; href: string }[]} current="home" onNavigate={onNavigate} />)
+    expect(screen.getByRole("link", { name: "kaayo" }).getAttribute("href")).toBe("#home")
     expect(screen.getByRole("link", { name: "Home" }).getAttribute("aria-current")).toBe("page")
     await user.click(screen.getByRole("link", { name: "Inbox, 3" }))
     expect(onNavigate).toHaveBeenLastCalledWith("inbox")
@@ -621,7 +621,7 @@ describe("navigation", () => {
   })
 
   it("has no Menu button without a sidebar, and switches layout at the size classes", () => {
-    render(<AppShell header={<TopNav brand={{ name: "Meridian", href: "#home" }} />}><p>Screen</p></AppShell>)
+    render(<AppShell header={<TopNav brand={{ name: "kaayo", href: "#home" }} />}><p>Screen</p></AppShell>)
     expect(screen.queryByRole("button", { name: "Open navigation" })).toBeNull()
     expect(css).toContain(`@container dna-shell (width < ${breakpoint("expanded")})`)
     expect(css).toContain(`@container dna-top-nav (width < ${breakpoint("medium")})`)
@@ -631,7 +631,7 @@ describe("navigation", () => {
 describe("Popover", () => {
   const options = [
     { id: "miguel", label: "Miguel Ferreira" },
-    { id: "meridian", label: "Meridian studio" },
+    { id: "kaayo", label: "kaayo studio" },
     { id: "atlas", label: "Atlas" },
   ]
 
@@ -656,10 +656,10 @@ describe("Popover", () => {
     const panel = await screen.findByRole("dialog", { name: "Switch account" })
     expect(within(panel).getByRole("menuitemradio", { name: "Miguel Ferreira" }).getAttribute("aria-checked")).toBe("true")
     expect(document.activeElement).toBe(within(panel).getByRole("searchbox"))
-    await user.keyboard("meri")
+    await user.keyboard("kaay")
     expect(within(panel).queryByRole("menuitemradio", { name: "Atlas" })).toBeNull()
-    await user.click(within(panel).getByRole("menuitemradio", { name: "Meridian studio" }))
-    expect(onSelect).toHaveBeenLastCalledWith("meridian")
+    await user.click(within(panel).getByRole("menuitemradio", { name: "kaayo studio" }))
+    expect(onSelect).toHaveBeenLastCalledWith("kaayo")
     await waitFor(() => expect(screen.queryByRole("dialog")).toBeNull())
     await user.click(trigger)
     await user.click(await screen.findByRole("menuitem", { name: "Create account" }))
@@ -670,9 +670,9 @@ describe("Popover", () => {
   it("as a context menu: opens on right-click and on Shift+F10, and Escape closes it", async () => {
     const user = userEvent.setup()
     render(
-      <Popover label="Project actions" openOn="context" actions={[{ id: "rename", label: "Rename" }, { id: "delete", label: "Delete", variant: "danger" }]} trigger={<a href="#p">Meridian redesign</a>} />,
+      <Popover label="Project actions" openOn="context" actions={[{ id: "rename", label: "Rename" }, { id: "delete", label: "Delete", variant: "danger" }]} trigger={<a href="#p">kaayo redesign</a>} />,
     )
-    const link = screen.getByRole("link", { name: "Meridian redesign" })
+    const link = screen.getByRole("link", { name: "kaayo redesign" })
     fireEvent.contextMenu(link, { clientX: 20, clientY: 10 })
     expect(await screen.findByRole("dialog", { name: "Project actions" })).toBeTruthy()
     await user.keyboard("{Escape}")
@@ -791,13 +791,13 @@ describe("PageHeader", () => {
     const user = userEvent.setup()
     const onSectionChange = vi.fn()
     render(
-      <PageHeader title="Meridian" back={{ label: "Projects", href: "#projects" }} sections={sections} onSectionChange={onSectionChange} actions={<Button label="Edit" variant="primary" />}>
+      <PageHeader title="kaayo" back={{ label: "Projects", href: "#projects" }} sections={sections} onSectionChange={onSectionChange} actions={<Button label="Edit" variant="primary" />}>
         <p>Overview panel</p>
         <p>Activity panel</p>
         <p>Files panel</p>
       </PageHeader>,
     )
-    expect(screen.getByRole("heading", { level: 1, name: "Meridian" })).toBeTruthy()
+    expect(screen.getByRole("heading", { level: 1, name: "kaayo" })).toBeTruthy()
     expect(screen.getByRole("link", { name: "Projects" }).getAttribute("href")).toBe("#projects")
     expect(screen.getByRole("tablist", { name: "Sections" })).toBeTruthy()
     // With no defaultSection, the first enabled section shows.
@@ -1094,7 +1094,7 @@ describe("screen specs", () => {
     const user = userEvent.setup()
     const spec = JSON.parse(readFileSync(join(screensDir, "project-detail.json"), "utf8"))
     render(<>{renderSpec(spec.root)}</>)
-    expect(screen.getAllByRole("heading", { level: 1 }).map((h) => h.textContent)).toEqual(["Meridian redesign"])
+    expect(screen.getAllByRole("heading", { level: 1 }).map((h) => h.textContent)).toEqual(["kaayo redesign"])
     expect(screen.getByRole("list", { name: "Recent activity" })).toBeTruthy()
     await user.click(screen.getByRole("tab", { name: /Files/ }))
     expect(screen.getByRole("grid", { name: "Files" })).toBeTruthy()
