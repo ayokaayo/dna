@@ -1,0 +1,51 @@
+import { Component, useEffect, useState, type ReactNode } from "react"
+import { createRoot } from "react-dom/client"
+import { Banner, IconStyle, ThinkingDots, ThinkingMarkProvider, renderSpec } from "@dna/web"
+import { compileLive } from "@dna/tokens/studio"
+import { checkWorkspace, type Workspace } from "./workspace.ts"
+
+class Boundary extends Component<{ children: ReactNode }, { failed: boolean }> {
+  override state = { failed: false }
+  static getDerivedStateFromError() { return { failed: true } }
+  override render() { return this.state.failed ? <Banner tone="danger" title="This preview could not render" description="Try another example or discard the proposed change." /> : this.props.children }
+}
+function CanvasRoot() {
+  const [view, setView] = useState<{ workspace: Workspace; mode: "light" | "dark"; sequence: number } | null>(null)
+  const [error, setError] = useState("")
+  useEffect(() => {
+    const receive = (event: MessageEvent) => {
+      if (event.source !== parent || event.origin !== location.origin || event.data?.type !== "dna:render") return
+      const result = checkWorkspace(event.data.workspace)
+      if (!result.ok) { setError(result.issues.join(" ")); return }
+      if (!["light", "dark"].includes(event.data.mode) || !Number.isSafeInteger(event.data.sequence)) return
+      setError("")
+      setView({ workspace: result.value, mode: event.data.mode, sequence: event.data.sequence })
+    }
+    addEventListener("message", receive)
+    // Preview links are visual content, never navigation or a way out of the frame.
+    const noNavigation = (event: MouseEvent) => { if ((event.target as Element | null)?.closest("a")) event.preventDefault() }
+    document.addEventListener("click", noNavigation, true)
+    parent.postMessage({ type: "dna:ready" }, location.origin)
+    return () => { removeEventListener("message", receive); document.removeEventListener("click", noNavigation, true) }
+  }, [])
+  useEffect(() => {
+    if (!view) return
+    document.documentElement.dataset.theme = view.mode
+    const families = [...new Set([view.workspace.theme.type.text[0], view.workspace.theme.type.heading[0], view.workspace.theme.type.code[0]])].filter((name): name is string => Boolean(name) && !/^(system|ui-|sans-serif|serif|monospace|-apple|BlinkMac)/.test(name!))
+    let link = document.querySelector<HTMLLinkElement>("link[data-fonts]")
+    if (!link) { link = document.createElement("link"); link.rel = "stylesheet"; link.dataset.fonts = ""; document.head.append(link) }
+    link.href = `https://fonts.googleapis.com/css2?${families.map(f => `family=${encodeURIComponent(f)}:wght@400;500;600;700`).join("&")}&display=swap`
+    parent.postMessage({ type: "dna:rendered", sequence: view.sequence }, location.origin)
+  }, [view])
+  if (error) return <Banner tone="danger" title="Preview validation failed" description={error.slice(0, 240)} />
+  if (!view) return null
+  const live = compileLive(view.workspace.theme, "canvas")
+  const framed = ["AppShell", "Conversation", "AssistantPanel"].includes(view.workspace.screen.root.type)
+  return <ThinkingMarkProvider mark={ThinkingDots}><IconStyle weight={view.workspace.theme.icons?.weight ?? "regular"}>
+    <style>{live.css}</style>
+    <div className="canvas-screen" data-framed={framed}>
+      <Boundary key={view.sequence}>{renderSpec(view.workspace.screen.root)}</Boundary>
+    </div>
+  </IconStyle></ThinkingMarkProvider>
+}
+createRoot(document.getElementById("root")!).render(<CanvasRoot />)

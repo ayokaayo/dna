@@ -1,11 +1,32 @@
 {
-  "name": "@dna/studio", "version": "0.1.0", "private": true, "type": "module",
+  "name": "@dna/studio",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
   "scripts": {
-    "dev": "pnpm --filter @dna/web build && tsx scripts/bundle.ts && vite",
+    "dev": "pnpm --filter @dna/web gallery:site && tsx scripts/bundle.ts && vite",
     "build": "tsx scripts/bundle.ts && vite build",
     "typecheck": "tsc -p tsconfig.json",
-    "test": "vitest run"
+    "test": "vitest run",
+    "package:site": "tsx scripts/package-site.ts",
+    "check:browser": "tsx scripts/check-browser.mts"
   },
-  "dependencies": { "@dna/contracts": "workspace:*", "@dna/tokens": "workspace:*", "@dna/web": "workspace:*", "react": "19.2.3", "react-dom": "19.2.3", "zod": "4.6.6" },
-  "devDependencies": { "@types/node": "24.19.2", "@types/react": "19.2.18", "@types/react-dom": "19.2.7", "@vitejs/plugin-react": "6.1.1", "esbuild": "0.28.2", "tsx": "4.23.15", "vite": "8.3.1", "vitest": "5.0.4" }
+  "dependencies": {
+    "@dna/contracts": "workspace:*",
+    "@dna/tokens": "workspace:*",
+    "@dna/web": "workspace:*",
+    "react": "19.2.3",
+    "react-dom": "19.2.3",
+    "zod": "4.6.6"
+  },
+  "devDependencies": {
+    "@types/node": "24.19.2",
+    "@types/react": "19.2.18",
+    "@types/react-dom": "19.2.7",
+    "@vitejs/plugin-react": "6.1.1",
+    "esbuild": "0.28.2",
+    "tsx": "4.23.15",
+    "vite": "8.3.1",
+    "vitest": "5.0.4"
+  }
 }

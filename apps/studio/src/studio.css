@@ -1,0 +1,16 @@
+html, body, #root { height: 100%; margin: 0; min-width: 0; }
+body { background: var(--dna-color-bg-canvas); color: var(--dna-color-fg-default); }
+.studio-page { display: flex; flex-direction: column; gap: var(--dna-space-md); max-width: calc(var(--dna-size-content-md) * 2); margin-inline: auto; padding-bottom: var(--dna-space-xl); }
+.studio-hero { padding-block: var(--dna-space-xl); }
+.studio-preview-stage { padding: var(--dna-space-sm); border-radius: var(--dna-radius-lg); background: var(--dna-color-bg-sunken); display: flex; flex-direction: column; align-items: center; gap: var(--dna-space-sm); min-width: 0; }
+.studio-preview { display: block; width: 100%; height: var(--dna-size-content-md); border: var(--dna-border-width-default) solid var(--dna-color-border-default); border-radius: var(--dna-radius-md); background: var(--dna-color-bg-canvas); }
+.studio-preview-stage[data-phone="true"] .studio-preview { width: min(100%, var(--dna-size-panel-md)); }
+.studio-preview-stage[data-compact="true"] .studio-preview { height: var(--dna-size-dialog-md); }
+.studio-details { border-block-start: var(--dna-border-width-default) solid var(--dna-color-border-default); padding-block: var(--dna-space-md); min-width: 0; }
+.studio-details summary { cursor: pointer; font-family: var(--dna-font-family-text); font-size: var(--dna-text-label-md-font-size); font-weight: var(--dna-font-weight-semibold); margin-bottom: var(--dna-space-md); }
+.studio-link { color: var(--dna-color-fg-default); text-decoration: underline; }
+.studio-table-scroll { overflow: auto; }
+.studio-table { width: 100%; border-collapse: collapse; font-family: var(--dna-font-family-text); font-size: var(--dna-text-body-sm-font-size); text-align: start; }
+.studio-table caption { text-align: start; padding-block: var(--dna-space-sm); }
+.studio-table th, .studio-table td { text-align: start; padding: var(--dna-space-sm); border-bottom: var(--dna-border-width-default) solid var(--dna-color-border-default); }
+.studio-table th { font-weight: var(--dna-font-weight-semibold); }
