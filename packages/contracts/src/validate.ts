@@ -89,6 +89,16 @@ const withSuggestion = (issue: SpecIssue, name: string, candidates: readonly str
 
 const byId = new Map(Object.values(catalog).map((c) => [c.id as string, c as Contract]))
 
+const isRecord = (v: unknown): v is Record<string, unknown> => typeof v === "object" && v !== null && !Array.isArray(v)
+
+/** What a wrong value is, in the words of the message: "an object", "a number", "null". */
+function describe(v: unknown): string {
+  if (v === null) return "null"
+  if (Array.isArray(v)) return "a list"
+  const t = typeof v
+  return t === "object" ? "an object" : `${/^[aeiou]/.test(t) ? "an" : "a"} ${t}`
+}
+
 export function validateScreen(spec: unknown): SpecIssue[] {
   if (typeof spec !== "object" || spec === null) return [{ code: "invalid-spec", path: "$", message: "A screen spec must be an object" }]
   const s = spec as Partial<ScreenSpec>
@@ -144,13 +154,18 @@ export function validateNode(node: unknown, path: string, issues: SpecIssue[], e
   const inside = enclosed || contract.encloses === true
 
   const propNames = Object.keys(contract.props.shape)
-  for (const key of Object.keys(n.props ?? {})) {
+  // A props value that is not an object was already reported by the contract's schema above.
+  for (const key of isRecord(n.props) ? Object.keys(n.props) : []) {
     if (!propNames.includes(key)) {
       issues.push(withSuggestion({ code: "unknown-prop", path: `${path}.props.${key}`, message: `${n.type} has no prop "${key}"`, expected: propNames }, key, propNames))
     }
   }
 
   const slots = contract.slots ?? {}
+  if (n.slots !== undefined && !isRecord(n.slots)) {
+    issues.push({ code: "invalid-node", path: `${path}.slots`, message: `slots must be an object of slot name to text or a list of nodes, not ${describe(n.slots)}` })
+    return
+  }
   for (const name of Object.keys(n.slots ?? {})) {
     if (!slots[name]) {
       const slotNames = Object.keys(slots)
@@ -170,6 +185,10 @@ export function validateNode(node: unknown, path: string, issues: SpecIssue[], e
     }
     if (typeof value === "string") {
       issues.push({ code: "slot-takes-nodes", path: at, message: `The "${name}" slot takes components, not text` })
+      continue
+    }
+    if (!Array.isArray(value)) {
+      issues.push({ code: "slot-takes-nodes", path: at, message: `The "${name}" slot takes a list of components, not ${describe(value)}` })
       continue
     }
     if (slot.min !== undefined && value.length < slot.min) issues.push({ code: "slot-too-few", path: at, message: `needs at least ${slot.min} item(s), has ${value.length}` })

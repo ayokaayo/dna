@@ -1,0 +1,116 @@
+{
+  "stamp": "codex-smoke",
+  "groups": [
+    {
+      "condition": "spec",
+      "agent": "codex",
+      "runs": 1,
+      "completed": 1,
+      "valid": 1,
+      "a11yLight": 0,
+      "a11yDark": 0,
+      "rawValues": 0,
+      "components": 16,
+      "checks": 2,
+      "looks": 2,
+      "writes": 0,
+      "turns": 22,
+      "costUsd": null,
+      "minutes": 2.4253
+    }
+  ],
+  "runs": [
+    {
+      "stamp": "codex-smoke",
+      "brief": {
+        "id": "01-team-members",
+        "title": "Team members"
+      },
+      "condition": "spec",
+      "completed": true,
+      "output": {
+        "file": "screen.json",
+        "exists": true,
+        "bytes": 62920,
+        "components": [
+          "AppShell",
+          "Avatar",
+          "Badge",
+          "Button",
+          "EmptyState",
+          "Grid",
+          "Menu",
+          "PageHeader",
+          "Section",
+          "Select",
+          "Stack",
+          "Surface",
+          "Table",
+          "Text",
+          "TextField",
+          "TopNav"
+        ]
+      },
+      "validity": {
+        "kind": "spec",
+        "issues": 0,
+        "detail": []
+      },
+      "rawValues": {
+        "colours": 0,
+        "lengths": 0
+      },
+      "a11y": {
+        "light": {
+          "violations": 0,
+          "byRule": {},
+          "pageErrors": 0
+        },
+        "dark": {
+          "violations": 0,
+          "byRule": {},
+          "pageErrors": 0
+        }
+      },
+      "shots": [
+        "web-light.png",
+        "web-dark.png",
+        "phone-light.png"
+      ],
+      "scoredAt": "2026-10-15T05:49:31.507Z",
+      "agent": {
+        "agent": "codex",
+        "model": null,
+        "exitCode": 0,
+        "timedOut": false,
+        "durationMs": 145518,
+        "turns": 22,
+        "costUsd": null,
+        "tokens": {
+          "input": 458850,
+          "output": 3266,
+          "cacheRead": 408064
+        },
+        "commands": [
+          "/bin/zsh -lc 'cat /Users/miguelangelo/.codex/plugins/cache/claude-plugins-official/superpowers/6.4.1/skills/using-superpowers/SKILL.md'",
+          "/bin/zsh -lc \"pwd && rg --files -g 'AGENTS.md' -g 'TASK.md' -g 'BRIEF.md' -g 'llms.txt' -g 'examples/**' -g 'dna-catalog/**'\"",
+          "/bin/zsh -lc 'cat /Users/miguelangelo/.codex/plugins/cache/claude-plugins-official/superpowers/6.4.1/skills/brainstorming/SKILL.md /Users/miguelangelo/.codex/plugins/cache/claude-plugins-official/superpowers/6.4.1/skills/using-superpowers/references/codex-tools.md /Users/miguelangelo/.codex/plugins/cache/claude-plugins-official/superpowers/6.4.1/skills/verification-before-completion/SKILL.md'",
+          "/bin/zsh -lc 'cat AGENTS.md TASK.md BRIEF.md dna-catalog/llms.txt'",
+          "/bin/zsh -lc 'cat dna-catalog/components/{Stack,Surface,Text,Avatar,Badge,Button,TextField,Select,Table,Menu,EmptyState,PageHeader,Section,AppShell,TopNav}.json examples/account-settings.json'",
+          "/bin/zsh -lc \"python3 - <<'PY'\nimport json\nfor name in ['Table','Menu','PageHeader','Section','EmptyState','TextField','Select','Button','Badge']:\n print(name)\n print(json.dumps(json.load(open('dna-catalog/components/'+name+'.json')),separators=(',',':')))\nPY\"",
+          "/bin/zsh -lc \"cat dna-catalog/components/Grid.json dna-catalog/components/Section.json dna-catalog/components/EmptyState.json && rg --files -g 'package.json' -g '*dna*' -g '\"'!dna-catalog/**'\"' -g '\"'!node_modules/**'\"'\"",
+          "/bin/zsh -lc \"python3 - <<'PY'\nimport json\nfrom pathlib import Path\n\ndef node(t,p=None,s=None):\n d={'type':t}\n if p is not None:d['props']=p\n if s is not None:d['slots']=s\n return d\n\ndef stack(children,**props):return node('Stack',props,{'default':children})\ndef text(value,**props):return node('Text',props,{'default':value})\ndef button(label,**props):return node('Button',{'label':label,**props})\ndef surface(children,**props):return node('Surface',props,{'default':children})\ndef section(title,children,**props):return node('Section',{'title':title,**props},{'default':children})\npeople=[\n ('miguel','Miguel Ferreira','Owner','Active','Just now'),\n ('vinna','Vinna Garciano','Admin','Active','12 min ago'),\n ('catalin','Catalin Sendresc','Member','Active','1 hour ago'),\n ('ciprian','Ciprian Secara','Member','Active','2 hours ago'),\n ('ushabel','Ushabel Areopagita','Member','Active','Yesterday'),\n ('norma','Norma Torres','Viewer','Active','Oct 12, 2026'),\n ('leonito','Leonito Jensen','Member','Invited','Never'),\n ('purita','Purita Otadoy','Viewer','Suspended','Oct 3, 2026')]\ncolumns=[{'id':'name','header':'Name','isRowHeader':True,'width':'fill'}, {'id':'email','header':'Email','isSecondary':True},{'id':'role','header':'Role'},{'id':'status','header':'Status','kind':'badge'},{'id':'last','header':'Last active','isSecondary':True}]\nrows=[]\ncontrols=[]\nfor id,name,role,status,last in people:\n rows.append({'id':id,'cells':{'name':name,'email':id+'@meridian.example','role':role,'status':{'label':status,'tone':{'Active':'success','Invited':'info','Suspended':'warning'}[status]},'last':last}})\n controls.append(surface([stack([\n  node('Avatar',{'name':name,'size':'sm','decorative':True}),\n  stack([text(name,style='label.md'),text(role,style='body.sm',color='muted')],gap='3xs',grow=True),\n  node('Menu',{'label':'Actions for '+name,'hideLabel':True,'iconStart':'more-horizontal','size':'sm','variant':'tertiary','items':[\n   {'id':'change-role','label':'Change role','icon':'users'},\n   {'id':'suspend','label':'Suspend','icon':'pause','isDisabled':status=='Suspended'},\n   {'id':'remove','label':'Remove','icon':'trash','variant':'danger','separatorBefore':True}\n  ]})],direction='row',gap='sm',align='center')],padding='sm',border=True))\nfilters=node('Grid',{'columns':2,'gap':'md'},{'default':[\n node('TextField',{'label':'Search members','type':'search','iconStart':'search','placeholder':'Search by name or email'}),\n node('Select',{'label':'Role','defaultValue':'all','options':[{'value':v.lower(),'label':l} for v,l in [('all','All roles'),('Owner','Owner'),('Admin','Admin'),('Member','Member'),('Viewer','Viewer')]]})\n]})\ninvites=[]\nfor email,when,role in [('leonito@meridian.example','Oct 14, 2026','Member'),('ada@meridian.example','Oct 13, 2026','Viewer')]:\n invites.append(surface([stack([\n  stack([text(email,style='label.md'),text('Sent '+when+' · '+role,style='body.sm',color='muted')],gap='2xs',grow=True),\n  stack([button('Resend',size='sm',iconStart='send'),button('Revoke',size='sm',variant='danger')],direction='row',gap='xs')\n ],direction='row',gap='md',align='center',justify='between',wrap=True)],padding='md',border=True))\ncontent=stack([\n node('PageHeader',{'eyebrow':'Meridian / Settings','title':'Team members','description':'Manage workspace access and invitations for your release team.'},{'meta':[node('Badge',{'label':'8 members'})],'actions':[button('Invite member',variant='primary',iconStart='plus')]}),\n section('Workspace members',[\n filters,\n node('Table',{'label':'Workspace members','columns':columns,'rows':rows,'density':'regular','emptyLabel':'No members match your filters.'}),\n section('Manage access',[node('Grid',{'columns':4,'gap':'sm'},{'default':controls})],level=3,description='Change a member’s role, suspend access, or remove them from the workspace.')\n ],description='6 active · 1 invited · 1 suspended'),\n section('Pending invites',invites,description='2 invitations awaiting acceptance. Invited members gain access after joining.'),\n section('No matching members',[\n node('Table',{'label':'Members matching alex, Owner role','columns':columns,'rows':[],'emptyLabel':'No members match “alex” with the Owner role.'}),\n node('EmptyState',{'title':'Try another search','description':'Search by a different name or email, or clear your filters to see every member.','icon':'search','level':3},{'actions':[button('Clear filters',iconStart='x')]})\n ],description='Filter example: search “alex” · Role: Owner')\n],gap='xl')\nspec={'version':1,'title':'Meridian — Team members','root':node('AppShell',{'contentLabel':'Team settings'},{'header':[node('TopNav',{'title':'Meridian','label':'Workspace navigation'},{'actions':[node('Avatar',{'name':'Miguel Ferreira','size':'sm'})]})],'default':[content]})}\nPath('screen.json').write_text(json.dumps(spec,indent=2,ensure_ascii=False)+'\\\\n')\nPY\"",
+          "/bin/zsh -lc 'npx dna validate screen.json --json'",
+          "/bin/zsh -lc 'npx dna shot screen.json --out shot-dark.png --mode dark'",
+          "/bin/zsh -lc 'npx dna shot screen.json --out shot.png'",
+          "/bin/zsh -lc \"python3 - <<'PY'\nimport json\nfrom pathlib import Path\np=Path('screen.json')\ns=json.loads(p.read_text())\ngrid=s['root']['slots']['default'][0]['slots']['default'][1]['slots']['default'][2]['slots']['default'][0]\ngrid['props']['columns']=2\np.write_text(json.dumps(s,indent=2,ensure_ascii=False)+'\\\\n')\nPY\"",
+          "/bin/zsh -lc 'npx dna validate screen.json --json'"
+        ],
+        "writes": 0,
+        "checks": 2,
+        "looks": 2,
+        "errors": []
+      }
+    }
+  ]
+}

@@ -77,6 +77,26 @@ describe("validateScreen", () => {
     expect(validateScreen(null)).toHaveLength(1)
     expect(validateScreen({ version: 2 }).map((i) => i.path)).toEqual(["$.version", "$.root"])
   })
+
+  it("reports a slot that holds something other than text or a list, instead of crashing", () => {
+    const wrong = (value: unknown) => validateScreen(screen({ type: "Stack", slots: { default: value as never } }))
+    expect(wrong({ type: "Button", props: { label: "Go" } })).toEqual([
+      { code: "slot-takes-nodes", path: "$.root.slots.default", message: 'The "default" slot takes a list of components, not an object' },
+    ])
+    expect(wrong(3)[0]!.message).toMatch(/not a number/)
+    expect(wrong(null)[0]!.message).toMatch(/not null/)
+    expect(wrong(true)[0]!.message).toMatch(/not a boolean/)
+    expect(wrong([{ type: "Text", slots: { default: "ok" } }])).toEqual([])
+  })
+
+  it("reports props and slots that are not objects, with one issue each", () => {
+    const props = validateScreen({ version: 1, root: { type: "Button", props: "label" } })
+    expect(props.map((i) => i.code)).toEqual(["invalid-prop"])
+    expect(props[0]!.path).toBe("$.root.props")
+    const slots = validateScreen({ version: 1, root: { type: "Stack", slots: ["x"] } })
+    expect(slots).toEqual([{ code: "invalid-node", path: "$.root.slots", message: "slots must be an object of slot name to text or a list of nodes, not a list" }])
+    expect(validateScreen({ version: 1, root: { type: "Stack", slots: "x" } })[0]!.message).toMatch(/not a string/)
+  })
 })
 
 describe("issue codes", () => {

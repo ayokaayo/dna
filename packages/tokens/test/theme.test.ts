@@ -67,6 +67,20 @@ describe("theme generator", () => {
     }
   })
 
+  it("proves subtle text as text, on the field it sits on, in both modes", () => {
+    const theme = generateTheme(zero)
+    for (const mode of ["light", "dark"] as const) {
+      const check = theme.contrast.find((c) => c.mode === mode && c.role === "fg.subtle")!
+      expect(check.against).toBe("bg.field")
+      expect(check.min).toBe(4.5)
+      expect(check.ratio).toBeGreaterThanOrEqual(4.5)
+    }
+  })
+
+  it("refuses a text minimum below AA", () => {
+    expect(() => generateTheme({ ...zero, color: { ...zero.color, minContrast: 3 } })).toThrow()
+  })
+
   it("meets a stricter AAA target by moving roles along their scales", () => {
     const theme = generateTheme({ ...zero, color: { ...zero.color, minContrast: 7 } })
     for (const c of theme.contrast.filter((x) => x.min === 7)) expect(c.ratio).toBeGreaterThanOrEqual(7)
