@@ -91,6 +91,8 @@ See `deploy.md`. Every push to `prototype/milestone-1` deploys to https://dna.mi
 
 ## Open list
 
+Visual report (2026-10-15): `node --import tsx evals/report/build.mjs` generates a portable HTML report at `evals/runs/2026-10-15-codex/report/index.html`, embedding all 70 original screenshots. Its DNA layout validates cleanly. Browser review checked the overview, light/dark/phone galleries, method and next-step tabs. Source and rebuild instructions are in `evals/report/`; the original local run archive is required to rebuild it. The review server uses http://127.0.0.1:4300.
+
 1. Grid `compactColumns: 2` keeps two columns on phones for small cells (the dashboard's metrics). Built on the recommended option of a decision card; if Miguel picks a scrolling row or keeping them stacked, change it.
 2. Navigation: native tests print act() warnings from the width animation. The palette has no recent items or async results yet.
 3. Native Table has no sort control.
