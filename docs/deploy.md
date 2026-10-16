@@ -14,9 +14,11 @@ Run the repository build, typecheck, lint, tests and validation. Run the studio 
 
 Miguel explicitly authorized this workspace release through publication on 2026-10-15, with Claude delegated to review the plan and implementation. This is authorization for this release, not a standing release policy.
 
-### Current release blocker (2026-10-16)
+### Release and preview identity (2026-10-16)
 
-PR33's Vercel bot explicitly reports that commit author GitHub account `AkoKaayo` is not a member of team `Kaayo`: [deployment explanation](https://github.com/ayokaayo/dna/pull/33#issuecomment-6209589427). The authorized team account needs the matching GitHub connection or appropriate team membership, then a preview retry. Do not rewrite authorship, make the repository public, or purchase a plan to work around this. The existing portfolio `/dna` redirect was verified and needs no change. Production merge waits for the preview checks above.
+PR33 was merged by `ayokaayo` as `6671acd`, and Vercel production deployment `2E8wAJGw7QwUbhMxRTBjFjhghD8V` is Ready. The live site serves the studio, extended search and Elements tabs. The existing portfolio `/dna` redirect reaches it.
+
+The earlier preview block was a local Git identity mismatch: this checkout inherited a global commit email associated with `AkoKaayo`, while Vercel's existing GitHub connection is `ayokaayo`. Browser inspection confirmed that connection and the successful merge author. Repository-local `user.name` and `user.email` now match the authenticated owner's successful merge identity. Global Git settings and old commits are unchanged; no Vercel membership, security settings, repository visibility or paid plan changes were needed. When using another checkout, ensure new commits use the authenticated owner's verified Git identity.
 
 ## Assistant configuration
 
