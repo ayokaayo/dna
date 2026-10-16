@@ -37,7 +37,6 @@ export function Home({ studio: s }: { studio: Studio }) {
     </div>
     <nav className="studio-shortcuts" aria-label="Explore DNA">
       <a href="#/library" className="studio-shortcut"><Icon name="book" size="md" /><Text style="label.md">Component library</Text></a>
-      <a href="#/canvas" className="studio-shortcut"><Icon name="grid" size="md" /><Text style="label.md">Live canvas</Text></a>
       <a href="#/checks" className="studio-shortcut"><Icon name="list-checks" size="md" /><Text style="label.md">System checks</Text></a>
     </nav>
     <div className="studio-home-cta"><div className="halo rounded-md"><Button label="Open canvas" variant="primary" iconEnd="arrow-right" onPress={() => s.go("canvas")} /></div></div>
