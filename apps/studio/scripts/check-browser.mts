@@ -34,7 +34,7 @@ try {
   await page.getByRole("heading", { name: /A design system.*you can talk to/ }).waitFor()
   assert.equal(await page.locator('[data-dna="AssistantPanel"]').count(), 1, "Home starts with the assistant open")
   await screenshot("home-light")
-  await page.getByRole("link", { name: /One shared vocabulary/ }).click()
+  await page.getByRole("link", { name: "Component library", exact: true }).click()
   await page.getByRole("searchbox", { name: "Find a component" }).fill("TextField")
   await page.getByRole("main", { name: "DNA workspace" }).getByRole("link", { name: "TextField", exact: true }).click(); await waitRender()
   await page.getByRole("heading", { name: "TextField", exact: true }).waitFor()

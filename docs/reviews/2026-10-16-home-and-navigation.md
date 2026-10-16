@@ -24,6 +24,8 @@ Local evidence: `/tmp/dna-studio-brand`, `/tmp/dna-studio-evidence`, `/tmp/dna-h
 
 Actual local Claude CLI, requested model `fable`, read-only Read/Glob/Grep, no MCP servers, no persistent session. Plan review highlighted font readiness ordering, final fit before paint, expected browser-test updates and mobile first-paint measurement. Those were addressed. The initial review overlapped active edits, so its partial-state missing-ready-attribute observation was checked against the completed implementation; `data-ready` and initial inertness are present. A final complete-file review was requested separately.
 
-Final review and release status: pending.
+Final complete-file review: **Approved for release**, actual model `claude-fable-5-1`, with no blocking findings. The reviewer noted that an invalid workspace rejected inside the iframe would not reveal its error banner; this path is unreachable with the current validated parent inputs. Recreating the shell observer per assistant render is a small existing lifecycle cost, now including one pre-paint layout read. Both the blocked-font and laptop checks subsequently passed.
+
+Miguel then requested centred, stacked Home copy, the slower animated logo above it, lightly tinted category links with icons, and the DNA mark in place of assistant speech bubbles. Those visual refinements reuse `DnaSignatureMark` (11-second loop, static with reduced motion), the existing book/grid/check icons, and the DNA mark consistently in web/native TopNav and studio assistant entry points. Follow-up verification is in progress.
 
 Hosted assistant credentials are unchanged. Public AI responses still require the server-side provider configuration described in `docs/deploy.md`; library, manual canvas, local commands and checks work without it.

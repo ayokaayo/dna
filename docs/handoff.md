@@ -6,7 +6,7 @@ Last updated 2026-10-16.
 
 ## Latest refinement — Home pitch, stable navigation and opening panels
 
-Home now leads with “A design system you can talk to. And shape live.” A short explanation, restrained sage accent, compact capability links and the real fitted canvas replace the title/subtitle introduction. Links simplify at narrower workspace widths so the open tools panel leaves useful canvas space.
+Home now leads with “A design system you can talk to. And shape live.” Centred, stacked copy and the slow 11-second DNA signature mark sit above a short explanation and lightly grey-tinted icon links for Component library, Live canvas and System checks. The real fitted canvas remains below. The assistant toggle, tools tab and component Ask actions use the DNA mark instead of speech bubbles; web/native TopNav remain consistent.
 
 Desktop starts with navigation collapsed and the AI assistant open. Library expands its reference links and collapsible component categories; returning to Home/Canvas retains the person's sidebar choice. Canvas no longer reopens an explicitly closed assistant. Phones retain the kit's deliberate closed-sheet default. The shell measures its container before paint to avoid briefly docking an assistant on a narrow screen.
 

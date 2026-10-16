@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useState } from "react"
 import { catalog, propsJsonSchema, type Contract } from "@dna/contracts"
 import { compileLive } from "@dna/tokens/studio"
-import { Badge, Banner, Button, Card, Grid, Icon, Select, Stack, Text, TextField, useAssistant } from "@dna/web"
+import { Badge, Banner, Button, Card, DnaSignatureMark, Grid, Icon, Select, Stack, Text, TextField, useAssistant } from "@dna/web"
 import { exampleNode } from "../../../packages/web/gallery/example-node.ts"
 import { CatalogPreview } from "./CatalogPreview.tsx"
 import { JsonView } from "./JsonView.tsx"
@@ -19,16 +19,17 @@ export function Home({ studio: s }: { studio: Studio }) {
   const fullscreen = useFullscreen(s.setNotice)
   return <div className="studio-home">
     <div className="studio-home-intro">
-      <div className="studio-home-pitch"><Text style="display.md" level={1}>A design system<br />you can talk to.<br /><span>And shape live.</span></Text></div>
+      <DnaSignatureMark />
+      <div className="studio-home-pitch"><Text style="display.md" level={1} align="center">A design system you can talk to.<br /><span>And shape live.</span></Text></div>
       <div className="studio-home-story">
-        <Text>Explore the library. Shape a theme. Build a real screen. DNA brings your design rules and an AI assistant into one live workspace.</Text>
+        <Text align="center">Explore the library. Shape a theme. Build a real screen.<br />Your design rules and an AI assistant, in one live workspace.</Text>
         <Button label="Open canvas" variant="primary" iconEnd="arrow-right" onPress={() => s.go("canvas")} />
       </div>
     </div>
     <div className="studio-shortcuts" aria-label="Explore DNA">
-      <a href="#/library" className="studio-shortcut"><Icon name="book" size="md" /><Stack gap="2xs"><Text style="label.md">One shared vocabulary</Text><Text style="body.sm" color="muted">{entries.length} components. Clear contracts.</Text></Stack><Icon name="arrow-right" size="sm" /></a>
-      <a href="#/canvas" className="studio-shortcut"><Icon name="sliders" size="md" /><Stack gap="2xs"><Text style="label.md">Room to experiment</Text><Text style="body.sm" color="muted">Preview. Compare. Make it yours.</Text></Stack><Icon name="arrow-right" size="sm" /></a>
-      <a href="#/checks" className="studio-shortcut"><Icon name="list-checks" size="md" /><Stack gap="2xs"><Text style="label.md">Rules you can inspect</Text><Text style="body.sm" color="muted">Contracts and contrast, checked.</Text></Stack><Icon name="arrow-right" size="sm" /></a>
+      <a href="#/library" className="studio-shortcut"><Icon name="book" size="md" /><Text style="label.md">Component library</Text></a>
+      <a href="#/canvas" className="studio-shortcut"><Icon name="grid" size="md" /><Text style="label.md">Live canvas</Text></a>
+      <a href="#/checks" className="studio-shortcut"><Icon name="list-checks" size="md" /><Text style="label.md">System checks</Text></a>
     </div>
     <div className="studio-home-preview" ref={fullscreen.ref}>
       <Stack direction="row" justify="between" align="center" wrap>
@@ -76,7 +77,7 @@ function ComponentDetail({ component: c, studio: s, ask }: { component: Contract
   return <Stack gap="lg">
     <div className="studio-component-meta"><Stack direction="row" gap="sm" align="center" wrap><Button label="All components" iconStart="arrow-left" variant="tertiary" onPress={() => s.go("library")} /><Badge label={c.layer} /><Badge label={c.status} /></Stack></div>
     <Stack gap="xs"><Text style="heading.lg" level={1}>{c.name}</Text><Text color="muted">{c.intent.purpose}</Text></Stack>
-    <Stack direction="row" gap="sm" wrap><Button label={`Ask about ${c.name}`.slice(0, 40)} iconStart="chat" onPress={ask} />
+    <Stack direction="row" gap="sm" wrap><Button label={`Ask about ${c.name}`.slice(0, 40)} iconStart="dna" onPress={ask} />
       {checked?.ok && <Button label="Try in canvas" variant="primary" onPress={() => s.stage(checked.value, `${c.name} example`, `Preview the ${sample!.name} example from the component contract.`)} />}
     </Stack>
     {c.examples.length > 0 && <Select label="Component example" defaultValue="0" options={c.examples.map((e, i) => ({ value: String(i), label: e.name }))} onChange={value => setIndex(Number(value))} />}
