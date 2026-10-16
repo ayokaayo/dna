@@ -20,10 +20,9 @@ export function Home({ studio: s }: { studio: Studio }) {
   return <div className="studio-home">
     <div className="studio-home-intro">
       <DnaSignatureMark />
-      <div className="studio-home-pitch"><Text style="display.md" level={1} align="center">A design system you can talk to.<br /><span>And shape live.</span></Text></div>
+      <div className="studio-home-pitch"><Text style="display.md" level={1} align="center">Your design system.<br /><span>Ready to build.</span></Text></div>
       <div className="studio-home-story">
         <Text align="center">Explore the library. Shape a theme. Build a real screen.<br />Your design rules and an AI assistant, in one live workspace.</Text>
-        <Button label="Open canvas" variant="primary" iconEnd="arrow-right" onPress={() => s.go("canvas")} />
       </div>
     </div>
     <nav className="studio-shortcuts" aria-label="Explore DNA">
@@ -31,6 +30,7 @@ export function Home({ studio: s }: { studio: Studio }) {
       <a href="#/canvas" className="studio-shortcut"><Icon name="grid" size="md" /><Text style="label.md">Live canvas</Text></a>
       <a href="#/checks" className="studio-shortcut"><Icon name="list-checks" size="md" /><Text style="label.md">System checks</Text></a>
     </nav>
+    <div className="studio-home-cta"><div className="halo rounded-md"><Button label="Open canvas" variant="primary" iconEnd="arrow-right" onPress={() => s.go("canvas")} /></div></div>
     <div className="studio-home-preview" ref={fullscreen.ref}>
       <Stack direction="row" justify="between" align="center" wrap>
         <Stack direction="row" gap="sm" align="center"><Text style="heading.sm" level={2}>Your working canvas</Text><Badge label={s.session.pending ? "Preview" : s.workspace.theme.name} /></Stack>
@@ -38,7 +38,6 @@ export function Home({ studio: s }: { studio: Studio }) {
       </Stack>
       <Preview workspace={s.workspace} mode={s.viewMode} fit fill />
     </div>
-    <Text style="label.sm" color="muted">Made by Miguel Ângelo · Your experiments stay in this browser.</Text>
   </div>
 }
 

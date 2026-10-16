@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react"
+import { UNSAFE_PortalProvider } from "react-aria"
 import { Badge, Button, Select, Stack, Text } from "@dna/web"
 import { ThemeParams } from "@dna/tokens/studio"
 import { screens, themes } from "./fixtures.ts"
@@ -14,7 +15,9 @@ export function Canvas({ studio: s }: { studio: Studio }) {
   const shown = before && s.session.pending ? s.session.applied : s.workspace
   const themeName = Object.entries(themes).find(([, preset]) => JSON.stringify(ThemeParams.parse(preset)) === JSON.stringify(s.workspace.theme))?.[0] ?? "custom"
   const screenId = Object.entries(screens).find(([, entry]) => JSON.stringify(entry.spec) === JSON.stringify(s.workspace.screen))?.[0] ?? "custom"
-  return <div className="studio-canvas" ref={fullscreen.ref}>
+  // Fullscreen paints only this subtree; body-level portals would be hidden behind it.
+  return <UNSAFE_PortalProvider getContainer={fullscreen.full ? () => fullscreen.ref.current : null}>
+    <div className="studio-canvas" ref={fullscreen.ref}>
     <div className="sr-only"><Text style="heading.lg" level={1}>Live canvas</Text></div>
     <div className="studio-toolbar" role="region" aria-label="Canvas controls">
       <Stack direction="row" gap="xs" align="center" wrap>
@@ -23,7 +26,7 @@ export function Canvas({ studio: s }: { studio: Studio }) {
       </Stack>
       <Stack direction="row" gap="2xs" align="center" wrap>
         <Button label={s.viewMode === "light" ? "Preview dark mode" : "Preview light mode"} iconStart={s.viewMode === "light" ? "moon" : "sun"} hideLabel variant="secondary" size="sm" onPress={() => s.setViewMode(s.viewMode === "light" ? "dark" : "light")} />
-        <Button label={s.phone ? "Use full width" : "Use phone width"} iconStart={s.phone ? "grid" : "phone"} hideLabel variant="secondary" size="sm" onPress={() => s.setPhone(!s.phone)} />
+        <Button label={s.phone ? "Use full width" : "Use phone width"} iconStart={s.phone ? "monitor" : "mobile"} hideLabel variant="secondary" size="sm" onPress={() => s.setPhone(!s.phone)} />
         <Button label={fit ? "Actual size" : "Fit screen"} size="sm" variant="tertiary" onPress={() => setFit(!fit)} />
         <Button label="Undo" iconStart="arrow-left" hideLabel size="sm" variant="secondary" isDisabled={!s.session.pending && !s.session.history.length} onPress={s.undoChange} />
         <Button label={fullscreen.full ? "Exit fullscreen" : "Fullscreen"} iconStart={fullscreen.full ? "x" : "external-link"} size="sm" variant="tertiary" onPress={() => void fullscreen.toggle()} />
@@ -39,5 +42,6 @@ export function Canvas({ studio: s }: { studio: Studio }) {
     </div>}
     <Preview workspace={shown} mode={s.viewMode} phone={s.phone} fit={fit} fill />
     <div className="studio-canvas-caption"><Text style="label.sm" color="muted">{before && s.session.pending ? "Applied" : s.session.pending ? "Proposed" : "Applied"} · {shown.theme.name} · {s.viewMode}</Text><Text style="label.sm" color="muted">{fit ? "Fitted to canvas" : "Actual size · scroll to explore"}</Text></div>
-  </div>
+    </div>
+  </UNSAFE_PortalProvider>
 }

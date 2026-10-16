@@ -16,6 +16,7 @@
     "@dna/tokens": "workspace:*",
     "@dna/web": "workspace:*",
     "react": "19.2.3",
+    "react-aria": "3.52.1",
     "react-dom": "19.2.3",
     "zod": "4.6.6"
   },

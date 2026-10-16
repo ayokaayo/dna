@@ -92,3 +92,13 @@ body { background: var(--dna-color-bg-canvas); color: var(--dna-color-fg-default
 /* Search is a field in the navigation, not a launcher for a second search. */
 .sidebar [data-dna="SearchBar"]:not([data-dna-theme="zero"] *) .field { background: var(--dna-color-bg-surface); }
 .sidebar [data-dna="SearchBar"]:not([data-dna-theme="zero"] *) .field:focus-within { border-color: var(--dna-color-border-focus); }
+
+.studio-shell { display: flex; flex-direction: column; height: 100%; min-height: 0; }
+.studio-app { flex: 1; min-height: 0; }
+.studio-footer { display: flex; flex-shrink: 0; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--dna-space-xs); padding: var(--dna-space-xs) var(--dna-space-lg); border-top: var(--dna-border-width-default) solid var(--dna-color-border-default); background: var(--dna-color-bg-surface); }
+.studio-footer a { color: inherit; text-decoration: none; }
+.studio-footer a:hover { text-decoration: underline; }
+.studio-footer a:focus-visible { outline: var(--dna-border-width-focus) solid var(--dna-color-border-focus); outline-offset: var(--dna-space-2xs); }
+.studio-home-cta { display: flex; justify-content: center; padding: calc(var(--dna-size-halo-gap) + var(--dna-border-width-default)); }
+.studio-home-cta .halo { display: inline-flex; }
+:is([data-dna="AppShellAssistant"], [data-dna="AppShellAssistantSheet"]) [data-dna="PromptInput"] > p:not([data-dna-theme="zero"] *) { font-family: var(--dna-font-family-code); font-size: var(--dna-text-label-sm-font-size); line-height: var(--dna-text-code-md-line-height); }

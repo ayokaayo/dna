@@ -29,9 +29,9 @@ const select = async (label: string, option: string) => { await page.locator('[d
 const screenshot = async (name: string) => { await page.screenshot({ path: `${evidence}/${name}.png`, fullPage: true }) }
 try {
   await page.goto(`${base}/#//`); await waitRender()
-  await page.getByRole("heading", { name: /A design system.*you can talk to/ }).waitFor()
+  await page.getByRole("heading", { name: /Your design system.*Ready to build/ }).waitFor()
   await page.goto(base); await waitRender()
-  await page.getByRole("heading", { name: /A design system.*you can talk to/ }).waitFor()
+  await page.getByRole("heading", { name: /Your design system.*Ready to build/ }).waitFor()
   assert.equal(await page.locator('[data-dna="AssistantPanel"]').count(), 1, "Home starts with the assistant open")
   await screenshot("home-light")
   await page.getByRole("link", { name: "Component library", exact: true }).click()

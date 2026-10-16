@@ -24,6 +24,7 @@ export function App() {
   const section = studio.route.split("/")[0] || "home"
   useEffect(() => { document.title = `DNA · ${section[0]!.toUpperCase()}${section.slice(1)}` }, [section])
   return <>
+    <div className="studio-shell"><div className="studio-app">
     <AppShell assistantOpen layout="across" contentLabel="DNA workspace" inset="none"
       sidebar={<Navigation studio={studio} />}
       header={<TopNav brand={{ name: "DNA", href: "#/home", icon: "dna" }} title={section === "home" ? "Design-Native Agent" : section[0]!.toUpperCase() + section.slice(1)}
@@ -37,6 +38,10 @@ export function App() {
         {section === "library" ? <Library studio={studio} mode={dark ? "dark" : "light"} /> : section === "canvas" ? <Canvas studio={studio} /> : section === "checks" ? <Checks studio={studio} /> : <Home studio={studio} />}
       </div>
     </AppShell>
+    </div><footer className="studio-footer">
+      <Text style="label.sm" color="muted">© {new Date().getFullYear()} Miguel Ângelo · <a href="https://miguelangelo.tech">miguelangelo.tech</a></Text>
+      <Text style="label.sm" color="muted">Your experiments stay in this browser.</Text>
+    </footer></div>
     <Dialog title="Assistant connection" isOpen={connectionOpen} onClose={() => setConnectionOpen(false)} actions={<Button label="Done" variant="primary" onPress={() => setConnectionOpen(false)} />}>
       <Stack gap="sm">
         <Text>{studio.connection.message}</Text>
