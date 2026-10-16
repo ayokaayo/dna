@@ -24,13 +24,19 @@ export function Canvas({ studio: s }: { studio: Studio }) {
         <Select key={`screen-${screenId}-${s.session.revision}`} label="Screen example" hideLabel size="sm" defaultValue={screenId} options={[...Object.entries(screens).map(([value, entry]) => ({ value, label: entry.name })), ...(screenId === "custom" ? [{ value: "custom", label: "Custom screen" }] : [])]} onChange={id => { if (screens[id]) s.stage({ ...s.workspace, screen: screens[id]!.spec }, screens[id]!.name, "Review this screen example before applying it.") }} />
         <Select key={`theme-${themeName}-${s.session.revision}`} label="Theme preset" hideLabel size="sm" defaultValue={themeName} options={[{ value: "zero", label: "Zero" }, { value: "punch", label: "Punch" }, { value: "orbit", label: "Orbit" }, ...(themeName === "custom" ? [{ value: "custom", label: `Custom: ${s.workspace.theme.name}` }] : [])]} onChange={id => { if (id in themes) s.stage({ ...s.workspace, theme: themes[id as keyof typeof themes] }, `${id} theme`, "Review this theme before applying it.") }} />
       </Stack>
-      <Stack direction="row" gap="2xs" align="center" wrap>
-        <Button label={s.viewMode === "light" ? "Preview dark mode" : "Preview light mode"} iconStart={s.viewMode === "light" ? "moon" : "sun"} hideLabel variant="secondary" size="sm" onPress={() => s.setViewMode(s.viewMode === "light" ? "dark" : "light")} />
-        <Button label={s.phone ? "Use full width" : "Use phone width"} iconStart={s.phone ? "monitor" : "mobile"} hideLabel variant="secondary" size="sm" onPress={() => s.setPhone(!s.phone)} />
-        <Button label={fit ? "Actual size" : "Fit screen"} size="sm" variant="tertiary" onPress={() => setFit(!fit)} />
-        <Button label="Undo" iconStart="arrow-left" hideLabel size="sm" variant="secondary" isDisabled={!s.session.pending && !s.session.history.length} onPress={s.undoChange} />
-        <Button label={fullscreen.full ? "Exit fullscreen" : "Fullscreen"} iconStart={fullscreen.full ? "x" : "external-link"} size="sm" variant="tertiary" onPress={() => void fullscreen.toggle()} />
-      </Stack>
+      <div className="studio-toolbar-actions">
+        <div className="studio-toolbar-group" role="group" aria-label="History">
+          <Button label="Undo" iconStart="arrow-left" hideLabel size="sm" variant="secondary" isDisabled={!s.session.pending && !s.session.history.length} onPress={s.undoChange} />
+        </div>
+        <div className="studio-toolbar-group" role="group" aria-label="Preview display">
+          <Button label={s.phone ? "Use full width" : "Use phone width"} iconStart={s.phone ? "monitor" : "mobile"} hideLabel variant="secondary" size="sm" onPress={() => s.setPhone(!s.phone)} />
+          <Button label={s.viewMode === "light" ? "Preview dark mode" : "Preview light mode"} iconStart={s.viewMode === "light" ? "moon" : "sun"} hideLabel variant="secondary" size="sm" onPress={() => s.setViewMode(s.viewMode === "light" ? "dark" : "light")} />
+          <Button label={fit ? "Actual size" : "Fit screen"} size="sm" variant="secondary" onPress={() => setFit(!fit)} />
+        </div>
+        <div className="studio-toolbar-group" role="group" aria-label="Canvas view">
+          <Button label={fullscreen.full ? "Exit fullscreen" : "Fullscreen"} iconStart={fullscreen.full ? "x" : "external-link"} size="sm" variant="secondary" onPress={() => void fullscreen.toggle()} />
+        </div>
+      </div>
     </div>
     {s.session.pending && <div className="studio-preview-status" role="status">
       <Stack direction="row" gap="xs" align="center"><Badge label={before ? "Applied" : "Preview"} tone="neutral" /><Text style="body.sm">{s.session.pending.title}</Text></Stack>

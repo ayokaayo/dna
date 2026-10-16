@@ -2,7 +2,7 @@ import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties } from
 import { ThinkingIndicator } from "@dna/web"
 import type { Workspace } from "./workspace.ts"
 
-export function Preview({ workspace, mode, phone = false, compact = false, fit = false, fill = false }: { workspace: Workspace; mode: "light" | "dark"; phone?: boolean; compact?: boolean; fit?: boolean; fill?: boolean }) {
+export function Preview({ workspace, mode, phone = false, compact = false, fit = false, fill = false, viewport: frameViewport = "content", title = "Live DNA screen preview" }: { workspace: Workspace; mode: "light" | "dark"; phone?: boolean; compact?: boolean; fit?: boolean; fill?: boolean; viewport?: "content" | "device"; title?: string }) {
   const frame = useRef<HTMLIFrameElement>(null)
   const viewport = useRef<HTMLDivElement>(null)
   const sequence = useRef(0)
@@ -38,10 +38,10 @@ export function Preview({ workspace, mode, phone = false, compact = false, fit =
     return () => observer.disconnect()
   }, [fit, phone, height])
   // Measured geometry, not design values: fit the complete rendered screen into the available canvas.
-  const geometry = { "--studio-preview-scale": scale, ...(fit && height ? { height } : {}) } as CSSProperties
-  return <div className="studio-preview-stage" data-rendering={rendering} data-ready={ready} data-phone={phone} data-compact={compact} data-fit={fit} data-fill={fill}>
+  const geometry = { "--studio-preview-scale": scale, ...(fit && frameViewport === "content" && height ? { height } : {}) } as CSSProperties
+  return <div className="studio-preview-stage" data-rendering={rendering} data-ready={ready} data-phone={phone} data-compact={compact} data-fit={fit} data-fill={fill} data-viewport={frameViewport}>
     <div className="studio-preview-viewport" ref={viewport}>
-      <iframe ref={frame} aria-hidden={!ready} inert={!ready} title="Live DNA screen preview" src="/canvas.html" sandbox="allow-scripts" className="studio-preview" style={geometry} />
+      <iframe ref={frame} aria-hidden={!ready} inert={!ready} title={title} src="/canvas.html" sandbox="allow-scripts" className="studio-preview" style={geometry} />
     </div>
     {!ready && <div className="studio-preview-loading"><ThinkingIndicator label="Preparing preview…" /></div>}
   </div>

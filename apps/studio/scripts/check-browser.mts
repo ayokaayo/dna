@@ -24,14 +24,14 @@ await mkdir(evidence, { recursive: true })
 const answer = { action: "answer", message: "DNA uses component contracts.", title: "", screenJson: "", themeJson: "" }
 const proposal = { ...answer, action: "propose", title: "Editorial change", themeJson: JSON.stringify({ ...themes.orbit, name: "editorial" }) }
 const pending = () => page.getByRole("button", { name: "Apply changes", exact: true })
-const waitRender = async () => { await page.locator('.studio-preview-stage[data-rendering="true"]').waitFor({ state: "hidden" }); await page.frameLocator("iframe").locator("[data-dna]").first().waitFor() }
+const waitRender = async () => { await page.waitForFunction(() => [...document.querySelectorAll(".studio-preview-stage")].every(e => e.getAttribute("data-rendering") === "false")); await page.frameLocator("iframe").first().locator("[data-dna]").first().waitFor() }
 const select = async (label: string, option: string) => { await page.locator('[data-dna="Select"]').filter({ has: page.getByText(label, { exact: true }) }).getByRole("button").click(); await page.getByRole("option", { name: option, exact: true }).click() }
 const screenshot = async (name: string) => { await page.screenshot({ path: `${evidence}/${name}.png`, fullPage: true }) }
 try {
   await page.goto(`${base}/#//`); await waitRender()
-  await page.getByRole("heading", { name: /Your design system.*Ready to build/ }).waitFor()
+  await page.getByRole("heading", { name: /A design system you can talk to.*Describe it. Build it. Ship it/ }).waitFor()
   await page.goto(base); await waitRender()
-  await page.getByRole("heading", { name: /Your design system.*Ready to build/ }).waitFor()
+  await page.getByRole("heading", { name: /A design system you can talk to.*Describe it. Build it. Ship it/ }).waitFor()
   assert.equal(await page.locator('[data-dna="AssistantPanel"]').count(), 1, "Home starts with the assistant open")
   await screenshot("home-light")
   await page.getByRole("link", { name: "Component library", exact: true }).click()

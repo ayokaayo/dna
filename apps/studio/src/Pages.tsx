@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from "react"
+import { useEffect, useLayoutEffect, useMemo, useState } from "react"
 import { catalog, propsJsonSchema, type Contract } from "@dna/contracts"
 import { compileLive } from "@dna/tokens/studio"
 import { Badge, Banner, Button, Card, DnaSignatureMark, Grid, Icon, Select, Stack, Text, TextField, useAssistant } from "@dna/web"
@@ -17,12 +17,22 @@ import { useFullscreen } from "./useFullscreen.ts"
 const entries = Object.entries(catalog) as [string, Contract][]
 export function Home({ studio: s }: { studio: Studio }) {
   const fullscreen = useFullscreen(s.setNotice)
+  const [paired, setPaired] = useState(false)
+  useLayoutEffect(() => {
+    const container = fullscreen.ref.current
+    if (!container) return
+    const measure = () => setPaired(container.clientWidth >= parseFloat(getComputedStyle(document.documentElement).getPropertyValue("--dna-breakpoint-expanded")))
+    const observer = new ResizeObserver(measure)
+    observer.observe(container)
+    measure()
+    return () => observer.disconnect()
+  }, [fullscreen.ref])
   return <div className="studio-home">
     <div className="studio-home-intro">
       <DnaSignatureMark />
-      <div className="studio-home-pitch"><Text style="display.md" level={1} align="center">Your design system.<br /><span>Ready to build.</span></Text></div>
+      <div className="studio-home-pitch"><Text style="display.md" level={1} align="center">A design system you can talk to.<br /><span>Describe it. Build it. Ship it.</span></Text></div>
       <div className="studio-home-story">
-        <Text align="center">Explore the library. Shape a theme. Build a real screen.<br />Your design rules and an AI assistant, in one live workspace.</Text>
+        <Text align="center">Explore the library. Shape a theme. Build a real screen.<br />Preview every change. Export your theme and screens when they’re ready.</Text>
       </div>
     </div>
     <nav className="studio-shortcuts" aria-label="Explore DNA">
@@ -36,7 +46,16 @@ export function Home({ studio: s }: { studio: Studio }) {
         <Stack direction="row" gap="sm" align="center"><Text style="heading.sm" level={2}>Your working canvas</Text><Badge label={s.session.pending ? "Preview" : s.workspace.theme.name} /></Stack>
         <Button label={fullscreen.full ? "Exit fullscreen" : "Fullscreen"} iconStart={fullscreen.full ? "x" : "external-link"} variant="tertiary" size="sm" onPress={() => void fullscreen.toggle()} />
       </Stack>
-      <Preview workspace={s.workspace} mode={s.viewMode} fit fill />
+      <div className="studio-home-devices" data-paired={paired}>
+        <div className="studio-home-device">
+          <Stack direction="row" gap="xs" align="center"><Icon name="monitor" size="sm" color="muted" /><Text style="label.sm" color="muted">Desktop</Text></Stack>
+          <Preview workspace={s.workspace} mode={s.viewMode} fit fill />
+        </div>
+        {paired && <div className="studio-home-device">
+          <Stack direction="row" gap="xs" align="center"><Icon name="mobile" size="sm" color="muted" /><Text style="label.sm" color="muted">Mobile</Text></Stack>
+          <Preview workspace={s.workspace} mode={s.viewMode} phone fit fill viewport="device" title="Mobile DNA screen preview" />
+        </div>}
+      </div>
     </div>
   </div>
 }

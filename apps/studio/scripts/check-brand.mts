@@ -19,8 +19,8 @@ const axe = async () => { await page.evaluate(async () => { await Promise.all(do
 try {
   await page.goto(base)
   await page.locator(".top-nav-brand svg").waitFor()
-  await page.frameLocator("iframe").getByRole("button", { name: "New project" }).waitFor()
-  const canvasButton = await page.frameLocator("iframe").getByRole("button", { name: "New project" }).evaluate((e: HTMLElement) => getComputedStyle(e).backgroundColor)
+  await page.frameLocator("iframe").first().getByRole("button", { name: "New project" }).waitFor()
+  const canvasButton = await page.frameLocator("iframe").first().getByRole("button", { name: "New project" }).evaluate((e: HTMLElement) => getComputedStyle(e).backgroundColor)
   const portalButton = await page.getByRole("button", { name: "Open canvas", exact: true }).evaluate((e: HTMLElement) => getComputedStyle(e).backgroundColor)
   assert.notEqual(canvasButton, portalButton, "Sage portal must not recolour Zero")
   assert.equal(await page.locator(".top-nav-brand").evaluate((e: HTMLElement) => getComputedStyle(e).color), await page.locator("[data-dna=TopNav]").evaluate((e: HTMLElement) => getComputedStyle(e).color))
