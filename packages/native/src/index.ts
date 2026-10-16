@@ -63,3 +63,7 @@ export * from "./components/ToolCall.tsx"
 export * from "./components/Reasoning.tsx"
 export * from "./components/Sources.tsx"
 export * from "./components/Attachment.tsx"
+
+export * from "./components/Illustration.tsx"
+export * from "./components/DocumentCover.tsx"
+export * from "./components/Image.tsx"

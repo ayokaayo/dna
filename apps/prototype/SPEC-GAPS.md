@@ -1,3 +1,5 @@
+> **2026-10-15 update:** The original inventory below records the release-only pilot. A new settings workflow now exercises actual form submission, validation, simulated async rejection/failure/retry and a bounded structural insertion through the Assistant's DiffReview request path. See `WORKFLOW-CHECK.md`; physical-phone and unfamiliar-person gates remain pending. The historical spec-v2 suggestions below are findings, not an approved runtime roadmap.
+
 # What a spec would have needed to do
 
 Every place the pilot needed hand-written code because a JSON screen spec (`ExampleNode`: `{ type, props, slots }`) can't express it. The cases are sorted into the eight categories spec v2 has to cover (from "DNA as an agent-driven tool"). After them come the moments where the agent changes the screen, which is where spec patches and DiffReview matter, and then the component gaps the pilot hit.
@@ -103,3 +105,12 @@ The shell, sidebar, top bar, page header with sections, metrics, tables, badges,
 8. **Invalid CSS in the stylesheet.** Fixed: breakpoints are now written as values in the Tailwind theme. `@dna/web`'s `dist/styles.css` contains Tailwind's `.container` rule with `var()` inside media queries, because `theme.css` maps `--breakpoint-*` to CSS variables. Browsers ignore the rule, but lightningcss (Vite's default CSS minifier) fails the build. The pilot used esbuild to minify until the fix.
 
 Also: the built JavaScript is about 1.1 MB (325 KB gzipped). That's fine for a pilot, but worth checking before export, since the icons are a likely cause.
+
+## Workspace workflow findings (2026-10-15)
+
+- **F1, host-owned validation:** `screens/Settings.tsx` uses a semantic `form noValidate`, field messages and focus on the first invalid field. Required/invalid React Aria fields otherwise risk native validity blocking retry. The existing field contracts need no extension for this workflow.
+- **F2, uncontrolled values:** fields expose defaultValue/onChange. The host captures drafts, preserves a stable keyed form during structural insertion and remounts only the fields on explicit discard. A browser identity check proves summary insertion/undo does not remount the input. This is adequate here; it does not settle a reusable controlled-form API.
+- **Y3, real async states in a simulated service:** `settings.ts` guards duplicate submissions synchronously, locks edits/discard during pending, preserves drafts after URL rejection/network failure, and retries current edits. The external controller spans routes; only full teardown invalidates pending results. No network backend is implied.
+- **P10, bounded screen patch:** the scripted Assistant proposes inserting a summary Card into an empty Stack region above the form. The actual runtime spec is validated before render, with a negative test for invalid candidates. Accept selects that candidate; Reject/Undo select the validated baseline. Diff lines come from the inserted node. This is a genuine structural change in one region; the live form remains JSX.
+- **S6, explicit saved-value binding:** host code builds the summary from saved settings and regenerates the displayed diff when they change. That is hand-wired data binding, not a new capability in the JSON schema. The stable hunk ID carries the structural decision while its data updates.
+- **Evidence boundary:** automated Chromium checks cover desktop/phone-sized viewports in light/dark. They cannot establish physical-device keyboard behavior, screen-reader usability or whether an unfamiliar person understands the diff.

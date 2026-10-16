@@ -1,6 +1,6 @@
 # Incident
 
-Product: Meridian. This is an incident page for the on-call engineer.
+Product: kaayo. This is an incident page for the on-call engineer.
 
 Show:
 - A header with the incident id and title (INC-2041, Checkout latency above 2 s), severity (SEV2), status (Investigating), when it started, and who is leading (Catalin Sendresc) with the responders' avatars (four people).

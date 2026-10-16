@@ -3,6 +3,7 @@ import { useMemo, useState } from "react"
 import { Pressable, Text, View } from "react-native"
 import { useTheme } from "../theme.tsx"
 import { Badge } from "./Badge.tsx"
+import { RichCell } from "./RichCell.tsx"
 import { ICONS } from "./Icon.tsx"
 
 export type TableProps = InputPropsOf<typeof TableContract> & {
@@ -11,7 +12,7 @@ export type TableProps = InputPropsOf<typeof TableContract> & {
 }
 
 const sortKey = (v: TableCellValue | undefined): string | number => (v === undefined ? "" : typeof v === "object" ? v.label : v)
-const spoken = (v: TableCellValue | undefined) => String(sortKey(v))
+const spoken = (v: TableCellValue | undefined) => v && typeof v === "object" && "kind" in v && v.description ? `${v.label}, ${v.description}` : String(sortKey(v))
 
 function compare(a: TableCellValue | undefined, b: TableCellValue | undefined): number {
   const x = sortKey(a)
@@ -90,14 +91,17 @@ export function Table(props: TableProps) {
               </View>
             )}
             <View style={{ flex: 1, gap, minWidth: 0 }}>
-              <Text style={{ ...t("label.md"), color: fg }}>{spoken(r.cells[header.id])}</Text>
+              {(() => {
+                const value = r.cells[header.id]
+                return value && typeof value === "object" && "kind" in value ? <RichCell value={value} disabled={r.isDisabled} /> : <Text style={{ ...t("label.md"), color: fg }}>{spoken(value)}</Text>
+              })()}
               {rest.map((c) => {
                 const v = r.cells[c.id]
                 return (
                   <View key={c.id} style={{ flexDirection: "row", alignItems: "center", justifyContent: "space-between", gap: tokens.space.sm }}>
                     <Text style={{ ...t("label.sm"), color: muted }}>{c.header}</Text>
                     {v !== undefined && typeof v === "object" ? (
-                      <Badge label={v.label} tone={v.tone} />
+                      "kind" in v ? <RichCell value={v} disabled={r.isDisabled} /> : <Badge label={v.label} tone={v.tone} />
                     ) : (
                       <Text style={{ ...t("body.sm"), color: fg, ...(c.kind === "number" && { fontVariant: ["tabular-nums" as const] }) }}>
                         {typeof v === "number" && c.kind === "number" ? v.toLocaleString(undefined, { maximumFractionDigits: 2 }) : (v ?? "")}

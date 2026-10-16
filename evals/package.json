@@ -8,6 +8,7 @@
     "run": "tsx src/run.ts",
     "score": "tsx src/score.ts",
     "report": "tsx src/report.ts",
+    "test": "node --import tsx --test src/*.test.ts",
     "typecheck": "tsc -p tsconfig.json"
   },
   "dependencies": {

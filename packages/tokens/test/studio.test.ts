@@ -21,6 +21,29 @@ describe("compileLive", () => {
 })
 
 describe("checkTheme", () => {
+  it("exports hard offset shadows to CSS and native, and still supports flat depth", () => {
+    const params = { ...zero, shape: { ...zero.shape, shadowStyle: "hard", depth: 1 } }
+    const checked = checkTheme(params)
+    expect(checked.ok).toBe(true)
+    if (!checked.ok) return
+    expect(checked.theme.native.shadow.raised).toBe("4px 4px 0px 0px #000000")
+    expect(checked.theme.css).toContain("--dna-shadow-raised: 4px 4px 0 0 #000000;")
+    const flat = checkTheme({ ...params, shape: { ...params.shape, depth: 0 } })
+    expect(flat.ok).toBe(true)
+    if (flat.ok) expect(flat.theme.native.shadow.raised).toContain("0px 0px 0px 0px")
+  })
+
+  it("gives graphic themes high-contrast structural borders in both modes", () => {
+    const checked = checkTheme({ ...zero, color: { ...zero.color, strokes: "graphic" } })
+    expect(checked.ok).toBe(true)
+    if (!checked.ok) return
+    for (const mode of ["light", "dark"] as const) {
+      const border = checked.theme.generated.contrast.find(c => c.mode === mode && c.role === "border.default")
+      expect(border?.ratio).toBeGreaterThanOrEqual(3)
+      expect(checked.theme.native.color[mode].border.default).toBe(checked.theme.native.color[mode].border.control)
+    }
+  })
+
   it("makes the theme and reports its contrast proof", () => {
     const result = checkTheme(zero)
     expect(result.ok).toBe(true)

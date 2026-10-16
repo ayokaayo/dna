@@ -2,6 +2,26 @@
   "$schema": "https://openapi.vercel.sh/vercel.json",
   "framework": null,
   "installCommand": "pnpm install --frozen-lockfile",
-  "buildCommand": "pnpm --filter @dna/web gallery:site",
-  "outputDirectory": "packages/web/gallery/dist/site"
+  "buildCommand": "pnpm --filter @dna/web gallery:site && pnpm --filter @dna/studio build && pnpm --filter @dna/studio package:site",
+  "outputDirectory": "apps/studio/dist",
+  "functions": {
+    "api/assistant.js": {
+      "maxDuration": 120
+    }
+  },
+  "headers": [
+    {
+      "source": "/(.*)",
+      "headers": [
+        {
+          "key": "X-Robots-Tag",
+          "value": "noindex"
+        },
+        {
+          "key": "X-Content-Type-Options",
+          "value": "nosniff"
+        }
+      ]
+    }
+  ]
 }

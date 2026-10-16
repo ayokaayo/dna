@@ -261,6 +261,15 @@ export function generateTheme(input: ThemeParamsInput): GeneratedTheme {
     overlay: { $value: [layer(8, 24, 0.16), layer(2, 6, 0.08)] },
     halo: { $value: [layer(3, 6, 0.3), layer(3, 3, 0.15)], $description: "The lift of a haloed object inside its ring" },
   }
+  if (shape.shadowStyle === "hard") {
+    const hard = (distance: number) => ({
+      color: { colorSpace: "srgb", components: [0, 0, 0], alpha: shape.depth === 0 ? 0 : 1, hex: "#000000" },
+      offsetX: px(distance * shape.depth), offsetY: px(distance * shape.depth), blur: px(0), spread: px(0),
+    })
+    shadow.raised.$value = [hard(4)]
+    shadow.overlay.$value = [hard(8)]
+    shadow.halo.$value = [hard(4)]
+  }
 
   // Motion: speed 0 turns animation off
   const ms = (base: number) => ({ $value: { value: motion.speed === 0 ? 0 : Math.round(base / motion.speed), unit: "ms" } })
@@ -316,6 +325,7 @@ export function generateTheme(input: ThemeParamsInput): GeneratedTheme {
       ...(color.text === "soft" && ROLE_PATCHES.softText[mode]),
       ...(color.strokes === "soft" && ROLE_PATCHES.softStrokes[mode]),
       ...(color.strokes === "strong" && ROLE_PATCHES.strongStrokes[mode]),
+      ...(color.strokes === "graphic" && ROLE_PATCHES.graphicStrokes[mode]),
     } as Record<string, RoleRule>
 
     for (const [role, rule] of Object.entries(rules) as Array<[string, RoleRule]>) {

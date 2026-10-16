@@ -2,11 +2,13 @@ import { z } from "zod"
 import { defineContract } from "../define.ts"
 import { Tone } from "../tokens.ts"
 
-/** One cell's value: text, a number, or a badge. A column's kind says which. */
+/** Cells are data, including rich records. A rich column requires the matching discriminant. */
 export const TableCell = z.union([
   z.string().max(120),
   z.number(),
   z.object({ label: z.string().min(1).max(32), tone: Tone.default("neutral") }).strict(),
+  z.object({ kind: z.literal("person"), label: z.string().trim().min(1).max(80), src: z.string().trim().min(1).optional(), description: z.string().trim().min(1).max(120).optional() }).strict(),
+  z.object({ kind: z.literal("file"), label: z.string().trim().min(1).max(120), description: z.string().trim().min(1).max(120).optional(), src: z.string().trim().min(1).optional() }).strict(),
 ])
 export type TableCellValue = z.output<typeof TableCell>
 
@@ -14,7 +16,7 @@ const Column = z
   .object({
     id: z.string().min(1).max(40),
     header: z.string().min(1).max(40),
-    kind: z.enum(["text", "number", "badge"]).default("text").describe("number aligns to the end with even digits and sorts by value; badge draws the cell as a Badge"),
+    kind: z.enum(["text", "number", "badge", "person", "file"]).default("text").describe("number sorts by value; badge draws a Badge; person/file require typed cells and sort by label"),
     isRowHeader: z.boolean().default(false).describe("The column that names each row for screen readers; the first column when none is marked"),
     allowsSorting: z.boolean().default(false),
     width: z.enum(["auto", "fill"]).default("auto").describe("fill takes the room left over; at most one column should fill"),
@@ -72,6 +74,16 @@ export const TableContract = defineContract({
     .refine((p) => p.rows.every((r) => Object.keys(r.cells).every((k) => p.columns.some((c) => c.id === k))), {
       message: "Every cell must belong to a column",
       path: ["rows"],
+    })
+    .superRefine((p, ctx) => {
+      p.rows.forEach((r, index) => p.columns.forEach(c => {
+        const value = r.cells[c.id]
+        if (value === undefined) return
+        const richKind = typeof value === "object" && "kind" in value ? value.kind : undefined
+        if ((c.kind === "person" || c.kind === "file" || richKind) && richKind !== c.kind) {
+          ctx.addIssue({ code: "custom", path: ["rows", index, "cells", c.id], message: `Column ${c.id} requires ${c.kind} cells` })
+        }
+      }))
     }),
   events: {
     sortChange: { description: "The user sorted by a column", payload: "{ column: string, direction: 'ascending' | 'descending' }" },
@@ -95,6 +107,14 @@ export const TableContract = defineContract({
   },
   examples: [
     {
+      name: "Files with owners",
+      props: {
+        label: "Project files",
+        columns: [{ id: "file", header: "File", kind: "file", width: "fill", allowsSorting: true }, { id: "owner", header: "Owner", kind: "person" }],
+        rows: [{ id: "guide", cells: { file: { kind: "file", label: "Brand guidelines.pdf", description: "PDF · 2 MB" }, owner: { kind: "person", label: "Vinna Garciano", description: "Designer" } } }],
+      },
+    },
+    {
       name: "Invoices",
       props: {
         label: "Invoices",
@@ -105,7 +125,7 @@ export const TableContract = defineContract({
           { id: "amount", header: "Amount", kind: "number", allowsSorting: true },
         ],
         rows: [
-          { id: "1042", cells: { number: "INV-1042", client: "Meridian", status: { label: "Paid", tone: "success" }, amount: 1280 } },
+          { id: "1042", cells: { number: "INV-1042", client: "kaayo", status: { label: "Paid", tone: "success" }, amount: 1280 } },
           { id: "1043", cells: { number: "INV-1043", client: "Contoso", status: { label: "Overdue", tone: "danger" }, amount: 640.5 } },
           { id: "1044", cells: { number: "INV-1044", client: "Fabrikam", status: { label: "Draft" }, amount: 3920 } },
           { id: "1045", cells: { number: "INV-1045", client: "Tailspin", status: { label: "Sent", tone: "info" }, amount: 215 } },

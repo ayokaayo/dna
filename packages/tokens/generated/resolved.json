@@ -66,6 +66,7 @@
         "shape": {
           "radius": 6,
           "depth": 0.35,
+          "shadowStyle": "soft",
           "stroke": 1
         },
         "motion": {

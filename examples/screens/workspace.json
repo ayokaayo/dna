@@ -148,8 +148,8 @@
                   },
                   "options": [
                     {
-                      "id": "meridian",
-                      "label": "Meridian studio"
+                      "id": "kaayo",
+                      "label": "kaayo studio"
                     },
                     {
                       "id": "atlas",
@@ -160,7 +160,7 @@
                       "label": "Miguel Ferreira"
                     }
                   ],
-                  "selected": "meridian",
+                  "selected": "kaayo",
                   "actions": [
                     {
                       "id": "create",
@@ -174,7 +174,7 @@
                     {
                       "type": "Button",
                       "props": {
-                        "label": "Meridian studio",
+                        "label": "kaayo studio",
                         "iconStart": "users",
                         "iconEnd": "chevron-down",
                         "variant": "tertiary"
@@ -296,7 +296,7 @@
                           "id": "invite",
                           "label": "Invite people",
                           "icon": "users",
-                          "description": "Add someone to Meridian studio"
+                          "description": "Add someone to kaayo studio"
                         },
                         {
                           "id": "ask-ai",
@@ -353,7 +353,7 @@
                 "type": "PageHeader",
                 "props": {
                   "title": "Dashboard",
-                  "description": "Meridian studio, last 30 days."
+                  "description": "kaayo studio, last 30 days."
                 },
                 "slots": {
                   "actions": [
@@ -504,10 +504,10 @@
                                   "type": "ListItem",
                                   "props": {
                                     "icon": "folder",
-                                    "title": "Meridian redesign",
+                                    "title": "kaayo redesign",
                                     "description": "Checkout and account pages",
                                     "meta": "Today",
-                                    "href": "#p-meridian"
+                                    "href": "#p-kaayo"
                                   }
                                 },
                                 {
@@ -603,7 +603,7 @@
                                 {
                                   "id": "i3",
                                   "cells": {
-                                    "client": "Meridian",
+                                    "client": "kaayo",
                                     "status": {
                                       "label": "Sent",
                                       "tone": "neutral"
@@ -740,7 +740,7 @@
                       "props": {
                         "role": "assistant",
                         "author": "DNA",
-                        "text": "Two of them:\n\n- **Atlas** has three reviews waiting on you.\n- **Meridian** misses its milestone on Friday unless the API work starts now."
+                        "text": "Two of them:\n\n- **Atlas** has three reviews waiting on you.\n- **kaayo** misses its milestone on Friday unless the API work starts now."
                       }
                     }
                   ],

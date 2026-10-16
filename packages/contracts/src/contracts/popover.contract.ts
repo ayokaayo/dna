@@ -121,7 +121,7 @@ export const PopoverContract = defineContract({
         search: { placeholder: "Search accounts..." },
         options: [
           { id: "miguel", label: "Miguel Ferreira" },
-          { id: "meridian", label: "Meridian studio" },
+          { id: "kaayo", label: "kaayo studio" },
           { id: "atlas", label: "Atlas" },
         ],
         selected: "miguel",
@@ -143,7 +143,7 @@ export const PopoverContract = defineContract({
             label: "Move to",
             icon: "folder",
             items: [
-              { id: "move-studio", label: "Meridian studio" },
+              { id: "move-studio", label: "kaayo studio" },
               { id: "move-atlas", label: "Atlas" },
               { id: "move-archive", label: "Archive", icon: "folder" },
             ],
@@ -151,7 +151,7 @@ export const PopoverContract = defineContract({
           { id: "delete", label: "Delete", icon: "trash", variant: "danger" },
         ],
       },
-      slots: { trigger: [{ type: "Card", props: { title: "Meridian redesign", description: "Right-click for actions", href: "#meridian" } }] },
+      slots: { trigger: [{ type: "Card", props: { title: "kaayo redesign", description: "Right-click for actions", href: "#kaayo" } }] },
     },
     {
       name: "Rich tooltip",

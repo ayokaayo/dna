@@ -1,12 +1,13 @@
-/** The release assistant: the conversation, drawn from the store, with the agent's requests under its turns. */
+/** Contextual workspace and release conversations, with the agent's requests under its turns. */
 import { ApprovalRequest, AssistantPanel, Button, Conversation, DiffReview, Message, Plan, PromptInput, Reasoning, showToast, Suggestions, ToolCall } from "@dna/web"
+import { WorkspaceSummaryRequest } from "./WorkspaceSummaryRequest.tsx"
 import { DIFF_FILES } from "./agent.ts"
 import { AGENT, ME, NEXT_VERSION, UNRELEASED } from "./fixtures.ts"
 import type { Ask, Work } from "./state.ts"
 import { useStore } from "./store.tsx"
 
 const STARTERS = [
-  { id: "draft", label: "Draft the 2.5 release", icon: "sparkle" as const },
+  { id: "draft", label: "Draft the 2.5 release", icon: "file" as const },
   { id: "last", label: "What shipped last week?", icon: "clock" as const },
   { id: "rollback", label: "Why was 2.3.2 rolled back?", icon: "help" as const },
 ]
@@ -19,6 +20,7 @@ function WorkItem({ work }: { work: Work }) {
 function Request({ ask }: { ask: Ask }) {
   const { state, run, decide, approve, deny, send } = useStore()
   switch (ask.kind) {
+    case "workspace-summary": return <WorkspaceSummaryRequest />
     case "plan":
       return (
         <Plan
@@ -43,7 +45,7 @@ function Request({ ask }: { ask: Ask }) {
     case "approval":
       return (
         <ApprovalRequest
-          title={`Publish Meridian ${NEXT_VERSION} to production`}
+          title={`Publish kaayo ${NEXT_VERSION} to production`}
           description="Every customer gets it at once. Rolling back takes about ten minutes."
           risk="high"
           approveLabel="Publish"
@@ -63,18 +65,26 @@ function Request({ ask }: { ask: Ask }) {
   }
 }
 
-export function Assistant() {
-  const { state, busy, send, stop, newChat } = useStore()
+export function Assistant({ context }: { context: "settings" | "releases" }) {
+  const { state, busy, send, stop, newChat, sendWorkspace, newWorkspaceChat } = useStore()
+  const workspace = context === "settings"
+  const submit = workspace ? sendWorkspace : send
+  const starters = workspace ? [
+    { id: "summary", label: "Add a workspace summary" },
+    { id: "access", label: "Explain access options" },
+    { id: "save", label: "How does saving work?" },
+  ] : STARTERS
+  const turns = state.turns.filter((t) => (t.scope ?? "releases") === context)
   return (
-    <AssistantPanel title={AGENT} actions={<Button label="New chat" hideLabel iconStart="plus" variant="tertiary" onPress={newChat} />}>
+    <AssistantPanel title={AGENT} actions={<Button label="New chat" hideLabel iconStart="plus" variant="tertiary" onPress={workspace ? newWorkspaceChat : newChat} />}>
       <Conversation
         label={`Chat with the ${AGENT.toLowerCase()}`}
-        emptyTitle="What are we shipping?"
-        emptyDescription={`${UNRELEASED.length} changes merged since 2.4.1.`}
-        suggestions={<Suggestions items={STARTERS} layout="stack" onSelect={(pick) => send(pick.prompt)} />}
-        composer={<PromptInput placeholder="Ask about releases" hint="A scripted pilot: the agent's answers are canned." isStreaming={busy} onSubmit={send} onStop={stop} />}
+        emptyTitle={workspace ? "Your workspace, at a glance" : "What are we shipping?"}
+        emptyDescription={workspace ? "Add a summary to preview a proposed change to this page, or get help with your settings." : `${UNRELEASED.length} changes ready. Draft a release to try the plan, review and approval steps.`}
+        suggestions={<Suggestions items={starters} layout="stack" onSelect={(pick) => submit(pick.prompt)} />}
+        composer={<PromptInput placeholder={workspace ? "Ask about your workspace" : "Ask about releases"} hint="Scripted demo · use the suggestions to try a workflow." isStreaming={!workspace && busy} onSubmit={submit} onStop={stop} />}
       >
-        {state.turns.map((t) =>
+        {turns.map((t) =>
           t.role === "user" ? (
             <Message key={t.id} role="user" author={ME} text={t.text} time={t.time} actions={["copy"]} />
           ) : (

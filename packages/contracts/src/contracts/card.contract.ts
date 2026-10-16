@@ -25,6 +25,7 @@ export const CardContract = defineContract({
       href: z.string().min(1).optional().describe("Makes the whole card a link to this address; then it takes no actions"),
     }),
   slots: {
+    visual: { description: "One visual above the title", accepts: ["dna.illustration", "dna.document-cover", "dna.image"], max: 1 },
     default: { description: "The card's content, under the description", accepts: "any" },
     meta: { description: "Status beside the title: a badge, counter or status dot", accepts: ["dna.badge", "dna.counter", "dna.status-dot"], max: 2 },
     actions: { description: "Buttons along the bottom, primary last, and a menu for the rest", accepts: ["dna.button", "dna.menu"], max: 3 },
@@ -58,9 +59,10 @@ export const CardContract = defineContract({
     ],
   },
   examples: [
+    { name: "Document", props: { title: "Brand guidelines", description: "A template ready for your team." }, slots: { visual: [{ type: "DocumentCover", props: { brand: "kaayo", title: "Room for possibility.", footer: "Edition 01" } }] } },
     {
       name: "Project",
-      props: { eyebrow: "Project", title: "Meridian redesign", description: "New checkout and account pages, shipping in March." },
+      props: { eyebrow: "Project", title: "kaayo redesign", description: "New checkout and account pages, shipping in March." },
       slots: {
         meta: [{ type: "Badge", props: { label: "On track", tone: "success" } }],
         actions: [

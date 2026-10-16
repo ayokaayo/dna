@@ -13,7 +13,7 @@
             "default": [
               { "type": "Text", "props": { "style": "heading.md", "level": 1 }, "slots": { "default": "Account settings" } },
               { "type": "TextField", "props": { "label": "Display name", "defaultValue": "Vinna Garciano", "description": "Shown on your profile" } },
-              { "type": "TextField", "props": { "label": "Email", "type": "email", "defaultValue": "vinna@meridian.io", "isRequired": true } },
+              { "type": "TextField", "props": { "label": "Email", "type": "email", "defaultValue": "vinna@kaayo.io", "isRequired": true } },
               {
                 "type": "Stack",
                 "props": { "direction": "row", "gap": "sm", "justify": "end", "wrap": true },

@@ -114,7 +114,7 @@ export const DIFF_FILES = [
         id: "version",
         header: "Version",
         lines: [
-          { kind: "context" as const, text: '"name": "meridian-app",' },
+          { kind: "context" as const, text: '"name": "kaayo-app",' },
           { kind: "remove" as const, text: '"version": "2.4.1",' },
           { kind: "add" as const, text: `"version": "${NEXT_VERSION}",` },
         ],
@@ -145,7 +145,7 @@ export const DIFF_FILES = [
         header: "Maintenance notice",
         lines: [
           { kind: "remove" as const, text: "notice: null" },
-          { kind: "add" as const, text: `notice: "Meridian ${NEXT_VERSION} rolls out today. No downtime expected."` },
+          { kind: "add" as const, text: `notice: "kaayo ${NEXT_VERSION} rolls out today. No downtime expected."` },
         ],
       },
     ],
@@ -194,7 +194,7 @@ export function publish(): Beat[] {
     at(100, { type: "activity", id, activity: "Checking error rates" }),
     at(0, { type: "work", id, work: { kind: "tool", id: "errors", name: "query_metrics", title: "Checking error rates", status: "running" } }),
     at(1000, { type: "work", id, work: { kind: "tool", id: "errors", name: "query_metrics", title: "Checked error rates", status: "done", duration: "0.6s", output: "0.12% (was 0.14%)" } }),
-    ...stream(id, `**Meridian ${NEXT_VERSION} is live** in all three regions, and error rates haven't moved.`),
+    ...stream(id, `**kaayo ${NEXT_VERSION} is live** in all three regions, and error rates haven't moved.`),
     at(0, { type: "step", step: "publish", status: "done" }),
     at(0, { type: "release", release: { id: "2.4.1", status: "superseded" } }),
     at(0, { type: "release", release: { id: NEXT_VERSION, status: "live", date: "Today" } }),

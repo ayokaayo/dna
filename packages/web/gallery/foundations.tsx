@@ -7,7 +7,7 @@
 import resolved from "@dna/tokens/resolved.json"
 import type { ReactNode } from "react"
 import { ICON_NAMES } from "@dna/contracts"
-import { Button, Dialog, DialogTrigger, Icon, Stack, Text } from "../src/index.ts"
+import { Button, Dialog, DialogTrigger, Icon, Stack, Tabs, Text } from "../src/index.ts"
 
 type Dim = { value: number; unit: string }
 type Typo = { fontFamily: string[]; fontSize: Dim; fontWeight: number; lineHeight: number; letterSpacing: Dim }
@@ -349,31 +349,19 @@ function Icons() {
 
 export function Foundations({ t, mode }: { t: ThemeFile; mode: "light" | "dark" }) {
   return (
-    <>
-      <nav className="lib-jump fd-jump" aria-label="Element groups">
-        {SECTIONS.map((s) => (
-          <a key={s.id} href={`#el-${s.id}`} onClick={(e) => {
-            e.preventDefault()
-            document.getElementById(`el-${s.id}`)?.scrollIntoView({ behavior: "smooth", block: "start" })
-          }}>
-            <span>{s.title}</span>
-          </a>
-        ))}
-      </nav>
+    <Tabs label="Element groups" variant="line" tabs={SECTIONS.map(section => ({ id: section.id, label: section.title }))}>
       <Type t={t} />
       <Color t={t} mode={mode} />
       <Measures t={t} />
       <Motion t={t} />
       <Icons />
-    </>
+    </Tabs>
   )
 }
 
 /** Gallery-only layout rules; the swatches need raw boxes, which no DNA component should offer. */
 export const foundationsCss = `
-.fd-jump { margin-top: calc(-1 * var(--dna-space-sm)); }
-.fd-jump a { padding-right: var(--dna-space-sm); }
-.fd-sec { display: flex; flex-direction: column; gap: var(--dna-space-lg); padding-top: var(--dna-space-lg); border-top: var(--dna-border-width-default) solid var(--dna-color-border-default); scroll-margin-top: calc(var(--lib-head, 3.5rem) + var(--dna-space-md)); }
+.fd-sec { display: flex; flex-direction: column; gap: var(--dna-space-lg); }
 .fd-sub { display: flex; flex-direction: column; gap: var(--dna-space-xs); min-width: 0; }
 .fd-sub-title { font-family: var(--dna-font-family-text); font-size: var(--dna-font-size-xs); font-weight: var(--dna-font-weight-semibold); letter-spacing: 0.06em; text-transform: uppercase; color: var(--dna-color-fg-muted); }
 .fd-cols { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 22rem), 1fr)); gap: var(--dna-space-lg) var(--dna-space-xl); align-items: start; }

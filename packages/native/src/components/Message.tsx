@@ -5,7 +5,6 @@ import { useCopied } from "../lib/copy.ts"
 import { IconAction, IconActions, IconToggle, paragraphs } from "../lib/agent.tsx"
 import { useBlink } from "../lib/motion.ts"
 import { useTheme } from "../theme.tsx"
-import { AiMark } from "./AiMark.tsx"
 import { Button } from "./Button.tsx"
 import { ICONS } from "./Icon.tsx"
 import { Markdown } from "./Markdown.tsx"
@@ -26,7 +25,7 @@ type Action = NonNullable<MessageProps["actions"]>[number]
 const DEFAULT_ACTIONS: Record<"user" | "assistant" | "system", Action[]> = { user: ["edit", "copy"], assistant: ["copy", "retry", "feedback"], system: [] }
 const DEFAULT_AUTHOR = { user: "You", assistant: "Assistant", system: "System" }
 
-/** One turn, as on @dna/web: the person's in a quiet box at the end, the agent's flush with an AI mark. */
+/** One turn, as on @dna/web: the person's in a quiet box at the end, the agent's flush with its author name. */
 export function Message(props: MessageProps) {
   const p = parseProps(MessageContract, props)
   const { tokens, color } = useTheme()
@@ -76,8 +75,7 @@ export function Message(props: MessageProps) {
     >
       {(!user || p.author || p.time) && (
         <View style={{ flexDirection: "row", alignItems: "center", gap: tokens.space.xs }}>
-          {!user && <AiMark label="AI" hideLabel size="md" />}
-          {(!user || p.author) && <Text numberOfLines={1} style={{ ...t(user ? "label.sm" : "label.md"), color: user ? color.fg.muted : color.fg.default, flexShrink: 1 }}>{author}</Text>}
+            {(!user || p.author) && <Text numberOfLines={1} style={{ ...t(user ? "label.sm" : "label.md"), color: user ? color.fg.muted : color.fg.default, flexShrink: 1 }}>{author}</Text>}
           {p.time && <Text style={{ ...t("label.sm"), color: color.fg.subtle, fontVariant: ["tabular-nums"] }}>{p.time}</Text>}
         </View>
       )}

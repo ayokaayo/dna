@@ -28,7 +28,8 @@ export function TopNav(props: TopNavProps) {
   const { tokens, color } = useTheme()
   const shell = use(ShellContext)
   const assistant = use(AssistantContext)
-  const Mark = ICONS.dna
+  const Mark = ICONS.chat
+  const BrandIcon = p.brand?.icon ? ICONS[p.brand.icon] : null
   const label = tokens.text["label.md"]
   const [width, setWidth] = useState<number | undefined>(undefined)
   const narrow = width !== undefined && width < tokens.breakpoint.medium
@@ -48,7 +49,8 @@ export function TopNav(props: TopNavProps) {
           <View style={{ flexDirection: "row", alignItems: "center", gap: tokens.space.xs, flexShrink: 1 }}>
             {shell?.narrow && <Button label="Open navigation" hideLabel iconStart="menu" variant="tertiary" onPress={shell.openNav} />}
             {p.brand && (
-              <Pressable role="link" accessibilityLabel={p.brand.name} onPress={() => follow(p.brand!.href, props.onHome)} style={{ flexShrink: 1 }}>
+              <Pressable role="link" accessibilityLabel={p.brand.name} onPress={() => follow(p.brand!.href, props.onHome)} style={{ flexShrink: 1, flexDirection: "row", alignItems: "center", gap: tokens.space.xs }}>
+                {BrandIcon && <View accessibilityElementsHidden importantForAccessibility="no-hide-descendants"><BrandIcon size={tokens.iconSize.lg} color={color.fg.default} /></View>}
                 <Text numberOfLines={1} style={{ ...brand, fontWeight: brand.fontWeight as "400", color: color.fg.default }}>
                   {p.brand.name}
                 </Text>

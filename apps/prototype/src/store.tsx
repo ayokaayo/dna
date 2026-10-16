@@ -5,6 +5,7 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useReducer, useRef, useState, type ReactNode } from "react"
 import { showToast } from "@dna/web"
 import { afterReview, clock, decline, HUNKS, publish, respond, runPlan, type Beat } from "./agent.ts"
+import { workspaceReply } from "./workspace-assistant.ts"
 import { initialState, reduce, type Decision, type State } from "./state.ts"
 
 export type Store = {
@@ -12,6 +13,9 @@ export type Store = {
   /** True while the agent is working: the composer shows Stop. */
   busy: boolean
   send: (text: string) => void
+  sendWorkspace: (text: string) => void
+  newWorkspaceChat: () => void
+  proposeSummary: () => void
   draft: () => void
   run: () => void
   decide: (hunk: string, decision: Decision) => void
@@ -69,10 +73,30 @@ export function StoreProvider({ children, onPublished }: { children: ReactNode; 
       dispatch({ type: "say", id: `said-${++said}`, text, time: clock() })
       play(respond(text, latest.current))
     }
+    const proposeSummary = () => {
+      if (latest.current.turns.some((t) => t.role === "assistant" && t.ask?.kind === "workspace-summary")) return
+      const id = `summary-${++said}`
+      dispatch({ type: "say", id: `request-${id}`, text: "Add a workspace summary", time: clock(), scope: "settings" })
+      dispatch({ type: "agentStart", id, time: clock(), scope: "settings" })
+      dispatch({ type: "append", id, text: "This change adds a summary above Settings. Accept shows it; Reject or Undo removes it. The decision below reflects whether you've already accepted it. Your unsaved form edits stay in place." })
+      dispatch({ type: "ask", id, ask: { kind: "workspace-summary" } })
+      dispatch({ type: "finish", id })
+    }
     return {
       state,
       busy,
       send,
+      proposeSummary,
+      newWorkspaceChat: () => dispatch({ type: "workspaceChatReset" }),
+      sendWorkspace: (text) => {
+        const reply = workspaceReply(text)
+        if (reply.kind === "summary") { proposeSummary(); return }
+        const id = `workspace-${++said}`
+        dispatch({ type: "say", id: `request-${id}`, text, time: clock(), scope: "settings" })
+        dispatch({ type: "agentStart", id, time: clock(), scope: "settings" })
+        dispatch({ type: "append", id, text: reply.text })
+        dispatch({ type: "finish", id })
+      },
       draft: () => send("Draft the 2.5 release"),
       run: () => {
         if (latest.current.phase !== "plan") return

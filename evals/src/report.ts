@@ -22,10 +22,18 @@ const fmt = (n: number | null, digits = 1) => (n === null ? "–" : n.toFixed(di
 const pct = (n: number, of: number) => (of ? `${Math.round((100 * n) / of)}%` : "–")
 const minutes = (ms: number) => ms / 60000
 
+// Provider quota is an interrupted experiment, including when a partial output renders.
+// Keep the evidence, but do not count these as screen-building successes or failures.
+const quotaLimited = (r: Result): boolean => r.agent?.errors.some((error) =>
+  /you['’]ve hit your (?:session|usage|weekly) limit|usage limit reached|insufficient_quota/i.test(error),
+) ?? false
+
 export interface Group {
   condition: string
   agent: string
   runs: number
+  eligibleRuns: number
+  quotaLimited: number
   completed: number
   valid: number
   a11yLight: number | null
@@ -44,13 +52,16 @@ export function groups(results: Result[]): Group[] {
   const keys = [...new Set(results.map((r) => `${r.condition}|${r.agent?.agent ?? "none"}`))]
   return keys.map((key) => {
     const [condition, agent] = key.split("|") as [string, string]
-    const rs = results.filter((r) => r.condition === condition && (r.agent?.agent ?? "none") === agent)
+    const recorded = results.filter((r) => r.condition === condition && (r.agent?.agent ?? "none") === agent)
+    const rs = recorded.filter((r) => !quotaLimited(r))
     const done = rs.filter((r) => r.completed)
     const withAgent = rs.filter((r) => r.agent)
     return {
       condition,
       agent,
-      runs: rs.length,
+      runs: recorded.length,
+      eligibleRuns: rs.length,
+      quotaLimited: recorded.length - rs.length,
       completed: done.length,
       valid: rs.filter((r) => r.output.exists && r.validity.issues === 0).length,
       a11yLight: mean(done.map((r) => r.a11y!.light.violations)),
@@ -69,16 +80,18 @@ export function groups(results: Result[]): Group[] {
 
 export function summaryMarkdown(stamp: string, results: Result[]): string {
   const gs = groups(results)
+  const excluded = results.filter(quotaLimited).length
   const lines = [
     `# Eval ${stamp}`,
     "",
-    `${results.length} runs: ${[...new Set(results.map((r) => r.brief.id))].length} briefs × ${[...new Set(results.map((r) => r.condition))].join(", ")} × ${[...new Set(results.map((r) => r.agent?.agent ?? "none"))].join(", ")}.`,
+    `${results.length} recorded runs across ${[...new Set(results.map((r) => r.brief.id))].length} briefs; conditions: ${[...new Set(results.map((r) => r.condition))].join(", ")}; agents: ${[...new Set(results.map((r) => r.agent?.agent ?? "none"))].join(", ")}. Recorded runs need not cover the full planned matrix.`,
     "",
-    "Completed: the output draws without a page error (a spec must validate first). Valid: zero validator issues (spec) or zero type errors in the agent's files (react). A11y: axe-core violations (WCAG 2.x A and AA, contrast on) in the screen, light / dark, mean over completed runs. Raw: hex, rgb, hsl and px/rem/em literals in the source. Checks: validate, tsc or eslint commands the agent ran; looks: shot or preview commands.",
+    ...(excluded ? [`**Interrupted experiment:** ${excluded} quota-limited runs are excluded from every aggregate, including runs whose partial output renders. Their raw results remain below. These unequal samples cannot establish a comparison across conditions.`, ""] : []),
+    "Eligible: recorded runs without an explicit provider quota error. Completed and Valid percentages use eligible runs as their denominator. Completed: the output draws without a page error (a spec must validate first). Valid: zero validator issues (spec) or zero type errors in the agent's files (react). A11y: affected nodes summed across axe-core rules (WCAG 2.x A and AA, contrast on), light / dark, mean over completed eligible runs. Raw: hex, rgb, hsl and px/rem/em literals in the source; these are allowed in plain React. Checks: validate, tsc or eslint commands the agent ran; looks: shot or preview commands. Effort and cost are means over eligible runs with agent data, not total batch spend.",
     "",
-    "| Condition | Agent | Runs | Completed | Valid | A11y light | A11y dark | Raw values | Components | Checks | Looks | Writes | Turns | Cost $ | Minutes |",
-    "| --- | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |",
-    ...gs.map((g) => `| ${g.condition} | ${g.agent} | ${g.runs} | ${pct(g.completed, g.runs)} | ${pct(g.valid, g.runs)} | ${fmt(g.a11yLight)} | ${fmt(g.a11yDark)} | ${fmt(g.rawValues)} | ${fmt(g.components)} | ${fmt(g.checks)} | ${fmt(g.looks)} | ${fmt(g.writes)} | ${fmt(g.turns)} | ${fmt(g.costUsd, 2)} | ${fmt(g.minutes)} |`),
+    "| Condition | Agent | Runs | Eligible | Quota-limited | Completed | Valid | A11y light | A11y dark | Raw values | Components | Checks | Looks | Writes | Turns | Cost $ | Minutes |",
+    "| --- | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |",
+    ...gs.map((g) => `| ${g.condition} | ${g.agent} | ${g.runs} | ${g.eligibleRuns} | ${g.quotaLimited} | ${pct(g.completed, g.eligibleRuns)} | ${pct(g.valid, g.eligibleRuns)} | ${fmt(g.a11yLight)} | ${fmt(g.a11yDark)} | ${fmt(g.rawValues)} | ${fmt(g.components)} | ${fmt(g.checks)} | ${fmt(g.looks)} | ${fmt(g.writes)} | ${fmt(g.turns)} | ${fmt(g.costUsd, 2)} | ${fmt(g.minutes)} |`),
     "",
     "## Runs",
     "",
@@ -86,7 +99,7 @@ export function summaryMarkdown(stamp: string, results: Result[]): string {
     "| --- | --- | --- | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | --- |",
     ...results.map((r) => {
       const a = r.agent
-      const notes = [...(a?.timedOut ? ["timed out"] : []), ...(a?.errors.length ? [`agent error`] : []), ...r.validity.detail.slice(0, 1).map((d) => d.slice(0, 80))].join("; ")
+      const notes = [...(quotaLimited(r) ? ["quota-limited; excluded from aggregates"] : []), ...(a?.timedOut ? ["timed out"] : []), ...(a?.errors.length && !quotaLimited(r) ? ["agent error"] : []), ...r.validity.detail.slice(0, 1).map((d) => d.slice(0, 80))].join("; ")
       return `| ${r.brief.id} | ${r.condition} | ${a?.agent ?? "–"} | ${r.completed ? "yes" : "no"} | ${r.validity.issues} | ${r.a11y ? `${r.a11y.light.violations}/${r.a11y.dark.violations}` : "–"} | ${r.rawValues.colours + r.rawValues.lengths} | ${r.output.components.length} | ${a?.checks ?? "–"} | ${a?.turns ?? "–"} | ${a?.costUsd === null || a?.costUsd === undefined ? "–" : a.costUsd.toFixed(2)} | ${a ? fmt(minutes(a.durationMs)) : "–"} | ${notes} |`
     }),
     "",

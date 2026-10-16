@@ -9,11 +9,12 @@ export type Work =
   | { kind: "reasoning"; id: string; text: string; duration: string }
 
 /** What an agent turn asks of the person, drawn under its text from the shared flow state. */
-export type Ask = { kind: "plan" } | { kind: "diff" } | { kind: "approval" } | { kind: "suggestions"; items: { id: string; label: string; prompt?: string }[] }
+export type Ask = { kind: "workspace-summary" } | { kind: "plan" } | { kind: "diff" } | { kind: "approval" } | { kind: "suggestions"; items: { id: string; label: string; prompt?: string }[] }
 
-export type Turn =
+export type Turn = { scope?: "settings" | "releases" } & (
   | { id: string; role: "user"; text: string; time: string }
   | { id: string; role: "assistant"; text: string; status: "streaming" | "complete" | "stopped"; activity?: string; time: string; work: Work[]; ask?: Ask }
+)
 
 export type StepStatus = "pending" | "running" | "done" | "failed" | "skipped"
 export type Decision = "pending" | "accepted" | "rejected"
@@ -50,8 +51,8 @@ export const initialState = (): State => ({
 })
 
 export type Action =
-  | { type: "say"; id: string; text: string; time: string }
-  | { type: "agentStart"; id: string; time: string; activity?: string }
+  | { type: "say"; id: string; text: string; time: string; scope?: "settings" | "releases" }
+  | { type: "agentStart"; id: string; time: string; activity?: string; scope?: "settings" | "releases" }
   | { type: "activity"; id: string; activity: string }
   | { type: "work"; id: string; work: Work }
   | { type: "append"; id: string; text: string }
@@ -67,6 +68,7 @@ export type Action =
   | { type: "run"; run: Partial<Run> & { id: string } }
   | { type: "flowReset" }
   | { type: "reset" }
+  | { type: "workspaceChatReset" }
 
 const upsert = <T extends { id: string }>(list: T[], item: Partial<T> & { id: string }, fresh: () => T, first = true): T[] => {
   const at = list.findIndex((x) => x.id === item.id)
@@ -82,9 +84,9 @@ const onTurn = (s: State, id: string, f: (t: Extract<Turn, { role: "assistant" }
 export function reduce(s: State, a: Action): State {
   switch (a.type) {
     case "say":
-      return { ...s, turns: [...s.turns, { id: a.id, role: "user", text: a.text, time: a.time }] }
+      return { ...s, turns: [...s.turns, { id: a.id, role: "user", text: a.text, time: a.time, scope: a.scope ?? "releases" }] }
     case "agentStart":
-      return { ...s, turns: [...s.turns, { id: a.id, role: "assistant", text: "", status: "streaming", time: a.time, work: [], ...(a.activity ? { activity: a.activity } : {}) }] }
+      return { ...s, turns: [...s.turns, { id: a.id, role: "assistant", text: "", status: "streaming", scope: a.scope ?? "releases", time: a.time, work: [], ...(a.activity ? { activity: a.activity } : {}) }] }
     case "activity":
       return onTurn(s, a.id, (t) => ({ ...t, activity: a.activity }))
     case "work":
@@ -136,10 +138,14 @@ export function reduce(s: State, a: Action): State {
         decisions: {},
         approval: "pending",
         releases: s.releases.filter((r) => r.id !== NEXT_VERSION),
-        turns: s.turns.map((t) => (t.role === "assistant" && t.ask && t.ask.kind !== "suggestions" ? (({ ask: _ask, ...rest }) => rest)(t) : t)),
+        turns: s.turns.map((t) => (t.role === "assistant" && t.ask && t.ask.kind !== "suggestions" && t.ask.kind !== "workspace-summary" ? (({ ask: _ask, ...rest }) => rest)(t) : t)),
       }
+    case "workspaceChatReset":
+      return { ...s, turns: s.turns.filter((t) => t.scope !== "settings") }
     case "reset":
       // A new chat starts the conversation over; a release that went live stays live.
-      return s.phase === "live" ? { ...initialState(), releases: s.releases, runs: s.runs } : { ...initialState(), runs: s.runs.filter((r) => r.id !== RUN_ID) }
+      return s.phase === "live"
+        ? { ...initialState(), turns: s.turns.filter((t) => t.scope === "settings"), releases: s.releases, runs: s.runs }
+        : { ...initialState(), turns: s.turns.filter((t) => t.scope === "settings"), runs: s.runs.filter((r) => r.id !== RUN_ID) }
   }
 }

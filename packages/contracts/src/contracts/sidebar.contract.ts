@@ -128,11 +128,11 @@ export const SidebarContract = defineContract({
           {
             type: "Menu",
             props: {
-              label: "Meridian",
+              label: "kaayo",
               iconStart: "users",
               variant: "tertiary",
               items: [
-                { id: "meridian", label: "Meridian" },
+                { id: "kaayo", label: "kaayo" },
                 { id: "atlas", label: "Atlas" },
               ],
             },

@@ -1,0 +1,77 @@
+{
+  "version": 1,
+  "title": "files",
+  "root": {
+    "type": "Stack",
+    "props": {
+      "gap": "lg"
+    },
+    "slots": {
+      "default": [
+        {
+          "type": "PageHeader",
+          "props": {
+            "title": "Brand guidelines",
+            "description": "kaayo / Shared files"
+          }
+        },
+        {
+          "type": "DocumentCover",
+          "props": {
+            "brand": "kaayo Studio",
+            "title": "Room for possibility.",
+            "subtitle": "A practical guide to our shared identity.",
+            "footer": "Brand guidelines · Edition 01",
+            "variant": "typography"
+          }
+        },
+        {
+          "type": "Table",
+          "props": {
+            "label": "File details",
+            "columns": [
+              {
+                "id": "file",
+                "header": "File",
+                "kind": "file",
+                "width": "fill"
+              },
+              {
+                "id": "owner",
+                "header": "Owner",
+                "kind": "person"
+              }
+            ],
+            "rows": [
+              {
+                "id": "guide",
+                "cells": {
+                  "file": {
+                    "kind": "file",
+                    "label": "Brand guidelines.pdf",
+                    "description": "PDF · 2.4 MB"
+                  },
+                  "owner": {
+                    "kind": "person",
+                    "label": "Vinna Garciano",
+                    "description": "Updated today"
+                  }
+                }
+              }
+            ]
+          }
+        },
+        {
+          "type": "Text",
+          "props": {
+            "style": "body.sm",
+            "color": "muted"
+          },
+          "slots": {
+            "default": "A shared reference for the way we write, design and work together."
+          }
+        }
+      ]
+    }
+  }
+}

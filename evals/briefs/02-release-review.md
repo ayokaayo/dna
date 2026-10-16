@@ -1,6 +1,6 @@
 # Release review
 
-Product: Meridian, a release-management tool. This is the page where a release manager reviews a release candidate before it ships.
+Product: kaayo, a release-management tool. This is the page where a release manager reviews a release candidate before it ships.
 
 Show:
 - A header with the version (2.14.0), its status (Awaiting approval), the branch, who cut it (Vinna Garciano) and when.

@@ -367,6 +367,7 @@
   &[data-selected] { background-color: var(--dna-color-bg-neutral-hover); }
   &[data-focus-visible] { outline: var(--dna-border-width-focus) solid var(--dna-color-border-focus); outline-offset: calc(-1 * var(--dna-border-width-focus)); }
   &[data-disabled] { color: var(--dna-color-fg-disabled); background-color: transparent; }
+  &[data-disabled] [data-rich-description] { color: var(--dna-color-fg-disabled); }
 }
 @utility table-row-line {
   & + & { border-top: var(--dna-border-width-default) solid var(--dna-color-border-default); }
@@ -634,9 +635,10 @@
   /* No browser chrome on controls: every visible style comes from a component's tokens. */
   button, input { margin: 0; font: inherit; color: inherit; }
   button { padding: 0; border: 0; background: none; appearance: none; }
-  /* Reduced motion: nothing moves or scales; changes still fade, quickly. */
+  /* Reduced motion stops animated movement, preserving static SVG geometry and layout transforms. */
   @media (prefers-reduced-motion: reduce) {
-    *, *::before, *::after { transition-duration: var(--dna-duration-instant) !important; transform: none !important; }
+    *, *::before, *::after { transition-duration: var(--dna-duration-instant) !important; }
+    .motion-press { transform: none !important; }
     [data-entering] { animation-name: dna-fade-in !important; animation-duration: var(--dna-duration-fast) !important; }
     [data-exiting] { animation-name: dna-fade-out !important; animation-duration: var(--dna-duration-fast) !important; }
   }
@@ -750,4 +752,10 @@
   &[data-pattern="diagonal"] {
     background-image: repeating-linear-gradient(135deg, var(--pattern-ink) 0 var(--pattern-w), transparent var(--pattern-w) var(--dna-space-sm));
   }
+}
+
+/* The autocomplete keeps virtual focus in its input; its scroll region also supports Tab. */
+@utility palette-results {
+  outline: none;
+  &:focus-visible { outline: var(--dna-border-width-focus) solid var(--dna-color-border-focus); outline-offset: calc(-1 * var(--dna-border-width-focus)); }
 }
