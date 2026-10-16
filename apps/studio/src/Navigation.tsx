@@ -1,6 +1,6 @@
 import { catalog, type Contract } from "@dna/contracts"
 import { useEffect, useRef, useState } from "react"
-import { Badge, CommandPalette, SearchBar, Sidebar, useAssistant } from "@dna/web"
+import { Badge, SearchBar, Sidebar, useAssistant } from "@dna/web"
 import type { Studio } from "./useWorkspace.ts"
 export const layers = [
   { id: "atom", label: "Atoms", about: "The essentials: type, layout, icons and status." },
@@ -12,6 +12,8 @@ export const layers = [
 export const components = Object.entries(catalog) as [string, Contract][]
 export function Navigation({ studio: s }: { studio: Studio }) {
   const assistant = useAssistant()
+  const [query, setQuery] = useState("")
+  const [searchVersion, setSearchVersion] = useState(0)
   const automaticCompact = useRef(false)
   const previousWidth = useRef(innerWidth)
   const [collapsed, setCollapsed] = useState(false)
@@ -31,18 +33,29 @@ export function Navigation({ studio: s }: { studio: Studio }) {
   }, [s.route, assistant?.open])
   const library = s.route.split("/")[0] === "library"
   const current = ["home", "canvas", "checks", "library", "library/catalog", "library/elements", "library/mutations", "library/reactions", ...components.map(([name]) => `library/${name}`)].includes(s.route) ? s.route : "home"
-  return <Sidebar label="Workspace navigation" current={current} collapsible={!library} collapsed={collapsed} onCollapsedChange={setCollapsed} peek
-    search={<CommandPalette label="Find in DNA" placeholder="Find a page or component…" onNavigate={s.go}
-      groups={[
-        { label: "Workspace", items: [
-          { id: "home", label: "Home", icon: "home", href: "#/home" },
-          { id: "canvas", label: "Canvas", icon: "grid", href: "#/canvas" },
-          { id: "checks", label: "Checks", icon: "list-checks", href: "#/checks" },
-        ] },
-        { label: "Library", items: ["Catalog", "Elements", "Mutations", "Reactions"].map(label => ({ id: `library/${label.toLowerCase()}`, label, href: `#/library/${label.toLowerCase()}` })) },
-        ...layers.map(layer => ({ label: layer.label, items: components.filter(([, c]) => c.layer === layer.id).map(([name]) => ({ id: `library/${name}`, label: name, href: `#/library/${name}`, keywords: [layer.label] })) })),
-      ]} trigger={<SearchBar label="Find in DNA" placeholder="Find…" />} />}
-    groups={[
+  const destinations = [
+    { id: "home", label: "Home", href: "#/home" },
+    { id: "canvas", label: "Canvas", href: "#/canvas" },
+    { id: "checks", label: "Checks", href: "#/checks" },
+    ...["Catalog", "Elements", "Mutations", "Reactions"].map(label => ({ id: `library/${label.toLowerCase()}`, label, href: `#/library/${label.toLowerCase()}` })),
+    ...components.map(([name]) => ({ id: `library/${name}`, label: name, href: `#/library/${name}` })),
+  ]
+  const searching = Boolean(query.trim())
+  const matches = destinations.filter(item => (item.id === "library/catalog" ? "library catalog" : item.label.toLowerCase()).includes(query.trim().toLowerCase()))
+  // Sidebar groups hold twelve rows; split results without hiding any match.
+  const results = matches.length ? Array.from({ length: Math.ceil(matches.length / 12) }, (_, i) => ({ ...(i === 0 ? { label: `${matches.length} results` } : {}), items: matches.slice(i * 12, (i + 1) * 12) })) : [{ label: "Search", items: [{ id: "no-results", label: "No matching pages or components", href: "#", isDisabled: true }] }]
+  const navigate = (id: string) => {
+    if (searching) { setQuery(""); setSearchVersion(value => value + 1) }
+    s.go(id)
+    if (searching) requestAnimationFrame(() => {
+      const heading = document.querySelector<HTMLElement>('main[aria-label="DNA workspace"] h1')
+      heading?.setAttribute("tabindex", "-1")
+      heading?.focus({ preventScroll: true })
+    })
+  }
+  return <Sidebar label="Workspace navigation" {...(!searching || matches.some(item => item.id === current) ? { current } : {})} collapsible={!library && !searching} collapsed={collapsed} onCollapsedChange={setCollapsed} peek
+    search={<SearchBar key={searchVersion} label="Find in DNA" placeholder="Find…" defaultValue={query} onChange={setQuery} {...(searching && matches[0] ? { onSubmit: () => navigate(matches[0]!.id) } : {})} />}
+    groups={searching ? results : [
       { items: [
         { id: "home", label: "Home", icon: "home", href: "#/home" },
         { id: "library", label: "Library", icon: "book", href: "#/library" },
@@ -59,5 +72,5 @@ export function Navigation({ studio: s }: { studio: Studio }) {
         { label: "Components", items: layers.map(layer => ({ id: `layer-${layer.id}`, label: layer.label, count: components.filter(([, c]) => c.layer === layer.id).length,
           items: components.filter(([, c]) => c.layer === layer.id).map(([name]) => ({ id: `library/${name}`, label: name, href: `#/library/${name}` })) })) },
       ] : []),
-    ]} onNavigate={s.go} footer={<Badge label="Browser workspace" />} />
+    ]} onNavigate={navigate} footer={<Badge label="Browser workspace" />} />
 }

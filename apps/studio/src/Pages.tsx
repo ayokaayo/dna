@@ -1,8 +1,9 @@
 import { useEffect, useMemo, useState } from "react"
-import { catalog, propsJsonSchema, type Contract, type ExampleNode } from "@dna/contracts"
+import { catalog, propsJsonSchema, type Contract } from "@dna/contracts"
 import { compileLive } from "@dna/tokens/studio"
-import { Badge, Banner, Button, Card, Grid, Icon, Select, Stack, Text, TextField, renderSpec, useAssistant } from "@dna/web"
+import { Badge, Banner, Button, Card, Grid, Icon, Select, Stack, Text, TextField, useAssistant } from "@dna/web"
 import { exampleNode } from "../../../packages/web/gallery/example-node.ts"
+import { CatalogPreview } from "./CatalogPreview.tsx"
 import { JsonView } from "./JsonView.tsx"
 import { Preview } from "./Preview.tsx"
 import { checkWorkspace } from "./workspace.ts"
@@ -13,10 +14,6 @@ import { ReactionTable, REACTIONS, reactionsCss } from "../../../packages/web/ga
 import { LibraryReference } from "./LibraryReference.tsx"
 import { useFullscreen } from "./useFullscreen.ts"
 
-function specimen(node: ExampleNode): ExampleNode {
-  return { ...node, ...(node.type === "CommandPalette" || node.type === "SearchBar" ? { props: { ...node.props, shortcut: false } } : {}),
-    ...(node.slots ? { slots: Object.fromEntries(Object.entries(node.slots).map(([key, value]) => [key, Array.isArray(value) ? value.map(specimen) : value])) } : {}) }
-}
 const entries = Object.entries(catalog) as [string, Contract][]
 export function Home({ studio: s }: { studio: Studio }) {
   const fullscreen = useFullscreen(s.setNotice)
@@ -62,7 +59,7 @@ export function Library({ studio: s, mode }: { studio: Studio; mode: "light" | "
     {layers.filter(l => layer === "all" || l.id === layer).map(l => <section key={l.id} className="studio-catalog-layer">
       <Stack gap="xs"><Text style="heading.md" level={2}>{l.label}</Text><Text style="body.sm" color="muted">{l.about}</Text></Stack>
       <div className="studio-catalog-grid">{filtered.filter(([, c]) => c.layer === l.id).map(([name, c]) => <article className="studio-catalog-card" key={name}>
-        <div className="studio-catalog-preview" data-component={name} data-layer={c.layer} data-framed={["AppShell", "Conversation", "AssistantPanel", "Sidebar"].includes(name)} inert aria-hidden="true"><div data-dna-theme="zero">{c.examples[0] && renderSpec(specimen(exampleNode(name, c.examples[0])))}</div></div>
+        <CatalogPreview name={name} contract={c} />
         <div className="studio-catalog-body"><a className="studio-catalog-link" href={`#/library/${name}`}>{name}</a><Text style="body.sm" color="muted">{c.intent.purpose}</Text></div>
       </article>)}</div>
     </section>)}

@@ -18,7 +18,7 @@ export function App() {
   return <>
     <AppShell layout="across" contentLabel="DNA workspace" inset="none"
       sidebar={<Navigation studio={studio} />}
-      header={<TopNav brand={{ name: "DNA", href: "#/home", icon: "dna" }} title={section === "home" ? "Design system workspace" : section[0]!.toUpperCase() + section.slice(1)}
+      header={<TopNav brand={{ name: "DNA", href: "#/home", icon: "dna" }} title={section === "home" ? "Design-Native Agent" : section[0]!.toUpperCase() + section.slice(1)}
         onNavigate={studio.go} actions={<>
           <Button label="Connection" iconStart={studio.connection.available ? "link" : "help"} variant="tertiary" size="sm" onPress={() => setConnectionOpen(true)} />
           <Button label={dark ? "Use light interface" : "Use dark interface"} iconStart={dark ? "sun" : "moon"} hideLabel variant="tertiary" onPress={() => setDark(!dark)} />

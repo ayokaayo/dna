@@ -4,7 +4,17 @@ Read this first in a new session. Project memory is off, so this file and the re
 
 Last updated 2026-10-16.
 
-## Latest refinement — portfolio identity and sample visibility
+## Latest refinement — restrained chrome, inline search and fitted samples
+
+Miguel found the pale sage navigation/icon fills too bright and the home hover border heavy. Site chrome now uses neutral fills and quiet neutral hover feedback; sage remains on primary actions/focus and the subdued library backdrop. DNA header is neutral black (light text in dark mode), with “Design-Native Agent” on Home.
+
+The sidebar Find is a real light-background input. It filters destinations directly underneath, supports ⌘K/Ctrl+K, Escape and Enter, and restores normal navigation after a pick. Empty/no-match submits leave the drawer open; successful searches focus the destination heading. This supersedes the preceding command-palette approach.
+
+`CatalogPreview.tsx` replaces blanket CSS zoom with measured fitting and explicit widths for fields/media/regions. Grid uses a fixed-column compact example; Stack uses its compact column example; Divider uses its strong example; small Icon/Spinner examples use lg. Image now has a positive-width frame and shows its intentionally unavailable-source contract fallback. Skeleton has a canvas-toned context surface. Zero remains unchanged. All 65 specimen frames are checked for positive size and containment on desktop and phone.
+
+Evidence and companion review: `docs/reviews/2026-10-16-studio-refinement.md`. Same PR33; existing deployment limitation unchanged.
+
+## Prior refinement — portfolio identity and sample visibility
 
 Miguel requested the DNA logo and sidebar Find search back, two clean lines in the assistant introduction, portfolio sage accents, clearer non-white sample backdrops, and the custom DNA thinking/loading animation. The studio now uses its own generated `portfolio.theme.json` (master `#338467`, sourced from the folio CSS). Zero itself is unchanged: catalog specimens and Elements/Reactions scope to Zero, and preview iframes own their selected theme. No brand decoration was added to generated example screens.
 

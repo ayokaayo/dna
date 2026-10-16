@@ -4,7 +4,7 @@ import { Button as AriaButton, Group, Input, SearchField } from "react-aria-comp
 import { defined, parseProps } from "../lib/contract.ts"
 import { RailTooltip } from "../lib/nav.tsx"
 import { CommandPaletteContext } from "../lib/palette.ts"
-import { SidebarContext } from "../lib/shell.ts"
+import { ShellContext, SidebarContext } from "../lib/shell.ts"
 import { tv } from "../lib/tv.ts"
 import { ICONS } from "./Icon.tsx"
 import { Kbd } from "./Kbd.tsx"
@@ -35,6 +35,7 @@ export function SearchBar(props: SearchBarProps) {
   const p = parseProps(SearchBarContract, props)
   const input = useRef<HTMLInputElement>(null)
   const sidebar = use(SidebarContext)
+  const shell = use(ShellContext)
   const palette = use(CommandPaletteContext)
   const [focusNext, setFocusNext] = useState(false)
   const [apple, setApple] = useState(true)
@@ -45,16 +46,17 @@ export function SearchBar(props: SearchBarProps) {
     // Under a CommandPalette, ⌘K is the palette's.
     if (!p.shortcut || palette) return
     const onKey = (e: KeyboardEvent) => {
-      if (e.key.toLowerCase() !== "k" || !(e.metaKey || e.ctrlKey) || e.altKey || e.shiftKey) return
+      if (e.defaultPrevented || e.key.toLowerCase() !== "k" || !(e.metaKey || e.ctrlKey) || e.altKey || e.shiftKey) return
       e.preventDefault()
       if (sidebar?.collapsed) {
         sidebar.expand()
         setFocusNext(true)
       } else input.current?.focus()
     }
-    window.addEventListener("keydown", onKey)
-    return () => window.removeEventListener("keydown", onKey)
-  }, [p.shortcut, sidebar, palette])
+    const capture = Boolean(shell?.inDrawer)
+    window.addEventListener("keydown", onKey, capture)
+    return () => window.removeEventListener("keydown", onKey, capture)
+  }, [p.shortcut, sidebar, palette, shell?.inDrawer])
   // After the sidebar opens, the field exists again: put the cursor in it.
   useEffect(() => {
     if (focusNext && !sidebar?.collapsed) {
@@ -110,7 +112,7 @@ export function SearchBar(props: SearchBarProps) {
       className="w-full min-w-none"
       {...defined({ defaultValue: p.defaultValue })}
       {...(props.onChange && { onChange: props.onChange })}
-      {...(props.onSubmit && { onSubmit: props.onSubmit })}
+      {...(props.onSubmit && { onSubmit: (value: string) => { props.onSubmit?.(value); shell?.closeNav() } })}
       onKeyDown={(e) => {
         // RAC clears on the first Escape; on an empty field Escape leaves it.
         if (e.key === "Escape" && input.current?.value === "") input.current.blur()
