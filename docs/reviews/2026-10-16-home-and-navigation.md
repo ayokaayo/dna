@@ -18,6 +18,8 @@
 - Added a conformance regression for default-open AppShell at a narrow measured container before a ResizeObserver callback.
 - Visual inspection: desktop, laptop, phone, light/dark Home, Library and Elements. Compact capability links at narrower workspace widths avoid tall wrapped cards.
 
+Release: [PR35](https://github.com/ayokaayo/dna/pull/35). Vercel branch previews require authentication for the sandbox document (302); the public production canvas is served directly (200). Production visual verification belongs to the release step.
+
 Local evidence: `/tmp/dna-studio-brand`, `/tmp/dna-studio-evidence`, `/tmp/dna-home-packaged`.
 
 ## Claude companion
@@ -26,6 +28,6 @@ Actual local Claude CLI, requested model `fable`, read-only Read/Glob/Grep, no M
 
 Final complete-file review: **Approved for release**, actual model `claude-fable-5-1`, with no blocking findings. The reviewer noted that an invalid workspace rejected inside the iframe would not reveal its error banner; this path is unreachable with the current validated parent inputs. Recreating the shell observer per assistant render is a small existing lifecycle cost, now including one pre-paint layout read. Both the blocked-font and laptop checks subsequently passed.
 
-Miguel then requested centred, stacked Home copy, the slower animated logo above it, lightly tinted category links with icons, and the DNA mark in place of assistant speech bubbles. Those visual refinements reuse `DnaSignatureMark` (11-second loop, static with reduced motion), the existing book/grid/check icons, and the DNA mark consistently in web/native TopNav and studio assistant entry points. Follow-up verification is in progress.
+Miguel then requested centred, stacked Home copy, the slower animated logo above it, lightly tinted category links with icons, and the DNA mark in place of assistant speech bubbles. Those visual refinements reuse `DnaSignatureMark` (11-second loop, static with reduced motion), the existing book/grid/check icons, and the DNA mark consistently in web/native TopNav and studio assistant entry points. The follow-up Fable review also **approved** the refinement, with no blocking issues. Its semantic suggestion was applied: the capability links are a named `nav` landmark. The full CI, brand suite (including 11s signature and reduced motion), layout suite and workspace browser suite passed again.
 
 Hosted assistant credentials are unchanged. Public AI responses still require the server-side provider configuration described in `docs/deploy.md`; library, manual canvas, local commands and checks work without it.

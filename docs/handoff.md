@@ -12,7 +12,7 @@ Desktop starts with navigation collapsed and the AI assistant open. Library expa
 
 A neutral divider separates Home/Library/Canvas/Checks from the Library groups (and appears on the rail). Navigation widths settle immediately rather than animating the page's layout. Page scroll resets before paint; an opacity-only entry transition respects reduced motion. Initial sandbox previews wait for fonts and measured geometry before appearing, use the DNA loading mark, and fall back if font loading stalls. Live editing keeps the preview visible. The extra iframe render handshake and obsolete automatic sidebar collapse were removed.
 
-Validation and Claude companion review: `docs/reviews/2026-10-16-home-and-navigation.md`. Production release status will be recorded after verification.
+Validation and Claude companion review: `docs/reviews/2026-10-16-home-and-navigation.md`. Release: [PR35](https://github.com/ayokaayo/dna/pull/35). Both implementation and final visual refinement were approved by the actual Claude Fable companion.
 
 ## Prior refinement — restrained chrome, inline search and fitted samples
 
