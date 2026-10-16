@@ -71,7 +71,7 @@ function ComponentDetail({ component: c, studio: s, ask }: { component: Contract
   const checked = useMemo(() => sample ? checkWorkspace({ ...s.workspace, screen: { version: 1, root: exampleNode(c.name, sample) } }) : null, [c, sample, s.workspace.theme])
   const schema = propsJsonSchema(c)
   return <Stack gap="lg">
-    <Stack direction="row" gap="sm" wrap><Button label="All components" iconStart="arrow-left" variant="tertiary" onPress={() => s.go("library")} /><Badge label={c.layer} /><Badge label={c.status} /></Stack>
+    <div className="studio-component-meta"><Stack direction="row" gap="sm" align="center" wrap><Button label="All components" iconStart="arrow-left" variant="tertiary" onPress={() => s.go("library")} /><Badge label={c.layer} /><Badge label={c.status} /></Stack></div>
     <Stack gap="xs"><Text style="heading.lg" level={1}>{c.name}</Text><Text color="muted">{c.intent.purpose}</Text></Stack>
     <Stack direction="row" gap="sm" wrap><Button label={`Ask about ${c.name}`.slice(0, 40)} iconStart="chat" onPress={ask} />
       {checked?.ok && <Button label="Try in canvas" variant="primary" onPress={() => s.stage(checked.value, `${c.name} example`, `Preview the ${sample!.name} example from the component contract.`)} />}

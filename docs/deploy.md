@@ -14,6 +14,10 @@ Run the repository build, typecheck, lint, tests and validation. Run the studio 
 
 Miguel explicitly authorized this workspace release through publication on 2026-10-15, with Claude delegated to review the plan and implementation. This is authorization for this release, not a standing release policy.
 
+### Current release blocker (2026-10-16)
+
+PR33's Vercel bot explicitly reports that commit author GitHub account `AkoKaayo` is not a member of team `Kaayo`: [deployment explanation](https://github.com/ayokaayo/dna/pull/33#issuecomment-6209589427). The authorized team account needs the matching GitHub connection or appropriate team membership, then a preview retry. Do not rewrite authorship, make the repository public, or purchase a plan to work around this. The existing portfolio `/dna` redirect was verified and needs no change. Production merge waits for the preview checks above.
+
 ## Assistant configuration
 
 Local chat uses the authenticated Claude Code subscription on the developer's machine. The public site never receives or invokes that subscription.

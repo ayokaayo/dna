@@ -114,6 +114,8 @@ export function SearchBar(props: SearchBarProps) {
       {...(props.onChange && { onChange: props.onChange })}
       {...(props.onSubmit && { onSubmit: (value: string) => { props.onSubmit?.(value); shell?.closeNav() } })}
       onKeyDown={(e) => {
+        // Let the app's global search shortcut reach its palette while typing here.
+        if (e.key.toLowerCase() === "k" && (e.metaKey || e.ctrlKey) && !e.altKey && !e.shiftKey) e.continuePropagation()
         // RAC clears on the first Escape; on an empty field Escape leaves it.
         if (e.key === "Escape" && input.current?.value === "") input.current.blur()
       }}

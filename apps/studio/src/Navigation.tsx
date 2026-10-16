@@ -1,6 +1,6 @@
 import { catalog, type Contract } from "@dna/contracts"
 import { useEffect, useRef, useState } from "react"
-import { Badge, SearchBar, Sidebar, useAssistant } from "@dna/web"
+import { Badge, CommandPalette, SearchBar, Sidebar, useAssistant } from "@dna/web"
 import type { Studio } from "./useWorkspace.ts"
 export const layers = [
   { id: "atom", label: "Atoms", about: "The essentials: type, layout, icons and status." },
@@ -44,17 +44,17 @@ export function Navigation({ studio: s }: { studio: Studio }) {
   const matches = destinations.filter(item => (item.id === "library/catalog" ? "library catalog" : item.label.toLowerCase()).includes(query.trim().toLowerCase()))
   // Sidebar groups hold twelve rows; split results without hiding any match.
   const results = matches.length ? Array.from({ length: Math.ceil(matches.length / 12) }, (_, i) => ({ ...(i === 0 ? { label: `${matches.length} results` } : {}), items: matches.slice(i * 12, (i + 1) * 12) })) : [{ label: "Search", items: [{ id: "no-results", label: "No matching pages or components", href: "#", isDisabled: true }] }]
-  const navigate = (id: string) => {
+  const navigate = (id: string, focusHeading = searching) => {
     if (searching) { setQuery(""); setSearchVersion(value => value + 1) }
     s.go(id)
-    if (searching) requestAnimationFrame(() => {
-      const heading = document.querySelector<HTMLElement>('main[aria-label="DNA workspace"] h1')
+    if (focusHeading) requestAnimationFrame(() => {
+      const heading = document.querySelector<HTMLElement>('main[aria-label="DNA workspace"] :is(h1, h2, [role="heading"])')
       heading?.setAttribute("tabindex", "-1")
       heading?.focus({ preventScroll: true })
     })
   }
-  return <Sidebar label="Workspace navigation" {...(!searching || matches.some(item => item.id === current) ? { current } : {})} collapsible={!library && !searching} collapsed={collapsed} onCollapsedChange={setCollapsed} peek
-    search={<SearchBar key={searchVersion} label="Find in DNA" placeholder="Find…" defaultValue={query} onChange={setQuery} {...(searching && matches[0] ? { onSubmit: () => navigate(matches[0]!.id) } : {})} />}
+  return <><Sidebar label="Workspace navigation" {...(!searching || matches.some(item => item.id === current) ? { current } : {})} collapsible={!library && !searching} collapsed={collapsed} onCollapsedChange={setCollapsed} peek
+    search={<SearchBar key={searchVersion} label="Find in DNA" placeholder="Find…" shortcut={false} defaultValue={query} onChange={setQuery} {...(searching && matches[0] ? { onSubmit: () => navigate(matches[0]!.id) } : {})} />}
     groups={searching ? results : [
       { items: [
         { id: "home", label: "Home", icon: "home", href: "#/home" },
@@ -73,4 +73,10 @@ export function Navigation({ studio: s }: { studio: Studio }) {
           items: components.filter(([, c]) => c.layer === layer.id).map(([name]) => ({ id: `library/${name}`, label: name, href: `#/library/${name}` })) })) },
       ] : []),
     ]} onNavigate={navigate} footer={<Badge label="Browser workspace" />} />
+    <CommandPalette label="Search DNA" placeholder="Search pages and components…" onNavigate={id => navigate(id, true)} groups={[
+      { label: "Workspace", items: destinations.slice(0, 3) },
+      { label: "Library", items: destinations.slice(3, 7).map(item => ({ ...item, keywords: ["library"] })) },
+      ...layers.map(layer => ({ label: layer.label, items: components.filter(([, contract]) => contract.layer === layer.id).map(([name]) => ({ id: `library/${name}`, label: name, href: `#/library/${name}`, keywords: [layer.label] })) })),
+    ]} />
+  </>
 }

@@ -735,6 +735,24 @@ describe("CommandPalette", () => {
     { label: "Actions", items: [{ id: "new", label: "New project", shortcut: ["N"] }] },
   ]
 
+  it("opens from a focused independent search without losing its query on dismissal", async () => {
+    const user = userEvent.setup()
+    render(<><SearchBar label="Inline search" shortcut={false} /><CommandPalette groups={groups} /></>)
+    const inline = screen.getByRole("searchbox", { name: "Inline search" })
+    await user.type(inline, "Invoices")
+    expect(screen.queryByRole("dialog")).toBeNull()
+    await user.keyboard("{Meta>}k{/Meta}")
+    const palette = await screen.findByRole("dialog")
+    expect(document.activeElement).toBe(within(palette).getByRole("searchbox"))
+    expect(within(palette).getByRole("region", { name: "Command palette results" }).getAttribute("tabindex")).toBe("0")
+    await user.keyboard("{Escape}")
+    await waitFor(() => expect(screen.queryByRole("dialog")).toBeNull())
+    await waitFor(() => expect(document.activeElement).toBe(inline))
+    expect((inline as HTMLInputElement).value).toBe("Invoices")
+    await user.keyboard("{Control>}k{/Control}")
+    expect(await screen.findByRole("dialog")).toBeTruthy()
+  })
+
   it("⌘K opens it over the page with focus in the field; keywords find commands; Enter runs one", async () => {
     const user = userEvent.setup()
     const onRun = vi.fn()

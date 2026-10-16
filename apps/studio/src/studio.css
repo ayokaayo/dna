@@ -63,8 +63,7 @@ body { background: var(--dna-color-bg-canvas); color: var(--dna-color-fg-default
 .studio-catalog-link::after { position: absolute; inset: 0; content: ""; }
 .studio-mutations { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--dna-space-md); }
 .studio-mutation-preview { display: flex; flex-direction: column; height: var(--dna-size-dialog-sm); }
-.lib-jump { display: flex; flex-wrap: wrap; gap: var(--dna-space-xs); }
-.lib-jump a { padding: var(--dna-space-xs) var(--dna-space-sm); border: var(--dna-border-width-default) solid var(--dna-color-border-default); border-radius: var(--dna-radius-full); color: inherit; text-decoration: none; font-family: var(--dna-font-family-text); font-size: var(--dna-text-label-md-font-size); }
+.studio-component-meta [data-dna="Badge"] { padding: var(--dna-space-2xs) var(--dna-space-xs); background-color: var(--dna-color-border-default); }
 /* breakpoint.expanded: align the studio with AppShell's responsive drawer. */
 @media (max-width: 839px) {
   .studio-page { padding: var(--dna-space-md); }
