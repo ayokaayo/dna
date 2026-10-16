@@ -13,9 +13,9 @@ export function LibraryReference({ section, studio: s, mode }: { section: string
   if (section === "elements") return <Stack gap="lg">
     <style>{foundationsCss}</style>
     <Stack gap="xs"><Text style="heading.lg" level={1}>Elements</Text><Text color="muted">The foundations of Zero. Type, colour, space and motion become a shared language across every component.</Text></Stack>
-    <Foundations t={tokenThemes.zero!} mode={mode} />
+    <div data-dna-theme="zero"><Foundations t={tokenThemes.zero!} mode={mode} /></div>
   </Stack>
-  if (section === "reactions") return <><style>{reactionsCss}</style><ReactionsGuide componentLinks={<Stack direction="row" gap="xs" wrap>{Object.keys(REACTIONS).map(name => <a className="studio-link" key={name} href={`#/library/${name}`}>{name}</a>)}</Stack>} /></>
+  if (section === "reactions") return <div data-dna-theme="zero"><style>{reactionsCss}</style><ReactionsGuide componentLinks={<Stack direction="row" gap="xs" wrap>{Object.keys(REACTIONS).map(name => <a className="studio-link" key={name} href={`#/library/${name}`}>{name}</a>)}</Stack>} /></div>
   return <Stack gap="lg">
     <Stack gap="xs"><Text style="heading.lg" level={1}>Mutations</Text><Text color="muted">One screen, three expressions. Themes change the parameters; the components and their contracts stay the same.</Text></Stack>
     <div className="studio-mutations">{previews.map(({ name, theme, workspace }) => <Stack key={name} gap="sm">

@@ -1,5 +1,5 @@
 import { CommandPaletteContract, type InputPropsOf } from "@dna/contracts"
-import { useEffect, useRef, useState, type ReactNode } from "react"
+import { use, useEffect, useRef, useState, type ReactNode } from "react"
 import {
   Autocomplete,
   Collection,
@@ -15,6 +15,7 @@ import {
   useFilter,
 } from "react-aria-components"
 import { parseProps } from "../lib/contract.ts"
+import { ShellContext } from "../lib/shell.ts"
 import { CommandPaletteContext } from "../lib/palette.ts"
 import { ICONS } from "./Icon.tsx"
 import { Kbd } from "./Kbd.tsx"
@@ -40,6 +41,7 @@ const row = [
  */
 export function CommandPalette(props: CommandPaletteProps) {
   const p = parseProps(CommandPaletteContract, props)
+  const shell = use(ShellContext)
   const [isOpen, setIsOpen] = useState(p.defaultOpen)
   const { contains } = useFilter({ sensitivity: "base" })
   const setOpen = (open: boolean) => {
@@ -54,13 +56,15 @@ export function CommandPalette(props: CommandPaletteProps) {
   useEffect(() => {
     if (!p.shortcut) return
     const onKey = (e: KeyboardEvent) => {
-      if (e.key.toLowerCase() !== "k" || !(e.metaKey || e.ctrlKey) || e.altKey || e.shiftKey) return
+      if (e.defaultPrevented || e.key.toLowerCase() !== "k" || !(e.metaKey || e.ctrlKey) || e.altKey || e.shiftKey) return
       e.preventDefault()
       latest.current(!openRef.current)
     }
-    window.addEventListener("keydown", onKey)
-    return () => window.removeEventListener("keydown", onKey)
-  }, [p.shortcut])
+    // The visible drawer takes priority over the desktop sidebar beneath it.
+    const capture = Boolean(shell?.inDrawer)
+    window.addEventListener("keydown", onKey, capture)
+    return () => window.removeEventListener("keydown", onKey, capture)
+  }, [p.shortcut, shell?.inDrawer])
 
   // A command is found by its label or any of its keywords.
   const words = new Map(p.groups.flatMap((g) => g.items.map((i) => [i.label, [i.label, ...(i.keywords ?? [])]] as const)))
@@ -97,6 +101,7 @@ export function CommandPalette(props: CommandPaletteProps) {
                   const item = p.groups.flatMap((g) => g.items).find((i) => i.id === key)
                   if (!item) return
                   setOpen(false)
+                  shell?.closeNav()
                   if (item.href) props.onNavigate?.(item.id)
                   else props.onRun?.(item.id)
                 }}

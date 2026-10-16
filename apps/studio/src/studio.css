@@ -12,7 +12,7 @@ body { background: var(--dna-color-bg-canvas); color: var(--dna-color-fg-default
 .studio-table caption { text-align: start; padding-block: var(--dna-space-sm); }
 .studio-table th, .studio-table td { text-align: start; padding: var(--dna-space-sm); border-bottom: var(--dna-border-width-default) solid var(--dna-color-border-default); }
 .studio-table th { font-weight: var(--dna-font-weight-semibold); }
-/* The studio frame stays Zero; each rendered screen owns its theme. */
+/* Portfolio branding belongs to the frame; each rendered screen owns its theme. */
 .studio-page { display: flex; flex-direction: column; gap: var(--dna-space-md); box-sizing: border-box; padding: var(--dna-space-lg); max-width: none; min-height: 100%; }
 .studio-page[data-section="home"], .studio-page[data-section="canvas"] { height: 100%; min-height: 0; }
 .studio-home { display: flex; flex-direction: column; flex: 1; min-height: 0; gap: var(--dna-space-lg); }
@@ -46,7 +46,7 @@ body { background: var(--dna-color-bg-canvas); color: var(--dna-color-fg-default
 .studio-catalog-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, var(--dna-size-sidebar-md)), 1fr)); gap: var(--dna-space-sm); }
 .studio-catalog-card { position: relative; min-width: 0; overflow: hidden; border: var(--dna-border-width-default) solid var(--dna-color-border-default); border-radius: var(--dna-radius-lg); background: var(--dna-color-bg-surface); }
 .studio-catalog-card:hover { border-color: var(--dna-color-border-strong); }
-.studio-catalog-preview { display: flex; align-items: center; justify-content: center; height: calc(var(--dna-size-dialog-sm) / 2); padding: var(--dna-space-md); overflow: hidden; background: var(--dna-color-bg-sunken); border-bottom: var(--dna-border-width-default) solid var(--dna-color-border-default); pointer-events: none; }
+.studio-catalog-preview { display: flex; align-items: center; justify-content: center; height: calc(var(--dna-size-dialog-sm) / 2); padding: var(--dna-space-md); overflow: hidden; background: color-mix(in srgb, var(--dna-color-bg-accent-subtle) 30%, var(--dna-color-border-default)); border-bottom: var(--dna-border-width-default) solid var(--dna-color-border-default); pointer-events: none; }
 .studio-catalog-preview > div { min-width: 0; max-width: 100%; }
 .studio-catalog-preview[data-layer="compound"] > div { zoom: 0.8; }
 .studio-catalog-preview[data-layer="organism"] > div { zoom: 0.6; }
@@ -73,3 +73,15 @@ body { background: var(--dna-color-bg-canvas); color: var(--dna-color-fg-default
 }
 
 .studio-catalog-preview[data-component="Icon"] > div, .studio-catalog-preview[data-component="Spinner"] > div, .studio-catalog-preview[data-component="StatusDot"] > div { zoom: 2; }
+
+/* Sage marks navigation and actions, while reference components remain Zero. */
+.top-nav-brand:not([data-dna-theme="zero"] *) { color: var(--dna-color-fg-accent); }
+.sidebar [aria-current="page"]:not([data-dna-theme="zero"] *) { background: color-mix(in srgb, var(--dna-color-bg-accent-subtle) 55%, var(--dna-color-bg-neutral)); color: var(--dna-color-fg-accent); }
+.studio-shortcut > [data-dna="Icon"]:first-child { box-sizing: content-box; padding: var(--dna-space-sm); border-radius: var(--dna-radius-md); background: color-mix(in srgb, var(--dna-color-bg-accent-subtle) 55%, var(--dna-color-bg-neutral)); color: var(--dna-color-fg-accent); }
+.studio-shortcut:hover { border-color: var(--dna-color-border-accent); }
+.studio-catalog-card:hover { border-color: var(--dna-color-border-accent); }
+.studio-catalog-preview > [data-dna-theme] { color: var(--dna-color-fg-default); }
+[data-dna="Conversation"] h2 + p:not([data-dna-theme="zero"] *) { white-space: pre-line; text-wrap: balance; }
+[data-dna="ThinkingIndicator"]:not([data-dna-theme="zero"] *) > span:first-child { color: var(--dna-color-fg-accent); }
+
+.studio-catalog-preview[data-component="Stack"] > div, .studio-catalog-preview[data-component="Grid"] > div { zoom: 0.7; }

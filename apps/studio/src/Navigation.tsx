@@ -1,6 +1,6 @@
 import { catalog, type Contract } from "@dna/contracts"
 import { useEffect, useRef, useState } from "react"
-import { Badge, Sidebar, useAssistant } from "@dna/web"
+import { Badge, CommandPalette, SearchBar, Sidebar, useAssistant } from "@dna/web"
 import type { Studio } from "./useWorkspace.ts"
 export const layers = [
   { id: "atom", label: "Atoms", about: "The essentials: type, layout, icons and status." },
@@ -32,6 +32,16 @@ export function Navigation({ studio: s }: { studio: Studio }) {
   const library = s.route.split("/")[0] === "library"
   const current = ["home", "canvas", "checks", "library", "library/catalog", "library/elements", "library/mutations", "library/reactions", ...components.map(([name]) => `library/${name}`)].includes(s.route) ? s.route : "home"
   return <Sidebar label="Workspace navigation" current={current} collapsible={!library} collapsed={collapsed} onCollapsedChange={setCollapsed} peek
+    search={<CommandPalette label="Find in DNA" placeholder="Find a page or component…" onNavigate={s.go}
+      groups={[
+        { label: "Workspace", items: [
+          { id: "home", label: "Home", icon: "home", href: "#/home" },
+          { id: "canvas", label: "Canvas", icon: "grid", href: "#/canvas" },
+          { id: "checks", label: "Checks", icon: "list-checks", href: "#/checks" },
+        ] },
+        { label: "Library", items: ["Catalog", "Elements", "Mutations", "Reactions"].map(label => ({ id: `library/${label.toLowerCase()}`, label, href: `#/library/${label.toLowerCase()}` })) },
+        ...layers.map(layer => ({ label: layer.label, items: components.filter(([, c]) => c.layer === layer.id).map(([name]) => ({ id: `library/${name}`, label: name, href: `#/library/${name}`, keywords: [layer.label] })) })),
+      ]} trigger={<SearchBar label="Find in DNA" placeholder="Find…" />} />}
     groups={[
       { items: [
         { id: "home", label: "Home", icon: "home", href: "#/home" },

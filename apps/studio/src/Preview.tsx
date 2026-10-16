@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState, type CSSProperties } from "react"
-import { Text } from "@dna/web"
+import { ThinkingIndicator } from "@dna/web"
 import type { Workspace } from "./workspace.ts"
 
 export function Preview({ workspace, mode, phone = false, compact = false, fit = false, fill = false }: { workspace: Workspace; mode: "light" | "dark"; phone?: boolean; compact?: boolean; fit?: boolean; fill?: boolean }) {
@@ -42,6 +42,6 @@ export function Preview({ workspace, mode, phone = false, compact = false, fit =
     <div className="studio-preview-viewport" ref={viewport}>
       <iframe ref={frame} title="Live DNA screen preview" src="/canvas.html" sandbox="allow-scripts" onLoad={send} className="studio-preview" style={geometry} />
     </div>
-    {!ready && <div className="studio-preview-loading"><Text style="body.sm" color="muted">Preparing preview…</Text></div>}
+    {!ready && <div className="studio-preview-loading"><ThinkingIndicator label="Preparing preview…" /></div>}
   </div>
 }

@@ -635,9 +635,10 @@
   /* No browser chrome on controls: every visible style comes from a component's tokens. */
   button, input { margin: 0; font: inherit; color: inherit; }
   button { padding: 0; border: 0; background: none; appearance: none; }
-  /* Reduced motion: nothing moves or scales; changes still fade, quickly. */
+  /* Reduced motion stops animated movement, preserving static SVG geometry and layout transforms. */
   @media (prefers-reduced-motion: reduce) {
-    *, *::before, *::after { transition-duration: var(--dna-duration-instant) !important; transform: none !important; }
+    *, *::before, *::after { transition-duration: var(--dna-duration-instant) !important; }
+    .motion-press { transform: none !important; }
     [data-entering] { animation-name: dna-fade-in !important; animation-duration: var(--dna-duration-fast) !important; }
     [data-exiting] { animation-name: dna-fade-out !important; animation-duration: var(--dna-duration-fast) !important; }
   }

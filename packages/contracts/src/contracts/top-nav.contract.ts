@@ -1,5 +1,6 @@
 import { z } from "zod"
 import { defineContract } from "../define.ts"
+import { IconName } from "../tokens.ts"
 import { NavItem, navItemRules } from "./nav-item.ts"
 
 export const TopNavContract = defineContract({
@@ -23,7 +24,7 @@ export const TopNavContract = defineContract({
   props: z
     .object({
       label: z.string().min(1).max(40).default("Main").describe("Names the navigation landmark for screen readers"),
-      brand: z.object({ name: z.string().min(1).max(32), href: z.string().min(1) }).strict().optional().describe("The product's name, linking home. Beside a sidebar the sidebar's header usually carries it instead"),
+      brand: z.object({ name: z.string().min(1).max(32), href: z.string().min(1), icon: IconName.optional().describe("An optional product mark beside the name") }).strict().optional().describe("The product's name, linking home. Beside a sidebar the sidebar's header usually carries it instead"),
       title: z.string().min(1).max(60).optional().describe("The section the user is in, such as R2 Object Storage; plain text, not a heading"),
       items: z.array(NavItem).max(5).default([]),
       current: z.string().optional().describe("The id of the item for the page shown"),

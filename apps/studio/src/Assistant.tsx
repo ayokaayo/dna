@@ -9,7 +9,7 @@ export function Assistant({ studio: s, onConnection }: { studio: Studio; onConne
     <Button label="New conversation" iconStart="plus" hideLabel variant="tertiary" onPress={s.newChat} />
   </>}>
     <Tabs keepMounted label="Workspace tools" tabs={[{ id: "assistant", label: "Assistant", icon: "chat" }, { id: "parameters", label: "Parameters", icon: "sliders" }]}><Conversation label="DNA conversation" emptyTitle="Make it your own."
-      emptyDescription={s.connection.available ? "Ask about a component, shape a theme or build a screen. Every change starts as a preview." : "Explore the library and canvas. Open Connection to see how to enable the assistant."}
+      emptyDescription={s.connection.available ? "Ask, design and explore.\nEvery change starts as a preview." : "Explore the library and canvas. Open Connection to see how to enable the assistant."}
       suggestions={<Suggestions layout="stack" items={[
         { id: "explain", label: "What makes DNA agent-native?" },
         { id: "theme", label: "Try a warm, editorial theme", prompt: "Propose a warm editorial theme using supported fonts and theme parameters. Keep the current screen." },

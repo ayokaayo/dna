@@ -536,8 +536,9 @@ describe("navigation", () => {
   it("routes through onNavigate instead of following the href", async () => {
     const user = userEvent.setup()
     const onNavigate = vi.fn()
-    render(<TopNav brand={{ name: "kaayo", href: "#home" }} items={groups[0]!.items as { id: string; label: string; href: string }[]} current="home" onNavigate={onNavigate} />)
+    render(<TopNav brand={{ name: "kaayo", href: "#home", icon: "dna" }} items={groups[0]!.items as { id: string; label: string; href: string }[]} current="home" onNavigate={onNavigate} />)
     expect(screen.getByRole("link", { name: "kaayo" }).getAttribute("href")).toBe("#home")
+    expect(screen.getByRole("link", { name: "kaayo" }).querySelector("svg")?.getAttribute("aria-hidden")).toBe("true")
     expect(screen.getByRole("link", { name: "Home" }).getAttribute("aria-current")).toBe("page")
     await user.click(screen.getByRole("link", { name: "Inbox, 3" }))
     expect(onNavigate).toHaveBeenLastCalledWith("inbox")

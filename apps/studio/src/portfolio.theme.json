@@ -1,0 +1,64 @@
+{
+  "name": "portfolio",
+  "description": "DNA's portfolio workspace, with the folio sage accent.",
+  "color": {
+    "neutralHue": 0,
+    "neutralChroma": 0,
+    "master": "#338467",
+    "minContrast": 4.5,
+    "accent": "brand",
+    "text": "soft",
+    "strokes": "soft"
+  },
+  "type": {
+    "text": [
+      "Inter",
+      "ui-sans-serif",
+      "system-ui",
+      "-apple-system",
+      "Segoe UI",
+      "Roboto",
+      "sans-serif"
+    ],
+    "heading": [
+      "Inter",
+      "ui-sans-serif",
+      "system-ui",
+      "-apple-system",
+      "Segoe UI",
+      "Roboto",
+      "sans-serif"
+    ],
+    "code": [
+      "IBM Plex Mono",
+      "ui-monospace",
+      "SFMono-Regular",
+      "Menlo",
+      "monospace"
+    ],
+    "baseSize": 14,
+    "ratio": 1.15,
+    "tracking": -0.015,
+    "weights": {
+      "regular": 400,
+      "medium": 500,
+      "semibold": 600,
+      "bold": 600
+    }
+  },
+  "space": {
+    "base": 4,
+    "density": 1
+  },
+  "shape": {
+    "radius": 6,
+    "depth": 0.35,
+    "stroke": 1
+  },
+  "motion": {
+    "speed": 1
+  },
+  "icons": {
+    "weight": "regular"
+  }
+}

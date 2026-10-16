@@ -193,7 +193,8 @@ describe("navigation", () => {
   })
 
   it("a top bar moves its links to a scrolling row below the medium size class", async () => {
-    await render(<TopNav brand={{ name: "kaayo", href: "#home" }} items={items} current="home" />)
+    await render(<TopNav brand={{ name: "kaayo", href: "#home", icon: "dna" }} items={items} current="home" />)
+    expect(screen.getByRole("link", { name: "kaayo" })).toBeTruthy()
     expect(screen.queryByTestId("dna:TopNavItems")).toBeNull()
     await fireEvent(screen.getByTestId("dna:TopNav"), "layout", { nativeEvent: { layout: { width: nativeTheme.breakpoint.medium - 1, height: 58 } } })
     expect(screen.getByTestId("dna:TopNavItems")).toBeTruthy()

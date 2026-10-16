@@ -27,6 +27,7 @@ export function TopNav(props: TopNavProps) {
   const shell = use(ShellContext)
   const assistant = use(AssistantContext)
   const Mark = ICONS.chat
+  const BrandIcon = p.brand?.icon ? ICONS[p.brand.icon] : null
   return (
     <nav aria-label={p.label} className="top-nav bg-bg-surface rule-bottom text-fg-default" data-dna="TopNav">
       <EnclosedContext value>
@@ -38,7 +39,8 @@ export function TopNav(props: TopNavProps) {
               </span>
             )}
             {p.brand && (
-              <a href={p.brand.href} className="top-nav-brand font-heading text-heading-sm truncate rounded-sm">
+              <a href={p.brand.href} className="top-nav-brand flex items-center gap-xs font-heading text-heading-sm truncate rounded-sm">
+                {BrandIcon && <BrandIcon aria-hidden className="size-icon-lg shrink-0" size="1em" />}
                 {p.brand.name}
               </a>
             )}
