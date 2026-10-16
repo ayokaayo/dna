@@ -24,7 +24,7 @@ export const AssistantPanelContract = defineContract({
   }),
   events: {},
   slots: {
-    default: { description: "The chat", accepts: ["dna.conversation"], max: 1 },
+    default: { description: "The chat, or tabs switching between a conversation and manual controls for the same workspace", accepts: ["dna.conversation", "dna.tabs"], max: 1 },
     actions: { description: "Before Close in the bar, such as New chat or a menu", accepts: ["dna.button", "dna.menu"], max: 2 },
   },
   // The bar draws for real; the conversation inside loads as its own ghosts.

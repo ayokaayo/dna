@@ -81,6 +81,10 @@ export function Sidebar(props: SidebarProps) {
   const [open, setOpen] = useState<Set<string>>(
     () => new Set(p.groups.flatMap((g) => g.items.filter((i) => i.items && (i.defaultOpen || i.items.some((s) => s.id === p.current))).map((i) => i.id))),
   )
+  useEffect(() => {
+    const section = p.groups.flatMap(group => group.items).find(item => item.items?.some(child => child.id === p.current))
+    if (section) setOpen(previous => previous.has(section.id) ? previous : new Set([...previous, section.id]))
+  }, [p.current])
   const toggle = (section: string) => setOpen((o) => (o.has(section) ? new Set([...o].filter((x) => x !== section)) : new Set([...o, section])))
   const pad = (tokens.sidebarSize.rail - tokens.borderWidth.default - tokens.navSize.md) / 2
   const rowPad = (tokens.navSize.md - tokens.iconSize.md) / 2

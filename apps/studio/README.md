@@ -42,6 +42,7 @@ pnpm --filter @dna/studio test
 pnpm --filter @dna/studio typecheck
 # With the dev server running; uses the repository Playwright installation:
 pnpm --filter @dna/studio check:browser
+pnpm exec tsx apps/studio/scripts/check-layout.mts
 ```
 
 The browser script stubs assistant transport and never consumes subscription/API credits. Set `DNA_CHROMIUM` for another Chromium executable, `DNA_STUDIO_URL` for another URL and `DNA_STUDIO_EVIDENCE` for an output directory. Real subscription smoke tests are separate, bounded manual verification.
@@ -59,3 +60,11 @@ Static output is `apps/studio/dist`, including `/library-legacy/`. The hosted fu
 Before enabling hosted chat, test the chosen API model with a component answer, a theme proposal and a screen proposal. The adapter accepts both `VERCEL_URL` and `VERCEL_BRANCH_URL` for authenticated preview requests. Output is capped at 12,000 tokens and 512 KB; long proposals receive a smaller-request error, so test realistic screen sizes before changing that cap. No live API request has been tested without the owner's key.
 
 For an offline smoke test of the exact built files and disabled hosted function, run `pnpm exec tsx apps/studio/scripts/serve-built.ts` from the repository root after the site build. It serves port 4311 on loopback and explicitly disables API credentials in its process.
+
+## Portfolio tour
+
+Home fits the current screen into a desktop viewport and puts three shortcuts above it. Canvas uses a compact toolbar for examples, presets, mode, phone width, fit/actual size, undo and browser fullscreen. The right panel switches between Assistant and Parameters without dropping drafts. Valid manual changes stage immediately; incomplete input blocks Apply and can be reset. File import/export and the JSON inspector live under Parameters.
+
+Library keeps Catalog, Elements, Mutations and Reactions together. Component categories start collapsed; a direct component link opens its category. The catalog shows live inert thumbnails, while component pages expose contracts, reaction tables and Try in canvas. Mutations compares Zero, Punch and Orbit on the same screen. Portal chrome stays Zero independently of the preview theme.
+
+On narrow screens, navigation and tools use the existing modal drawers. Closing the tools returns to the preview. Fullscreen hides the surrounding portal and browser Escape restores it. Fits use measured, bounded messages from the isolated preview; actual size remains available for interaction testing.

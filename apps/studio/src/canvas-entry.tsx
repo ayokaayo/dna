@@ -38,6 +38,24 @@ function CanvasRoot() {
     link.href = `https://fonts.googleapis.com/css2?${families.map(f => `family=${encodeURIComponent(f)}:wght@400;500;600;700`).join("&")}&display=swap`
     parent.postMessage({ type: "dna:rendered", sequence: view.sequence }, location.origin)
   }, [view])
+  useEffect(() => {
+    if (!view) return
+    const screen = document.querySelector<HTMLElement>(".canvas-screen")
+    if (!screen) return
+    const measure = () => {
+      const css = getComputedStyle(screen)
+      const top = screen.getBoundingClientRect().top
+      const contentHeight = Math.max(0, ...Array.from(screen.children, child => child.getBoundingClientRect().bottom - top)) + parseFloat(css.paddingBottom)
+      const height = screen.dataset.framed === "true" ? parseFloat(css.getPropertyValue("--dna-size-content-md")) : contentHeight
+      parent.postMessage({ type: "dna:measure", sequence: view.sequence, height }, location.origin)
+    }
+    const observer = new ResizeObserver(measure)
+    observer.observe(screen)
+    for (const child of screen.children) observer.observe(child)
+    void document.fonts.ready.then(measure)
+    measure()
+    return () => observer.disconnect()
+  }, [view])
   if (error) return <Banner tone="danger" title="Preview validation failed" description={error.slice(0, 240)} />
   if (!view) return null
   const live = compileLive(view.workspace.theme, "canvas")

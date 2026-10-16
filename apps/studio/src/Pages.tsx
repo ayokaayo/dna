@@ -1,62 +1,67 @@
 import { useEffect, useMemo, useState } from "react"
 import { catalog, propsJsonSchema, type Contract } from "@dna/contracts"
 import { compileLive } from "@dna/tokens/studio"
-import { Badge, Banner, Button, Card, Grid, Select, Stack, Text, TextField, useAssistant } from "@dna/web"
+import { Badge, Banner, Button, Card, Grid, Icon, Select, Stack, Text, TextField, renderSpec, useAssistant } from "@dna/web"
 import { exampleNode } from "../../../packages/web/gallery/example-node.ts"
 import { JsonView } from "./JsonView.tsx"
 import { Preview } from "./Preview.tsx"
 import { checkWorkspace } from "./workspace.ts"
 import type { Studio } from "./useWorkspace.ts"
 
+import { layers } from "./Navigation.tsx"
+import { ReactionTable, REACTIONS, reactionsCss } from "../../../packages/web/gallery/reactions.tsx"
+import { LibraryReference } from "./LibraryReference.tsx"
+import { useFullscreen } from "./useFullscreen.ts"
+
 const entries = Object.entries(catalog) as [string, Contract][]
 export function Home({ studio: s }: { studio: Studio }) {
-  const assistant = useAssistant()
-  return <Stack gap="xl">
-    <div className="studio-hero"><Stack gap="md" maxWidth="md">
-      <Text style="label.md" color="muted">DNA / THE DESIGN SYSTEM WORKSPACE</Text>
-      <Text style="display.md" level={1}>A design system you can work with.</Text>
-      <Text color="muted">Explore the library. Shape a theme. Build a screen. Ask the assistant to help, see every change live, and keep the ones that work.</Text>
-      <Stack direction="row" gap="sm" wrap>
-        <Button label="Open canvas" variant="primary" iconEnd="arrow-right" onPress={() => s.go("canvas")} />
-        <Button label="Explore the library" onPress={() => s.go("library")} />
-        <Button label="Ask DNA" variant="tertiary" onPress={() => assistant?.setOpen(true)} />
-      </Stack>
-    </Stack></div>
-    <Stack gap="sm">
+  const fullscreen = useFullscreen(s.setNotice)
+  return <div className="studio-home">
+    <div className="studio-home-intro"><Stack gap="xs">
+      <Text style="heading.lg" level={1}>A design system you can work with.</Text>
+      <Text color="muted">Explore its vocabulary. Shape a real screen. See what changes, and why.</Text>
+    </Stack><Button label="Open canvas" variant="primary" iconEnd="arrow-right" onPress={() => s.go("canvas")} /></div>
+    <div className="studio-shortcuts">
+      <a href="#/library" className="studio-shortcut"><Icon name="book" size="lg" /><Stack gap="2xs"><Text style="label.md">Explore the library</Text><Text style="body.sm" color="muted">{entries.length} components, shared contracts.</Text></Stack><Icon name="arrow-right" size="sm" /></a>
+      <a href="#/canvas" className="studio-shortcut"><Icon name="sliders" size="lg" /><Stack gap="2xs"><Text style="label.md">Make it your own</Text><Text style="body.sm" color="muted">Themes, screens and a live assistant.</Text></Stack><Icon name="arrow-right" size="sm" /></a>
+      <a href="#/checks" className="studio-shortcut"><Icon name="list-checks" size="lg" /><Stack gap="2xs"><Text style="label.md">Inspect the evidence</Text><Text style="body.sm" color="muted">Contracts and text contrast, checked.</Text></Stack><Icon name="arrow-right" size="sm" /></a>
+    </div>
+    <div className="studio-home-preview" ref={fullscreen.ref}>
       <Stack direction="row" justify="between" align="center" wrap>
-        <Text style="heading.sm" level={2}>Your working canvas</Text>
-        <Badge label={s.session.pending ? "Preview · not applied" : s.workspace.theme.name} tone={s.session.pending ? "warning" : "neutral"} />
+        <Stack direction="row" gap="sm" align="center"><Text style="heading.sm" level={2}>Your working canvas</Text><Badge label={s.session.pending ? "Preview" : s.workspace.theme.name} /></Stack>
+        <Button label={fullscreen.full ? "Exit fullscreen" : "Fullscreen"} iconStart={fullscreen.full ? "x" : "external-link"} variant="tertiary" size="sm" onPress={() => void fullscreen.toggle()} />
       </Stack>
-      <Preview workspace={s.workspace} mode={s.viewMode} compact />
-      <Text style="body.sm" color="muted">This is a live screen made from DNA components. Open the canvas to switch examples, compare themes and review changes.</Text>
-    </Stack>
-    <Grid columns={3} gap="md">
-      <Card title="A shared vocabulary" level={2} eyebrow={`${entries.length} COMPONENTS`} description="Browse the building blocks, their props, slots and composition rules. The assistant reads the same contracts." href="#/library" />
-      <Card title="Room to experiment" level={2} eyebrow="YOUR WORKSPACE" description="Try Zero, Punch or Orbit. Adjust a theme, preview a screen, then apply, undo or export your work." href="#/canvas" />
-      <Card title="Checks with evidence" level={2} eyebrow="BUILT-IN VALIDATION" description="Inspect screen contracts and text contrast in both modes. Use the live preview to judge layout and interaction." href="#/checks" />
-    </Grid>
-    <Text style="body.sm" color="muted">Made by Miguel Ângelo · Applied changes are saved in this browser. Your experiments never change the public design system.</Text>
-  </Stack>
+      <Preview workspace={s.workspace} mode={s.viewMode} fit fill />
+    </div>
+    <Text style="label.sm" color="muted">Made by Miguel Ângelo · Your experiments stay in this browser.</Text>
+  </div>
 }
 
-export function Library({ studio: s }: { studio: Studio }) {
+export function Library({ studio: s, mode }: { studio: Studio; mode: "light" | "dark" }) {
   const [query, setQuery] = useState("")
   const [layer, setLayer] = useState("all")
   const selected = s.route.split("/")[1]
   const component = selected && Object.hasOwn(catalog, selected) ? catalog[selected as keyof typeof catalog] as Contract : null
   const assistant = useAssistant()
   useEffect(() => { s.setComponent(component?.name) }, [component?.name])
+  if (["elements", "mutations", "reactions"].includes(selected ?? "")) return <LibraryReference section={selected!} studio={s} mode={mode} />
   if (component) return <ComponentDetail key={component.name} component={component} studio={s} ask={() => { assistant?.setOpen(true); void s.send(`Explain when to use ${component.name}, its key props and composition rules.`) }} />
   const filtered = entries.filter(([name, c]) => (layer === "all" || c.layer === layer) && `${name} ${c.intent.purpose}`.toLowerCase().includes(query.toLowerCase()))
   return <Stack gap="lg">
-    <Stack gap="xs"><Text style="heading.lg" level={1}>The library</Text><Text color="muted">One vocabulary for people and agents. Inspect a component, try an example, then build with it.</Text></Stack>
+    <Stack gap="xs"><Text style="heading.lg" level={1}>Catalog</Text><Text color="muted">One vocabulary for people and agents. Inspect a component, try an example, then build with it.</Text></Stack>
     <Grid columns={2} gap="md">
       <TextField label="Find a component" type="search" iconStart="search" placeholder="Button, conversation, layout…" defaultValue={query} onChange={setQuery} />
       <Select label="Component layer" defaultValue="all" options={[{ value: "all", label: "All layers" }, ...[...new Set(entries.map(([, c]) => c.layer))].map(value => ({ value, label: value }))]} onChange={setLayer} />
     </Grid>
     <Text style="body.sm" color="muted">{filtered.length} components</Text>
     {!filtered.length && <Banner title="No matching components" description="Try another name or choose All layers." tone="neutral" />}
-    <Grid columns={3} gap="md">{filtered.map(([name, c]) => <Card key={name} title={name} level={2} eyebrow={c.layer} description={c.intent.purpose.slice(0, 240)} href={`#/library/${name}`} />)}</Grid>
+    {layers.filter(l => layer === "all" || l.id === layer).map(l => <section key={l.id} className="studio-catalog-layer">
+      <Stack gap="xs"><Text style="heading.md" level={2}>{l.label}</Text><Text style="body.sm" color="muted">{l.about}</Text></Stack>
+      <div className="studio-catalog-grid">{filtered.filter(([, c]) => c.layer === l.id).map(([name, c]) => <article className="studio-catalog-card" key={name}>
+        <div className="studio-catalog-preview" data-component={name} data-layer={c.layer} data-framed={["AppShell", "Conversation", "AssistantPanel", "Sidebar"].includes(name)} inert aria-hidden="true"><div>{c.examples[0] && renderSpec(exampleNode(name, c.examples[0]))}</div></div>
+        <div className="studio-catalog-body"><a className="studio-catalog-link" href={`#/library/${name}`}>{name}</a><Text style="body.sm" color="muted">{c.intent.purpose}</Text></div>
+      </article>)}</div>
+    </section>)}
   </Stack>
 }
 function ComponentDetail({ component: c, studio: s, ask }: { component: Contract; studio: Studio; ask: () => void }) {
@@ -76,6 +81,7 @@ function ComponentDetail({ component: c, studio: s, ask }: { component: Contract
       <Card title="When to use it" level={2}>{c.intent.useWhen.map((text, i) => <Text key={i} style="body.sm">{text}</Text>)}</Card>
       <Card title="Consider another component" level={2}>{c.intent.avoidWhen.map((rule, i) => <Text key={i} style="body.sm">{rule.case} → {rule.use}</Text>)}</Card>
     </Grid>
+    {REACTIONS[c.name as keyof typeof REACTIONS] && <section><style>{reactionsCss}</style><Stack gap="sm"><Text style="heading.sm" level={2}>Reactions</Text><ReactionTable rows={REACTIONS[c.name as keyof typeof REACTIONS]!} /></Stack></section>}
     <details className="studio-details"><summary>Props contract</summary><JsonView value={schema} filename={`${c.name}.props.json`} /></details>
     <details className="studio-details"><summary>Slots and composition</summary><JsonView value={{ slots: c.slots ?? {}, composition: c.composition ?? {}, a11y: c.a11y }} /></details>
     {sample && <details className="studio-details"><summary>Example screen JSON</summary><JsonView value={{ version: 1, root: exampleNode(c.name, sample) }} filename="screen.json" /></details>}

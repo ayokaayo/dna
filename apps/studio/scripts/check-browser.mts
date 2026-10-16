@@ -24,7 +24,7 @@ await mkdir(evidence, { recursive: true })
 const answer = { action: "answer", message: "DNA uses component contracts.", title: "", screenJson: "", themeJson: "" }
 const proposal = { ...answer, action: "propose", title: "Editorial change", themeJson: JSON.stringify({ ...themes.orbit, name: "editorial" }) }
 const pending = () => page.getByRole("button", { name: "Apply changes", exact: true })
-const waitRender = async () => { await page.getByText("Preparing preview…", { exact: true }).waitFor({ state: "hidden" }); await page.frameLocator("iframe").locator("[data-dna]").first().waitFor() }
+const waitRender = async () => { await page.locator('.studio-preview-stage[data-rendering="true"]').waitFor({ state: "hidden" }); await page.frameLocator("iframe").locator("[data-dna]").first().waitFor() }
 const select = async (label: string, option: string) => { await page.locator('[data-dna="Select"]').filter({ has: page.getByText(label, { exact: true }) }).getByRole("button").click(); await page.getByRole("option", { name: option, exact: true }).click() }
 const screenshot = async (name: string) => { await page.screenshot({ path: `${evidence}/${name}.png`, fullPage: true }) }
 try {
@@ -32,13 +32,11 @@ try {
   await page.getByRole("heading", { name: "A design system you can work with." }).waitFor()
   await page.goto(base); await waitRender()
   await page.getByRole("heading", { name: "A design system you can work with." }).waitFor()
-  const panel = await page.locator('[data-dna="AssistantPanel"]').boundingBox()
-  const dock = await page.locator('[data-dna="AppShellAssistant"]').boundingBox()
-  assert(panel && dock && Math.abs(panel.width - dock.width) < 3 && Math.abs(panel.height - dock.height) < 3, "Assistant must fill dock")
+  assert.equal(await page.locator('[data-dna="AssistantPanel"]').count(), 0, "Home starts with the full workspace visible")
   await screenshot("home-light")
-  await page.getByRole("button", { name: "Explore the library", exact: true }).click()
+  await page.getByRole("link", { name: /Explore the library/ }).click()
   await page.getByRole("searchbox", { name: "Find a component" }).fill("TextField")
-  await page.getByRole("link", { name: "TextField", exact: true }).click(); await waitRender()
+  await page.getByRole("main", { name: "DNA workspace" }).getByRole("link", { name: "TextField", exact: true }).click(); await waitRender()
   await page.getByRole("heading", { name: "TextField", exact: true }).waitFor()
   await screenshot("library-text-field")
   await page.getByRole("button", { name: "Try in canvas" }).click(); await waitRender()
@@ -46,7 +44,7 @@ try {
   assert.equal(await page.getByRole("textbox", { name: "Ask DNA" }).getAttribute("placeholder"), "Ask about DNA or change this canvas…")
   assert.equal(await page.evaluate(() => localStorage.getItem("dna-workspace-v1")), null)
   await page.getByRole("button", { name: "Discard preview" }).click()
-  await select("Theme preset", "Punch · neo brutalist"); await waitRender()
+  await select("Theme preset", "Punch"); await waitRender()
   const shellBg = await page.locator('[data-dna="TopNav"]').evaluate((e: Element) => getComputedStyle(e).backgroundColor)
   assert.equal(shellBg, "rgb(255, 255, 255)", "Theme must not affect studio chrome")
   await screenshot("canvas-punch-preview")
@@ -67,6 +65,8 @@ try {
   await page.locator('input[type="file"]').setInputFiles({ name: "workspace.json", mimeType: "application/json", buffer: Buffer.from(JSON.stringify({ ...initialWorkspace, theme: themes.orbit })) }); await pending().waitFor()
   await pending().click(); await page.reload(); await waitRender()
   assert.equal(await page.evaluate(() => JSON.parse(localStorage.getItem("dna-workspace-v1")!).theme.name), "orbit")
+  await page.getByRole("tab", { name: "Parameters", exact: true }).click()
+  await page.getByText("Workspace files", { exact: true }).click()
   await page.getByRole("button", { name: "Export applied" }).click()
   const download = page.waitForEvent("download")
   await page.getByRole("menuitem", { name: "Workspace JSON", exact: true }).click()
@@ -74,11 +74,12 @@ try {
   await page.locator('input[type="file"]').setInputFiles({ name: "bad.json", mimeType: "application/json", buffer: Buffer.from('{"version":1,"screen":{}}') })
   await page.getByText("Expected version 1, screen and theme.", { exact: true }).waitFor()
   await page.getByRole("main", { name: "DNA workspace" }).getByRole("button", { name: "Dismiss", exact: true }).click()
+  await page.getByRole("tab", { name: "Assistant", exact: true }).click()
   // Slow response after a manual edit must never replace the current preview.
   await page.getByRole("textbox", { name: "Ask DNA" }).fill("Make the theme editorial")
   await page.getByRole("button", { name: "Send", exact: true }).click()
   await page.getByRole("button", { name: "Stop", exact: true }).waitFor()
-  await select("Theme preset", "Punch · neo brutalist"); respond!(proposal)
+  await select("Theme preset", "Punch"); respond!(proposal)
   await page.getByText(/workspace changed while the assistant was working/).waitFor()
   await page.getByRole("button", { name: "Discard preview" }).click()
   // Successful chat proposal is previewed, never applied silently.

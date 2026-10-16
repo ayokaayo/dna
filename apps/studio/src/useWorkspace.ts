@@ -8,8 +8,10 @@ import { exportWorkspace } from "./files.ts"
 function routeFromHash() {
   const route = location.hash.replace(/^#\/?/, "")
   if (route.startsWith("c-")) return `library/${route.slice(2).split("-")[0]}`
-  if (["catalog", "elements", "foundations", "reactions"].includes(route)) return "library"
-  if (["mutations", "themes"].includes(route) || route.startsWith("o-")) return "canvas"
+  if (["catalog", "elements", "reactions", "mutations"].includes(route)) return `library/${route}`
+  if (route === "foundations") return "library/elements"
+  if (route === "themes") return "library/mutations"
+  if (route.startsWith("o-")) return "canvas"
   return route || "home"
 }
 const STORAGE = "dna-workspace-v1"
@@ -25,6 +27,8 @@ export function useWorkspace() {
   const [boot] = useState(restore)
   const [session, setSession] = useState(boot.session)
   const current = useRef(session)
+  const canvasVisited = useRef(false)
+  const [draftIssue, setDraftIssue] = useState("")
   const [notice, setNotice] = useState(boot.notice)
   const [turns, setTurns] = useState<Turn[]>([])
   const counter = useRef(0)
@@ -53,11 +57,19 @@ export function useWorkspace() {
       catch { setNotice("Browser storage is unavailable. Your work is kept in this tab; export a copy before leaving.") }
     }
   }
+  const draft = (workspace: Workspace, title: string, explanation: string) => {
+    const checked = requireWorkspace(workspace)
+    if (JSON.stringify(checked) === JSON.stringify(current.current.applied)) {
+      if (current.current.pending) update(discard(current.current))
+      return
+    }
+    update(propose(current.current, { workspace: checked, title, explanation, baseRevision: current.current.revision }))
+  }
   const stage = (workspace: Workspace, title: string, explanation: string, revision = current.current.revision) => {
     update(propose(current.current, { workspace, title, explanation, baseRevision: revision }))
     go("canvas")
   }
-  const applyChange = () => { if (!current.current.pending) return; update(apply(current.current), true); add("system", "Applied to your workspace. Undo is available.") }
+  const applyChange = () => { if (draftIssue) { setNotice("Finish or discard the incomplete parameter adjustment before applying."); return } if (!current.current.pending) return; update(apply(current.current), true); add("system", "Applied to your workspace. Undo is available.") }
   const discardChange = () => { update(discard(current.current)); add("system", "Preview discarded. Your applied workspace is unchanged.") }
   const undoChange = () => { update(undo(current.current), true); add("system", "Undid the latest change.") }
   const reset = () => { request.current?.abort(); ++generation.current; update({ ...newSession(initialWorkspace), revision: current.current.revision + 1 }, true); setTurns([]); setBusy(false); request.current = null; setNotice("Workspace reset to the original example.") }
@@ -109,6 +121,6 @@ export function useWorkspace() {
       stage(importWorkspace(await file.text(), snapshot), "Imported workspace", "Review the imported content before applying it.", revision)
     } catch (error) { setNotice(error instanceof Error ? error.message : "Could not import this file.") }
   }
-  return { session, workspace: visibleWorkspace(session), notice, setNotice, turns, busy, connection, accessCode, setAccessCode, component, setComponent, viewMode, setViewMode, phone, setPhone, route, go, stage, applyChange, discardChange, undoChange, reset, cancel, audit, send, newChat, importFile }
+  return { canvasVisited, draftIssue, setDraftIssue, session, workspace: visibleWorkspace(session), notice, setNotice, turns, busy, connection, accessCode, setAccessCode, component, setComponent, viewMode, setViewMode, phone, setPhone, route, go, stage, draft, applyChange, discardChange, undoChange, reset, cancel, audit, send, newChat, importFile }
 }
 export type Studio = ReturnType<typeof useWorkspace>

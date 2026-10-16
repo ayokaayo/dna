@@ -1,26 +1,47 @@
-import { useEffect, useRef, useState } from "react"
+import { useEffect, useRef, useState, type CSSProperties } from "react"
 import { Text } from "@dna/web"
 import type { Workspace } from "./workspace.ts"
 
-export function Preview({ workspace, mode, phone = false, compact = false }: { workspace: Workspace; mode: "light" | "dark"; phone?: boolean; compact?: boolean }) {
+export function Preview({ workspace, mode, phone = false, compact = false, fit = false, fill = false }: { workspace: Workspace; mode: "light" | "dark"; phone?: boolean; compact?: boolean; fit?: boolean; fill?: boolean }) {
   const frame = useRef<HTMLIFrameElement>(null)
+  const viewport = useRef<HTMLDivElement>(null)
   const sequence = useRef(0)
   const latest = useRef({ workspace, mode })
   latest.current = { workspace, mode }
+  const [rendering, setRendering] = useState(true)
   const [ready, setReady] = useState(false)
+  const [height, setHeight] = useState<number | undefined>()
+  const [scale, setScale] = useState(1)
   const send = () => frame.current?.contentWindow?.postMessage({ type: "dna:render", ...latest.current, sequence: ++sequence.current }, "*")
   useEffect(() => {
     const receive = (event: MessageEvent) => {
-      if (event.source !== frame.current?.contentWindow || event.origin !== "null") return
-      if (event.data?.type === "dna:ready") send()
-      if (event.data?.type === "dna:rendered" && event.data.sequence === sequence.current) setReady(true)
+      if (event.source !== frame.current?.contentWindow || event.origin !== "null" || event.data?.sequence !== sequence.current) return
+      if (event.data?.type === "dna:rendered") { setReady(true); setRendering(false) }
+      if (event.data?.type === "dna:measure" && Number.isFinite(event.data.height) && event.data.height > 0 && event.data.height <= 20000) setHeight(Math.ceil(event.data.height) + ((frame.current?.offsetHeight ?? 0) - (frame.current?.clientHeight ?? 0)))
     }
-    addEventListener("message", receive)
-    return () => removeEventListener("message", receive)
+    const handshake = (event: MessageEvent) => { if (event.source === frame.current?.contentWindow && event.origin === "null" && event.data?.type === "dna:ready") send() }
+    addEventListener("message", receive); addEventListener("message", handshake)
+    return () => { removeEventListener("message", receive); removeEventListener("message", handshake) }
   }, [])
-  useEffect(() => { setReady(false); send() }, [workspace, mode])
-  return <div className="studio-preview-stage" data-phone={phone} data-compact={compact}>
-    <iframe ref={frame} title="Live DNA screen preview" src="/canvas.html" sandbox="allow-scripts" onLoad={send} className="studio-preview" />
-    {!ready && <Text style="body.sm" color="muted">Preparing preview…</Text>}
+  useEffect(() => { setRendering(true); send() }, [workspace, mode])
+  useEffect(() => {
+    const resize = () => {
+      if (!frame.current || !viewport.current) return
+      const w = viewport.current.clientWidth, h = viewport.current.clientHeight
+      setScale(fit ? Math.min(1, w / frame.current.offsetWidth, h / frame.current.offsetHeight) : 1)
+    }
+    const observer = new ResizeObserver(resize)
+    if (viewport.current) observer.observe(viewport.current)
+    if (frame.current) observer.observe(frame.current)
+    resize()
+    return () => observer.disconnect()
+  }, [fit, phone, height])
+  // Measured geometry, not design values: fit the complete rendered screen into the available canvas.
+  const geometry = { "--studio-preview-scale": scale, ...(fit && height ? { height } : {}) } as CSSProperties
+  return <div className="studio-preview-stage" data-rendering={rendering} data-phone={phone} data-compact={compact} data-fit={fit} data-fill={fill}>
+    <div className="studio-preview-viewport" ref={viewport}>
+      <iframe ref={frame} title="Live DNA screen preview" src="/canvas.html" sandbox="allow-scripts" onLoad={send} className="studio-preview" style={geometry} />
+    </div>
+    {!ready && <div className="studio-preview-loading"><Text style="body.sm" color="muted">Preparing preview…</Text></div>}
   </div>
 }

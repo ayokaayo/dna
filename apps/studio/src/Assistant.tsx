@@ -1,5 +1,6 @@
-import { AssistantPanel, Button, Conversation, Message, PromptInput, Stack, Suggestions, Text } from "@dna/web"
+import { AssistantPanel, Button, Conversation, Message, PromptInput, Stack, Suggestions, Tabs, Text } from "@dna/web"
 import type { Studio } from "./useWorkspace.ts"
+import { Parameters } from "./Parameters.tsx"
 import { exportWorkspace } from "./files.ts"
 
 export function Assistant({ studio: s, onConnection }: { studio: Studio; onConnection: () => void }) {
@@ -7,7 +8,7 @@ export function Assistant({ studio: s, onConnection }: { studio: Studio; onConne
     <Button label="Assistant connection" iconStart="info" hideLabel variant="tertiary" onPress={onConnection} />
     <Button label="New conversation" iconStart="plus" hideLabel variant="tertiary" onPress={s.newChat} />
   </>}>
-    <Conversation label="DNA conversation" emptyTitle="Make it your own."
+    <Tabs keepMounted label="Workspace tools" tabs={[{ id: "assistant", label: "Assistant", icon: "chat" }, { id: "parameters", label: "Parameters", icon: "sliders" }]}><Conversation label="DNA conversation" emptyTitle="Make it your own."
       emptyDescription={s.connection.available ? "Ask about a component, shape a theme or build a screen. Every change starts as a preview." : "Explore the library and canvas. Open Connection to see how to enable the assistant."}
       suggestions={<Suggestions layout="stack" items={[
         { id: "explain", label: "What makes DNA agent-native?" },
@@ -28,10 +29,11 @@ export function Assistant({ studio: s, onConnection }: { studio: Studio; onConne
         <Stack direction="row" gap="xs" wrap>
           <Button label="View preview" size="sm" onPress={() => s.go("canvas")} />
           <Button label="Discard" size="sm" onPress={s.discardChange} />
-          <Button label="Apply" size="sm" variant="primary" onPress={s.applyChange} />
+          <Button label="Apply" isDisabled={Boolean(s.draftIssue)} size="sm" variant="primary" onPress={s.applyChange} />
         </Stack>
       </Message>}
       {s.busy && <Message role="assistant" status="streaming" activity="Working with DNA contracts…" actions={[]} />}
     </Conversation>
+    <Parameters studio={s} /></Tabs>
   </AssistantPanel>
 }

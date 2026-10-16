@@ -99,7 +99,7 @@ export function Tabs(props: TabsProps) {
       </TabList>
       {panels.length > 0
         ? panels.map((panel, i) => (
-            <TabPanel key={p.tabs[i]!.id} id={p.tabs[i]!.id} className="tab-panel min-w-none">
+            <TabPanel key={p.tabs[i]!.id} id={p.tabs[i]!.id} shouldForceMount={p.keepMounted} className={({ isInert }) => `tab-panel min-w-none${isInert ? " hidden" : ""}`}>
               {panel}
             </TabPanel>
           ))

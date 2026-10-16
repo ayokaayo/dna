@@ -4,6 +4,12 @@ Read this first in a new session. Project memory is off, so this file and the re
 
 Last updated 2026-10-16.
 
+## Latest refinement — studio harmonisation
+
+Miguel approved restoring the sidebar structure and making the portfolio a clear guided showcase. Home fits one desktop viewport, shortcuts have meaningful icons, and the whole screen preview is fitted. Canvas has a compact toolbar, fullscreen, and an Assistant / Parameters dock. Valid manual changes preview immediately without navigating; incomplete input blocks Apply. Tabs keep drafts mounted. Catalog, Elements, Mutations and Reactions remain in Library; taxonomy groups are collapsed except the current component's group. The visual catalog is restored. Changes are on the same PR33; production remains blocked as described below.
+
+Plan and review: `docs/superpowers/plans/2026-10-16-studio-harmonisation.md`, `docs/reviews/2026-10-16-studio-harmonisation.md`. Maintained layout regression: `apps/studio/scripts/check-layout.mts`. Evidence: `/tmp/dna-studio-layout/`. Full repository CI and both browser suites passed on the final packaged site. Actual Claude Fable approved all six review fixes; see the review record for evidence.
+
 ## Current work — portfolio workspace
 
 The new entry point is **apps/studio**, running locally at http://127.0.0.1:4310 (`pnpm --filter @dna/studio dev`). The exact production build can be smoke-served at http://127.0.0.1:4311 with `pnpm exec tsx apps/studio/scripts/serve-built.ts`; that server disables paid provider calls.

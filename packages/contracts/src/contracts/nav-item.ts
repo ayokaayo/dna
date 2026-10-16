@@ -31,7 +31,7 @@ export const SidebarItem = z
     href: z.string().min(1).optional(),
     icon: IconName.optional().describe("Before the label; in a collapsed sidebar the icon is all that shows"),
     count: z.number().int().min(0).max(99999).optional(),
-    items: z.array(NavSubItem).min(1).max(12).optional().describe("Pages under this section; the row then opens and closes them"),
+    items: z.array(NavSubItem).min(1).max(32).optional().describe("Pages under this section; the row then opens and closes them"),
     defaultOpen: z.boolean().default(false).describe("A section starts open"),
   })
   .strict()
