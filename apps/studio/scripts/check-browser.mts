@@ -28,6 +28,8 @@ const waitRender = async () => { await page.getByText("Preparing preview…", { 
 const select = async (label: string, option: string) => { await page.locator('[data-dna="Select"]').filter({ has: page.getByText(label, { exact: true }) }).getByRole("button").click(); await page.getByRole("option", { name: option, exact: true }).click() }
 const screenshot = async (name: string) => { await page.screenshot({ path: `${evidence}/${name}.png`, fullPage: true }) }
 try {
+  await page.goto(`${base}/#//`); await waitRender()
+  await page.getByRole("heading", { name: "A design system you can work with." }).waitFor()
   await page.goto(base); await waitRender()
   await page.getByRole("heading", { name: "A design system you can work with." }).waitFor()
   const panel = await page.locator('[data-dna="AssistantPanel"]').boundingBox()
@@ -41,6 +43,7 @@ try {
   await screenshot("library-text-field")
   await page.getByRole("button", { name: "Try in canvas" }).click(); await waitRender()
   await pending().waitFor()
+  assert.equal(await page.getByRole("textbox", { name: "Ask DNA" }).getAttribute("placeholder"), "Ask about DNA or change this canvas…")
   assert.equal(await page.evaluate(() => localStorage.getItem("dna-workspace-v1")), null)
   await page.getByRole("button", { name: "Discard preview" }).click()
   await select("Theme preset", "Punch · neo brutalist"); await waitRender()
@@ -104,7 +107,7 @@ try {
   assert(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), "Phone page must not overflow")
   await screenshot("home-phone")
   await page.getByRole("button", { name: "Assistant", exact: true }).click(); await page.getByRole("textbox", { name: "Ask DNA" }).waitFor()
-  await page.getByRole("dialog").evaluate(async (element: Element) => { await Promise.all(element.getAnimations({ subtree: true }).filter(a => a.effect?.getTiming().iterations !== Infinity).map(a => a.finished.catch(() => {}))) })
+  await page.evaluate(async () => { await Promise.all(document.getAnimations().filter(a => a.effect?.getTiming().iterations !== Infinity).map(a => a.finished.catch(() => {}))) })
   await screenshot("assistant-phone")
   await page.getByRole("button", { name: "Close DNA assistant" }).click()
   assert.deepEqual(errors, [], "Browser runtime errors")

@@ -55,3 +55,7 @@ pnpm --filter @dna/studio package:site
 ```
 
 Static output is `apps/studio/dist`, including `/library-legacy/`. The hosted function is prebundled into `apps/studio/generated/hosted.mjs`; `api/assistant.js` is its checked-in entry. Both the root page and server headers preserve `noindex`. See [deployment instructions](../../docs/deploy.md).
+
+Before enabling hosted chat, test the chosen API model with a component answer, a theme proposal and a screen proposal. The adapter accepts both `VERCEL_URL` and `VERCEL_BRANCH_URL` for authenticated preview requests. Output is capped at 12,000 tokens and 512 KB; long proposals receive a smaller-request error, so test realistic screen sizes before changing that cap. No live API request has been tested without the owner's key.
+
+For an offline smoke test of the exact built files and disabled hosted function, run `pnpm exec tsx apps/studio/scripts/serve-built.ts` from the repository root after the site build. It serves port 4311 on loopback and explicitly disables API credentials in its process.

@@ -37,6 +37,7 @@ export function useWorkspace() {
   const [viewMode, setViewMode] = useState<"light" | "dark">("light")
   const [phone, setPhone] = useState(false)
   const [route, setRoute] = useState(routeFromHash)
+  useEffect(() => { if (!route.startsWith("library/")) setComponent(undefined) }, [route])
   useEffect(() => {
     const follow = () => setRoute(routeFromHash())
     addEventListener("hashchange", follow)
@@ -69,6 +70,7 @@ export function useWorkspace() {
   }
   const send = async (text: string) => {
     if (!text.trim() || request.current) return
+    if (text.trim().length > 4000) { add("system", "Please keep each message under 4,000 characters. Your workspace is unchanged."); return }
     const command = text.trim().toLowerCase().replace(/[.!]$/, "")
     add("user", text)
     if (/^(apply|apply it|apply changes|commit|commit changes)$/.test(command)) { if (current.current.pending) applyChange(); else add("system", "There is no pending change to apply."); return }

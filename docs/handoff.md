@@ -2,7 +2,22 @@
 
 Read this first in a new session. Project memory is off, so this file and the rest of `docs/` are the memory. Keep it current: update it whenever a decision is made or a piece lands.
 
-Last updated 2026-10-15.
+Last updated 2026-10-16.
+
+## Current work — portfolio workspace
+
+The new entry point is **apps/studio**, running locally at http://127.0.0.1:4310 (`pnpm --filter @dna/studio dev`). The exact production build can be smoke-served at http://127.0.0.1:4311 with `pnpm exec tsx apps/studio/scripts/serve-built.ts`; that server disables paid provider calls.
+
+- Branch: `codex/dna-workspace`. PR: https://github.com/ayokaayo/dna/pull/33, into `prototype/milestone-1`. Production is still the prior library; **this release is not published**.
+- Miguel approved the home/portal + library + full theme/screen canvas + real assistant, delegated plan and implementation approval to Claude Fable, and authorized publication. No more questions were requested. This supersedes the older release-approval note below for this task only.
+- Home, searchable 65-component library, isolated live canvas and Checks are implemented. Presets and manual theme parameters use the same preview → apply/discard → undo pathway as model proposals. Applied JSON persists in the browser; imports are validated previews, exports are portable. No anonymous Git/source edits.
+- Local assistant uses the Claude Code subscription, with Fable verified as `claude-fable-5-1`. Real Q&A, editorial theme and project-screen proposals all passed. The hosted API adapter is server-only and stays visibly unavailable until the owner supplies API key/model plus a separate access code. Exact setup: `apps/studio/README.md`.
+- The core DNA kit stays model-agnostic. The portfolio app owns the model adapter. Component source editing is outside this release; kaayo is sample content and DNA is the workspace name. No logo symbols or loose decorations were added.
+- Claude approved the plan and implementation, conditional on the existing preview deployment gate. Review records: `docs/reviews/2026-10-15-claude-workspace-plan.md` and `docs/reviews/2026-10-15-claude-workspace-implementation.md`. Four small review fixes were applied and Fable explicitly approved the corrections with no remaining code blocker. Publication still depends on the preview gate.
+- Final repository CI passed after the fixes: build/typecheck/lint, 1,069 tests and six screen-spec validations. Studio has 17 tests including a subprocess whose `close` never arrives; the post-fix browser regression passed. Browser checks cover all 65 component routes, malformed hashes, selection context, previews/apply/undo/import/export/reload, stale/cancelled replies, isolated iframe, responsive widths and settled phone assistant. Additional offline/storage/invalid-output/new-chat checks passed. Screenshots: `/tmp/dna-studio-evidence/`; exact built-file checks also passed under `/tmp/dna-studio-built-evidence/`. These are automated web checks, not physical-device/human certification.
+- **Deployment blocker:** Vercel reported “Deployment was blocked” for the preview before building. See PR's Vercel check: https://vercel.com/kaayo/dna/2H8de2DMbin5iUyH5AVagoAZL98c. GitHub CI is green. Local commits map to `AkoKaayo`, authenticated repo owner is `ayokaayo`; account linkage is a likely cause, not a verified diagnosis. No Vercel CLI login/token or connected browser is available in this session. Do not alter authorship or bypass access controls. Resolve the account-level block, then verify preview `/api/assistant` returns disabled JSON, `/library-legacy/`, `/canvas.html` and `/generated/canvas.js` before merging/publishing.
+- Resume from `docs/superpowers/plans/2026-10-15-dna-workspace-ledger.md`. The older kaayo mechanics pilot and prior visual experiments below are historical context, not the current entry point.
+
 
 ## What DNA is
 

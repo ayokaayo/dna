@@ -16,7 +16,7 @@ export default async function handler(req: IncomingMessage & { body?: unknown },
   }
   if (req.method !== "POST") { json(res, 405, { error: "Use POST." }); return }
   if (!available || !key || !model || !token) { json(res, 503, { error: "The hosted assistant is not connected yet. Your visual workspace is fully available." }); return }
-  const origins = ["https://dna.miguelangelo.tech", ...(process.env.VERCEL_URL ? [`https://${process.env.VERCEL_URL}`] : [])]
+  const origins = ["https://dna.miguelangelo.tech", ...[process.env.VERCEL_URL, process.env.VERCEL_BRANCH_URL].filter(Boolean).map(host => `https://${host}`)]
   if (!origins.includes(String(req.headers.origin)) || req.headers["x-dna-studio"] !== "workspace-v1" || !/^application\/json(?:;|$)/i.test(String(req.headers["content-type"])) || (req.headers["sec-fetch-site"] && req.headers["sec-fetch-site"] !== "same-origin")) {
     json(res, 403, { error: "Use the DNA workspace to access the assistant." }); return
   }

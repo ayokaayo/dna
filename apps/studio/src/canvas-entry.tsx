@@ -2,7 +2,7 @@ import { Component, useEffect, useState, type ReactNode } from "react"
 import { createRoot } from "react-dom/client"
 import { Banner, IconStyle, ThinkingDots, ThinkingMarkProvider, renderSpec } from "@dna/web"
 import { compileLive } from "@dna/tokens/studio"
-import { checkWorkspace, type Workspace } from "./workspace.ts"
+import { checkWorkspace, GOOGLE_FONT_NAMES, type Workspace } from "./workspace.ts"
 
 class Boundary extends Component<{ children: ReactNode }, { failed: boolean }> {
   override state = { failed: false }
@@ -31,8 +31,9 @@ function CanvasRoot() {
   useEffect(() => {
     if (!view) return
     document.documentElement.dataset.theme = view.mode
-    const families = [...new Set([view.workspace.theme.type.text[0], view.workspace.theme.type.heading[0], view.workspace.theme.type.code[0]])].filter((name): name is string => Boolean(name) && !/^(system|ui-|sans-serif|serif|monospace|-apple|BlinkMac)/.test(name!))
+    const families = [...new Set([view.workspace.theme.type.text[0], view.workspace.theme.type.heading[0], view.workspace.theme.type.code[0]])].filter((name): name is string => typeof name === "string" && GOOGLE_FONT_NAMES.has(name))
     let link = document.querySelector<HTMLLinkElement>("link[data-fonts]")
+    if (!families.length) { link?.remove(); parent.postMessage({ type: "dna:rendered", sequence: view.sequence }, location.origin); return }
     if (!link) { link = document.createElement("link"); link.rel = "stylesheet"; link.dataset.fonts = ""; document.head.append(link) }
     link.href = `https://fonts.googleapis.com/css2?${families.map(f => `family=${encodeURIComponent(f)}:wght@400;500;600;700`).join("&")}&display=swap`
     parent.postMessage({ type: "dna:rendered", sequence: view.sequence }, location.origin)

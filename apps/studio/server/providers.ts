@@ -23,7 +23,13 @@ export async function runClaude(request: AssistantRequest, options: { executable
         if (failure) return
         failure = new Error(message)
         child.kill("SIGTERM")
-        killTimer = setTimeout(() => child.kill("SIGKILL"), 1000)
+        killTimer = setTimeout(() => {
+          child.kill("SIGKILL")
+          // A helper may inherit stdout and keep `close` pending after the CLI exits.
+          // Release our pipes and settle the request independently of that descendant.
+          child.stdin.destroy(); child.stdout.destroy(); child.stderr.destroy()
+          cleanup(); reject(failure)
+        }, 1000)
       }
       const timer = setTimeout(() => stop("Claude timed out. Your workspace is unchanged; try a smaller request."), options.timeoutMs ?? 180000)
       const abort = () => stop("Request cancelled. Your workspace is unchanged.")

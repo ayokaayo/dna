@@ -29,6 +29,7 @@ describe("workspace boundary", () => {
     expect(checkWorkspace({ huge: "x".repeat(270000) }).ok).toBe(false)
     expect(checkWorkspace(JSON.parse('{"__proto__":{}}')).ok).toBe(false)
     expect(checkWorkspace(null).ok).toBe(false)
+    expect(checkWorkspace({ ...initialWorkspace, theme: { ...themes.zero, name: "a".repeat(33) } }).ok).toBe(false)
   })
 })
 

@@ -25,7 +25,7 @@ export function Home({ studio: s }: { studio: Studio }) {
     <Stack gap="sm">
       <Stack direction="row" justify="between" align="center" wrap>
         <Text style="heading.sm" level={2}>Your working canvas</Text>
-        <Badge label={s.session.pending ? "Preview · not applied" : `${s.workspace.theme.name} theme`} tone={s.session.pending ? "warning" : "neutral"} />
+        <Badge label={s.session.pending ? "Preview · not applied" : s.workspace.theme.name} tone={s.session.pending ? "warning" : "neutral"} />
       </Stack>
       <Preview workspace={s.workspace} mode={s.viewMode} compact />
       <Text style="body.sm" color="muted">This is a live screen made from DNA components. Open the canvas to switch examples, compare themes and review changes.</Text>

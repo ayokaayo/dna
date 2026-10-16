@@ -10,7 +10,7 @@ export function App() {
   const [connectionOpen, setConnectionOpen] = useState(false)
   const [dark, setDark] = useState(false)
   useEffect(() => { document.documentElement.dataset.theme = dark ? "dark" : "light" }, [dark])
-  const section = studio.route.split("/")[0] ?? "home"
+  const section = studio.route.split("/")[0] || "home"
   useEffect(() => { document.title = `DNA · ${section[0]!.toUpperCase()}${section.slice(1)}` }, [section])
   return <>
     <AppShell layout="across" contentLabel="DNA workspace" assistantOpen

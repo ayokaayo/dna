@@ -1,6 +1,6 @@
 import { useRef, useState } from "react"
 import { Banner, Button, Dialog, Grid, Menu, Select, Stack, Text, TextField } from "@dna/web"
-import type { ThemeParamsInput } from "@dna/tokens/studio"
+import { ThemeParams, type ThemeParamsInput } from "@dna/tokens/studio"
 import { screens, themes } from "./fixtures.ts"
 import { JsonView } from "./JsonView.tsx"
 import { Preview } from "./Preview.tsx"
@@ -12,7 +12,8 @@ export function Canvas({ studio: s }: { studio: Studio }) {
   const [before, setBefore] = useState(false)
   const [resetOpen, setResetOpen] = useState(false)
   const shown = before && s.session.pending ? s.session.applied : s.workspace
-  const themeName = Object.keys(themes).includes(s.workspace.theme.name) ? s.workspace.theme.name : "custom"
+  const themeName = Object.entries(themes).find(([, preset]) => JSON.stringify(ThemeParams.parse(preset)) === JSON.stringify(s.workspace.theme))?.[0] ?? "custom"
+  const screenId = Object.entries(screens).find(([, entry]) => JSON.stringify(entry.spec) === JSON.stringify(s.workspace.screen))?.[0] ?? "custom"
   return <Stack gap="lg">
     <Stack gap="xs"><Text style="heading.lg" level={1}>The live canvas</Text><Text color="muted">Start with an example or ask DNA to compose one. Preview each change before applying it to your workspace.</Text></Stack>
     <Stack direction="row" gap="xs" wrap>
@@ -23,8 +24,8 @@ export function Canvas({ studio: s }: { studio: Studio }) {
       <input ref={input} type="file" accept="application/json,.json" hidden aria-label="Import workspace JSON" onChange={event => { const file = event.target.files?.[0]; if (file) void s.importFile(file); event.target.value = "" }} />
     </Stack>
     <Grid columns={2}>
-      <Select key={`screen-${s.session.revision}`} label="Screen example" placeholder="Choose a starting screen" options={Object.entries(screens).map(([value, entry]) => ({ value, label: entry.name }))} onChange={id => { setBefore(false); s.stage({ ...s.workspace, screen: screens[id]!.spec }, screens[id]!.name, "Review this screen example before applying it.") }} />
-      <Select key={`theme-${themeName}-${s.session.revision}`} label="Theme preset" defaultValue={themeName} options={[{ value: "zero", label: "Zero · neutral control" }, { value: "punch", label: "Punch · neo brutalist" }, { value: "orbit", label: "Orbit · product workspace" }, ...(themeName === "custom" ? [{ value: "custom", label: s.workspace.theme.name }] : [])]} onChange={id => { if (id in themes) { setBefore(false); s.stage({ ...s.workspace, theme: themes[id as keyof typeof themes] }, `${id} theme`, "Review this theme across the current screen before applying it.") } }} />
+      <Select key={`screen-${s.session.revision}`} label="Screen example" defaultValue={screenId} options={[...Object.entries(screens).map(([value, entry]) => ({ value, label: entry.name })), ...(screenId === "custom" ? [{ value: "custom", label: "Custom screen" }] : [])]} onChange={id => { if (!screens[id]) return; setBefore(false); s.stage({ ...s.workspace, screen: screens[id]!.spec }, screens[id]!.name, "Review this screen example before applying it.") }} />
+      <Select key={`theme-${themeName}-${s.session.revision}`} label="Theme preset" defaultValue={themeName} options={[{ value: "zero", label: "Zero · neutral control" }, { value: "punch", label: "Punch · neo brutalist" }, { value: "orbit", label: "Orbit · product workspace" }, ...(themeName === "custom" ? [{ value: "custom", label: `Custom: ${s.workspace.theme.name}` }] : [])]} onChange={id => { if (id in themes) { setBefore(false); s.stage({ ...s.workspace, theme: themes[id as keyof typeof themes] }, `${id} theme`, "Review this theme across the current screen before applying it.") } }} />
     </Grid>
     {s.session.pending && <Banner title={`Preview: ${s.session.pending.title}`.slice(0, 80)} tone="warning" description="This change is not applied yet. You can compare it with your applied workspace, apply it or discard it." actions={<><Button label="Discard preview" size="sm" onPress={() => { setBefore(false); s.discardChange() }} /><Button label="Apply changes" size="sm" variant="primary" onPress={() => { setBefore(false); s.applyChange() }} /></>} />}
     <Stack direction="row" justify="between" gap="sm" wrap>
@@ -55,7 +56,7 @@ function ThemeEditor({ theme, onPreview }: { theme: ThemeParamsInput; onPreview:
   return <details className="studio-details"><summary>Adjust theme parameters</summary><Stack gap="md">
     <Text style="body.sm" color="muted">Change the inputs; DNA generates the tokens and checks text contrast in both modes.</Text>
     <Grid columns={2}>
-      <TextField label="Theme name" description="Lowercase letters, numbers and hyphens; start with a letter." defaultValue={name} onChange={setName} />
+      <TextField label="Theme name" description="Up to 32 lowercase letters, numbers and hyphens; start with a letter." defaultValue={name} onChange={setName} />
       <TextField label="Master colour" defaultValue={master} placeholder="Hex colour" description="A hex colour, or leave blank for a neutral theme." onChange={setMaster} />
       <Select label="Heading font" defaultValue={font} options={[...new Set([font, "Inter", "Space Grotesk", "DM Sans", "Fraunces", "IBM Plex Sans"])].map(value => ({ value, label: value }))} onChange={setFont} />
       <TextField label="Corner radius" defaultValue={radius} description="Theme parameter from 0 to 24." onChange={setRadius} />

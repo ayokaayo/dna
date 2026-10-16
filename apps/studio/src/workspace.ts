@@ -5,8 +5,11 @@ export type Workspace = { version: 1; screen: ScreenSpec; theme: ThemeParamsInpu
 export type Proposal = { title: string; explanation: string; baseRevision: number; workspace: Workspace }
 export type Session = { applied: Workspace; pending: Proposal | null; history: Workspace[]; revision: number }
 export const MAX_JSON_BYTES = 256 * 1024
-export const FONT_NAMES = new Set([
+export const GOOGLE_FONT_NAMES = new Set([
   "Inter", "IBM Plex Mono", "IBM Plex Sans", "JetBrains Mono", "DM Sans", "Space Grotesk", "Space Mono", "Manrope", "Source Serif 4", "Fraunces", "Geist", "Geist Mono",
+])
+export const FONT_NAMES = new Set([
+  ...GOOGLE_FONT_NAMES,
   "system-ui", "ui-sans-serif", "ui-serif", "ui-monospace", "sans-serif", "serif", "monospace", "-apple-system", "BlinkMacSystemFont", "Segoe UI", "Roboto", "Helvetica", "Arial", "Georgia", "Times New Roman", "Menlo", "SFMono-Regular", "Courier New",
 ])
 
@@ -51,6 +54,7 @@ export function checkWorkspace(input: unknown): { ok: true; value: Workspace } |
     if (issues.length) return { ok: false, issues: issues.slice(0, 20).map(i => `${i.code} ${i.path}: ${i.message}`) }
     const parsed = ThemeParams.safeParse(value.theme)
     if (!parsed.success) return { ok: false, issues: parsed.error.issues.slice(0, 20).map(i => `theme.${i.path.join(".")}: ${i.message}`) }
+    if (parsed.data.name.length > 32) throw new Error("Theme names must be at most 32 characters.")
     if (Object.keys(parsed.data.overrides).length) throw new Error("Use theme parameters; raw token overrides are not allowed in this workspace.")
     for (const stack of [parsed.data.type.text, parsed.data.type.heading, parsed.data.type.code]) {
       if (stack.length > 12 || stack.some(font => !FONT_NAMES.has(font))) throw new Error("Choose a supported font family from the DNA workspace catalog.")
