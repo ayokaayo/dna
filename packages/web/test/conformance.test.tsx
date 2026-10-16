@@ -621,6 +621,16 @@ describe("navigation", () => {
     expect(screen.queryByRole("button", { name: "Close Assistant" })).toBeNull()
   })
 
+  it("measures a narrow default-open assistant before waiting for ResizeObserver", () => {
+    const bounds = vi.spyOn(HTMLElement.prototype, "getBoundingClientRect").mockReturnValue({ width: 390 } as DOMRect)
+    vi.stubGlobal("ResizeObserver", class { observe() {} disconnect() {} })
+    try {
+      render(<AppShell assistantOpen header={<TopNav title="Dashboard" />} assistant={<AssistantPanel><p>Chat</p></AssistantPanel>}><p>Screen</p></AppShell>)
+      expect(screen.queryByRole("complementary", { name: "Assistant" })).toBeNull()
+      expect(screen.getByRole("button", { name: "Assistant" }).getAttribute("aria-pressed")).toBe("false")
+    } finally { cleanup(); bounds.mockRestore(); vi.unstubAllGlobals() }
+  })
+
   it("has no Menu button without a sidebar, and switches layout at the size classes", () => {
     render(<AppShell header={<TopNav brand={{ name: "kaayo", href: "#home" }} />}><p>Screen</p></AppShell>)
     expect(screen.queryByRole("button", { name: "Open navigation" })).toBeNull()

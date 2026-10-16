@@ -1,7 +1,7 @@
-import { useEffect, useMemo, useState } from "react"
+import { useEffect, useLayoutEffect, useMemo, useState } from "react"
 import { catalog, propsJsonSchema, type Contract } from "@dna/contracts"
 import { compileLive } from "@dna/tokens/studio"
-import { Badge, Banner, Button, Card, Grid, Icon, Select, Stack, Text, TextField, useAssistant } from "@dna/web"
+import { Badge, Banner, Button, Card, DnaSignatureMark, Grid, Icon, Select, Stack, Text, TextField, useAssistant } from "@dna/web"
 import { exampleNode } from "../../../packages/web/gallery/example-node.ts"
 import { CatalogPreview } from "./CatalogPreview.tsx"
 import { JsonView } from "./JsonView.tsx"
@@ -17,24 +17,46 @@ import { useFullscreen } from "./useFullscreen.ts"
 const entries = Object.entries(catalog) as [string, Contract][]
 export function Home({ studio: s }: { studio: Studio }) {
   const fullscreen = useFullscreen(s.setNotice)
+  const [paired, setPaired] = useState(false)
+  useLayoutEffect(() => {
+    const container = fullscreen.ref.current
+    if (!container) return
+    const measure = () => setPaired(container.clientWidth >= parseFloat(getComputedStyle(document.documentElement).getPropertyValue("--dna-breakpoint-expanded")))
+    const observer = new ResizeObserver(measure)
+    observer.observe(container)
+    measure()
+    return () => observer.disconnect()
+  }, [fullscreen.ref])
   return <div className="studio-home">
-    <div className="studio-home-intro"><Stack gap="xs">
-      <Text style="heading.lg" level={1}>A design system you can work with.</Text>
-      <Text color="muted">Explore its vocabulary. Shape a real screen. See what changes, and why.</Text>
-    </Stack><Button label="Open canvas" variant="primary" iconEnd="arrow-right" onPress={() => s.go("canvas")} /></div>
-    <div className="studio-shortcuts">
-      <a href="#/library" className="studio-shortcut"><Icon name="book" size="lg" /><Stack gap="2xs"><Text style="label.md">Explore the library</Text><Text style="body.sm" color="muted">{entries.length} components, shared contracts.</Text></Stack><Icon name="arrow-right" size="sm" /></a>
-      <a href="#/canvas" className="studio-shortcut"><Icon name="sliders" size="lg" /><Stack gap="2xs"><Text style="label.md">Make it your own</Text><Text style="body.sm" color="muted">Themes, screens and a live assistant.</Text></Stack><Icon name="arrow-right" size="sm" /></a>
-      <a href="#/checks" className="studio-shortcut"><Icon name="list-checks" size="lg" /><Stack gap="2xs"><Text style="label.md">Inspect the evidence</Text><Text style="body.sm" color="muted">Contracts and text contrast, checked.</Text></Stack><Icon name="arrow-right" size="sm" /></a>
+    <div className="studio-home-intro">
+      <DnaSignatureMark />
+      <div className="studio-home-pitch"><Text style="display.md" level={1} align="center">A design system you can talk to.<br /><span>Describe it. Build it. Ship it.</span></Text></div>
+      <div className="studio-home-story">
+        <Text align="center">Explore the library. Shape a theme. Build a real screen.<br />Preview every change. Export your theme and screens when they’re ready.</Text>
+      </div>
     </div>
+    <nav className="studio-shortcuts" aria-label="Explore DNA">
+      <a href="#/library" className="studio-shortcut"><Icon name="book" size="md" /><Text style="label.md">Component library</Text></a>
+      <a href="#/canvas" className="studio-shortcut"><Icon name="grid" size="md" /><Text style="label.md">Live canvas</Text></a>
+      <a href="#/checks" className="studio-shortcut"><Icon name="list-checks" size="md" /><Text style="label.md">System checks</Text></a>
+    </nav>
+    <div className="studio-home-cta"><div className="halo rounded-md"><Button label="Open canvas" variant="primary" iconEnd="arrow-right" onPress={() => s.go("canvas")} /></div></div>
     <div className="studio-home-preview" ref={fullscreen.ref}>
       <Stack direction="row" justify="between" align="center" wrap>
         <Stack direction="row" gap="sm" align="center"><Text style="heading.sm" level={2}>Your working canvas</Text><Badge label={s.session.pending ? "Preview" : s.workspace.theme.name} /></Stack>
         <Button label={fullscreen.full ? "Exit fullscreen" : "Fullscreen"} iconStart={fullscreen.full ? "x" : "external-link"} variant="tertiary" size="sm" onPress={() => void fullscreen.toggle()} />
       </Stack>
-      <Preview workspace={s.workspace} mode={s.viewMode} fit fill />
+      <div className="studio-home-devices" data-paired={paired}>
+        <div className="studio-home-device">
+          <Stack direction="row" gap="xs" align="center"><Icon name="monitor" size="sm" color="muted" /><Text style="label.sm" color="muted">Desktop</Text></Stack>
+          <Preview workspace={s.workspace} mode={s.viewMode} fit fill />
+        </div>
+        {paired && <div className="studio-home-device">
+          <Stack direction="row" gap="xs" align="center"><Icon name="mobile" size="sm" color="muted" /><Text style="label.sm" color="muted">Mobile</Text></Stack>
+          <Preview workspace={s.workspace} mode={s.viewMode} phone fit fill viewport="device" title="Mobile DNA screen preview" />
+        </div>}
+      </div>
     </div>
-    <Text style="label.sm" color="muted">Made by Miguel Ângelo · Your experiments stay in this browser.</Text>
   </div>
 }
 
@@ -73,7 +95,7 @@ function ComponentDetail({ component: c, studio: s, ask }: { component: Contract
   return <Stack gap="lg">
     <div className="studio-component-meta"><Stack direction="row" gap="sm" align="center" wrap><Button label="All components" iconStart="arrow-left" variant="tertiary" onPress={() => s.go("library")} /><Badge label={c.layer} /><Badge label={c.status} /></Stack></div>
     <Stack gap="xs"><Text style="heading.lg" level={1}>{c.name}</Text><Text color="muted">{c.intent.purpose}</Text></Stack>
-    <Stack direction="row" gap="sm" wrap><Button label={`Ask about ${c.name}`.slice(0, 40)} iconStart="chat" onPress={ask} />
+    <Stack direction="row" gap="sm" wrap><Button label={`Ask about ${c.name}`.slice(0, 40)} iconStart="dna" onPress={ask} />
       {checked?.ok && <Button label="Try in canvas" variant="primary" onPress={() => s.stage(checked.value, `${c.name} example`, `Preview the ${sample!.name} example from the component contract.`)} />}
     </Stack>
     {c.examples.length > 0 && <Select label="Component example" defaultValue="0" options={c.examples.map((e, i) => ({ value: String(i), label: e.name }))} onChange={value => setIndex(Number(value))} />}

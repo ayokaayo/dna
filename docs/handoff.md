@@ -4,7 +4,19 @@ Read this first in a new session. Project memory is off, so this file and the re
 
 Last updated 2026-10-16.
 
-## Latest refinement — restrained chrome, inline search and fitted samples
+## Latest refinement — Home pitch, stable navigation and opening panels
+
+Home now leads with “A design system you can talk to. Describe it. Build it. Ship it.” Centred, stacked copy and the slow 11-second DNA signature mark sit above a short explanation and lightly grey-tinted icon links for Component library, Live canvas and System checks. The main CTA sits below the category links and reuses the chat composer’s halo outline. A persistent footer carries Miguel Ângelo’s copyright and miguelangelo.tech link; the chat hint uses smaller monospace text. The real fitted desktop canvas remains below, paired with a scrollable mobile viewport when the preview container reaches the expanded breakpoint. Smaller containers keep a single desktop preview. Both show the same workspace and mode. The assistant toggle, tools tab and component Ask actions use the DNA mark instead of speech bubbles; web/native TopNav remain consistent.
+
+Desktop starts with navigation collapsed and the AI assistant open. Library expands its reference links and collapsible component categories; returning to Home/Canvas retains the person's sidebar choice. Canvas no longer reopens an explicitly closed assistant. Phones retain the kit's deliberate closed-sheet default. The shell measures its container before paint to avoid briefly docking an assistant on a narrow screen.
+
+A neutral divider separates Home/Library/Canvas/Checks from the Library groups (and appears on the rail). Route-driven navigation width changes settle immediately. Hover peeks and deliberate expand/collapse retain the kit’s motion; panel stacking keeps the collapsing surface above the content. Page scroll resets before paint; an opacity-only entry transition respects reduced motion. Initial sandbox previews wait for fonts and measured geometry before appearing, use the DNA loading mark, and fall back if font loading stalls. Live editing keeps the preview visible. The extra iframe render handshake and obsolete automatic sidebar collapse were removed.
+
+Fullscreen canvas selectors now portal their menus into the fullscreen subtree, so screen and theme choices remain visible and clickable. A regression check exercises both selections in fullscreen. Mobile and monitor icons replace the telephone and grid device toggles, using new shared icon names in both renderers. The toolbar separates History, Preview display and Canvas view into compact groups with consistent secondary buttons.
+
+Validation and Claude companion review: `docs/reviews/2026-10-16-home-and-navigation.md`. Release: [PR35](https://github.com/ayokaayo/dna/pull/35). Both implementation and final visual refinement were approved by the actual Claude Fable companion.
+
+## Prior refinement — restrained chrome, inline search and fitted samples
 
 Miguel found the pale sage navigation/icon fills too bright and the home hover border heavy. Site chrome now uses neutral fills and quiet neutral hover feedback; sage remains on primary actions/focus and the subdued library backdrop. DNA header is neutral black (light text in dark mode), with “Design-Native Agent” on Home.
 

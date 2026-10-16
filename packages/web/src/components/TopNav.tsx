@@ -26,7 +26,7 @@ export function TopNav(props: TopNavProps) {
   const p = parseProps(TopNavContract, props)
   const shell = use(ShellContext)
   const assistant = use(AssistantContext)
-  const Mark = ICONS.chat
+  const Mark = ICONS.dna
   const BrandIcon = p.brand?.icon ? ICONS[p.brand.icon] : null
   return (
     <nav aria-label={p.label} className="top-nav bg-bg-surface rule-bottom text-fg-default" data-dna="TopNav">

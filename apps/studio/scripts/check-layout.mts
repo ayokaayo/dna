@@ -14,14 +14,43 @@ const base = process.env.DNA_STUDIO_URL ?? "http://127.0.0.1:4310"
 const evidence = process.env.DNA_STUDIO_EVIDENCE ?? "/tmp/dna-studio-layout"
 await mkdir(evidence, { recursive: true })
 const shot = async (name: string) => { await page.evaluate(async () => { await Promise.all(document.getAnimations().filter(a => a.effect?.getTiming().iterations !== Infinity).map(a => a.finished.catch(() => {}))) }); return page.screenshot({ path: `${evidence}/${name}.png` }) }
-const rendered = async () => { await page.locator('.studio-preview-stage[data-rendering="true"]').waitFor({ state: "hidden" }); await page.frameLocator("iframe").locator("[data-dna]").first().waitFor() }
+const rendered = async () => { await page.waitForFunction(() => [...document.querySelectorAll(".studio-preview-stage")].every(e => e.getAttribute("data-rendering") === "false")); await page.frameLocator("iframe").first().locator("[data-dna]").first().waitFor() }
 const noScroll = async () => assert(await page.getByRole("main", { name: "DNA workspace" }).evaluate((e: HTMLElement) => e.scrollHeight <= e.clientHeight + 1), "Desktop workspace must fit the viewport")
 try {
   await page.goto(base); await rendered()
   await page.getByRole("navigation", { name: "Workspace navigation" }).waitFor({ timeout: 5000 })
   assert.equal(await page.getByRole("link", { name: "TextField", exact: true }).count(), 0)
   assert.equal(await page.getByRole("button", { name: "Ask DNA", exact: true }).count(), 0)
+  assert(await page.getByRole("navigation", { name: "Workspace navigation" }).evaluate((e: HTMLElement) => e.hasAttribute("data-collapsed")), "Start with the navigation collapsed")
+  await page.getByRole("textbox", { name: "Ask DNA", exact: true }).waitFor()
+  assert(await page.locator('.sidebar-group:has(a[href="#/checks"])').evaluate((e: HTMLElement) => parseFloat(getComputedStyle(e).borderBottomWidth) > 0), "Main navigation has a divider")
+  const navigation = page.getByRole("navigation", { name: "Workspace navigation" })
+  const beforePeek = await page.getByRole("main", { name: "DNA workspace" }).boundingBox()
+  await navigation.hover()
+  await page.locator('.sidebar[data-peeking]').waitFor()
+  assert(await page.locator('.sidebar[aria-label="Workspace navigation"] .sidebar-panel').evaluate((e: HTMLElement) => getComputedStyle(e).transitionDuration.split(",").some(t => parseFloat(t) > 0)), "Sidebar peek retains motion")
+  assert.deepEqual(await page.getByRole("main", { name: "DNA workspace" }).boundingBox(), beforePeek, "Peeking must not shift the page")
+  await page.getByRole("heading", { level: 1 }).hover()
+  assert.equal(await page.locator('.studio-home-preview .studio-preview-stage[data-phone="true"]').count(), 1, "Wide Home shows a paired mobile preview")
+  const mobileDocument = page.frameLocator('iframe[title="Mobile DNA screen preview"]').locator("html")
+  assert(await mobileDocument.evaluate((e: HTMLElement) => e.scrollHeight > e.clientHeight), "Mobile preview has scrollable content")
+  await mobileDocument.evaluate(() => window.scrollTo(0, document.documentElement.scrollHeight))
+  assert(await mobileDocument.evaluate(() => window.scrollY > 0), "Mobile preview can scroll inside its viewport")
+  await mobileDocument.evaluate(() => window.scrollTo(0, 0))
   await noScroll(); await shot("home-desktop")
+  const steady = await page.locator(".studio-preview").first().evaluate(async (frame: HTMLIFrameElement) => {
+    const first = frame.getBoundingClientRect()
+    for (let i = 0; i < 20; i++) {
+      await new Promise(requestAnimationFrame)
+      const next = frame.getBoundingClientRect()
+      if (["x", "y", "width", "height"].some(key => Math.abs(next[key as keyof DOMRect] as number - (first[key as keyof DOMRect] as number)) > 1)) return false
+    }
+    return true
+  })
+  assert(steady, "A revealed preview must already be at its final fitted size")
+  await page.getByRole("button", { name: "Use dark interface", exact: true }).click()
+  await shot("home-dark")
+  await page.getByRole("button", { name: "Use light interface", exact: true }).click()
   await page.getByRole("button", { name: "Fullscreen", exact: true }).click()
   await page.getByRole("button", { name: "Exit fullscreen", exact: true }).waitFor()
   await page.getByRole("button", { name: "Exit fullscreen", exact: true }).click()
@@ -84,6 +113,16 @@ try {
   await page.getByRole("button", { name: "Fullscreen", exact: true }).click()
   await page.getByRole("button", { name: "Exit fullscreen", exact: true }).waitFor()
   assert(await page.evaluate(() => Boolean(document.fullscreenElement)))
+  // Portalled menus must stay inside the browser's fullscreen top layer.
+  await page.getByRole("button", { name: /Theme preset/ }).click()
+  assert(await page.getByRole("listbox").evaluate((e: Element) => document.fullscreenElement?.contains(e)), "Theme options must render inside fullscreen")
+  await page.getByRole("option", { name: "Punch", exact: true }).click()
+  await rendered()
+  await page.getByRole("button", { name: /Screen example/ }).click()
+  assert(await page.getByRole("listbox").evaluate((e: Element) => document.fullscreenElement?.contains(e)), "Screen options must render inside fullscreen")
+  await page.getByRole("option", { name: "Team onboarding", exact: true }).click()
+  await rendered()
+  await page.getByRole("button", { name: "Discard preview", exact: true }).click()
   await shot("canvas-fullscreen")
   await page.evaluate(() => document.exitFullscreen())
   await page.getByRole("button", { name: "Fullscreen", exact: true }).waitFor()
@@ -94,7 +133,7 @@ try {
   await page.getByRole("button", { name: "Assistant", exact: true }).click()
   await page.getByRole("tab", { name: "Parameters", exact: true }).click()
   await page.setViewportSize({ width: 1024, height: 768 }); await noScroll(); await shot("canvas-laptop")
-  await page.setViewportSize({ width: 390, height: 844 }); await page.goto(`${base}/#/home`); await rendered()
+  await page.setViewportSize({ width: 390, height: 844 }); await page.goto(`${base}/#/home`); await rendered(); await shot("home-phone")
   assert(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth))
   await page.getByRole("button", { name: "Open navigation" }).click()
   await page.getByRole("dialog", { name: "Navigation", exact: true }).getByRole("link", { name: "Canvas", exact: true }).click()
@@ -103,6 +142,27 @@ try {
   await page.getByRole("tab", { name: "Parameters", exact: true }).click()
   await page.getByRole("textbox", { name: "Corner radius", exact: true }).waitFor()
   await shot("parameters-phone")
+  // A blocked font stylesheet still produces a usable fallback preview.
+  const blocked = await browser.newPage({ viewport: { width: 1024, height: 768 } })
+  let releaseFont: (() => Promise<void>) | undefined
+  await blocked.route("**/api/assistant", (route: { fulfill: (r: object) => Promise<void> }) => route.fulfill({ json: { available: false, message: "Offline test" } }))
+  await blocked.route("**/fonts.googleapis.com/**", async (route: { request: () => { frame: () => { url: () => string } }; fulfill: (r: object) => Promise<void> }) => {
+    if (!route.request().frame().url().includes("canvas.html")) { await route.fulfill({ body: "", contentType: "text/css" }); return }
+    await new Promise<void>(resolve => { releaseFont = async () => { await route.fulfill({ body: "", contentType: "text/css" }); resolve() } })
+  })
+  await blocked.goto(base, { waitUntil: "domcontentloaded" })
+  await blocked.locator('.studio-preview-stage[data-ready="false"]').waitFor()
+  assert.equal(await blocked.locator(".studio-preview").evaluate((e: HTMLIFrameElement) => getComputedStyle(e).opacity), "0")
+  assert.equal(await blocked.locator(".studio-preview").getAttribute("aria-hidden"), "true")
+  await blocked.locator('.studio-preview-stage[data-ready="true"]').waitFor({ timeout: 6000 })
+  assert.equal(await blocked.locator(".studio-preview").getAttribute("aria-hidden"), "false")
+  assert(await blocked.getByRole("main", { name: "DNA workspace" }).evaluate((e: HTMLElement) => e.scrollHeight <= e.clientHeight + 1), "Laptop Home fits with the assistant open")
+  await blocked.screenshot({ path: `${evidence}/home-laptop.png` })
+  await releaseFont?.()
+  await blocked.emulateMedia({ reducedMotion: "reduce" })
+  await blocked.getByRole("link", { name: "Checks", exact: true }).click()
+  assert.equal(await blocked.locator(".studio-page").evaluate((e: HTMLElement) => e.getAnimations().length), 0, "Reduced motion disables page transitions")
+  await blocked.close()
   assert.deepEqual(errors, [])
   console.log(`Layout and manual editing checks passed. Evidence: ${evidence}`)
 } finally { await browser.close() }

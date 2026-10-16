@@ -3,7 +3,7 @@ import {
   ArrowClockwise, ArrowDown, ArrowLeft, ArrowRight, ArrowSquareOut, ArrowUp, Bell, Calendar, Camera, CaretDown,
   CaretLeft, CaretRight, CaretUp, Check, Database, SidebarSimple, Sparkle, CheckCircle, Clock, Copy, DotsThree, DotsThreeVertical, DownloadSimple,
   Envelope, Eye, Moon, Sun, EyeSlash, File, Folder, Funnel, Gear, Globe, Heart, House, Image, Info, Link, List, Lock, LockOpen,
-  MagnifyingGlass, MapPin, Minus, PencilSimple, Phone, Plus, Question, ShareNetwork, SignOut, SlidersHorizontal,
+  MagnifyingGlass, MapPin, Minus, PencilSimple, Phone, DeviceMobile, Monitor, Plus, Question, ShareNetwork, SignOut, SlidersHorizontal,
   PaperPlaneRight, Stop, Paperclip, Microphone, ThumbsUp, ThumbsDown, Robot, Brain, Wrench, Terminal, Code, Play, Pause, Quotes, BookOpen, ListChecks, Hand, ShieldCheck, Lightbulb, ChatCircle,
   SortAscending, SquaresFour, Star, Trash, UploadSimple, User, Users, Warning, WarningCircle, X, XCircle,
   type IconProps as PhosphorProps,
@@ -70,7 +70,7 @@ const GLYPHS: Record<IconNameValue, ComponentType<PhosphorProps>> = {
   "x-circle": XCircle,
   user: User, users: Users, lock: Lock, unlock: LockOpen, eye: Eye, "eye-off": EyeSlash, "sign-out": SignOut,
   home: House, folder: Folder, file: File, image: Image, camera: Camera,
-  mail: Envelope, phone: Phone, bell: Bell, calendar: Calendar, clock: Clock, "map-pin": MapPin, globe: Globe,
+  mail: Envelope, phone: Phone, mobile: DeviceMobile, monitor: Monitor, bell: Bell, calendar: Calendar, clock: Clock, "map-pin": MapPin, globe: Globe,
   star: Star, heart: Heart, sun: Sun, moon: Moon,
   // Working with agents.
   send: PaperPlaneRight, stop: Stop, paperclip: Paperclip, mic: Microphone, "thumbs-up": ThumbsUp, "thumbs-down": ThumbsDown,

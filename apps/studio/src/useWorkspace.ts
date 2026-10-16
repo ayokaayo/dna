@@ -27,7 +27,6 @@ export function useWorkspace() {
   const [boot] = useState(restore)
   const [session, setSession] = useState(boot.session)
   const current = useRef(session)
-  const canvasVisited = useRef(false)
   const [draftIssue, setDraftIssue] = useState("")
   const [notice, setNotice] = useState(boot.notice)
   const [turns, setTurns] = useState<Turn[]>([])
@@ -121,6 +120,6 @@ export function useWorkspace() {
       stage(importWorkspace(await file.text(), snapshot), "Imported workspace", "Review the imported content before applying it.", revision)
     } catch (error) { setNotice(error instanceof Error ? error.message : "Could not import this file.") }
   }
-  return { canvasVisited, draftIssue, setDraftIssue, session, workspace: visibleWorkspace(session), notice, setNotice, turns, busy, connection, accessCode, setAccessCode, component, setComponent, viewMode, setViewMode, phone, setPhone, route, go, stage, draft, applyChange, discardChange, undoChange, reset, cancel, audit, send, newChat, importFile }
+  return { draftIssue, setDraftIssue, session, workspace: visibleWorkspace(session), notice, setNotice, turns, busy, connection, accessCode, setAccessCode, component, setComponent, viewMode, setViewMode, phone, setPhone, route, go, stage, draft, applyChange, discardChange, undoChange, reset, cancel, audit, send, newChat, importFile }
 }
 export type Studio = ReturnType<typeof useWorkspace>
