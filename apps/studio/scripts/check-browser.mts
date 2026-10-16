@@ -29,12 +29,12 @@ const select = async (label: string, option: string) => { await page.locator('[d
 const screenshot = async (name: string) => { await page.screenshot({ path: `${evidence}/${name}.png`, fullPage: true }) }
 try {
   await page.goto(`${base}/#//`); await waitRender()
-  await page.getByRole("heading", { name: "A design system you can work with." }).waitFor()
+  await page.getByRole("heading", { name: /A design system.*you can talk to/ }).waitFor()
   await page.goto(base); await waitRender()
-  await page.getByRole("heading", { name: "A design system you can work with." }).waitFor()
-  assert.equal(await page.locator('[data-dna="AssistantPanel"]').count(), 0, "Home starts with the full workspace visible")
+  await page.getByRole("heading", { name: /A design system.*you can talk to/ }).waitFor()
+  assert.equal(await page.locator('[data-dna="AssistantPanel"]').count(), 1, "Home starts with the assistant open")
   await screenshot("home-light")
-  await page.getByRole("link", { name: /Explore the library/ }).click()
+  await page.getByRole("link", { name: /One shared vocabulary/ }).click()
   await page.getByRole("searchbox", { name: "Find a component" }).fill("TextField")
   await page.getByRole("main", { name: "DNA workspace" }).getByRole("link", { name: "TextField", exact: true }).click(); await waitRender()
   await page.getByRole("heading", { name: "TextField", exact: true }).waitFor()
@@ -99,6 +99,7 @@ try {
   // Every component route must render even when its schema exceeds CodeBlock's limit.
   for (const name of Object.keys(catalog)) { await page.goto(`${base}/#/library/${name}`); await page.getByRole("heading", { name, exact: true }).waitFor() }
   await page.goto(`${base}/#/checks`); await page.getByRole("heading", { name: "Checks, with evidence." }).waitFor()
+  await page.evaluate(async () => { await Promise.all(document.getAnimations().filter(a => a.effect?.getTiming().iterations !== Infinity).map(a => a.finished.catch(() => {}))) })
   await page.addScriptTag({ path: webRequire.resolve("axe-core/axe.min.js") })
   const axe = await page.evaluate(async () => { const a = (window as unknown as { axe: { run: (options: object) => Promise<{ violations: { id: string; impact: string }[] }> } }).axe; return a.run({ runOnly: { type: "tag", values: ["wcag2a", "wcag2aa", "wcag21aa"] } }) })
   assert.deepEqual(axe.violations, [], "Axe violations on checks page")

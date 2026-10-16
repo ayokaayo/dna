@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react"
-import { Badge, Button, Select, Stack, Text, useAssistant } from "@dna/web"
+import { Badge, Button, Select, Stack, Text } from "@dna/web"
 import { ThemeParams } from "@dna/tokens/studio"
 import { screens, themes } from "./fixtures.ts"
 import { Preview } from "./Preview.tsx"
@@ -9,9 +9,7 @@ import { useFullscreen } from "./useFullscreen.ts"
 export function Canvas({ studio: s }: { studio: Studio }) {
   const [before, setBefore] = useState(false)
   const [fit, setFit] = useState(true)
-  const assistant = useAssistant()
   const fullscreen = useFullscreen(s.setNotice)
-  useEffect(() => { if (s.canvasVisited.current) return; s.canvasVisited.current = true; const css = getComputedStyle(document.documentElement); const comfortable = ["--dna-size-sidebar-md", "--dna-size-panel-md", "--dna-size-content-md"].reduce((sum, token) => sum + parseFloat(css.getPropertyValue(token)), 0); if (innerWidth >= comfortable) assistant?.setOpen(true) }, [])
   useEffect(() => { setBefore(false) }, [s.session.revision])
   const shown = before && s.session.pending ? s.session.applied : s.workspace
   const themeName = Object.entries(themes).find(([, preset]) => JSON.stringify(ThemeParams.parse(preset)) === JSON.stringify(s.workspace.theme))?.[0] ?? "custom"

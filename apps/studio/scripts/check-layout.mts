@@ -21,7 +21,23 @@ try {
   await page.getByRole("navigation", { name: "Workspace navigation" }).waitFor({ timeout: 5000 })
   assert.equal(await page.getByRole("link", { name: "TextField", exact: true }).count(), 0)
   assert.equal(await page.getByRole("button", { name: "Ask DNA", exact: true }).count(), 0)
+  assert(await page.getByRole("navigation", { name: "Workspace navigation" }).evaluate((e: HTMLElement) => e.hasAttribute("data-collapsed")), "Start with the navigation collapsed")
+  await page.getByRole("textbox", { name: "Ask DNA", exact: true }).waitFor()
+  assert(await page.locator('.sidebar-group:has(a[href="#/checks"])').evaluate((e: HTMLElement) => parseFloat(getComputedStyle(e).borderBottomWidth) > 0), "Main navigation has a divider")
   await noScroll(); await shot("home-desktop")
+  const steady = await page.locator(".studio-preview").evaluate(async (frame: HTMLIFrameElement) => {
+    const first = frame.getBoundingClientRect()
+    for (let i = 0; i < 20; i++) {
+      await new Promise(requestAnimationFrame)
+      const next = frame.getBoundingClientRect()
+      if (["x", "y", "width", "height"].some(key => Math.abs(next[key as keyof DOMRect] as number - (first[key as keyof DOMRect] as number)) > 1)) return false
+    }
+    return true
+  })
+  assert(steady, "A revealed preview must already be at its final fitted size")
+  await page.getByRole("button", { name: "Use dark interface", exact: true }).click()
+  await shot("home-dark")
+  await page.getByRole("button", { name: "Use light interface", exact: true }).click()
   await page.getByRole("button", { name: "Fullscreen", exact: true }).click()
   await page.getByRole("button", { name: "Exit fullscreen", exact: true }).waitFor()
   await page.getByRole("button", { name: "Exit fullscreen", exact: true }).click()
@@ -94,7 +110,7 @@ try {
   await page.getByRole("button", { name: "Assistant", exact: true }).click()
   await page.getByRole("tab", { name: "Parameters", exact: true }).click()
   await page.setViewportSize({ width: 1024, height: 768 }); await noScroll(); await shot("canvas-laptop")
-  await page.setViewportSize({ width: 390, height: 844 }); await page.goto(`${base}/#/home`); await rendered()
+  await page.setViewportSize({ width: 390, height: 844 }); await page.goto(`${base}/#/home`); await rendered(); await shot("home-phone")
   assert(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth))
   await page.getByRole("button", { name: "Open navigation" }).click()
   await page.getByRole("dialog", { name: "Navigation", exact: true }).getByRole("link", { name: "Canvas", exact: true }).click()
@@ -103,6 +119,27 @@ try {
   await page.getByRole("tab", { name: "Parameters", exact: true }).click()
   await page.getByRole("textbox", { name: "Corner radius", exact: true }).waitFor()
   await shot("parameters-phone")
+  // A blocked font stylesheet still produces a usable fallback preview.
+  const blocked = await browser.newPage({ viewport: { width: 1024, height: 768 } })
+  let releaseFont: (() => Promise<void>) | undefined
+  await blocked.route("**/api/assistant", (route: { fulfill: (r: object) => Promise<void> }) => route.fulfill({ json: { available: false, message: "Offline test" } }))
+  await blocked.route("**/fonts.googleapis.com/**", async (route: { request: () => { frame: () => { url: () => string } }; fulfill: (r: object) => Promise<void> }) => {
+    if (!route.request().frame().url().includes("canvas.html")) { await route.fulfill({ body: "", contentType: "text/css" }); return }
+    await new Promise<void>(resolve => { releaseFont = async () => { await route.fulfill({ body: "", contentType: "text/css" }); resolve() } })
+  })
+  await blocked.goto(base, { waitUntil: "domcontentloaded" })
+  await blocked.locator('.studio-preview-stage[data-ready="false"]').waitFor()
+  assert.equal(await blocked.locator(".studio-preview").evaluate((e: HTMLIFrameElement) => getComputedStyle(e).opacity), "0")
+  assert.equal(await blocked.locator(".studio-preview").getAttribute("aria-hidden"), "true")
+  await blocked.locator('.studio-preview-stage[data-ready="true"]').waitFor({ timeout: 6000 })
+  assert.equal(await blocked.locator(".studio-preview").getAttribute("aria-hidden"), "false")
+  assert(await blocked.getByRole("main", { name: "DNA workspace" }).evaluate((e: HTMLElement) => e.scrollHeight <= e.clientHeight + 1), "Laptop Home fits with the assistant open")
+  await blocked.screenshot({ path: `${evidence}/home-laptop.png` })
+  await releaseFont?.()
+  await blocked.emulateMedia({ reducedMotion: "reduce" })
+  await blocked.getByRole("link", { name: "Checks", exact: true }).click()
+  assert.equal(await blocked.locator(".studio-page").evaluate((e: HTMLElement) => e.getAnimations().length), 0, "Reduced motion disables page transitions")
+  await blocked.close()
   assert.deepEqual(errors, [])
   console.log(`Layout and manual editing checks passed. Evidence: ${evidence}`)
 } finally { await browser.close() }

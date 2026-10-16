@@ -30,18 +30,25 @@ function CanvasRoot() {
   }, [])
   useEffect(() => {
     if (!view) return
+    let cancelled = false
     document.documentElement.dataset.theme = view.mode
     const families = [...new Set([view.workspace.theme.type.text[0], view.workspace.theme.type.heading[0], view.workspace.theme.type.code[0]])].filter((name): name is string => typeof name === "string" && GOOGLE_FONT_NAMES.has(name))
     let link = document.querySelector<HTMLLinkElement>("link[data-fonts]")
-    if (!families.length) { link?.remove(); parent.postMessage({ type: "dna:rendered", sequence: view.sequence }, location.origin); return }
-    if (!link) { link = document.createElement("link"); link.rel = "stylesheet"; link.dataset.fonts = ""; document.head.append(link) }
-    link.href = `https://fonts.googleapis.com/css2?${families.map(f => `family=${encodeURIComponent(f)}:wght@400;500;600;700`).join("&")}&display=swap`
-    parent.postMessage({ type: "dna:rendered", sequence: view.sequence }, location.origin)
-  }, [view])
-  useEffect(() => {
-    if (!view) return
+    const href = families.length ? `https://fonts.googleapis.com/css2?${families.map(f => `family=${encodeURIComponent(f)}:wght@400;500;600;700`).join("&")}&display=swap` : ""
+    let removeFontListeners = () => {}
+    const stylesheet = new Promise<void>(resolve => {
+      if (!href) { link?.remove(); resolve(); return }
+      if (!link) { link = document.createElement("link"); link.rel = "stylesheet"; link.dataset.fonts = ""; document.head.append(link) }
+      if (link.href === href && (link.sheet || link.dataset.settled === "true")) { resolve(); return }
+      const finish = () => { element.dataset.settled = "true"; removeFontListeners(); resolve() }
+      const timeout = setTimeout(() => { if (!cancelled) element.remove(); finish() }, 2000)
+      const element = link
+      removeFontListeners = () => { clearTimeout(timeout); element.removeEventListener("load", finish); element.removeEventListener("error", finish) }
+      link.addEventListener("load", finish); link.addEventListener("error", finish)
+      if (link.href !== href) { delete link.dataset.settled; link.href = href }
+    })
     const screen = document.querySelector<HTMLElement>(".canvas-screen")
-    if (!screen) return
+    if (!screen) { removeFontListeners(); return }
     const measure = () => {
       const css = getComputedStyle(screen)
       const top = screen.getBoundingClientRect().top
@@ -52,9 +59,27 @@ function CanvasRoot() {
     const observer = new ResizeObserver(measure)
     observer.observe(screen)
     for (const child of screen.children) observer.observe(child)
-    void document.fonts.ready.then(measure)
+    // Keep the first frame behind the DNA loader until typography and geometry agree.
+    // Subsequent edits keep the previous preview visible while the next render settles.
+    let firstFrame = 0, secondFrame = 0
+    let fontTimeout: ReturnType<typeof setTimeout> | undefined
+    void stylesheet.then(() => {
+      if (cancelled) return
+      return new Promise<void>(resolve => {
+        // A failed font host must not leave the whole canvas behind a loader.
+        fontTimeout = setTimeout(() => { if (!cancelled) link?.remove(); resolve() }, 2000)
+        void document.fonts.ready.then(() => { clearTimeout(fontTimeout); resolve() })
+      })
+    }).then(() => {
+      if (cancelled) return
+      firstFrame = requestAnimationFrame(() => { secondFrame = requestAnimationFrame(() => {
+        if (cancelled) return
+        measure()
+        parent.postMessage({ type: "dna:rendered", sequence: view.sequence }, location.origin)
+      }) })
+    })
     measure()
-    return () => observer.disconnect()
+    return () => { cancelled = true; clearTimeout(fontTimeout); removeFontListeners(); cancelAnimationFrame(firstFrame); cancelAnimationFrame(secondFrame); observer.disconnect() }
   }, [view])
   if (error) return <Banner tone="danger" title="Preview validation failed" description={error.slice(0, 240)} />
   if (!view) return null

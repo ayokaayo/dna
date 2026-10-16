@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from "react"
+import { useEffect, useLayoutEffect, useRef, useState } from "react"
 import { AppShell, Banner, Button, Dialog, Stack, Text, TextField, TopNav } from "@dna/web"
 import { useWorkspace } from "./useWorkspace.ts"
 import { Assistant } from "./Assistant.tsx"
@@ -9,14 +9,22 @@ import { Canvas } from "./Canvas.tsx"
 export function App() {
   const studio = useWorkspace()
   const page = useRef<HTMLDivElement>(null)
-  useEffect(() => { page.current?.parentElement?.scrollTo({ top: 0 }) }, [studio.route])
+  useLayoutEffect(() => {
+    page.current?.parentElement?.scrollTo({ top: 0, behavior: "instant" })
+    if (matchMedia("(prefers-reduced-motion: reduce)").matches) return
+    const css = getComputedStyle(document.documentElement)
+    const animation = page.current?.animate([{ opacity: 0 }, { opacity: 1 }], {
+      duration: parseFloat(css.getPropertyValue("--dna-duration-normal")), easing: css.getPropertyValue("--dna-easing-standard").trim(),
+    })
+    return () => animation?.cancel()
+  }, [studio.route])
   const [connectionOpen, setConnectionOpen] = useState(false)
   const [dark, setDark] = useState(false)
   useEffect(() => { document.documentElement.dataset.theme = dark ? "dark" : "light" }, [dark])
   const section = studio.route.split("/")[0] || "home"
   useEffect(() => { document.title = `DNA · ${section[0]!.toUpperCase()}${section.slice(1)}` }, [section])
   return <>
-    <AppShell layout="across" contentLabel="DNA workspace" inset="none"
+    <AppShell assistantOpen layout="across" contentLabel="DNA workspace" inset="none"
       sidebar={<Navigation studio={studio} />}
       header={<TopNav brand={{ name: "DNA", href: "#/home", icon: "dna" }} title={section === "home" ? "Design-Native Agent" : section[0]!.toUpperCase() + section.slice(1)}
         onNavigate={studio.go} actions={<>

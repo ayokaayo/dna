@@ -18,14 +18,17 @@ const entries = Object.entries(catalog) as [string, Contract][]
 export function Home({ studio: s }: { studio: Studio }) {
   const fullscreen = useFullscreen(s.setNotice)
   return <div className="studio-home">
-    <div className="studio-home-intro"><Stack gap="xs">
-      <Text style="heading.lg" level={1}>A design system you can work with.</Text>
-      <Text color="muted">Explore its vocabulary. Shape a real screen. See what changes, and why.</Text>
-    </Stack><Button label="Open canvas" variant="primary" iconEnd="arrow-right" onPress={() => s.go("canvas")} /></div>
-    <div className="studio-shortcuts">
-      <a href="#/library" className="studio-shortcut"><Icon name="book" size="lg" /><Stack gap="2xs"><Text style="label.md">Explore the library</Text><Text style="body.sm" color="muted">{entries.length} components, shared contracts.</Text></Stack><Icon name="arrow-right" size="sm" /></a>
-      <a href="#/canvas" className="studio-shortcut"><Icon name="sliders" size="lg" /><Stack gap="2xs"><Text style="label.md">Make it your own</Text><Text style="body.sm" color="muted">Themes, screens and a live assistant.</Text></Stack><Icon name="arrow-right" size="sm" /></a>
-      <a href="#/checks" className="studio-shortcut"><Icon name="list-checks" size="lg" /><Stack gap="2xs"><Text style="label.md">Inspect the evidence</Text><Text style="body.sm" color="muted">Contracts and text contrast, checked.</Text></Stack><Icon name="arrow-right" size="sm" /></a>
+    <div className="studio-home-intro">
+      <div className="studio-home-pitch"><Text style="display.md" level={1}>A design system<br />you can talk to.<br /><span>And shape live.</span></Text></div>
+      <div className="studio-home-story">
+        <Text>Explore the library. Shape a theme. Build a real screen. DNA brings your design rules and an AI assistant into one live workspace.</Text>
+        <Button label="Open canvas" variant="primary" iconEnd="arrow-right" onPress={() => s.go("canvas")} />
+      </div>
+    </div>
+    <div className="studio-shortcuts" aria-label="Explore DNA">
+      <a href="#/library" className="studio-shortcut"><Icon name="book" size="md" /><Stack gap="2xs"><Text style="label.md">One shared vocabulary</Text><Text style="body.sm" color="muted">{entries.length} components. Clear contracts.</Text></Stack><Icon name="arrow-right" size="sm" /></a>
+      <a href="#/canvas" className="studio-shortcut"><Icon name="sliders" size="md" /><Stack gap="2xs"><Text style="label.md">Room to experiment</Text><Text style="body.sm" color="muted">Preview. Compare. Make it yours.</Text></Stack><Icon name="arrow-right" size="sm" /></a>
+      <a href="#/checks" className="studio-shortcut"><Icon name="list-checks" size="md" /><Stack gap="2xs"><Text style="label.md">Rules you can inspect</Text><Text style="body.sm" color="muted">Contracts and contrast, checked.</Text></Stack><Icon name="arrow-right" size="sm" /></a>
     </div>
     <div className="studio-home-preview" ref={fullscreen.ref}>
       <Stack direction="row" justify="between" align="center" wrap>

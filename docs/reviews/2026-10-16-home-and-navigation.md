@@ -1,0 +1,29 @@
+# Home, navigation and preview readiness — 2026-10-16
+
+## Request and implementation
+
+- Separate primary navigation from Library references/categories with a quiet rule below Checks.
+- Replace the rigid Home introduction with a short product pitch, restrained sage emphasis and links to the system's capabilities. Retain the live fitted canvas and fullscreen.
+- Start desktop with the navigation collapsed and assistant open. Respect explicit panel changes during navigation; preserve the mobile sheet behaviour.
+- Remove route-triggered panel width changes and reset scroll before paint. Fade page content using DNA duration/easing tokens; skip it for reduced motion.
+- Wait for initial iframe fonts, measurement and fitted geometry before revealing the screen. The loading mark is DNA's own animation. Bound stylesheet/font waits, discard late fonts after timeout, deduplicate the ready handshake and retain the visible frame while editing.
+- Measure AppShell's container before its first paint so a default-open assistant doesn't flash on a narrow screen.
+
+## Verification
+
+- `pnpm run ci`: passed (build, typecheck, lint, unit/conformance tests, six screen specifications).
+- `check-brand.mts`: passed, including light/dark accessibility, inline search and extended keyboard search, all 65 catalog specimens, theme isolation and reduced-motion DNA thinking mark.
+- `check-browser.mts`: passed, including all 65 component routes, preview/apply/discard/undo, import/export, assistant proposal/cancellation mechanics, sandbox isolation, accessibility and phone layout. Transport stubbed; no paid requests.
+- `check-layout.mts`: passed against development and packaged production builds. Covers initial panel defaults, divider, stable revealed preview geometry, fullscreen, manual editing focus, no loading flash during edits, preserved closed tools, laptop/phone layouts, blocked-font fallback and reduced-motion page entry.
+- Added a conformance regression for default-open AppShell at a narrow measured container before a ResizeObserver callback.
+- Visual inspection: desktop, laptop, phone, light/dark Home, Library and Elements. Compact capability links at narrower workspace widths avoid tall wrapped cards.
+
+Local evidence: `/tmp/dna-studio-brand`, `/tmp/dna-studio-evidence`, `/tmp/dna-home-packaged`.
+
+## Claude companion
+
+Actual local Claude CLI, requested model `fable`, read-only Read/Glob/Grep, no MCP servers, no persistent session. Plan review highlighted font readiness ordering, final fit before paint, expected browser-test updates and mobile first-paint measurement. Those were addressed. The initial review overlapped active edits, so its partial-state missing-ready-attribute observation was checked against the completed implementation; `data-ready` and initial inertness are present. A final complete-file review was requested separately.
+
+Final review and release status: pending.
+
+Hosted assistant credentials are unchanged. Public AI responses still require the server-side provider configuration described in `docs/deploy.md`; library, manual canvas, local commands and checks work without it.

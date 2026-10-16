@@ -1,5 +1,5 @@
 import { AppShellContract, type InputPropsOf } from "@dna/contracts"
-import { useContext, useEffect, useId, useMemo, useRef, useState, type ReactNode } from "react"
+import { useContext, useEffect, useLayoutEffect, useId, useMemo, useRef, useState, type ReactNode } from "react"
 import { Dialog as AriaDialog, Modal, ModalOverlay } from "react-aria-components"
 import { parseProps } from "../lib/contract.ts"
 import { EnclosedContext } from "../lib/enclosure.ts"
@@ -48,9 +48,12 @@ export function AppShell(props: AppShellProps) {
   const page = useMemo(() => (props.sidebar ? { openNav: () => setOpen(true), closeNav: () => {}, inDrawer: false } : null), [props.sidebar])
   const drawer = useMemo(() => ({ openNav: () => {}, closeNav: () => setOpen(false), inDrawer: true }), [])
 
-  useEffect(() => {
+  useLayoutEffect(() => {
     const el = ref.current
     if (!el || !props.assistant || typeof ResizeObserver === "undefined") return
+    // Resolve the first layout before paint so a default-open panel never flashes on phones.
+    const width = el.getBoundingClientRect().width
+    if (width > 0) setNarrow(width < EXPANDED)
     const observer = new ResizeObserver(([entry]) => entry && setNarrow(entry.contentRect.width < EXPANDED))
     observer.observe(el)
     return () => observer.disconnect()

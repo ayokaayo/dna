@@ -14,23 +14,18 @@ export function Navigation({ studio: s }: { studio: Studio }) {
   const assistant = useAssistant()
   const [query, setQuery] = useState("")
   const [searchVersion, setSearchVersion] = useState(0)
-  const automaticCompact = useRef(false)
   const previousWidth = useRef(innerWidth)
-  const [collapsed, setCollapsed] = useState(false)
+  const [collapsed, setCollapsed] = useState(true)
   useEffect(() => {
     const adapt = () => {
       const css = getComputedStyle(document.documentElement)
       const expanded = parseFloat(css.getPropertyValue("--dna-breakpoint-expanded"))
       if (innerWidth < expanded && previousWidth.current >= expanded) assistant?.setOpen(false)
       previousWidth.current = innerWidth
-      const comfortable = ["--dna-size-sidebar-md", "--dna-size-panel-md", "--dna-size-content-md"].reduce((sum, token) => sum + parseFloat(css.getPropertyValue(token)), 0)
-      const compact = s.route === "canvas" && Boolean(assistant?.open) && innerWidth < comfortable && innerWidth >= expanded
-      if (compact !== automaticCompact.current) setCollapsed(compact)
-      automaticCompact.current = compact
     }
     adapt(); addEventListener("resize", adapt)
     return () => removeEventListener("resize", adapt)
-  }, [s.route, assistant?.open])
+  }, [assistant?.setOpen])
   const library = s.route.split("/")[0] === "library"
   const current = ["home", "canvas", "checks", "library", "library/catalog", "library/elements", "library/mutations", "library/reactions", ...components.map(([name]) => `library/${name}`)].includes(s.route) ? s.route : "home"
   const destinations = [

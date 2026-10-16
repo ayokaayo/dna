@@ -4,7 +4,17 @@ Read this first in a new session. Project memory is off, so this file and the re
 
 Last updated 2026-10-16.
 
-## Latest refinement — restrained chrome, inline search and fitted samples
+## Latest refinement — Home pitch, stable navigation and opening panels
+
+Home now leads with “A design system you can talk to. And shape live.” A short explanation, restrained sage accent, compact capability links and the real fitted canvas replace the title/subtitle introduction. Links simplify at narrower workspace widths so the open tools panel leaves useful canvas space.
+
+Desktop starts with navigation collapsed and the AI assistant open. Library expands its reference links and collapsible component categories; returning to Home/Canvas retains the person's sidebar choice. Canvas no longer reopens an explicitly closed assistant. Phones retain the kit's deliberate closed-sheet default. The shell measures its container before paint to avoid briefly docking an assistant on a narrow screen.
+
+A neutral divider separates Home/Library/Canvas/Checks from the Library groups (and appears on the rail). Navigation widths settle immediately rather than animating the page's layout. Page scroll resets before paint; an opacity-only entry transition respects reduced motion. Initial sandbox previews wait for fonts and measured geometry before appearing, use the DNA loading mark, and fall back if font loading stalls. Live editing keeps the preview visible. The extra iframe render handshake and obsolete automatic sidebar collapse were removed.
+
+Validation and Claude companion review: `docs/reviews/2026-10-16-home-and-navigation.md`. Production release status will be recorded after verification.
+
+## Prior refinement — restrained chrome, inline search and fitted samples
 
 Miguel found the pale sage navigation/icon fills too bright and the home hover border heavy. Site chrome now uses neutral fills and quiet neutral hover feedback; sage remains on primary actions/focus and the subdued library backdrop. DNA header is neutral black (light text in dark mode), with “Design-Native Agent” on Home.
 
