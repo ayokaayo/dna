@@ -82,3 +82,21 @@ export function checkTheme(params: unknown): ThemeCheck {
 
 /** The theme parameters as JSON Schema, with what each one does: what an agent reads to mint a theme. */
 export const themeJsonSchema = () => z.toJSONSchema(ThemeParams, { io: "input" })
+
+/**
+ * A theme as files for use anywhere, by path: the parameters, theme.css scoped to data-dna-theme="<name>", DTCG
+ * token files for design tools, native.json for DnaProvider's theme prop, and the contrast report.
+ */
+export function themeFiles(theme: LiveTheme): Record<string, string> {
+  const json = (data: unknown) => JSON.stringify(data, null, 2) + "\n"
+  const { name, params } = theme.generated
+  return {
+    [`${name}.theme.json`]: json(params),
+    "theme.css": `/* Theme "${name}", made from ${name}.theme.json. Scope: data-dna-theme="${name}". */\n${theme.css}\n`,
+    "tokens/shared.tokens.json": json(theme.generated.shared),
+    "tokens/color.light.tokens.json": json(theme.generated.modes.light),
+    "tokens/color.dark.tokens.json": json(theme.generated.modes.dark),
+    "native.json": json(theme.native),
+    "contrast.json": json(theme.generated.contrast),
+  }
+}
