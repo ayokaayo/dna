@@ -39,7 +39,7 @@
  *   Prints the theme parameters as JSON Schema, with what each one does.
  */
 import { agentCatalog, llmsTxt, validateScreen, type SpecIssue } from "@dna/contracts"
-import { checkTheme, themeJsonSchema } from "@dna/tokens/studio"
+import { checkTheme, themeFiles, themeJsonSchema } from "@dna/tokens/studio"
 import { existsSync, mkdirSync, readdirSync, readFileSync, statSync, writeFileSync } from "node:fs"
 import { dirname, join, relative, resolve } from "node:path"
 import { fileURLToPath } from "node:url"
@@ -247,15 +247,10 @@ function theme() {
   }
   const t = result.theme
   const out = resolve(process.cwd(), option("--out") ?? `${t.generated.name}-theme`)
-  const json = (path: string, data: unknown) => writeFileSync(join(out, path), JSON.stringify(data, null, 2) + "\n")
-  mkdirSync(join(out, "tokens"), { recursive: true })
-  json(`${t.generated.name}.theme.json`, readJson(file))
-  writeFileSync(join(out, "theme.css"), `/* Theme "${t.generated.name}", made by dna theme export. Scope: data-dna-theme="${t.generated.name}". */\n${t.css}\n`)
-  json("tokens/shared.tokens.json", t.generated.shared)
-  json("tokens/color.light.tokens.json", t.generated.modes.light)
-  json("tokens/color.dark.tokens.json", t.generated.modes.dark)
-  json("native.json", t.native)
-  json("contrast.json", t.generated.contrast)
+  for (const [path, text] of Object.entries(themeFiles(t))) {
+    mkdirSync(dirname(join(out, path)), { recursive: true })
+    writeFileSync(join(out, path), text)
+  }
   console.log(`Wrote theme "${t.generated.name}" to ${relative(process.cwd(), out) || "."}: theme.css, tokens/*.tokens.json (DTCG), native.json and contrast.json`)
 }
 

@@ -1,0 +1,21 @@
+{
+  "name": "@dna/mcp",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "DNA as an MCP server: any agent can read the catalog, validate and render screens, and mint themes.",
+  "bin": { "dna-mcp": "./src/bin.ts" },
+  "exports": { ".": "./src/server.ts" },
+  "scripts": { "typecheck": "tsc -p tsconfig.json", "test": "vitest run" },
+  "dependencies": {
+    "@dna/contracts": "workspace:*",
+    "@dna/preview": "workspace:*",
+    "@dna/tokens": "workspace:*",
+    "@modelcontextprotocol/sdk": "1.31.0",
+    "zod": "4.6.6"
+  },
+  "devDependencies": {
+    "@types/node": "24.19.2",
+    "vitest": "5.0.4"
+  }
+}
