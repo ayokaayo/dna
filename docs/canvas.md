@@ -69,4 +69,4 @@ Skip xyflow's `<Background>`: the pane draws the dots at a fixed screen-space `s
 
 Keep a plain index page beside the canvas for reviewers on a phone: a list of the same nodes as `Card`s.
 
-For aligned diagrams, use `size="md" height="uniform"` on every `CanvasNode`. The shared height is two thirds of `size.dialog.sm`, so widths and heights scale together with the theme's typography. Keep descriptions short; long content can scroll instead of being clipped. Set React Flow's `nodesDraggable={false}` and `nodesFocusable={false}` for a presentation with fixed positions, while keeping links, panning and zoom available.
+For aligned diagrams, use `size="md" height="uniform"` on every `CanvasNode`. The shared height is half of `size.dialog.sm`, so widths and heights scale together with the theme's typography. Keep descriptions short; long content can scroll instead of being clipped. Set React Flow's `nodesDraggable={false}` and `nodesFocusable={false}` for a presentation with fixed positions, while keeping links, panning and zoom available.

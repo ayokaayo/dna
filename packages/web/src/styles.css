@@ -1035,7 +1035,7 @@
 }
 @utility canvas-node-sm { width: calc(var(--dna-size-dialog-sm) / 2); }
 @utility canvas-node-uniform {
-  height: calc(var(--dna-size-dialog-sm) * 2 / 3);
+  height: calc(var(--dna-size-dialog-sm) / 2);
   overflow: auto;
 }
 @utility canvas-node-thumb {
