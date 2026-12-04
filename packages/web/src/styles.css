@@ -1041,13 +1041,15 @@
   border-bottom: var(--dna-border-width-default) solid var(--dna-color-border-default);
 }
 /*
- * The pane: a dotted ground in the default stroke colour, and xyflow's theming variables pointed at DNA tokens, so
+ * The pane: a quiet dotted ground, and xyflow's theming variables pointed at DNA tokens, so
  * its edges, handles, selection box and minimap follow the theme. Import @xyflow/react/dist/base.css, not style.css.
  */
 @utility canvas-pane {
   background-color: var(--dna-color-bg-canvas);
-  background-image: radial-gradient(var(--dna-color-border-strong) var(--dna-border-width-default), transparent var(--dna-border-width-default));
-  background-size: var(--dna-space-lg) var(--dna-space-lg);
+  /* Keep the ground quieter than edges, and independent of a theme's control stroke weight.
+   * Screen-space spacing stays steady as the graph zooms, avoiding dense dots at overview scale. */
+  background-image: radial-gradient(color-mix(in srgb, var(--dna-color-border-strong) 25%, transparent) calc(var(--dna-space-3xs) / 2), transparent calc(var(--dna-space-3xs) / 2));
+  background-size: var(--dna-space-xl) var(--dna-space-xl);
   --xy-background-color: transparent;
   --xy-edge-stroke: var(--dna-color-border-strong);
   --xy-edge-stroke-width: var(--dna-border-width-default);

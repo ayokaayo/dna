@@ -65,6 +65,6 @@ function LabelledEdge(props: EdgeProps) {
 | `canvasClass.handle` | Handle `className`: a small square port. |
 | `CanvasEdgeLabel` | A boxed label for an edge, inside `EdgeLabelRenderer`. |
 
-Skip xyflow's `<Background>`: the pane draws the dots, in the theme's colour. Edge markers take a colour attribute that cannot read CSS variables; use `markerEnd: { type: MarkerType.ArrowClosed, color: "currentColor" }` or leave them off.
+Skip xyflow's `<Background>`: the pane draws the dots at a fixed screen-space `space.xl` interval (32 px in Zero), with a `space.3xs / 2` radius and 25% of the strong border colour. This keeps the grid quiet at overview and reading zoom levels, including themes with heavy control strokes. Edge markers take a colour attribute that cannot read CSS variables; use `markerEnd: { type: MarkerType.ArrowClosed, color: "currentColor" }` or leave them off.
 
 Keep a plain index page beside the canvas for reviewers on a phone: a list of the same nodes as `Card`s.
