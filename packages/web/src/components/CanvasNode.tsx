@@ -38,14 +38,14 @@ export function CanvasNode(props: CanvasNodeProps) {
   return (
     <article
       aria-labelledby={titleId}
-      className={`canvas-node relative flex flex-col min-w-none bg-bg-surface text-fg-default ${p.size === "sm" ? "canvas-node-sm" : "w-dialog-sm"}`}
+      className={`canvas-node relative flex flex-col min-w-none bg-bg-surface text-fg-default ${p.size === "sm" ? "canvas-node-sm" : "w-dialog-sm"} ${p.height === "uniform" ? "canvas-node-uniform" : ""}`}
       data-kind={p.kind}
       data-selected={props.isSelected ? "" : undefined}
       data-dna="CanvasNode"
     >
       <EnclosedContext value>
         {p.thumbnail && <img src={p.thumbnail.src} alt={p.thumbnail.alt} className="canvas-node-thumb block w-full" />}
-        <div className="flex flex-col gap-xs p-md">
+        <div className={`flex flex-col gap-xs p-md ${p.height === "uniform" ? "flex-1" : ""}`}>
           <div className="flex items-center gap-xs font-text text-label-sm text-fg-muted">
             <Glyph aria-hidden className="size-icon-sm shrink-0" size="1em" />
             <span className="truncate">
@@ -68,7 +68,7 @@ export function CanvasNode(props: CanvasNodeProps) {
           {p.description && <p className="font-text text-body-sm text-fg-muted">{p.description}</p>}
           {props.children}
           {p.links.length > 0 && (
-            <div className="canvas-no-drag flex flex-wrap gap-sm pt-2xs">
+            <div className={`canvas-no-drag flex flex-wrap gap-sm pt-2xs ${p.height === "uniform" ? "mt-auto" : ""}`}>
               {p.links.map((l) => (
                 <Link key={l.href} label={l.label} href={l.href} external style="label.sm" />
               ))}

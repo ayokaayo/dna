@@ -68,3 +68,5 @@ function LabelledEdge(props: EdgeProps) {
 Skip xyflow's `<Background>`: the pane draws the dots at a fixed screen-space `space.xl` interval (32 px in Zero), with a `space.3xs / 2` radius and 25% of the strong border colour. This keeps the grid quiet at overview and reading zoom levels, including themes with heavy control strokes. Edge markers take a colour attribute that cannot read CSS variables; use `markerEnd: { type: MarkerType.ArrowClosed, color: "currentColor" }` or leave them off.
 
 Keep a plain index page beside the canvas for reviewers on a phone: a list of the same nodes as `Card`s.
+
+For aligned diagrams, use `size="md" height="uniform"` on every `CanvasNode`. The shared height is two thirds of `size.dialog.sm`, so widths and heights scale together with the theme's typography. Keep descriptions short; long content can scroll instead of being clipped. Set React Flow's `nodesDraggable={false}` and `nodesFocusable={false}` for a presentation with fixed positions, while keeping links, panning and zoom available.

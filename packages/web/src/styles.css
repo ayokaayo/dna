@@ -1034,6 +1034,10 @@
   &[data-selected] { border-color: var(--dna-color-border-focus); box-shadow: inset 0 0 0 var(--dna-stroke-focus-extra) var(--dna-color-border-focus); }
 }
 @utility canvas-node-sm { width: calc(var(--dna-size-dialog-sm) / 2); }
+@utility canvas-node-uniform {
+  height: calc(var(--dna-size-dialog-sm) * 2 / 3);
+  overflow: auto;
+}
 @utility canvas-node-thumb {
   aspect-ratio: 16 / 10;
   object-fit: cover;

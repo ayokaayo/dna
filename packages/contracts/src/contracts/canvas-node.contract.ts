@@ -29,6 +29,7 @@ export const CanvasNodeContract = defineContract({
     thumbnail: z.object({ src: z.string().min(1), alt: z.string().max(120).default("") }).strict().optional().describe("A picture at the top, such as a screenshot of the screen"),
     links: z.array(z.object({ label: z.string().min(1).max(32), href: z.string().min(1) }).strict()).max(3).default([]).describe("Open in a new tab; the first is the node's main link"),
     size: z.enum(["sm", "md"]).default("md").describe("Width: sm is half a small dialog, md a small dialog"),
+    height: z.enum(["content", "uniform"]).default("content").describe("Content grows with the node; uniform uses a shared token height for aligned flow diagrams. Keep descriptions short; overflowing content remains scrollable."),
   }),
   ghost: (p) => ({
     kind: "column",
