@@ -60,7 +60,8 @@ export function TextField(props: TextFieldProps) {
               : focused
                 ? color.border.focus
                 : color.border.control,
-          backgroundColor: p.isDisabled ? color.bg.sunken : color.bg.surface,
+          // Grey at rest, the surface colour while focused.
+          backgroundColor: p.isDisabled ? color.bg.neutral : focused ? color.bg.surface : color.bg.field,
         }}
       >
         {Start && (

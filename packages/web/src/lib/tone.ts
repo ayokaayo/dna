@@ -16,3 +16,9 @@ export const toneMark: Record<ToneValue, string> = {
   neutral: "bg-fg-subtle", accent: "bg-fg-accent", danger: "bg-fg-danger",
   success: "bg-fg-success", warning: "bg-fg-warning", info: "bg-fg-info",
 }
+
+/** The darker 1px ring around each mark, so a dot always shows two colours. */
+export const toneRing: Record<ToneValue, string> = {
+  neutral: "border-border-mark-neutral", accent: "border-border-mark-accent", danger: "border-border-mark-danger",
+  success: "border-border-mark-success", warning: "border-border-mark-warning", info: "border-border-mark-info",
+}

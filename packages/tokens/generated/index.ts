@@ -18,22 +18,22 @@ export type TextStyleToken = (typeof textStyleTokens)[number]
 export const layerTokens = ["base","raised","dropdown","overlay","modal","toast"] as const
 export type LayerToken = (typeof layerTokens)[number]
 
-export const durationTokens = ["instant","fast","normal","slow"] as const
+export const durationTokens = ["instant","fast","normal","layout","slow"] as const
 export type DurationToken = (typeof durationTokens)[number]
 
-export const shadowTokens = ["raised","overlay"] as const
+export const shadowTokens = ["raised","overlay","halo"] as const
 export type ShadowToken = (typeof shadowTokens)[number]
 
 export const breakpointTokens = ["compact","medium","expanded","large"] as const
 export type BreakpointToken = (typeof breakpointTokens)[number]
 
-export const bgColorTokens = ["canvas","surface","raised","sunken","neutral","neutral-hover","accent","accent-hover","accent-active","accent-focus","danger","danger-hover","success","accent-subtle","danger-subtle","success-subtle","warning-subtle","info-subtle"] as const
+export const bgColorTokens = ["canvas","surface","raised","sunken","neutral","neutral-hover","field","ghost","accent","accent-hover","accent-active","accent-focus","danger","danger-hover","success","accent-subtle","danger-subtle","success-subtle","warning-subtle","info-subtle"] as const
 export type BgColorToken = (typeof bgColorTokens)[number]
 
 export const fgColorTokens = ["default","muted","subtle","disabled","on-accent","on-danger","on-success","accent","danger","success","warning","info"] as const
 export type FgColorToken = (typeof fgColorTokens)[number]
 
-export const borderColorTokens = ["default","strong","control","control-hover","focus","danger","accent"] as const
+export const borderColorTokens = ["mark-neutral","mark-accent","mark-danger","mark-success","mark-warning","mark-info","default","pattern","strong","control","control-hover","focus","danger","accent"] as const
 export type BorderColorToken = (typeof borderColorTokens)[number]
 
 export const themeTokens = ["zero"] as const
@@ -44,7 +44,7 @@ export const defaultTheme: ThemeName = "zero"
 export const iconWeightTokens = ["thin","light","regular","bold","fill","duotone"] as const
 export type IconWeightToken = (typeof iconWeightTokens)[number]
 /** Each theme's icon style. */
-export const iconWeights: Record<ThemeName, IconWeightToken> = {"zero":"fill"}
+export const iconWeights: Record<ThemeName, IconWeightToken> = {"zero":"regular"}
 export const defaultIconWeight: IconWeightToken = iconWeights[defaultTheme]
 
 /** CSS custom property for a token path, e.g. cssVar("space.md") -> "var(--dna-space-md)". */

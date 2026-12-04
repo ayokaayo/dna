@@ -5,7 +5,7 @@
  */
 import { StrictMode, useEffect, useMemo, useState } from "react"
 import { createRoot } from "react-dom/client"
-import { Button, IconStyle, Select, Stack, Text, ToastRegion, type CatalogName } from "../src/index.ts"
+import { Button, Icon, IconStyle, Select, Stack, Text, ToastRegion, type CatalogName } from "../src/index.ts"
 import { Foundations, themes as builtThemes, type ThemeFile } from "./foundations.tsx"
 import { localStore, openThemeStore, type SavedTheme, type ThemeStore } from "./theme-store.ts"
 import { Catalog, ComponentPage, OrganismPage, Sidebar, hashOf, routeFromHash, type Route } from "./library.tsx"
@@ -14,10 +14,10 @@ import { Themes, ZERO, tryCompile, useFonts, withDefaults, type Params } from ".
 
 function PageHead({ title, about }: { title: string; about: string }) {
   return (
-    <Stack gap="2xs">
+    <header className="lib-page-head">
       <Text style="heading.lg" level={2}>{title}</Text>
-      <Text style="body.md" color="muted">{about}</Text>
-    </Stack>
+      <p className="lib-lede">{about}</p>
+    </header>
   )
 }
 
@@ -93,8 +93,11 @@ function Gallery() {
             <span className="lib-menu">
               <Button label={navOpen ? "Close menu" : "Menu"} hideLabel size="sm" iconStart={navOpen ? "x" : "menu"} onPress={() => setNavOpen(!navOpen)} />
             </span>
-            <Text style="heading.md" level={1}>DNA</Text>
-            <Text style="body.sm" color="muted">{`Theme ${active}`}</Text>
+            <span className="lib-logo">
+              <Icon name="dna" size="lg" />
+              <Text style="heading.sm" level={1}>DNA</Text>
+            </span>
+            <span className="lib-theme-tag">{`Theme ${active}`}</span>
           </span>
           <span className="lib-header-tools">
             <span className="theme-pick">
@@ -116,13 +119,13 @@ function Gallery() {
         </aside>
         <main className="lib-main">
           {route.kind === "elements" && (
-            <Stack gap="xl">
+            <div className="lib-page" data-wide="">
               <PageHead title="Elements" about="The periodic table DNA builds from: every token, the smallest values everything else is made of. Change them through a mutation, never by hand." />
               <Foundations t={foundation} mode={dark ? "dark" : "light"} />
-            </Stack>
+            </div>
           )}
           {route.kind === "mutations" && (
-            <Stack gap="xl">
+            <div className="lib-page" data-wide="">
               <PageHead title="Mutations" about="Macro controls that rewrite the elements, so every atom, molecule and compound changes at once. Save a mutation, then let the whole library live in it." />
             <Themes
               store={store}
@@ -134,7 +137,7 @@ function Gallery() {
               revision={revision}
               load={load}
             />
-            </Stack>
+            </div>
           )}
           {route.kind === "catalog" && <Catalog go={go} />}
           {route.kind === "reactions" && (

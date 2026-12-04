@@ -1,6 +1,7 @@
 import { CounterContract, parseProps, type InputPropsOf } from "@dna/contracts"
 import { Text, View } from "react-native"
 import { useTheme } from "../theme.tsx"
+import { Hug } from "../lib/hug.tsx"
 
 export type CounterProps = InputPropsOf<typeof CounterContract>
 /** surface is for counters on a grey fill (a progress step, an index tray). Same as @dna/web. */
@@ -28,8 +29,10 @@ export function CounterMark({ value, max = 99, tone = "neutral" }: { value: numb
 export function Counter(props: CounterProps) {
   const p = parseProps(CounterContract, props)
   return (
-    <View testID="dna:Counter" accessible accessibilityLabel={p.label ? `${p.value} ${p.label}` : String(p.value)} style={{ alignSelf: "flex-start" }}>
-      <CounterMark value={p.value} max={p.max} tone={p.tone} />
-    </View>
+    <Hug>
+      <View testID="dna:Counter" accessible accessibilityLabel={p.label ? `${p.value} ${p.label}` : String(p.value)}>
+        <CounterMark value={p.value} max={p.max} tone={p.tone} />
+      </View>
+    </Hug>
   )
 }

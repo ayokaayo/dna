@@ -33,7 +33,7 @@ export const ListContract = defineContract({
       props: { label: "Recent files" },
       slots: {
         default: [
-          { type: "ListItem", props: { icon: "file", title: "Q3 report.pdf", description: "Shared by Ana Costa", meta: "2.4 MB" } },
+          { type: "ListItem", props: { icon: "file", title: "Q3 report.pdf", description: "Shared by Vinna Garciano", meta: "2.4 MB" } },
           { type: "ListItem", props: { icon: "image", title: "Hero banner.png", description: "Edited yesterday", meta: "860 KB" } },
           { type: "ListItem", props: { icon: "folder", title: "Brand assets", meta: "24 files", href: "#brand" } },
         ],
@@ -44,8 +44,8 @@ export const ListContract = defineContract({
       props: { label: "Team", boxed: false },
       slots: {
         default: [
-          { type: "ListItem", props: { avatar: { name: "Ana Costa" }, title: "Ana Costa", description: "Design", href: "#ana" } },
-          { type: "ListItem", props: { avatar: { name: "Rui Lopes" }, title: "Rui Lopes", description: "Engineering", href: "#rui" } },
+          { type: "ListItem", props: { avatar: { name: "Vinna Garciano" }, title: "Vinna Garciano", description: "Design", href: "#vinna" } },
+          { type: "ListItem", props: { avatar: { name: "Catalin Sendresc" }, title: "Catalin Sendresc", description: "Engineering", href: "#catalin" } },
         ],
       },
     },

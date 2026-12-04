@@ -53,7 +53,7 @@ export const TextFieldContract = defineContract({
     { name: "Email", props: { label: "Email", type: "email", placeholder: "you@example.com", isRequired: true } },
     { name: "With help", props: { label: "Display name", description: "Shown on your profile" } },
     { name: "Invalid", props: { label: "Password", type: "password", message: { tone: "error", text: "At least 12 characters" } } },
-    { name: "Success", props: { label: "Username", defaultValue: "ana.costa", message: { tone: "success", text: "Username is available" } } },
+    { name: "Success", props: { label: "Username", defaultValue: "vinna.garciano", message: { tone: "success", text: "Username is available" } } },
     { name: "Info", props: { label: "Phone", type: "tel", message: { tone: "info", text: "We will text a code to this number" } } },
     { name: "Search with icon", props: { label: "Search", type: "search", iconStart: "search", placeholder: "Files, people, apps" } },
     { name: "With end action", props: { label: "Password", type: "password", endAction: { icon: "eye", label: "Show password" } } },

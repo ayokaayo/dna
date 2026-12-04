@@ -42,6 +42,10 @@ export const ROLES: Record<Mode, Record<string, RoleRule>> = {
     "bg.sunken": { ref: ["neutral", 100] },
     "bg.neutral": { ref: ["neutral", 100] },
     "bg.neutral-hover": { shift: "bg.neutral", by: 1 },
+    // Fields at rest (text fields, selects, unchecked boxes): a light grey that turns to bg.surface while focused.
+    "bg.field": { ref: ["neutral", 100] },
+    // Loading ghosts: a step darker than fields and neutral fills, so a ghost still shows on a white surface or the canvas.
+    "bg.ghost": { ref: ["neutral", 200] },
     // The accent control's edge carries the 3:1 boundary check (border.accent), so a theme may use a light fill.
     "bg.accent": { ref: ["accent", 600], carriesText: true },
     "bg.accent-hover": { shift: "bg.accent", by: 1 },
@@ -53,7 +57,8 @@ export const ROLES: Record<Mode, Record<string, RoleRule>> = {
     "bg.success": { ref: ["success", 600], against: "bg.surface", min: "ui", carriesText: true },
     "fg.default": { ref: ["neutral", 900], against: "bg.canvas", min: "text" },
     "fg.muted": { ref: ["neutral", 600], against: "bg.canvas", min: "text" },
-    "fg.subtle": { ref: ["neutral", 500], against: "bg.surface", min: "ui" },
+    // Subtle is still text (placeholders, timestamps, hints), and it sits on fields too, so it is proved as text against the field.
+    "fg.subtle": { ref: ["neutral", 500], against: "bg.field", min: "text" },
     "fg.disabled": { ref: ["neutral", 400] },
     "fg.on-accent": { pick: [["neutral", 0], ["neutral", 950]], against: "bg.accent", min: "text" },
     "fg.on-danger": { pick: [["neutral", 0], ["neutral", 950]], against: "bg.danger", min: "text" },
@@ -63,6 +68,13 @@ export const ROLES: Record<Mode, Record<string, RoleRule>> = {
     "fg.success": { ref: ["success", 600], against: "bg.canvas", min: "text" },
     "fg.warning": { ref: ["warning", 600], against: "bg.canvas", min: "text" },
     "fg.info": { ref: ["info", 600], against: "bg.canvas", min: "text" },
+    // Status dots carry two colours: the tone's mark and a 1px ring two steps darker, in both modes.
+    "border.mark-neutral": { shift: "fg.subtle", by: 2 },
+    "border.mark-accent": { shift: "fg.accent", by: 2 },
+    "border.mark-danger": { shift: "fg.danger", by: 2 },
+    "border.mark-success": { shift: "fg.success", by: 2 },
+    "border.mark-warning": { shift: "fg.warning", by: 2 },
+    "border.mark-info": { shift: "fg.info", by: 2 },
     // Faint tinted fills for badges and similar: walked so the tone's text keeps the text minimum on them.
     "bg.accent-subtle": { ref: ["accent", 100], against: "fg.accent", min: "text", fallback: ["neutral", 0] },
     "bg.danger-subtle": { ref: ["danger", 100], against: "fg.danger", min: "text", fallback: ["neutral", 0] },
@@ -70,6 +82,8 @@ export const ROLES: Record<Mode, Record<string, RoleRule>> = {
     "bg.warning-subtle": { ref: ["warning", 100], against: "fg.warning", min: "text", fallback: ["neutral", 0] },
     "bg.info-subtle": { ref: ["info", 100], against: "fg.info", min: "text", fallback: ["neutral", 0] },
     "border.default": { ref: ["neutral", 200] },
+    // Backdrop patterns (dots, grid, diagonal lines) on a Surface: decoration only, so no contrast minimum.
+    "border.pattern": { ref: ["neutral", 200] },
     "border.strong": { ref: ["neutral", 500], against: "bg.surface", min: "ui" },
     // Control strokes, by state. Idle is the lightest grey that still shows the control's edge at 3:1.
     "border.control": { ref: ["neutral", 450], against: "bg.surface", min: "ui" },
@@ -87,6 +101,9 @@ export const ROLES: Record<Mode, Record<string, RoleRule>> = {
     // One step lighter than bg.raised, so neutral fills (hovers, disabled controls, avatars) still show on dialogs and sheets.
     "bg.neutral": { ref: ["neutral", 700] },
     "bg.neutral-hover": { shift: "bg.neutral", by: -1 },
+    // Fields rest a step lighter than the surface, so they read on the canvas too; focused, they settle to bg.surface.
+    "bg.field": { ref: ["neutral", 800] },
+    "bg.ghost": { ref: ["neutral", 700] },
     "bg.accent": { ref: ["accent", 400], carriesText: true },
     "bg.accent-hover": { shift: "bg.accent", by: -1 },
     "bg.accent-active": { shift: "bg.accent", by: -2 },
@@ -96,8 +113,9 @@ export const ROLES: Record<Mode, Record<string, RoleRule>> = {
     "bg.success": { ref: ["success", 400], against: "bg.surface", min: "ui", carriesText: true },
     "fg.default": { ref: ["neutral", 50], against: "bg.raised", min: "text" },
     "fg.muted": { ref: ["neutral", 300], against: "bg.raised", min: "text" },
-    "fg.subtle": { ref: ["neutral", 400], against: "bg.surface", min: "ui" },
-    "fg.disabled": { ref: ["neutral", 600] },
+    "fg.subtle": { ref: ["neutral", 400], against: "bg.field", min: "text" },
+    // At 600, disabled text fell to 1.4:1 on a disabled button's neutral fill; 500 keeps the ~2:1 that light mode has.
+    "fg.disabled": { ref: ["neutral", 500] },
     "fg.on-accent": { pick: [["neutral", 0], ["neutral", 950]], against: "bg.accent", min: "text" },
     "fg.on-danger": { pick: [["neutral", 0], ["neutral", 950]], against: "bg.danger", min: "text" },
     "fg.on-success": { pick: [["neutral", 0], ["neutral", 950]], against: "bg.success", min: "text" },
@@ -106,6 +124,13 @@ export const ROLES: Record<Mode, Record<string, RoleRule>> = {
     "fg.success": { ref: ["success", 300], against: "bg.raised", min: "text" },
     "fg.warning": { ref: ["warning", 300], against: "bg.raised", min: "text" },
     "fg.info": { ref: ["info", 300], against: "bg.raised", min: "text" },
+    // Status dots carry two colours: the tone's mark and a 1px ring two steps darker, in both modes.
+    "border.mark-neutral": { shift: "fg.subtle", by: 2 },
+    "border.mark-accent": { shift: "fg.accent", by: 2 },
+    "border.mark-danger": { shift: "fg.danger", by: 2 },
+    "border.mark-success": { shift: "fg.success", by: 2 },
+    "border.mark-warning": { shift: "fg.warning", by: 2 },
+    "border.mark-info": { shift: "fg.info", by: 2 },
     // Faint tinted fills for badges and similar: walked so the tone's text keeps the text minimum on them.
     "bg.accent-subtle": { ref: ["accent", 700], against: "fg.accent", min: "text", fallback: ["neutral", 950] },
     "bg.danger-subtle": { ref: ["danger", 700], against: "fg.danger", min: "text", fallback: ["neutral", 950] },
@@ -113,6 +138,7 @@ export const ROLES: Record<Mode, Record<string, RoleRule>> = {
     "bg.warning-subtle": { ref: ["warning", 700], against: "fg.warning", min: "text", fallback: ["neutral", 950] },
     "bg.info-subtle": { ref: ["info", 700], against: "fg.info", min: "text", fallback: ["neutral", 950] },
     "border.default": { ref: ["neutral", 800] },
+    "border.pattern": { ref: ["neutral", 800] },
     "border.strong": { ref: ["neutral", 500], against: "bg.surface", min: "ui" },
     "border.control": { ref: ["neutral", 600], against: "bg.surface", min: "ui" },
     "border.control-hover": { ref: ["neutral", 400], against: "bg.surface", min: "ui" },
@@ -145,6 +171,23 @@ export const ROLE_PATCHES = {
     light: { "fg.default": { ref: ["neutral", 800], against: "bg.canvas", min: "text" } },
     dark: { "fg.default": { ref: ["neutral", 200], against: "bg.raised", min: "text" } },
   },
+  /**
+   * A hairline at rest, for themes whose fields carry a fill (bg.field): the fill and the label identify the control,
+   * so its idle edge drops below 3:1. Hover and focus still reach 3:1; focus is one step past hover, not near-black.
+   */
+  softStrokes: {
+    light: {
+      "border.control": { ref: ["neutral", 300] },
+      "border.control-hover": { ref: ["neutral", 450], against: "bg.surface", min: "ui" },
+      // Focus steps up from hover rather than jumping to near-black, so a focused field stays lighter than the solid primary.
+      "border.focus": { ref: ["accent", 500], against: "bg.surface", min: "ui" },
+    },
+    dark: {
+      "border.control": { ref: ["neutral", 700] },
+      "border.control-hover": { ref: ["neutral", 500], against: "bg.surface", min: "ui" },
+      "border.focus": { ref: ["accent", 400], against: "bg.surface", min: "ui" },
+    },
+  },
   strongStrokes: {
     light: {
       "border.control": { ref: ["neutral", 600], against: "bg.surface", min: "ui" },
@@ -153,6 +196,18 @@ export const ROLE_PATCHES = {
     dark: {
       "border.control": { ref: ["neutral", 400], against: "bg.surface", min: "ui" },
       "border.control-hover": { ref: ["neutral", 200], against: "bg.surface", min: "ui" },
+    },
+  },
+  graphicStrokes: {
+    light: {
+      "border.default": { ref: ["neutral", 900], against: "bg.surface", min: "ui" },
+      "border.control": { ref: ["neutral", 900], against: "bg.surface", min: "ui" },
+      "border.control-hover": { ref: ["neutral", 950], against: "bg.surface", min: "ui" },
+    },
+    dark: {
+      "border.default": { ref: ["neutral", 100], against: "bg.surface", min: "ui" },
+      "border.control": { ref: ["neutral", 100], against: "bg.surface", min: "ui" },
+      "border.control-hover": { ref: ["neutral", 0], against: "bg.surface", min: "ui" },
     },
   },
 } satisfies Record<string, Record<Mode, Record<string, RoleRule>>>

@@ -1,6 +1,6 @@
 import { z } from "zod"
 import { defineContract } from "../define.ts"
-import { ControlSize } from "../tokens.ts"
+import { ControlSize, Tone } from "../tokens.ts"
 
 export const AvatarContract = defineContract({
   id: "dna.avatar",
@@ -21,11 +21,15 @@ export const AvatarContract = defineContract({
     name: z.string().min(1).max(80).describe("The person's name: the initials come from it, and it is the accessible name"),
     src: z.string().min(1).optional().describe("Picture URL. Without it, or if it fails to load, the initials show"),
     size: ControlSize.default("md").describe("Matches control heights, so an avatar lines up with buttons in a row"),
+    ring: z.boolean().default(false).describe("A decorative inset ring; does not convey selection or presence"),
+    tone: Tone.default("neutral"),
+    initialsStyle: z.enum(["label", "heading"]).default("label"),
+    status: z.object({ label: z.string().trim().min(1).max(40), tone: Tone.default("success") }).strict().optional().describe("A meaningful indicator whose label joins the accessible name"),
     decorative: z
       .boolean()
       .default(false)
       .describe("True when the name is already written next to it, so screen readers do not read the name twice"),
-  }),
+  }).refine(p => !p.status || !p.decorative, { path: ["status"], message: "Status needs an accessible avatar" }),
   ghost: (p) => ({ kind: "box", width: { control: p.size }, height: { control: p.size }, radius: "full" }),
   a11y: {
     role: "img",
@@ -33,9 +37,10 @@ export const AvatarContract = defineContract({
     notes: ["The name prop is the accessible name. Initials are never read on their own."],
   },
   examples: [
-    { name: "Initials", props: { name: "Ana Costa" } },
+    { name: "Initials", props: { name: "Vinna Garciano" } },
     { name: "One name", props: { name: "Miguel", size: "sm" } },
-    { name: "Large", props: { name: "Northwind Design Team", size: "lg" } },
+    { name: "Large", props: { name: "kaayo Design Team", size: "lg" } },
+    { name: "Typographic", props: { name: "Miguel Ferreira", size: "lg", ring: true, initialsStyle: "heading", tone: "accent" } },
   ],
 })
 

@@ -1,6 +1,6 @@
 import { TextFieldContract, type InputPropsOf } from "@dna/contracts"
 import {
-  Button as AriaButton, Group, Input, Label, Text as AriaText, TextField as AriaTextField,
+  Button as AriaButton, Group, Input, Label, TextField as AriaTextField,
 } from "react-aria-components"
 import { defined, parseProps } from "../lib/contract.ts"
 import { ICONS } from "./Icon.tsx"
@@ -13,8 +13,7 @@ export type TextFieldProps = InputPropsOf<typeof TextFieldContract> & {
 
 /** The visible box. It holds the input and any icons, so focus and error styling cover all of them. */
 const box = [
-  "stroke-control motion-colors flex items-center gap-xs h-control-md w-full min-w-none px-sm rounded-md bg-bg-surface",
-  "data-disabled:bg-bg-sunken",
+  "stroke-control field motion-colors flex items-center gap-xs h-control-md w-full min-w-none px-sm rounded-md",
 ].join(" ")
 
 const input = [

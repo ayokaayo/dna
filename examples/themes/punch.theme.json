@@ -1,0 +1,16 @@
+{
+  "name": "punch",
+  "description": "Neo-brutalist: hot orange-red, warm paper, square corners, heavy graphic borders, hard offset shadows and bold Space Grotesk typography.",
+  "color": { "neutralHue": 85, "neutralChroma": 0.015, "master": "#fb4f29", "harmony": 0, "vividness": 1.2, "accent": "brand", "text": "crisp", "strokes": "graphic" },
+  "type": {
+    "text": ["Space Grotesk", "Arial", "sans-serif"],
+    "heading": ["Space Grotesk", "Arial", "sans-serif"],
+    "code": ["Space Mono", "ui-monospace", "monospace"],
+    "baseSize": 15, "ratio": 1.3, "tracking": -0.035,
+    "weights": { "regular": 400, "medium": 600, "semibold": 700, "bold": 700 }
+  },
+  "space": { "base": 4, "density": 1.05 },
+  "shape": { "radius": 0, "depth": 1, "shadowStyle": "hard", "stroke": 3 },
+  "motion": { "speed": 1.5, "intensity": 0 },
+  "icons": { "weight": "bold" }
+}

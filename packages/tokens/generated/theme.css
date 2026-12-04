@@ -7,6 +7,8 @@
   --color-bg-sunken: var(--dna-color-bg-sunken);
   --color-bg-neutral: var(--dna-color-bg-neutral);
   --color-bg-neutral-hover: var(--dna-color-bg-neutral-hover);
+  --color-bg-field: var(--dna-color-bg-field);
+  --color-bg-ghost: var(--dna-color-bg-ghost);
   --color-bg-accent: var(--dna-color-bg-accent);
   --color-bg-accent-hover: var(--dna-color-bg-accent-hover);
   --color-bg-accent-active: var(--dna-color-bg-accent-active);
@@ -31,7 +33,14 @@
   --color-fg-success: var(--dna-color-fg-success);
   --color-fg-warning: var(--dna-color-fg-warning);
   --color-fg-info: var(--dna-color-fg-info);
+  --color-border-mark-neutral: var(--dna-color-border-mark-neutral);
+  --color-border-mark-accent: var(--dna-color-border-mark-accent);
+  --color-border-mark-danger: var(--dna-color-border-mark-danger);
+  --color-border-mark-success: var(--dna-color-border-mark-success);
+  --color-border-mark-warning: var(--dna-color-border-mark-warning);
+  --color-border-mark-info: var(--dna-color-border-mark-info);
   --color-border-default: var(--dna-color-border-default);
+  --color-border-pattern: var(--dna-color-border-pattern);
   --color-border-strong: var(--dna-color-border-strong);
   --color-border-control: var(--dna-color-border-control);
   --color-border-control-hover: var(--dna-color-border-control-hover);
@@ -39,9 +48,9 @@
   --color-border-danger: var(--dna-color-border-danger);
   --color-border-accent: var(--dna-color-border-accent);
   --color-overlay-scrim: var(--dna-color-overlay-scrim);
-  --breakpoint-medium: var(--dna-breakpoint-medium);
-  --breakpoint-expanded: var(--dna-breakpoint-expanded);
-  --breakpoint-large: var(--dna-breakpoint-large);
+  --breakpoint-medium: 600px;
+  --breakpoint-expanded: 840px;
+  --breakpoint-large: 1200px;
   --font-text: var(--dna-font-family-text);
   --font-heading: var(--dna-font-family-heading);
   --font-code: var(--dna-font-family-code);
@@ -100,6 +109,15 @@
   --spacing-dialog-sm: var(--dna-size-dialog-sm);
   --spacing-dialog-md: var(--dna-size-dialog-md);
   --spacing-dialog-lg: var(--dna-size-dialog-lg);
+  --spacing-content-md: var(--dna-size-content-md);
+  --spacing-halo-gap: var(--dna-size-halo-gap);
+  --spacing-panel-md: var(--dna-size-panel-md);
+  --spacing-sidebar-md: var(--dna-size-sidebar-md);
+  --spacing-sidebar-rail: var(--dna-size-sidebar-rail);
+  --spacing-bar-md: var(--dna-size-bar-md);
+  --spacing-bar-sm: var(--dna-size-bar-sm);
+  --spacing-nav-sm: var(--dna-size-nav-sm);
+  --spacing-nav-md: var(--dna-size-nav-md);
   --radius-none: var(--dna-radius-none);
   --radius-sm: var(--dna-radius-sm);
   --radius-md: var(--dna-radius-md);
@@ -108,8 +126,10 @@
   --radius-full: var(--dna-radius-full);
   --shadow-raised: var(--dna-shadow-raised);
   --shadow-overlay: var(--dna-shadow-overlay);
+  --shadow-halo: var(--dna-shadow-halo);
   --ease-standard: var(--dna-easing-standard);
   --ease-enter: var(--dna-easing-enter);
   --ease-exit: var(--dna-easing-exit);
+  --ease-layout: var(--dna-easing-layout);
   --blur-overlay: var(--dna-blur-overlay);
 }

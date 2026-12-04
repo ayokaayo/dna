@@ -188,13 +188,16 @@ export function generateTheme(input: ThemeParamsInput): GeneratedTheme {
     weight: { $type: "fontWeight", ...Object.fromEntries(Object.entries(type.weights).map(([k, v]) => [k, { $value: v }])) },
     "line-height": { $type: "number", tight: { $value: 1.2 }, snug: { $value: 1.35 }, normal: { $value: 1.5 } },
   }
+  // Headings and display text take the theme's tracking, in px at their own size, so native gets the same value.
+  const tracking = (size: string, family: string) =>
+    family === "heading" ? Math.round(type.tracking * sizes[size as keyof typeof sizes].value * 100) / 100 : 0
   const style = (size: string, weight: string, lh: string, family = "text") => ({
     $value: {
       fontFamily: `{font.family.${family}}`,
       fontSize: `{font.size.${size}}`,
       fontWeight: `{font.weight.${weight}}`,
       lineHeight: `{font.line-height.${lh}}`,
-      letterSpacing: { value: 0, unit: "px" },
+      letterSpacing: { value: tracking(size, family), unit: "px" },
     },
   })
   const text = {
@@ -218,6 +221,19 @@ export function generateTheme(input: ThemeParamsInput): GeneratedTheme {
     icon: { sm: { $value: px(type.baseSize * 0.875) }, md: { $value: px(type.baseSize) }, lg: { $value: px(type.baseSize * 1.25) } },
     // Widths of modal panels, in body-text ems so they scale with the type.
     dialog: { sm: { $value: px(type.baseSize * 24) }, md: { $value: px(type.baseSize * 32) }, lg: { $value: px(type.baseSize * 44) } },
+    // The reading measure of a conversation: transcript and composer share it, centred in wider screens.
+    content: { md: { $value: px(type.baseSize * 48) } },
+    // The halo around the few objects that matter most on a screen (the chat composer first), after Cloudflare's
+    // big search box: the gap between the object's own stroke and the outer ring.
+    halo: { gap: u(1.5) },
+    // A panel docked beside a screen, such as the assistant: room for a chat's measure at body size without
+    // crowding the screen at the expanded size class.
+    panel: { md: { $value: px(400) } },
+    // App navigation, at the sizes of Cloudflare's dashboard (its open-source Kumo library): the sidebar open
+    // and as an icon rail, the bars that line up across it (top bar and sidebar header; sidebar footer), and a nav row.
+    sidebar: { md: { $value: px(260) }, rail: { $value: px(57) } },
+    bar: { md: { $value: px(58) }, sm: { $value: px(48) } },
+    nav: { sm: { $value: px(28) }, md: { $value: px(34) } },
   }
 
   // Shape
@@ -243,16 +259,27 @@ export function generateTheme(input: ThemeParamsInput): GeneratedTheme {
     $type: "shadow",
     raised: { $value: [layer(1, 2, 0.06), layer(1, 3, 0.1)] },
     overlay: { $value: [layer(8, 24, 0.16), layer(2, 6, 0.08)] },
+    halo: { $value: [layer(3, 6, 0.3), layer(3, 3, 0.15)], $description: "The lift of a haloed object inside its ring" },
+  }
+  if (shape.shadowStyle === "hard") {
+    const hard = (distance: number) => ({
+      color: { colorSpace: "srgb", components: [0, 0, 0], alpha: shape.depth === 0 ? 0 : 1, hex: "#000000" },
+      offsetX: px(distance * shape.depth), offsetY: px(distance * shape.depth), blur: px(0), spread: px(0),
+    })
+    shadow.raised.$value = [hard(4)]
+    shadow.overlay.$value = [hard(8)]
+    shadow.halo.$value = [hard(4)]
   }
 
   // Motion: speed 0 turns animation off
   const ms = (base: number) => ({ $value: { value: motion.speed === 0 ? 0 : Math.round(base / motion.speed), unit: "ms" } })
-  const duration = { $type: "duration", instant: ms(0), fast: ms(120), normal: ms(200), slow: ms(320) }
+  const duration = { $type: "duration", instant: ms(0), fast: ms(120), normal: ms(200), layout: ms(250), slow: ms(320) }
   const easing = {
     $type: "cubicBezier",
     standard: { $value: [0.2, 0, 0, 1], $description: "Things that change in place: colour, size, position" },
     enter: { $value: [0, 0, 0.2, 1], $description: "Things arriving: starts fast, settles gently" },
     exit: { $value: [0.4, 0, 1, 1], $description: "Things leaving: starts gently, ends fast" },
+    layout: { $value: [0.77, 0, 0.175, 1], $description: "Layout that resizes, such as a sidebar collapsing: slow at both ends" },
   }
   // Micro-interactions: one place for how far things move. Intensity 0 leaves fades only.
   const away = (amount: number) => Math.round((1 - amount * motion.intensity) * 1000) / 1000
@@ -296,7 +323,9 @@ export function generateTheme(input: ThemeParamsInput): GeneratedTheme {
       ...ROLES[mode],
       ...(neutralAccent && ROLE_PATCHES.neutralAccent[mode]),
       ...(color.text === "soft" && ROLE_PATCHES.softText[mode]),
+      ...(color.strokes === "soft" && ROLE_PATCHES.softStrokes[mode]),
       ...(color.strokes === "strong" && ROLE_PATCHES.strongStrokes[mode]),
+      ...(color.strokes === "graphic" && ROLE_PATCHES.graphicStrokes[mode]),
     } as Record<string, RoleRule>
 
     for (const [role, rule] of Object.entries(rules) as Array<[string, RoleRule]>) {

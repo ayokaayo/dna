@@ -36,16 +36,18 @@ export const ThemeParams = z
           .strict()
           .default({ danger: "red", warning: "orange", success: "green", info: "blue" })
           .describe("Which palette colour carries each status"),
-        minContrast: z.number().min(3).max(7).default(4.5).describe("WCAG ratio every text role must meet"),
+        minContrast: z.number().min(4.5).max(7).default(4.5).describe("WCAG ratio every text role must meet: 4.5 (AA) to 7 (AAA)"),
         accent: z
           .enum(["brand", "neutral"])
           .default("brand")
           .describe("What primary buttons, links and focus use: the master colour, or grey that reaches near-black on focus. Without a master colour both are grey"),
         text: z.enum(["crisp", "soft"]).default("crisp").describe("Body text colour: near-black (crisp) or one step softer"),
         strokes: z
-          .enum(["minimum", "strong"])
+          .enum(["soft", "minimum", "strong", "graphic"])
           .default("minimum")
-          .describe("Control strokes: the lightest grey that keeps 3:1, or a darker, more drawn look"),
+          .describe(
+            "Strokes: soft hairlines, minimum 3:1 control edges, strong control edges, or graphic high-contrast edges on both controls and structural boxes",
+          ),
       })
       .strict(),
     type: z
@@ -55,6 +57,7 @@ export const ThemeParams = z
         code: z.array(z.string()).min(1).describe("Font stack for code; should be monospaced"),
         baseSize: z.number().min(12).max(20).describe("Body text size in px"),
         ratio: z.number().min(1.05).max(1.6).describe("Each step of the type scale is this much larger"),
+        tracking: z.number().min(-0.05).max(0.05).default(0).describe("Letter spacing of headings and display text, in ems; negative tightens"),
         weights: z
           .object({ regular: z.number(), medium: z.number(), semibold: z.number(), bold: z.number() })
           .strict()
@@ -71,6 +74,7 @@ export const ThemeParams = z
       .object({
         radius: z.number().min(0).max(24).describe("Medium radius in px; other steps scale from it"),
         depth: z.number().min(0).max(1).describe("Shadow strength; 0 is flat"),
+        shadowStyle: z.enum(["soft", "hard"]).default("soft").describe("Soft ambient shadows or opaque, unblurred diagonal offsets; depth controls their distance and 0 removes them"),
         stroke: z.number().int().min(1).max(3).default(1).describe("Stroke width in px for control edges and borders; focus adds 1"),
       })
       .strict(),

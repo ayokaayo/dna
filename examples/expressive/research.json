@@ -1,0 +1,136 @@
+{
+  "version": 1,
+  "title": "research",
+  "root": {
+    "type": "Stack",
+    "props": {
+      "gap": "lg"
+    },
+    "slots": {
+      "default": [
+        {
+          "type": "PageHeader",
+          "props": {
+            "eyebrow": "Fieldwork",
+            "title": "Research library",
+            "description": "Make what you learn easy to find and share."
+          }
+        },
+        {
+          "type": "Grid",
+          "props": {
+            "columns": 2,
+            "gap": "lg"
+          },
+          "slots": {
+            "default": [
+              {
+                "type": "Card",
+                "props": {
+                  "title": "Listening before building",
+                  "description": "Interview notes and synthesis for the next release."
+                },
+                "slots": {
+                  "visual": [
+                    {
+                      "type": "DocumentCover",
+                      "props": {
+                        "brand": "Fieldwork",
+                        "title": "A closer look.",
+                        "subtitle": "Patterns from twelve conversations",
+                        "variant": "wireframe",
+                        "footer": "Research journal · 04"
+                      }
+                    }
+                  ]
+                }
+              },
+              {
+                "type": "Card",
+                "props": {
+                  "title": "Keep the questions coming",
+                  "description": "Start a collection for the next thing you want to understand."
+                },
+                "slots": {
+                  "visual": [
+                    {
+                      "type": "Illustration",
+                      "props": {
+                        "recipe": "documents"
+                      }
+                    }
+                  ],
+                  "actions": [
+                    {
+                      "type": "Button",
+                      "props": {
+                        "label": "New collection",
+                        "variant": "primary"
+                      }
+                    }
+                  ]
+                }
+              }
+            ]
+          }
+        },
+        {
+          "type": "Table",
+          "props": {
+            "label": "Research contributors",
+            "columns": [
+              {
+                "id": "person",
+                "header": "Contributor",
+                "kind": "person",
+                "width": "fill",
+                "allowsSorting": true
+              },
+              {
+                "id": "file",
+                "header": "Latest contribution",
+                "kind": "file"
+              }
+            ],
+            "defaultSort": {
+              "column": "person",
+              "direction": "ascending"
+            },
+            "rows": [
+              {
+                "id": "vg",
+                "cells": {
+                  "person": {
+                    "kind": "person",
+                    "label": "Vinna Garciano",
+                    "description": "Research lead"
+                  },
+                  "file": {
+                    "kind": "file",
+                    "label": "Interview synthesis.pdf",
+                    "description": "12 interviews"
+                  }
+                }
+              },
+              {
+                "id": "mf",
+                "cells": {
+                  "person": {
+                    "kind": "person",
+                    "label": "Miguel Ferreira",
+                    "description": "Product design"
+                  },
+                  "file": {
+                    "kind": "file",
+                    "label": "Open questions.md",
+                    "description": "8 questions"
+                  }
+                }
+              }
+            ]
+          }
+        }
+      ]
+    }
+  }
+}

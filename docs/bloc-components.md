@@ -12,8 +12,6 @@ Web only. Every new contract declares `platforms: ["web"]` and is listed in `WEB
 | `Calendar` | molecule | A month you pick a day or a range in, with optional marks on days (a gap, a change). | RAC `Calendar` / `RangeCalendar` |
 | `DatePicker` | compound | A date field that opens a calendar; `mode: "single" \| "range"` (an absence runs from a day to a day). | RAC `DatePicker` / `DateRangePicker` |
 | `Drawer` | compound | A titled side panel. `overlay` slides over the page from the end; `inline` sits beside the content as a region, so the grid stays visible while a manager works an incident. | RAC `ModalOverlay` / plain `aside` |
-| `Popover` | compound | A small titled panel opened from a button: a cell's detail, a quick choice. On web it can also anchor to any element (a roster cell) through `triggerRef`. | RAC `DialogTrigger` + `Popover` |
-| `AppNav` | organism | The app's sidebar: product name, grouped items with icons and counts, the current page, and a collapsed (icons only) mode. | `nav` + RAC `Link` |
 | `BarChart` | molecule | Vertical bars with an optional target line; bars under target are marked by pattern and a mark, not colour alone. Coverage per day. | Plain elements, no chart library |
 | `Sparkline` | atom | One line of values in a text-sized box, with an optional target line and the last point marked. | Inline SVG |
 | `CanvasNode` | compound | A node for the presentation canvas: kind (screen, flow, decision, state, doc, alternative), title, eyebrow, description, status, optional thumbnail, links that open in their own tab. | Plain elements |
@@ -36,7 +34,8 @@ New dependency: `@internationalized/date` in `@dna/web`, pinned to the version R
 - Separate `DateRangePicker` / `RangeCalendar` contracts: merged into `DatePicker` and `Calendar` as `mode`.
 - Meter, line/area/donut charts, a chart library: not needed by the brief.
 - A candidate list for "best option to cover": product-specific, composed in Bloc from `Card`, `List` and `Badge`.
-- Native implementations, mobile drawer for `AppNav`, right-to-left keyboard in `RosterGrid`: later.
+- Native implementations and right-to-left keyboard in `RosterGrid`: later.
+- **After merging with `prototype/milestone-1`:** a planned `AppNav` and `Popover` were dropped, since DNA already has `Sidebar`/`AppShell` and a richer `Popover`. Opening that Popover next to a roster cell on press is a follow-up.
 
 ## Review (self-critique before building)
 

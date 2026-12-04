@@ -62,7 +62,8 @@ describe("catalog", () => {
       }
     }
     expect(checked).toBeGreaterThan(50)
-  })
+    // Every string in every example is changed twice and re-parsed; the full-month roster alone has about 2,000.
+  }, 30_000)
 
   it("rejects an example that breaks its own props", () => {
     expect(() =>
@@ -97,10 +98,10 @@ describe("catalog", () => {
 
 describe("initialsOf", () => {
   it("takes the first letters of the first and last words", () => {
-    expect(initialsOf("Ana Costa")).toBe("AC")
-    expect(initialsOf("Northwind Design Team")).toBe("NT")
+    expect(initialsOf("Vinna Garciano")).toBe("VG")
+    expect(initialsOf("kaayo Design Team")).toBe("KT")
     expect(initialsOf("miguel")).toBe("M")
-    expect(initialsOf("  ana   costa ")).toBe("AC")
+    expect(initialsOf("  vinna   garciano ")).toBe("VG")
   })
 })
 

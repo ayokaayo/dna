@@ -7,6 +7,7 @@ import { useTheme } from "../theme.tsx"
 
 export type CardProps = InputPropsOf<typeof CardContract> & {
   children?: ReactNode
+  visual?: ReactNode
   /** Badges, counters or status dots beside the title. */
   meta?: ReactNode
   /** Buttons along the bottom, primary last. */
@@ -34,6 +35,7 @@ export function Card(props: CardProps) {
       }}
     >
       <EnclosedContext value>
+        {props.visual}
         <View style={{ flexDirection: "row", alignItems: "flex-start", gap: tokens.space.sm }}>
           <View style={{ flex: 1, gap: tokens.space["2xs"], minWidth: 0 }}>
             {p.eyebrow && <Text style={{ ...t("label.sm"), color: color.fg.muted }}>{p.eyebrow}</Text>}

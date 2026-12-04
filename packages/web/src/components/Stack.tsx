@@ -14,6 +14,7 @@ const stack = tv({
     justify: { start: "justify-start", center: "justify-center", end: "justify-end", between: "justify-between" },
     wrap: { true: "flex-wrap" },
     grow: { true: "grow" },
+    maxWidth: { none: "", md: "w-full max-w-content-md" },
   },
 })
 

@@ -16,15 +16,15 @@ export interface DnaTheme {
 const ThemeContext = createContext<{ tokens: NativeTheme; mode?: ColorMode }>({ tokens: nativeTheme })
 
 export interface DnaProviderProps {
-  /** Theme name from @dna/tokens. Defaults to the build's default theme. */
-  theme?: keyof typeof nativeThemes
+  /** A theme name from @dna/tokens, or a theme made at runtime (compileLive(...).native). Defaults to the build's default theme. */
+  theme?: keyof typeof nativeThemes | NativeTheme
   /** Forces light or dark; follows the device setting when omitted. */
   mode?: ColorMode
   children: ReactNode
 }
 
 export function DnaProvider({ theme, mode, children }: DnaProviderProps) {
-  const tokens = theme ? nativeThemes[theme] : nativeTheme
+  const tokens = typeof theme === "string" ? nativeThemes[theme] : (theme ?? nativeTheme)
   return <ThemeContext value={mode ? { tokens, mode } : { tokens }}>{children}</ThemeContext>
 }
 

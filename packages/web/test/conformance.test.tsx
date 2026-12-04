@@ -7,13 +7,14 @@
 import { catalog, type Contract, type ExampleNode } from "@dna/contracts"
 import { defaultIconWeight } from "@dna/tokens"
 import { cleanup, fireEvent, render, screen, waitFor, within } from "@testing-library/react"
-import { useRef, type ReactElement } from "react"
+import type { ReactElement } from "react"
 import userEvent from "@testing-library/user-event"
 import axe from "axe-core"
 import { readFileSync, readdirSync } from "node:fs"
 import { join } from "node:path"
 import { afterEach, describe, expect, it, vi } from "vitest"
-import { Avatar, Button, Card, Table, Checkbox, EmptyState, List, ListItem, Dialog, DialogTrigger, Divider, Ghost, Icon, IconStyle, Counter, Kbd, Menu, PageHeader, RadioGroup, Select, Tabs, Toast, ToastRegion, Tooltip, showToast, Switch, Text, TextArea, TextField, components, renderSpec, RosterGrid, BarChart, Sparkline, AppNav, Drawer, Popover, DatePicker, CanvasNode } from "../src/index.ts"
+import { AppShell, AssistantPanel, Avatar, Button, CommandPalette, Popover, SearchBar, Sidebar, Surface, TopNav, Card, Table, Checkbox, EmptyState, List, ListItem, Dialog, DialogTrigger, Divider, Ghost, Grid, Icon, IconStyle, Counter, Kbd, Menu, Metric, PageHeader, RadioGroup, Section, Select, Tabs, Toast, ToastRegion, Tooltip, showToast, useAssistant, Banner, Switch, Text, TextArea, TextField, components, renderSpec } from "../src/index.ts"
+import { RosterGrid, BarChart, Sparkline, Drawer, DatePicker, CanvasNode } from "../src/index.ts"
 
 afterEach(cleanup)
 
@@ -40,6 +41,8 @@ async function axeViolations(): Promise<string[]> {
 /** A Dialog only renders when open, so its examples run inside an open DialogTrigger. */
 function caseNode(name: string, ex: { props: unknown; slots?: ExampleNode["slots"] }): ExampleNode {
   const node: ExampleNode = { type: name, props: ex.props as Record<string, unknown>, ...(ex.slots && { slots: ex.slots }) }
+  // A popover's panel, which carries its role, shows only when open.
+  if (name === "Popover" || name === "CommandPalette") return { ...node, props: { ...node.props, defaultOpen: true } }
   if (name !== "Dialog") return node
   return { type: "DialogTrigger", props: { defaultOpen: true }, slots: { default: [{ type: "Button", props: { label: "Open" } }, node] } }
 }
@@ -68,9 +71,9 @@ for (const [name, contract] of Object.entries(catalog) as Array<[string, Contrac
         render(<>{renderSpec(caseNode(name, ex))}</>)
         // DialogTrigger renders no element of its own; its Button is its visible part.
         // DialogTrigger and Tooltip render no element of their own until opened; their Button is their visible part.
-        // A closed Popover or overlay Drawer shows only its trigger Button.
+        // A closed overlay Drawer shows only its trigger Button.
         const parsedProps = contract.props.parse(ex.props) as Record<string, unknown>
-        const closed = (name === "Popover" || (name === "Drawer" && parsedProps.mode === "overlay")) && !parsedProps.defaultOpen
+        const closed = name === "Drawer" && parsedProps.mode === "overlay" && !parsedProps.defaultOpen
         const root = name === "DialogTrigger" || name === "Tooltip" || name === "Menu" || closed ? "Button" : name
         expect(document.querySelector(`[data-dna="${root}"]`), "renders its root").not.toBeNull()
         expect(await axeViolations()).toEqual([])
@@ -127,6 +130,21 @@ describe("Divider", () => {
   })
 })
 
+describe("Surface", () => {
+  it("draws every backdrop pattern from the stylesheet, in border.pattern", () => {
+    for (const pattern of ["dots", "grid", "diagonal"]) expect(css, pattern).toContain(`[data-pattern="${pattern}"]`)
+    expect(css).toContain("var(--dna-color-border-pattern)")
+    const { container } = render(<Surface pattern="grid">x</Surface>)
+    const box = container.querySelector<HTMLElement>("[data-dna=Surface]")
+    expect(box?.dataset.pattern).toBe("grid")
+    expect(box?.className).toContain("surface-pattern")
+    cleanup()
+    const plain = render(<Surface>x</Surface>).container.querySelector<HTMLElement>("[data-dna=Surface]")
+    expect(plain?.dataset.pattern).toBeUndefined()
+    expect(missingClasses()).toEqual([])
+  })
+})
+
 describe("pending buttons", () => {
   it("show a turning spinner in place of the icon and ignore presses", async () => {
     const onPress = vi.fn()
@@ -140,12 +158,12 @@ describe("pending buttons", () => {
 
 describe("Avatar", () => {
   it("shows the picture, falls back to initials when it fails, and is named by the person", () => {
-    render(<Avatar name="Ana Costa" src="https://example.com/ana.png" />)
-    const avatar = screen.getByRole("img", { name: "Ana Costa" })
+    render(<Avatar name="Vinna Garciano" src="https://example.com/vinna.png" />)
+    const avatar = screen.getByRole("img", { name: "Vinna Garciano" })
     const img = avatar.querySelector("img")!
     expect(img.getAttribute("alt")).toBe("")
     fireEvent.error(img)
-    expect(avatar.textContent).toBe("AC")
+    expect(avatar.textContent).toBe("VG")
   })
 })
 
@@ -392,6 +410,412 @@ describe("Card", () => {
   })
 })
 
+/** A breakpoint token's value as the built stylesheet defines it, such as "600px". */
+const breakpoint = (name: string) => css.match(new RegExp(`--dna-breakpoint-${name}:\\s*([\\d.]+px)`))![1]!
+
+describe("Grid", () => {
+  it("reflows by its container's size class, written with the breakpoint tokens' values", () => {
+    expect(css).toContain(`@container dna-grid (width < ${breakpoint("expanded")})`)
+    expect(css).toContain(`@container dna-grid (width < ${breakpoint("medium")})`)
+    render(<><Grid columns={3}><p>a</p></Grid><Grid columns={4} reflow={false}><p>b</p></Grid></>)
+    const [reflowing, fixed] = [...document.querySelectorAll<HTMLElement>("[data-dna=Grid]")]
+    expect(reflowing!.className).toContain("grid-reflow")
+    expect(reflowing!.firstElementChild!.getAttribute("data-reflow")).toBe("wide")
+    expect(fixed!.hasAttribute("data-reflow")).toBe(false)
+    expect(css).toContain('[data-reflow]:not([data-compact="two"])')
+    expect(css).toContain('[data-reflow="wide"] > :last-child:nth-child(odd)')
+    expect(missingClasses()).toEqual([])
+  })
+})
+
+describe("Metric", () => {
+  it("says the change's direction in words, in the sentiment's colour", () => {
+    render(<Metric label="Cloud costs" value="€3,120" change={{ label: "−8%", direction: "down", sentiment: "positive" }} />)
+    const el = document.querySelector("[data-dna=Metric]")!
+    expect(el.textContent).toBe("Cloud costs€3,120down, −8%")
+    expect(el.querySelector(".text-fg-success")).not.toBeNull()
+    expect(missingClasses()).toEqual([])
+  })
+})
+
+describe("navigation", () => {
+  const groups = [
+    { items: [{ id: "home", label: "Home", icon: "home" as const, href: "#home" }, { id: "inbox", label: "Inbox", icon: "mail" as const, href: "#inbox", count: 3 }] },
+    {
+      label: "Studio",
+      items: [
+        { id: "team", label: "Team", icon: "users" as const, href: "#team", badge: "New" },
+        { id: "storage", label: "Storage", icon: "database" as const, items: [{ id: "files", label: "Files", href: "#files" }, { id: "backups", label: "Backups", href: "#backups", badge: "Beta" }] },
+        { id: "old", label: "Archive", icon: "folder" as const, href: "#old", isDisabled: true },
+      ],
+    },
+  ]
+
+  it("a sidebar marks the current page, names each group's list and reads counts and tags after labels", () => {
+    render(<Sidebar groups={groups} current="inbox" footer={<Button label="New project" hideLabel iconStart="plus" variant="tertiary" />} />)
+    const nav = screen.getByRole("navigation", { name: "Main" })
+    expect(screen.getByRole("link", { name: "Inbox, 3" }).getAttribute("aria-current")).toBe("page")
+    expect(screen.getByRole("link", { name: "Home" }).hasAttribute("aria-current")).toBe(false)
+    expect(screen.getByRole("link", { name: "Team, New" })).toBeTruthy()
+    expect(screen.getByRole("list", { name: "Studio" })).toBeTruthy()
+    expect(screen.getByRole("link", { name: "Archive" }).getAttribute("aria-disabled")).toBe("true")
+    expect(nav.contains(screen.getByRole("button", { name: "New project" }))).toBe(true)
+    expect(missingClasses()).toEqual([])
+  })
+
+  it("a section opens and closes its pages, and starts open when it holds the current page", async () => {
+    const user = userEvent.setup()
+    const { unmount } = render(<Sidebar groups={groups} />)
+    const section = screen.getByRole("button", { name: "Storage" })
+    expect(section.getAttribute("aria-expanded")).toBe("false")
+    expect(screen.queryByRole("link", { name: "Files" })).toBeNull()
+    await user.click(section)
+    expect(section.getAttribute("aria-expanded")).toBe("true")
+    expect(screen.getByRole("link", { name: "Backups, Beta" })).toBeTruthy()
+    unmount()
+    render(<Sidebar groups={groups} current="files" />)
+    expect(screen.getByRole("button", { name: "Storage" }).getAttribute("aria-expanded")).toBe("true")
+    expect(screen.getByRole("link", { name: "Files" }).getAttribute("aria-current")).toBe("page")
+  })
+
+  it("with rememberAs, a later visit starts as the user left it; without storage it still works", async () => {
+    const user = userEvent.setup()
+    window.localStorage.clear()
+    const first = render(<Sidebar groups={groups} rememberAs="main" />)
+    await user.click(screen.getByRole("button", { name: "Collapse sidebar" }))
+    expect(window.localStorage.getItem("dna.sidebar.main")).toBe("collapsed")
+    first.unmount()
+    const second = render(<Sidebar groups={groups} rememberAs="main" />)
+    expect(screen.getByRole("navigation").hasAttribute("data-collapsed")).toBe(true)
+    second.unmount()
+    // Without rememberAs nothing is read or written.
+    render(<Sidebar groups={groups} />)
+    expect(screen.getByRole("navigation").hasAttribute("data-collapsed")).toBe(false)
+    const refuse = vi.spyOn(Storage.prototype, "getItem").mockImplementation(() => {
+      throw new Error("blocked")
+    })
+    cleanup()
+    render(<Sidebar groups={groups} rememberAs="main" />)
+    expect(screen.getByRole("navigation").hasAttribute("data-collapsed")).toBe(false)
+    refuse.mockRestore()
+  })
+
+  it("collapses to a rail and back; collapsed, a section's icon opens the sidebar on it", async () => {
+    const user = userEvent.setup()
+    const onCollapsedChange = vi.fn()
+    render(<Sidebar groups={groups} onCollapsedChange={onCollapsedChange} search={<SearchBar label="Quick search" />} />)
+    const nav = screen.getByRole("navigation", { name: "Main" })
+    await user.click(screen.getByRole("button", { name: "Collapse sidebar" }))
+    expect(onCollapsedChange).toHaveBeenLastCalledWith(true)
+    expect(nav.hasAttribute("data-collapsed")).toBe(true)
+    // Rows keep their labels as names; the search is a magnifier button.
+    expect(screen.getByRole("link", { name: "Inbox, 3" })).toBeTruthy()
+    expect(screen.queryByRole("searchbox")).toBeNull()
+    await user.click(screen.getByRole("button", { name: "Storage" }))
+    expect(nav.hasAttribute("data-collapsed")).toBe(false)
+    expect(screen.getByRole("button", { name: "Storage" }).getAttribute("aria-expanded")).toBe("true")
+    await user.click(screen.getByRole("button", { name: "Collapse sidebar" }))
+    await user.click(screen.getByRole("button", { name: "Quick search" }))
+    expect(nav.hasAttribute("data-collapsed")).toBe(false)
+    await waitFor(() => expect(document.activeElement).toBe(screen.getByRole("searchbox", { name: "Quick search" })))
+    expect(css).toContain("--dna-easing-layout")
+    expect(missingClasses()).toEqual([])
+  })
+
+  it("the search answers ⌘K from anywhere, and Escape clears then leaves it", async () => {
+    const user = userEvent.setup()
+    const onSubmit = vi.fn()
+    render(<><button>Elsewhere</button><SearchBar size="lg" onSubmit={onSubmit} /></>)
+    const box = screen.getByRole("searchbox", { name: "Search" })
+    expect(box.getAttribute("aria-keyshortcuts")).toMatch(/\+K$/)
+    screen.getByRole("button", { name: "Elsewhere" }).focus()
+    await user.keyboard("{Meta>}k{/Meta}")
+    expect(document.activeElement).toBe(box)
+    await user.keyboard("invoices{Enter}")
+    expect(onSubmit).toHaveBeenLastCalledWith("invoices")
+    await user.keyboard("{Escape}")
+    expect((box as HTMLInputElement).value).toBe("")
+    await user.keyboard("{Escape}")
+    expect(document.activeElement).not.toBe(box)
+    expect(missingClasses()).toEqual([])
+  })
+
+  it("routes through onNavigate instead of following the href", async () => {
+    const user = userEvent.setup()
+    const onNavigate = vi.fn()
+    render(<TopNav brand={{ name: "kaayo", href: "#home", icon: "dna" }} items={groups[0]!.items as { id: string; label: string; href: string }[]} current="home" onNavigate={onNavigate} />)
+    expect(screen.getByRole("link", { name: "kaayo" }).getAttribute("href")).toBe("#home")
+    expect(screen.getByRole("link", { name: "kaayo" }).querySelector("svg")?.getAttribute("aria-hidden")).toBe("true")
+    expect(screen.getByRole("link", { name: "Home" }).getAttribute("aria-current")).toBe("page")
+    await user.click(screen.getByRole("link", { name: "Inbox, 3" }))
+    expect(onNavigate).toHaveBeenLastCalledWith("inbox")
+    expect(window.location.hash).not.toBe("#inbox")
+    expect(missingClasses()).toEqual([])
+  })
+
+  it("a shell puts the screen in main, and a narrow one opens the sidebar as a drawer that closes on a pick", async () => {
+    const user = userEvent.setup()
+    render(
+      <AppShell header={<TopNav title="Dashboard" />} sidebar={<Sidebar groups={groups} current="home" onNavigate={() => {}} />}>
+        <p>Screen</p>
+      </AppShell>,
+    )
+    expect(screen.getByRole("main", { name: "Content" }).textContent).toBe("Screen")
+    // jsdom has no container queries: the CSS hides the button above the expanded size class.
+    await user.click(screen.getByRole("button", { name: "Open navigation" }))
+    const drawer = await screen.findByRole("dialog", { name: "Navigation" })
+    // In the drawer the sidebar is always open, so it has no collapse button.
+    expect(within(drawer).queryByRole("button", { name: "Collapse sidebar" })).toBeNull()
+    await user.click(within(drawer).getByRole("link", { name: "Team, New" }))
+    await waitFor(() => expect(screen.queryByRole("dialog")).toBeNull())
+    await user.click(screen.getByRole("button", { name: "Open navigation" }))
+    await user.click(await screen.findByRole("button", { name: "Close navigation" }))
+    await waitFor(() => expect(screen.queryByRole("dialog")).toBeNull())
+    expect(missingClasses()).toEqual([])
+  })
+
+  it("pads the screen by default, and lets a self-padding screen run to the edges", () => {
+    const { unmount } = render(<AppShell><p>Screen</p></AppShell>)
+    expect(screen.getByRole("main").className).toContain("p-lg")
+    unmount()
+    render(<AppShell inset="none"><p>Screen</p></AppShell>)
+    expect(screen.getByRole("main").className).not.toContain("p-lg")
+  })
+
+  it("docks an assistant beside the screen, opened and closed from the top bar", async () => {
+    const user = userEvent.setup()
+    render(
+      <AppShell header={<TopNav title="Dashboard" />} assistant={<AssistantPanel title="Ask DNA"><p>Chat</p></AssistantPanel>}>
+        <p>Screen</p>
+      </AppShell>,
+    )
+    const toggle = screen.getByRole("button", { name: "Assistant" })
+    expect(toggle.getAttribute("aria-pressed")).toBe("false")
+    expect(screen.queryByRole("complementary", { name: "Ask DNA" })).toBeNull()
+    await user.click(toggle)
+    expect(toggle.getAttribute("aria-pressed")).toBe("true")
+    const panel = screen.getByRole("complementary", { name: "Ask DNA" })
+    expect(panel.textContent).toContain("Chat")
+    // Docked, it sits on the page beside main, not in a dialog.
+    expect(screen.queryByRole("dialog")).toBeNull()
+    await user.click(within(panel).getByRole("button", { name: "Close Ask DNA" }))
+    expect(screen.queryByRole("complementary", { name: "Ask DNA" })).toBeNull()
+    expect(toggle.getAttribute("aria-pressed")).toBe("false")
+    expect(missingClasses()).toEqual([])
+  })
+
+  it("lets the screen open the assistant, and says so outside a shell", async () => {
+    const user = userEvent.setup()
+    function Ask() {
+      const assistant = useAssistant()
+      return assistant ? <Button label="Ask" onPress={() => assistant.setOpen(true)} /> : <p>No assistant</p>
+    }
+    const { unmount } = render(<AppShell header={<TopNav title="Dashboard" />} assistant={<AssistantPanel title="Ask DNA"><p>Chat</p></AssistantPanel>}><Ask /></AppShell>)
+    expect(screen.queryByRole("complementary", { name: "Ask DNA" })).toBeNull()
+    await user.click(screen.getByRole("button", { name: "Ask" }))
+    expect(screen.getByRole("complementary", { name: "Ask DNA" })).toBeTruthy()
+    expect(screen.getByRole("button", { name: "Assistant" }).getAttribute("aria-pressed")).toBe("true")
+    unmount()
+    render(<Ask />)
+    expect(screen.getByText("No assistant")).toBeTruthy()
+  })
+
+  it("starts the assistant open when asked, and a panel on its own has no Close", () => {
+    const { unmount } = render(<AppShell assistantOpen header={<TopNav title="Dashboard" />} assistant={<AssistantPanel><p>Chat</p></AssistantPanel>}><p>Screen</p></AppShell>)
+    expect(screen.getByRole("complementary", { name: "Assistant" })).toBeTruthy()
+    unmount()
+    render(<AssistantPanel><p>Chat</p></AssistantPanel>)
+    expect(screen.queryByRole("button", { name: "Close Assistant" })).toBeNull()
+  })
+
+  it("measures a narrow default-open assistant before waiting for ResizeObserver", () => {
+    const bounds = vi.spyOn(HTMLElement.prototype, "getBoundingClientRect").mockReturnValue({ width: 390 } as DOMRect)
+    vi.stubGlobal("ResizeObserver", class { observe() {} disconnect() {} })
+    try {
+      render(<AppShell assistantOpen header={<TopNav title="Dashboard" />} assistant={<AssistantPanel><p>Chat</p></AssistantPanel>}><p>Screen</p></AppShell>)
+      expect(screen.queryByRole("complementary", { name: "Assistant" })).toBeNull()
+      expect(screen.getByRole("button", { name: "Assistant" }).getAttribute("aria-pressed")).toBe("false")
+    } finally { cleanup(); bounds.mockRestore(); vi.unstubAllGlobals() }
+  })
+
+  it("has no Menu button without a sidebar, and switches layout at the size classes", () => {
+    render(<AppShell header={<TopNav brand={{ name: "kaayo", href: "#home" }} />}><p>Screen</p></AppShell>)
+    expect(screen.queryByRole("button", { name: "Open navigation" })).toBeNull()
+    expect(css).toContain(`@container dna-shell (width < ${breakpoint("expanded")})`)
+    expect(css).toContain(`@container dna-top-nav (width < ${breakpoint("medium")})`)
+  })
+})
+
+describe("Popover", () => {
+  const options = [
+    { id: "miguel", label: "Miguel Ferreira" },
+    { id: "kaayo", label: "kaayo studio" },
+    { id: "atlas", label: "Atlas" },
+  ]
+
+  it("as a switcher: opens on press, filters by search, checks the current option, picks and closes", async () => {
+    const user = userEvent.setup()
+    const onSelect = vi.fn()
+    const onAction = vi.fn()
+    render(
+      <Popover
+        label="Switch account"
+        search={{ placeholder: "Search accounts..." }}
+        options={options}
+        selected="miguel"
+        actions={[{ id: "create", label: "Create account", icon: "plus" }]}
+        trigger={<Button label="Miguel Ferreira" iconEnd="chevron-down" variant="tertiary" />}
+        onSelect={onSelect}
+        onAction={onAction}
+      />,
+    )
+    const trigger = screen.getByRole("button", { name: "Miguel Ferreira" })
+    await user.click(trigger)
+    const panel = await screen.findByRole("dialog", { name: "Switch account" })
+    expect(within(panel).getByRole("menuitemradio", { name: "Miguel Ferreira" }).getAttribute("aria-checked")).toBe("true")
+    expect(document.activeElement).toBe(within(panel).getByRole("searchbox"))
+    await user.keyboard("kaay")
+    expect(within(panel).queryByRole("menuitemradio", { name: "Atlas" })).toBeNull()
+    await user.click(within(panel).getByRole("menuitemradio", { name: "kaayo studio" }))
+    expect(onSelect).toHaveBeenLastCalledWith("kaayo")
+    await waitFor(() => expect(screen.queryByRole("dialog")).toBeNull())
+    await user.click(trigger)
+    await user.click(await screen.findByRole("menuitem", { name: "Create account" }))
+    expect(onAction).toHaveBeenLastCalledWith("create")
+    expect(missingClasses()).toEqual([])
+  })
+
+  it("as a context menu: opens on right-click and on Shift+F10, and Escape closes it", async () => {
+    const user = userEvent.setup()
+    render(
+      <Popover label="Project actions" openOn="context" actions={[{ id: "rename", label: "Rename" }, { id: "delete", label: "Delete", variant: "danger" }]} trigger={<a href="#p">kaayo redesign</a>} />,
+    )
+    const link = screen.getByRole("link", { name: "kaayo redesign" })
+    fireEvent.contextMenu(link, { clientX: 20, clientY: 10 })
+    expect(await screen.findByRole("dialog", { name: "Project actions" })).toBeTruthy()
+    await user.keyboard("{Escape}")
+    await waitFor(() => expect(screen.queryByRole("dialog")).toBeNull())
+    link.focus()
+    await user.keyboard("{Shift>}{F10}{/Shift}")
+    expect(await screen.findByRole("menuitem", { name: "Rename" })).toBeTruthy()
+  })
+
+  it("an action with items opens a submenu from the keyboard; its picks fire action", async () => {
+    const user = userEvent.setup()
+    const onAction = vi.fn()
+    render(
+      <Popover
+        label="Project actions"
+        actions={[{ id: "rename", label: "Rename" }, { id: "move", label: "Move to", items: [{ id: "move-atlas", label: "Atlas" }, { id: "move-archive", label: "Archive" }] }]}
+        trigger={<Button label="Actions" />}
+        onAction={onAction}
+      />,
+    )
+    await user.click(screen.getByRole("button", { name: "Actions" }))
+    const move = await screen.findByRole("menuitem", { name: "Move to" })
+    expect(move.getAttribute("aria-haspopup")).toBe("menu")
+    await user.keyboard("{ArrowDown}{ArrowRight}")
+    const submenu = await screen.findByRole("menu", { name: "Move to" })
+    await user.click(within(submenu).getByRole("menuitem", { name: "Archive" }))
+    expect(onAction).toHaveBeenLastCalledWith("move-archive")
+    await waitFor(() => expect(screen.queryByRole("dialog")).toBeNull())
+  })
+
+  it("without a search, typing a letter jumps to the next option starting with it", async () => {
+    const user = userEvent.setup()
+    render(<Popover label="Switch account" options={options} trigger={<Button label="Accounts" />} />)
+    await user.click(screen.getByRole("button", { name: "Accounts" }))
+    await screen.findByRole("dialog")
+    await user.keyboard("a")
+    expect(document.activeElement).toBe(screen.getByRole("menuitemradio", { name: "Atlas" }))
+  })
+
+  it("as a rich tooltip: opens on focus at once, and after a rest on hover", async () => {
+    vi.useFakeTimers({ shouldAdvanceTime: true })
+    const user = userEvent.setup({ advanceTimers: vi.advanceTimersByTime })
+    render(
+      <Popover label="Class A operations" openOn="hover" trigger={<Button label="Class A" />}>
+        <p>Writes, lists and copies.</p>
+      </Popover>,
+    )
+    await user.hover(screen.getByRole("button", { name: "Class A" }))
+    expect(screen.queryByRole("dialog")).toBeNull()
+    vi.advanceTimersByTime(700)
+    expect(await screen.findByRole("dialog", { name: "Class A operations" })).toBeTruthy()
+    vi.useRealTimers()
+  })
+})
+
+describe("CommandPalette", () => {
+  const groups = [
+    { label: "Pages", items: [{ id: "invoices", label: "Invoices", href: "#invoices", keywords: ["billing"] }, { id: "projects", label: "Projects", href: "#projects" }] },
+    { label: "Actions", items: [{ id: "new", label: "New project", shortcut: ["N"] }] },
+  ]
+
+  it("opens from a focused independent search without losing its query on dismissal", async () => {
+    const user = userEvent.setup()
+    render(<><SearchBar label="Inline search" shortcut={false} /><CommandPalette groups={groups} /></>)
+    const inline = screen.getByRole("searchbox", { name: "Inline search" })
+    await user.type(inline, "Invoices")
+    expect(screen.queryByRole("dialog")).toBeNull()
+    await user.keyboard("{Meta>}k{/Meta}")
+    const palette = await screen.findByRole("dialog")
+    expect(document.activeElement).toBe(within(palette).getByRole("searchbox"))
+    expect(within(palette).getByRole("region", { name: "Command palette results" }).getAttribute("tabindex")).toBe("0")
+    await user.keyboard("{Escape}")
+    await waitFor(() => expect(screen.queryByRole("dialog")).toBeNull())
+    await waitFor(() => expect(document.activeElement).toBe(inline))
+    expect((inline as HTMLInputElement).value).toBe("Invoices")
+    await user.keyboard("{Control>}k{/Control}")
+    expect(await screen.findByRole("dialog")).toBeTruthy()
+  })
+
+  it("⌘K opens it over the page with focus in the field; keywords find commands; Enter runs one", async () => {
+    const user = userEvent.setup()
+    const onRun = vi.fn()
+    render(<CommandPalette groups={groups} trigger={<SearchBar label="Quick search" />} onRun={onRun} />)
+    // Its SearchBar is a button that opens the palette, not a field of its own.
+    expect(screen.queryByRole("searchbox", { name: "Quick search" })).toBeNull()
+    expect(screen.getByRole("button", { name: "Quick search" }).getAttribute("aria-haspopup")).toBe("dialog")
+    await user.keyboard("{Meta>}k{/Meta}")
+    const palette = await screen.findByRole("dialog", { name: "Command palette" })
+    expect(document.activeElement).toBe(within(palette).getByRole("searchbox"))
+    expect(within(palette).getByRole("group", { name: "Pages" })).toBeTruthy()
+    await user.keyboard("bill")
+    expect(within(palette).getByRole("menuitem", { name: "Invoices" })).toBeTruthy()
+    expect(within(palette).queryByRole("menuitem", { name: "Projects" })).toBeNull()
+    await user.clear(within(palette).getByRole("searchbox"))
+    await user.keyboard("new{ArrowDown}{Enter}")
+    expect(onRun).toHaveBeenLastCalledWith("new")
+    await waitFor(() => expect(screen.queryByRole("dialog")).toBeNull())
+    expect(missingClasses()).toEqual([])
+  })
+
+  it("opens from its SearchBar, routes pages through onNavigate, and ⌘K closes it again", async () => {
+    const user = userEvent.setup()
+    const onNavigate = vi.fn()
+    render(<CommandPalette groups={groups} trigger={<SearchBar label="Quick search" />} onNavigate={onNavigate} />)
+    await user.click(screen.getByRole("button", { name: "Quick search" }))
+    const palette = await screen.findByRole("dialog")
+    await user.click(within(palette).getByRole("menuitem", { name: "Projects" }))
+    expect(onNavigate).toHaveBeenLastCalledWith("projects")
+    await user.keyboard("{Control>}k{/Control}")
+    expect(await screen.findByRole("dialog")).toBeTruthy()
+    await user.keyboard("{Control>}k{/Control}")
+    await waitFor(() => expect(screen.queryByRole("dialog")).toBeNull())
+  })
+})
+
+describe("Section", () => {
+  it("is a region named by its heading, with its actions beside the heading", () => {
+    render(<Section title="Members" level={3} actions={<Button label="Invite" />}><p>Body</p></Section>)
+    const region = screen.getByRole("region", { name: "Members" })
+    expect(screen.getByRole("heading", { level: 3, name: "Members" })).toBeTruthy()
+    expect(region.contains(screen.getByRole("button", { name: "Invite" }))).toBe(true)
+    expect(missingClasses()).toEqual([])
+  })
+})
+
 describe("PageHeader", () => {
   const sections = [
     { id: "overview", label: "Overview", isDisabled: true },
@@ -403,13 +827,13 @@ describe("PageHeader", () => {
     const user = userEvent.setup()
     const onSectionChange = vi.fn()
     render(
-      <PageHeader title="Northwind" back={{ label: "Projects", href: "#projects" }} sections={sections} onSectionChange={onSectionChange} actions={<Button label="Edit" variant="primary" />}>
+      <PageHeader title="kaayo" back={{ label: "Projects", href: "#projects" }} sections={sections} onSectionChange={onSectionChange} actions={<Button label="Edit" variant="primary" />}>
         <p>Overview panel</p>
         <p>Activity panel</p>
         <p>Files panel</p>
       </PageHeader>,
     )
-    expect(screen.getByRole("heading", { level: 1, name: "Northwind" })).toBeTruthy()
+    expect(screen.getByRole("heading", { level: 1, name: "kaayo" })).toBeTruthy()
     expect(screen.getByRole("link", { name: "Projects" }).getAttribute("href")).toBe("#projects")
     expect(screen.getByRole("tablist", { name: "Sections" })).toBeTruthy()
     // With no defaultSection, the first enabled section shows.
@@ -420,8 +844,8 @@ describe("PageHeader", () => {
     expect(missingClasses()).toEqual([])
   })
 
-  it("stacks its actions under the title on a narrow page", () => {
-    expect(css).toMatch(/@container dna-page-header \(max-width: 36rem\)/)
+  it("stacks its actions under the title below the medium size class", () => {
+    expect(css).toContain(`@container dna-page-header (width < ${breakpoint("medium")})`)
     expect(css).toContain(".page-header-row")
   })
 
@@ -472,6 +896,15 @@ describe("Table", () => {
     { id: "c", cells: { name: "Gamma", amount: 100 } },
   ]
   const names = () => screen.getAllByRole("rowheader").map((c) => c.textContent)
+
+  it("hides secondary columns below medium, measured on the table, and never the row header", () => {
+    render(<Table label="Invoices" columns={[columns[0]!, { ...columns[1]!, isSecondary: true }, columns[2]!]} rows={rows} />)
+    expect(screen.getByRole("columnheader", { name: /Amount/ }).className).toContain("table-secondary")
+    expect(screen.getAllByRole("gridcell")[0]!.className).toContain("table-secondary")
+    expect(css).toContain("@container dna-table (width < 600px)")
+    expect(missingClasses()).toEqual([])
+    expect(() => render(<Table label="Bad" columns={[{ ...columns[0]!, isSecondary: true }]} rows={[]} />)).toThrow(/row header/)
+  })
 
   it("sorts numbers by value and text by letter, and says the direction", async () => {
     const user = userEvent.setup()
@@ -546,6 +979,22 @@ describe("Toast", () => {
     await user.click(screen.getByRole("button", { name: "Undo" }))
     expect(onAction).toHaveBeenCalledOnce()
     await waitFor(() => expect(screen.queryByText("Moved to trash")).toBeNull())
+  })
+})
+
+describe("Banner", () => {
+  it("speaks its tone before the title, is an alert only when it reports a failure, and dismisses", async () => {
+    const user = userEvent.setup()
+    const onDismiss = vi.fn()
+    const { unmount } = render(<Banner title="Trial ends in 3 days" tone="warning" isDismissable onDismiss={onDismiss} actions={<Button label="Add a card" />} />)
+    expect(screen.getByRole("status").textContent).toContain("Warning: Trial ends in 3 days")
+    await user.click(screen.getByRole("button", { name: "Dismiss" }))
+    expect(onDismiss).toHaveBeenCalledOnce()
+    expect(missingClasses()).toEqual([])
+    unmount()
+    render(<Banner title="Sync failed" tone="danger" />)
+    expect(screen.getByRole("alert").textContent).toContain("Error: Sync failed")
+    expect(screen.queryByRole("button")).toBeNull()
   })
 })
 
@@ -664,6 +1113,29 @@ describe("screen specs", () => {
     expect(screen.getByRole("textbox", { name: "Email" })).toBeTruthy()
     expect(await axeViolations()).toEqual([])
   })
+
+  const screensDir = join(__dirname, "../../../examples/screens")
+  it.each(readdirSync(screensDir).filter((f) => f.endsWith(".json")))("%s renders and loads with no axe violations", async (file) => {
+    const spec = JSON.parse(readFileSync(join(screensDir, file), "utf8"))
+    const { unmount } = render(<>{renderSpec(spec.root)}</>)
+    expect(await axeViolations()).toEqual([])
+    expect(missingClasses()).toEqual([])
+    unmount()
+    render(<>{renderSpec(spec.root, { loading: true })}</>)
+    expect(screen.getByRole("status")).toBeTruthy()
+    expect(await axeViolations()).toEqual([])
+  })
+
+  it("composes the project detail page: one h1, sections switching in place, and a sortable files table", async () => {
+    const user = userEvent.setup()
+    const spec = JSON.parse(readFileSync(join(screensDir, "project-detail.json"), "utf8"))
+    render(<>{renderSpec(spec.root)}</>)
+    expect(screen.getAllByRole("heading", { level: 1 }).map((h) => h.textContent)).toEqual(["kaayo redesign"])
+    expect(screen.getByRole("list", { name: "Recent activity" })).toBeTruthy()
+    await user.click(screen.getByRole("tab", { name: /Files/ }))
+    expect(screen.getByRole("grid", { name: "Files" })).toBeTruthy()
+    expect(screen.queryByRole("list", { name: "Recent activity" })).toBeNull()
+  })
 })
 
 describe("icon style", () => {
@@ -677,7 +1149,7 @@ describe("icon style", () => {
     const base = svg(<Icon name="heart" />)
     expect(base).toBe(svg(<IconStyle weight={defaultIconWeight}><Icon name="heart" /></IconStyle>))
     expect(base).not.toBe(svg(<IconStyle weight="thin"><Icon name="heart" /></IconStyle>))
-    expect(defaultIconWeight).toBe("fill")
+    expect(defaultIconWeight).toBe("regular")
   })
 
   it("draws the more dots bold under fill, where the fill glyph is a solid pill", () => {
@@ -947,24 +1419,6 @@ describe("charts", () => {
   })
 })
 
-describe("AppNav", () => {
-  const groups = [{ id: "g", items: [{ id: "roster", label: "Roster", icon: "calendar" as const }, { id: "inc", label: "Incidents", icon: "bell" as const, count: 3 }] }]
-
-  it("marks the current page and fires navigate", async () => {
-    const onNavigate = vi.fn()
-    render(<AppNav product={{ name: "Bloc" }} current="roster" groups={groups} onNavigate={onNavigate} />)
-    expect(screen.getByRole("link", { name: "Roster" }).getAttribute("aria-current")).toBe("page")
-    await userEvent.setup().click(screen.getByRole("link", { name: /Incidents/ }))
-    expect(onNavigate).toHaveBeenCalledWith("inc")
-  })
-
-  it("keeps labels and counts as names when collapsed", () => {
-    render(<AppNav product={{ name: "Bloc" }} collapsed groups={groups} />)
-    expect(screen.getByRole("link", { name: "Incidents, 3" })).toBeTruthy()
-    expect(screen.queryByText("Roster")).toBeNull()
-  })
-})
-
 describe("overlays", () => {
   it("Drawer inline closes from its button; overlay opens from its trigger", async () => {
     const onClose = vi.fn()
@@ -978,20 +1432,6 @@ describe("overlays", () => {
     expect(screen.queryByRole("dialog")).toBeNull()
     await user.click(screen.getByRole("button", { name: "Filters" }))
     expect(screen.getByRole("dialog", { name: "Filters" })).toBeTruthy()
-  })
-
-  it("Popover opens next to any element through triggerRef", () => {
-    function Anchored() {
-      const ref = useRef<HTMLSpanElement>(null)
-      return (
-        <>
-          <span ref={ref}>cell</span>
-          <Popover title="Night, 3 December" triggerRef={ref} isOpen>Uncovered</Popover>
-        </>
-      )
-    }
-    render(<Anchored />)
-    expect(screen.getByRole("dialog", { name: "Night, 3 December" }).textContent).toContain("Uncovered")
   })
 
   it("DatePicker opens a calendar and reports the picked day", async () => {

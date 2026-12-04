@@ -11,10 +11,12 @@ const nativeCatalog = Object.fromEntries(Object.entries(catalog).filter(([name])
 import { fireEvent, render, screen } from "@testing-library/react-native"
 import { nativeTheme } from "@dna/tokens/native"
 import { act } from "react"
-import { Button, Card, Table, Checkbox, List, ListItem, Counter, Menu, PageHeader, Tabs, Toast, ToastRegion, Tooltip, showToast, Dialog, DialogTrigger, Divider, Kbd, RadioGroup, Select, Ghost, Switch, Text, TextArea, TextField, components, renderSpec } from "../src/index.ts"
+import { AppShell, AssistantPanel, CommandPalette, Popover, SearchBar, Sidebar, TopNav, Button, Card, Table, Checkbox, List, ListItem, Counter, Menu, PageHeader, Tabs, Toast, ToastRegion, Tooltip, showToast, Dialog, DialogTrigger, Divider, Grid, Kbd, Metric, RadioGroup, Select, Ghost, Switch, Text, TextArea, TextField, components, renderSpec } from "../src/index.ts"
 
 function caseNode(name: string, ex: { props: unknown; slots?: ExampleNode["slots"] }): ExampleNode {
   const node: ExampleNode = { type: name, props: ex.props as Record<string, unknown>, ...(ex.slots && { slots: ex.slots }) }
+  // A popover's panel, which carries its role, shows only when open.
+  if (name === "Popover" || name === "CommandPalette") return { ...node, props: { ...node.props, defaultOpen: true } }
   if (name !== "Dialog") return node
   return { type: "DialogTrigger", props: { defaultOpen: true }, slots: { default: [{ type: "Button", props: { label: "Open" } }, node] } }
 }
@@ -44,12 +46,19 @@ function findByContract(role: string, name: string) {
       return screen.getByRole("link", { name: new RegExp(`^${escape(name)}(, opens in your browser)?$`) })
     case "textbox":
       return screen.getByLabelText(name)
+    case "searchbox":
+      return screen.getByRole("searchbox", { name })
     case "grid": {
       // Columns do not fit a phone, so a table is a list of row blocks named by the table's label.
       const table = screen.getByTestId("dna:Table")
       return table.props.accessibilityLabel === name ? table : null
     }
     case "list": {
+      // A source list carries its role and label itself, like a List.
+      if (screen.queryByTestId("dna:Sources")) {
+        const sources = screen.getByTestId("dna:Sources")
+        return sources.props.role === "list" && sources.props.accessibilityLabel === name ? sources : null
+      }
       // A list is a container, so RNTL's getByRole does not find it; the List carries its role and label itself.
       const list = screen.getByTestId("dna:List")
       return list.props.role === "list" && list.props.accessibilityLabel === name ? list : null
@@ -59,8 +68,45 @@ function findByContract(role: string, name: string) {
       const list = screen.getByTestId("dna:TabList")
       return list.props.role === "tablist" && list.props.accessibilityLabel === name ? list : null
     }
+    case "region": {
+      // A section (or an agent inbox) is a container named by its heading, found like a list.
+      const region = screen.getByTestId(/^dna:(Section|AgentRuns)$/)
+      return region.props.role === "region" && region.props.accessibilityLabel === name ? region : null
+    }
+    case "navigation": {
+      // A navigation is a container of links, found like a list; an AppShell example holds both kinds.
+      const navs = screen.getAllByTestId(/^dna:(Sidebar|TopNav)$/)
+      return navs.find((n) => n.props.role === "navigation" && n.props.accessibilityLabel === name) ?? null
+    }
     case "dialog":
+      // A popover's panel has no heading; it carries the dialog role and its label itself.
+      if (screen.queryByTestId("dna:PopoverPanel")) {
+        const panel = screen.getByTestId("dna:PopoverPanel")
+        return panel.props.role === "dialog" && panel.props.accessibilityLabel === name ? panel : null
+      }
+      if (screen.queryByTestId("dna:CommandPalette")) {
+        const palette = screen.getByTestId("dna:CommandPalette")
+        return palette.props.role === "dialog" && palette.props.accessibilityLabel === name ? palette : null
+      }
       return screen.getByRole("heading", { name })
+    case "complementary": {
+      // A docked panel is a container named by its title, found like a list.
+      const panel = screen.getByTestId("dna:AssistantPanel")
+      return panel.props.role === "complementary" && panel.props.accessibilityLabel === name ? panel : null
+    }
+    case "status":
+      return screen.getByRole("status", { name })
+    case "meter": {
+      // RNTL's getByRole doesn't know meter; the meter carries its role, label and value itself.
+      const nodes = screen.getAllByTestId(/^dna:/)
+      return nodes.find((n) => n.props.role === "meter" && n.props.accessibilityLabel === name) ?? null
+    }
+    case "group":
+    case "log": {
+      // Containers named by their label, found like a list: a suggestion group, a conversation's transcript.
+      const nodes = screen.getAllByTestId(/^dna:/, { includeHiddenElements: true })
+      return nodes.find((n) => n.props.role === role && n.props.accessibilityLabel === name) ?? null
+    }
     default:
       throw new Error(`No native mapping for role "${role}"`)
   }
@@ -90,6 +136,186 @@ for (const [name, contract] of Object.entries(nativeCatalog) as Array<[string, C
     }
   })
 }
+
+describe("navigation", () => {
+  const items = [
+    { id: "home", label: "Home", icon: "home" as const, href: "#home" },
+    { id: "inbox", label: "Inbox", icon: "mail" as const, href: "#inbox", count: 3 },
+  ]
+  const groups = [
+    { items },
+    { label: "Studio", items: [{ id: "team", label: "Team", icon: "users" as const, href: "#team", badge: "New" }, { id: "storage", label: "Storage", icon: "database" as const, items: [{ id: "files", label: "Files", href: "#files" }] }] },
+  ]
+
+  it("a sidebar marks the current item selected, reads counts and tags, and routes picks", async () => {
+    const onNavigate = jest.fn()
+    await render(<Sidebar groups={groups} current="inbox" onNavigate={onNavigate} />)
+    expect(screen.getByRole("link", { name: "Inbox, 3" }).props.accessibilityState.selected).toBe(true)
+    expect(screen.getByRole("link", { name: "Home" }).props.accessibilityState.selected).toBe(false)
+    await fireEvent.press(screen.getByRole("link", { name: "Team, New" }))
+    expect(onNavigate).toHaveBeenLastCalledWith("team")
+  })
+
+  it("a section opens its pages; collapsed, the rail keeps names and a section opens the sidebar on it", async () => {
+    await render(<Sidebar groups={groups} search={<SearchBar label="Quick search" />} />)
+    expect(screen.queryByRole("link", { name: "Files" })).toBeNull()
+    await fireEvent.press(screen.getByRole("button", { name: "Storage" }))
+    expect(screen.getByRole("link", { name: "Files" })).toBeTruthy()
+    await fireEvent.press(screen.getByRole("button", { name: "Collapse sidebar" }))
+    expect(screen.queryByRole("link", { name: "Files" })).toBeNull()
+    expect(screen.getByRole("link", { name: "Inbox, 3" })).toBeTruthy()
+    expect(screen.queryByText("Inbox")).toBeNull()
+    expect(screen.queryByRole("searchbox")).toBeNull()
+    await fireEvent.press(screen.getByRole("button", { name: "Storage" }))
+    expect(screen.getByRole("button", { name: "Collapse sidebar" })).toBeTruthy()
+    expect(screen.getByRole("link", { name: "Files" })).toBeTruthy()
+  })
+
+  it("with rememberAs and a storage, a later visit starts as the user left it", async () => {
+    const saved = new Map<string, string>()
+    const storage = { getItem: async (k: string) => saved.get(k) ?? null, setItem: async (k: string, v: string) => void saved.set(k, v) }
+    const first = await render(<Sidebar groups={groups} rememberAs="main" storage={storage} />)
+    await fireEvent.press(screen.getByRole("button", { name: "Collapse sidebar" }))
+    expect(saved.get("dna.sidebar.main")).toBe("collapsed")
+    await first.unmount()
+    await render(<Sidebar groups={groups} rememberAs="main" storage={storage} />)
+    expect(await screen.findByRole("button", { name: "Expand sidebar" })).toBeTruthy()
+  })
+
+  it("collapsed, a long press on an icon shows its label beside the rail for a moment", async () => {
+    jest.useFakeTimers()
+    await render(<Sidebar groups={groups} defaultCollapsed />)
+    expect(screen.queryByTestId("dna:SidebarTip")).toBeNull()
+    await fireEvent(screen.getByRole("link", { name: "Inbox, 3" }), "longPress", { nativeEvent: { pageX: 20, pageY: 120, locationX: 8, locationY: 9 } })
+    const tip = screen.getByTestId("dna:SidebarTip", { includeHiddenElements: true })
+    expect(tip.props.style.left).toBe(12 + nativeTheme.navSize.md + nativeTheme.space.sm)
+    expect(screen.getByText("Inbox", { includeHiddenElements: true })).toBeTruthy()
+    await act(() => jest.advanceTimersByTime(1600))
+    expect(screen.queryByTestId("dna:SidebarTip", { includeHiddenElements: true })).toBeNull()
+    jest.useRealTimers()
+  })
+
+  it("a top bar moves its links to a scrolling row below the medium size class", async () => {
+    await render(<TopNav brand={{ name: "kaayo", href: "#home", icon: "dna" }} items={items} current="home" />)
+    expect(screen.getByRole("link", { name: "kaayo" })).toBeTruthy()
+    expect(screen.queryByTestId("dna:TopNavItems")).toBeNull()
+    await fireEvent(screen.getByTestId("dna:TopNav"), "layout", { nativeEvent: { layout: { width: nativeTheme.breakpoint.medium - 1, height: 58 } } })
+    expect(screen.getByTestId("dna:TopNavItems")).toBeTruthy()
+    expect(screen.getByRole("link", { name: "Home" })).toBeTruthy()
+  })
+
+  it("a narrow shell opens the sidebar as a drawer; a wide one keeps it beside the screen", async () => {
+    await render(
+      <AppShell header={<TopNav title="Dashboard" />} sidebar={<Sidebar groups={[{ items }]} current="home" onNavigate={() => {}} />}>
+        <Text>Screen</Text>
+      </AppShell>,
+    )
+    expect(screen.queryByTestId("dna:AppShellSidebar")).toBeNull()
+    expect(screen.queryByRole("link", { name: "Inbox, 3" })).toBeNull()
+    await fireEvent.press(screen.getByRole("button", { name: "Open navigation" }))
+    expect(screen.getByTestId("dna:AppShellDrawer").props.visible).toBe(true)
+    // In the drawer the sidebar is always open, so it has no collapse button.
+    expect(screen.queryByRole("button", { name: "Collapse sidebar" })).toBeNull()
+    await fireEvent.press(screen.getByRole("link", { name: "Inbox, 3" }))
+    expect(screen.queryByRole("link", { name: "Inbox, 3" })).toBeNull()
+    await fireEvent.press(screen.getByRole("button", { name: "Open navigation" }))
+    await fireEvent.press(screen.getByRole("button", { name: "Close navigation" }))
+    expect(screen.queryByRole("link", { name: "Inbox, 3" })).toBeNull()
+    await fireEvent(screen.getByTestId("dna:AppShell"), "layout", { nativeEvent: { layout: { width: nativeTheme.breakpoint.expanded, height: 800 } } })
+    expect(screen.getByTestId("dna:AppShellSidebar")).toBeTruthy()
+    expect(screen.queryByRole("button", { name: "Open navigation" })).toBeNull()
+  })
+
+  it("opens the assistant from the top bar: a sheet when narrow, docked beside the screen when wide", async () => {
+    await render(
+      <AppShell header={<TopNav title="Dashboard" />} assistant={<AssistantPanel title="Ask DNA"><Text>Chat</Text></AssistantPanel>}>
+        <Text>Screen</Text>
+      </AppShell>,
+    )
+    const toggle = () => screen.getByRole("togglebutton", { name: "Assistant" })
+    // A closed Modal leaves the tree.
+    const sheetOpen = () => screen.queryByTestId("dna:AppShellAssistantSheet")?.props.visible === true
+    expect(toggle().props.accessibilityState.checked).toBe(false)
+    expect(sheetOpen()).toBe(false)
+    await fireEvent.press(toggle())
+    expect(toggle().props.accessibilityState.checked).toBe(true)
+    expect(sheetOpen()).toBe(true)
+    await fireEvent.press(screen.getByRole("button", { name: "Close Ask DNA" }))
+    expect(sheetOpen()).toBe(false)
+    await fireEvent(screen.getByTestId("dna:AppShell"), "layout", { nativeEvent: { layout: { width: nativeTheme.breakpoint.expanded, height: 800 } } })
+    await fireEvent.press(toggle())
+    expect(screen.getByTestId("dna:AppShellAssistant")).toBeTruthy()
+    expect(sheetOpen()).toBe(false)
+  })
+})
+
+describe("Popover", () => {
+  const options = [
+    { id: "miguel", label: "Miguel Ferreira" },
+    { id: "atlas", label: "Atlas" },
+  ]
+
+  it("opens as a sheet on press, filters, checks the current option and picks", async () => {
+    const onSelect = jest.fn()
+    await render(<Popover label="Switch account" search={{ placeholder: "Search accounts..." }} options={options} selected="miguel" trigger={<Button label="Miguel Ferreira" />} onSelect={onSelect} />)
+    await fireEvent.press(screen.getByRole("button", { name: "Miguel Ferreira" }))
+    expect(screen.getByRole("menuitem", { name: "Miguel Ferreira" }).props.accessibilityState.checked).toBe(true)
+    await fireEvent.changeText(screen.getByRole("searchbox"), "atl")
+    expect(screen.queryByRole("menuitem", { name: "Miguel Ferreira" })).toBeNull()
+    await fireEvent.press(screen.getByRole("menuitem", { name: "Atlas" }))
+    expect(onSelect).toHaveBeenLastCalledWith("atlas")
+    expect(screen.queryByTestId("dna:PopoverPanel")).toBeNull()
+  })
+
+  it("an action with items shows its submenu in the sheet, with a Back row", async () => {
+    const onAction = jest.fn()
+    await render(
+      <Popover
+        label="Project actions"
+        actions={[{ id: "rename", label: "Rename" }, { id: "move", label: "Move to", items: [{ id: "move-atlas", label: "Atlas" }] }]}
+        trigger={<Button label="Actions" />}
+        onAction={onAction}
+      />,
+    )
+    await fireEvent.press(screen.getByRole("button", { name: "Actions" }))
+    await fireEvent.press(screen.getByRole("menuitem", { name: "Move to" }))
+    expect(onAction).not.toHaveBeenCalled()
+    expect(screen.queryByRole("menuitem", { name: "Rename" })).toBeNull()
+    await fireEvent.press(screen.getByRole("button", { name: "Back from Move to" }))
+    expect(screen.getByRole("menuitem", { name: "Rename" })).toBeTruthy()
+    await fireEvent.press(screen.getByRole("menuitem", { name: "Move to" }))
+    await fireEvent.press(screen.getByRole("menuitem", { name: "Atlas" }))
+    expect(onAction).toHaveBeenLastCalledWith("move-atlas")
+  })
+
+  it("as a context menu or rich tooltip, a long press opens it", async () => {
+    await render(<Popover label="Project actions" openOn="context" actions={[{ id: "rename", label: "Rename" }]} trigger={<Button label="kaayo" />} />)
+    await fireEvent(screen.getByRole("button", { name: "kaayo" }), "longPress")
+    expect(screen.getByRole("menuitem", { name: "Rename" })).toBeTruthy()
+  })
+})
+
+describe("CommandPalette", () => {
+  const groups = [
+    { label: "Pages", items: [{ id: "invoices", label: "Invoices", href: "#invoices", keywords: ["billing"] }, { id: "projects", label: "Projects", href: "#projects" }] },
+    { label: "Actions", items: [{ id: "new", label: "New project" }] },
+  ]
+
+  it("opens full screen from its SearchBar, filters by label and keyword, and runs a command", async () => {
+    const onRun = jest.fn()
+    const onNavigate = jest.fn()
+    await render(<CommandPalette groups={groups} trigger={<SearchBar label="Quick search" />} onRun={onRun} onNavigate={onNavigate} />)
+    expect(screen.queryByRole("searchbox", { name: "Quick search" })).toBeNull()
+    await fireEvent.press(screen.getByRole("button", { name: "Quick search" }))
+    await fireEvent.changeText(screen.getByRole("searchbox"), "bill")
+    expect(screen.queryByRole("menuitem", { name: "Projects" })).toBeNull()
+    await fireEvent.press(screen.getByRole("menuitem", { name: "Invoices" }))
+    expect(onNavigate).toHaveBeenLastCalledWith("invoices")
+    await fireEvent.press(screen.getByRole("button", { name: "Quick search" }))
+    await fireEvent.press(screen.getByRole("menuitem", { name: "New project" }))
+    expect(onRun).toHaveBeenLastCalledWith("new")
+  })
+})
 
 describe("Divider", () => {
   it("is a 1px separator, and hidden from screen readers when decorative", async () => {
@@ -428,6 +654,18 @@ describe("screen specs", () => {
   })
 })
 
+describe("project detail screen", () => {
+  it("renders from the same JSON and switches sections in place", async () => {
+    const spec = require("../../../examples/screens/project-detail.json")
+    await render(<>{renderSpec(spec.root)}</>)
+    expect(screen.getByRole("heading", { name: "kaayo redesign" }).props["aria-level"]).toBe(1)
+    expect(screen.getByText("Approved the checkout flow")).toBeTruthy()
+    await fireEvent.press(screen.getByRole("tab", { name: "Files, 4" }))
+    expect(screen.queryByText("Approved the checkout flow")).toBeNull()
+    expect(screen.getByText("Payment states.fig")).toBeTruthy()
+  })
+})
+
 describe("loading ghosts", () => {
   it("draws the same screen spec as ghosts, announced once as loading, with nothing to press or type in", async () => {
     const spec = require("../../../examples/screens/account-settings.json")
@@ -465,18 +703,49 @@ describe("Text truncation", () => {
   })
 })
 
+describe("Metric", () => {
+  it("reads as one line: label, value, then the change's direction in words", async () => {
+    await render(<Metric label="Revenue" value="€48,200" change={{ label: "+12%", direction: "up", sentiment: "positive" }} />)
+    expect(screen.getByLabelText("Revenue, €48,200, up, +12%")).toBeTruthy()
+  })
+})
+
+describe("Grid", () => {
+  it("reflows to two columns below expanded and one below medium, unless fixed", async () => {
+    const cells = ["a", "b", "c"].map((c) => <Text key={c}>{c}</Text>)
+    await render(<Grid columns={3}>{cells}</Grid>)
+    const rowsAt = async (width: number) => {
+      await fireEvent(screen.getByTestId("dna:Grid"), "layout", { nativeEvent: { layout: { width, height: 100, x: 0, y: 0 } } })
+      return screen.getByTestId("dna:Grid").props.children.length
+    }
+    expect(screen.getByTestId("dna:Grid").props.children).toHaveLength(1)
+    expect(await rowsAt(nativeTheme.breakpoint.expanded - 1)).toBe(2)
+    expect(await rowsAt(nativeTheme.breakpoint.medium - 1)).toBe(3)
+    expect(await rowsAt(nativeTheme.breakpoint.expanded)).toBe(1)
+    // Reflowed to two, the third cell takes the whole last row.
+    await rowsAt(nativeTheme.breakpoint.expanded - 1)
+    expect(screen.getByTestId("dna:Grid").props.children[1].props.children).toHaveLength(1)
+  })
+
+  it("keeps two columns below medium for small cells", async () => {
+    await render(<Grid columns={4} compactColumns={2}>{["a", "b", "c", "d"].map((c) => <Text key={c}>{c}</Text>)}</Grid>)
+    await fireEvent(screen.getByTestId("dna:Grid"), "layout", { nativeEvent: { layout: { width: 360, height: 100, x: 0, y: 0 } } })
+    expect(screen.getByTestId("dna:Grid").props.children).toHaveLength(2)
+  })
+})
+
 describe("PageHeader", () => {
   it("titles the page, links back and switches sections in place", async () => {
     const back = jest.fn()
     const onSectionChange = jest.fn()
     await render(
-      <PageHeader title="Northwind" back={{ label: "Projects", href: "/projects" }} onBack={back} sections={[{ id: "overview", label: "Overview", isDisabled: true }, { id: "activity", label: "Activity" }, { id: "files", label: "Files" }]} onSectionChange={onSectionChange}>
+      <PageHeader title="kaayo" back={{ label: "Projects", href: "/projects" }} onBack={back} sections={[{ id: "overview", label: "Overview", isDisabled: true }, { id: "activity", label: "Activity" }, { id: "files", label: "Files" }]} onSectionChange={onSectionChange}>
         <Text>Overview panel</Text>
         <Text>Activity panel</Text>
         <Text>Files panel</Text>
       </PageHeader>,
     )
-    expect(screen.getByRole("heading", { name: "Northwind" }).props["aria-level"]).toBe(1)
+    expect(screen.getByRole("heading", { name: "kaayo" }).props["aria-level"]).toBe(1)
     await fireEvent.press(screen.getByRole("link", { name: "Projects" }))
     expect(back).toHaveBeenCalledTimes(1)
     expect(screen.getByText("Activity panel")).toBeTruthy()

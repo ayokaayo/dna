@@ -3,6 +3,7 @@ import { Animated, View } from "react-native"
 import Svg, { Circle } from "react-native-svg"
 import { useSpin } from "../lib/motion.ts"
 import { useTheme } from "../theme.tsx"
+import { Hug } from "../lib/hug.tsx"
 
 export type SpinnerProps = InputPropsOf<typeof SpinnerContract>
 
@@ -23,15 +24,17 @@ export function Spinner(props: SpinnerProps) {
   const p = parseProps(SpinnerContract, props)
   const { tokens, color } = useTheme()
   return (
-    <View
-      testID="dna:Spinner"
-      role="progressbar"
-      accessible
-      accessibilityLabel={p.label}
-      accessibilityState={{ busy: true }}
-      style={{ alignSelf: "flex-start" }}
-    >
-      <SpinnerGlyph size={tokens.iconSize[p.size]} color={color.fg[p.color]} />
-    </View>
+    <Hug>
+      <View
+        testID="dna:Spinner"
+        role="progressbar"
+        accessible
+        accessibilityLabel={p.label}
+        accessibilityState={{ busy: true }}
+       
+      >
+        <SpinnerGlyph size={tokens.iconSize[p.size]} color={color.fg[p.color]} />
+      </View>
+    </Hug>
   )
 }

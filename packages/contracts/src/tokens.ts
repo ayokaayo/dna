@@ -28,13 +28,16 @@ export const ICON_NAMES = [
   "chevron-up", "chevron-down", "chevron-left", "chevron-right",
   "arrow-up", "arrow-down", "arrow-left", "arrow-right", "external-link",
   "search", "filter", "sort", "sliders", "refresh",
-  "settings", "menu", "more-horizontal", "more-vertical", "grid",
+  "settings", "menu", "sidebar", "more-horizontal", "more-vertical", "grid",
   "trash", "pencil", "copy", "link", "share", "download", "upload",
   "info", "help", "alert-triangle", "alert-circle", "check-circle", "x-circle",
   "user", "users", "lock", "unlock", "eye", "eye-off", "sign-out",
-  "home", "folder", "file", "image", "camera",
-  "mail", "phone", "bell", "calendar", "clock", "map-pin", "globe",
-  "star", "heart", "sun", "moon",
+  "home", "folder", "file", "image", "camera", "database",
+  "mail", "phone", "mobile", "monitor", "bell", "calendar", "clock", "map-pin", "globe",
+  "star", "sparkle", "dna", "heart", "sun", "moon",
+  // Working with agents.
+  "send", "stop", "paperclip", "mic", "thumbs-up", "thumbs-down", "bot", "brain", "wrench", "terminal",
+  "code", "play", "pause", "quote", "book", "list-checks", "hand", "shield", "lightbulb", "chat",
 ] as const
 export const IconName = z.enum(ICON_NAMES).describe("Icon name from the DNA icon set")
 export type IconNameValue = (typeof ICON_NAMES)[number]

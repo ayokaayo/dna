@@ -1,7 +1,7 @@
 import { readFileSync } from "node:fs"
 import { describe, expect, it } from "vitest"
 import { contrast, fromHex, toHex, toSrgb } from "../build/theme/color.ts"
-import { generateTheme, harmonise, PALETTE_BASE, ThemeError } from "../build/theme/generate.ts"
+import { generateTheme, harmonise, PALETTE_BASE } from "../build/theme/generate.ts"
 import type { ThemeParamsInput } from "../build/theme/schema.ts"
 
 const zero = JSON.parse(readFileSync(new URL("../src/themes/zero.theme.json", import.meta.url), "utf8")) as ThemeParamsInput
@@ -55,7 +55,7 @@ describe("theme generator", () => {
           minContrast: 4.5,
           accent: next() < 0.5 ? "brand" : "neutral",
           text: next() < 0.5 ? "crisp" : "soft",
-          strokes: next() < 0.5 ? "minimum" : "strong",
+          strokes: (["soft", "minimum", "strong"] as const)[Math.floor(next() * 3)]!,
         },
         type: { ...zero.type, baseSize: 13 + Math.round(next() * 5), ratio: 1.1 + next() * 0.3 },
         space: { base: 2 + Math.round(next() * 6), density: 0.8 + next() * 0.5 },
@@ -65,6 +65,20 @@ describe("theme generator", () => {
       for (const c of theme.contrast) expect(c.ratio, `${theme.name} ${c.mode} ${c.role}`).toBeGreaterThanOrEqual(c.min)
       expect(leafNames(theme.shared).concat(leafNames(theme.modes.light)).sort()).toEqual(names)
     }
+  })
+
+  it("proves subtle text as text, on the field it sits on, in both modes", () => {
+    const theme = generateTheme(zero)
+    for (const mode of ["light", "dark"] as const) {
+      const check = theme.contrast.find((c) => c.mode === mode && c.role === "fg.subtle")!
+      expect(check.against).toBe("bg.field")
+      expect(check.min).toBe(4.5)
+      expect(check.ratio).toBeGreaterThanOrEqual(4.5)
+    }
+  })
+
+  it("refuses a text minimum below AA", () => {
+    expect(() => generateTheme({ ...zero, color: { ...zero.color, minContrast: 3 } })).toThrow()
   })
 
   it("meets a stricter AAA target by moving roles along their scales", () => {
@@ -136,6 +150,26 @@ describe("macro controls", () => {
     expect(role(soft, "light", "border.control").$value).toBe("{color.neutral.600}")
   })
 
+  it("soft strokes rest as a hairline on a grey field, and still reach 3:1 on hover and focus", () => {
+    const soft = generateTheme({ ...zero, color: { ...zero.color, strokes: "soft" } })
+    expect(role(soft, "light", "border.control").$value).toBe("{color.neutral.300}")
+    expect(role(soft, "light", "bg.field").$value).toBe("{color.neutral.100}")
+    for (const mode of ["light", "dark"] as const) {
+      const hover = soft.contrast.find((c) => c.mode === mode && c.role === "border.control-hover")!
+      const focus = soft.contrast.find((c) => c.mode === mode && c.role === "border.focus")!
+      expect(hover.ratio).toBeGreaterThanOrEqual(3)
+      expect(focus.ratio).toBeGreaterThanOrEqual(3)
+    }
+  })
+
+  it("tracks headings by the theme's tracking and leaves body text alone", () => {
+    const text = (t: ReturnType<typeof generateTheme>) => t.shared.text as Record<string, Record<string, { $value: { letterSpacing: { value: number } } }>>
+    const tight = generateTheme({ ...zero, type: { ...zero.type, tracking: -0.02 } })
+    expect(text(tight).heading!.lg!.$value.letterSpacing.value).toBeLessThan(0)
+    expect(text(tight).body!.md!.$value.letterSpacing.value).toBe(0)
+    expect(text(generateTheme({ ...zero, type: { ...zero.type, tracking: 0 } })).heading!.lg!.$value.letterSpacing.value).toBe(0)
+  })
+
   it("sets the stroke width and thickens it by one for focus", () => {
     const w = (n: 1 | 2 | 3) => (generateTheme({ ...zero, shape: { ...zero.shape, stroke: n } }).shared.border as Record<string, Record<string, { $value: { value: number } }>>).width!
     expect(w(1).default!.$value.value).toBe(1)
@@ -186,5 +220,14 @@ describe("generated CSS", () => {
   })
   it("lets a scoped theme on the root element follow the OS dark setting", () => {
     expect(css).toMatch(/:root\[data-dna-theme="zero"\]:not\(\[data-theme\]\)/)
+  })
+})
+
+describe("Tailwind theme", () => {
+  it("writes breakpoints as values, since media queries can't read variables", () => {
+    const css = readFileSync(new URL("../generated/theme.css", import.meta.url), "utf8")
+    const breakpoints = css.match(/--breakpoint-[a-z]+: [^;]+;/g) ?? []
+    expect(breakpoints.length).toBeGreaterThan(0)
+    for (const line of breakpoints) expect(line).toMatch(/: \d+px;$/)
   })
 })

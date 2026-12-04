@@ -165,7 +165,7 @@ export function Tabs(props: TabsProps) {
   return (
     <View testID="dna:Tabs" style={{ gap: tokens.space.md, minWidth: 0 }}>
       {list}
-      {panels.length > 0 && <View testID="dna:TabPanel">{panels[index]}</View>}
+      {panels.length > 0 && (p.keepMounted ? panels.map((panel, i) => <View key={p.tabs[i]!.id} testID="dna:TabPanel" style={{ display: i === index ? "flex" : "none" }} accessibilityElementsHidden={i !== index} importantForAccessibility={i !== index ? "no-hide-descendants" : "auto"}>{panel}</View>) : <View testID="dna:TabPanel">{panels[index]}</View>)}
     </View>
   )
 }

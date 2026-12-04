@@ -39,6 +39,7 @@ export const TabsContract = defineContract({
       label: z.string().min(1).max(40).describe("Names the tab list for screen readers; not shown"),
       variant: z.enum(["line", "progress", "index"]).default("line"),
       tabs: z.array(Tab).min(2).max(6),
+      keepMounted: z.boolean().default(false).describe("Keep inactive panels mounted so drafts and scroll state survive tab changes; inactive panels remain hidden"),
       defaultValue: z.string().optional().describe("The tab selected at first; the first tab when absent"),
       size: ControlSize.extract(["sm", "md"]).default("md").describe("progress steps are one control size taller"),
     })

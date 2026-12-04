@@ -52,8 +52,8 @@ export const ListItemContract = defineContract({
     notes: ["A linked row is one link named by its title; the description and note are read after it."],
   },
   examples: [
-    { name: "File", props: { icon: "file", title: "Q3 report.pdf", description: "Shared by Ana Costa", meta: "2.4 MB" } },
-    { name: "Person", props: { avatar: { name: "Rui Lopes" }, title: "Rui Lopes", description: "rui@northwind.com", href: "#people-rui" } },
+    { name: "File", props: { icon: "file", title: "Q3 report.pdf", description: "Shared by Vinna Garciano", meta: "2.4 MB" } },
+    { name: "Person", props: { avatar: { name: "Catalin Sendresc" }, title: "Catalin Sendresc", description: "catalin@kaayo.com", href: "#people-catalin" } },
     { name: "Setting", props: { icon: "bell", title: "Notifications", meta: "On", href: "#notifications" } },
   ],
 })

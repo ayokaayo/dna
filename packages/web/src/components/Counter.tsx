@@ -25,7 +25,7 @@ const counter = tv({
 /** The circle alone, for components that show a count: the number is hidden from screen readers, which hear `spoken`. */
 export function CounterMark({ value, max = 99, tone = "neutral" }: { value: number; max?: number; tone?: Tone }) {
   return (
-    <span aria-hidden className={counter({ tone })}>
+    <span aria-hidden className={counter({ tone })} data-counter="">
       {value > max ? `${max}+` : value}
     </span>
   )
