@@ -101,7 +101,8 @@ for (const [name, contract] of Object.entries(catalog) as Array<[string, Contrac
           const el = exampleProps.type === "password" ? screen.getByLabelText(expected) : screen.getByRole(actual, { name: nameMatch })
           expect(el).toBeTruthy()
         }
-      })
+        // axe over a full-month roster (about 1,100 cells) takes several seconds on CI.
+      }, 30_000)
     }
   })
 }
