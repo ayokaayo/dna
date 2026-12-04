@@ -1,0 +1,763 @@
+{
+  "version": 1,
+  "title": "Workspace",
+  "root": {
+    "type": "AppShell",
+    "props": {
+      "assistantOpen": true
+    },
+    "slots": {
+      "header": [
+        {
+          "type": "TopNav",
+          "props": {
+            "title": "Dashboard"
+          },
+          "slots": {
+            "actions": [
+              {
+                "type": "Button",
+                "props": {
+                  "label": "Support",
+                  "iconStart": "help",
+                  "variant": "tertiary"
+                }
+              },
+              {
+                "type": "Avatar",
+                "props": {
+                  "name": "Miguel Ferreira",
+                  "size": "sm"
+                }
+              }
+            ]
+          }
+        }
+      ],
+      "sidebar": [
+        {
+          "type": "Sidebar",
+          "props": {
+            "current": "dashboard",
+            "groups": [
+              {
+                "items": [
+                  {
+                    "id": "dashboard",
+                    "label": "Dashboard",
+                    "icon": "home",
+                    "href": "#dashboard"
+                  },
+                  {
+                    "id": "recents",
+                    "label": "Recents",
+                    "icon": "clock",
+                    "href": "#recents"
+                  },
+                  {
+                    "id": "inbox",
+                    "label": "Inbox",
+                    "icon": "mail",
+                    "href": "#inbox",
+                    "count": 3
+                  },
+                  {
+                    "id": "insights",
+                    "label": "Insights",
+                    "icon": "eye",
+                    "href": "#insights",
+                    "badge": "New"
+                  }
+                ]
+              },
+              {
+                "label": "Build",
+                "items": [
+                  {
+                    "id": "projects",
+                    "label": "Projects",
+                    "icon": "folder",
+                    "href": "#projects",
+                    "count": 14
+                  },
+                  {
+                    "id": "storage",
+                    "label": "Storage & databases",
+                    "icon": "database",
+                    "items": [
+                      {
+                        "id": "files",
+                        "label": "Files",
+                        "href": "#files"
+                      },
+                      {
+                        "id": "tables",
+                        "label": "Tables",
+                        "href": "#tables"
+                      },
+                      {
+                        "id": "backups",
+                        "label": "Backups",
+                        "href": "#backups",
+                        "badge": "Beta"
+                      }
+                    ]
+                  },
+                  {
+                    "id": "calendar",
+                    "label": "Calendar",
+                    "icon": "calendar",
+                    "href": "#calendar"
+                  }
+                ]
+              },
+              {
+                "label": "Studio",
+                "items": [
+                  {
+                    "id": "team",
+                    "label": "Team",
+                    "icon": "users",
+                    "href": "#team"
+                  },
+                  {
+                    "id": "invoices",
+                    "label": "Invoices",
+                    "icon": "file",
+                    "href": "#invoices"
+                  },
+                  {
+                    "id": "settings",
+                    "label": "Settings",
+                    "icon": "settings",
+                    "href": "#settings"
+                  }
+                ]
+              }
+            ],
+            "rememberAs": "workspace"
+          },
+          "slots": {
+            "header": [
+              {
+                "type": "Popover",
+                "props": {
+                  "label": "Switch account",
+                  "search": {
+                    "placeholder": "Search accounts..."
+                  },
+                  "options": [
+                    {
+                      "id": "kaayo",
+                      "label": "kaayo studio"
+                    },
+                    {
+                      "id": "atlas",
+                      "label": "Atlas"
+                    },
+                    {
+                      "id": "miguel",
+                      "label": "Miguel Ferreira"
+                    }
+                  ],
+                  "selected": "kaayo",
+                  "actions": [
+                    {
+                      "id": "create",
+                      "label": "Create account",
+                      "icon": "plus"
+                    }
+                  ]
+                },
+                "slots": {
+                  "trigger": [
+                    {
+                      "type": "Button",
+                      "props": {
+                        "label": "kaayo studio",
+                        "iconStart": "users",
+                        "iconEnd": "chevron-down",
+                        "variant": "tertiary"
+                      }
+                    }
+                  ]
+                }
+              }
+            ],
+            "search": [
+              {
+                "type": "CommandPalette",
+                "props": {
+                  "groups": [
+                    {
+                      "label": "Pages",
+                      "items": [
+                        {
+                          "id": "go-dashboard",
+                          "label": "Dashboard",
+                          "icon": "home",
+                          "href": "#dashboard"
+                        },
+                        {
+                          "id": "go-recents",
+                          "label": "Recents",
+                          "icon": "clock",
+                          "href": "#recents"
+                        },
+                        {
+                          "id": "go-inbox",
+                          "label": "Inbox",
+                          "icon": "mail",
+                          "href": "#inbox"
+                        },
+                        {
+                          "id": "go-insights",
+                          "label": "Insights",
+                          "icon": "eye",
+                          "href": "#insights"
+                        },
+                        {
+                          "id": "go-projects",
+                          "label": "Projects",
+                          "icon": "folder",
+                          "href": "#projects"
+                        },
+                        {
+                          "id": "go-files",
+                          "label": "Files",
+                          "description": "Storage & databases",
+                          "icon": "database",
+                          "href": "#files"
+                        },
+                        {
+                          "id": "go-tables",
+                          "label": "Tables",
+                          "description": "Storage & databases",
+                          "icon": "database",
+                          "href": "#tables"
+                        },
+                        {
+                          "id": "go-backups",
+                          "label": "Backups",
+                          "description": "Storage & databases",
+                          "icon": "database",
+                          "href": "#backups"
+                        },
+                        {
+                          "id": "go-calendar",
+                          "label": "Calendar",
+                          "icon": "calendar",
+                          "href": "#calendar"
+                        },
+                        {
+                          "id": "go-team",
+                          "label": "Team",
+                          "icon": "users",
+                          "href": "#team",
+                          "keywords": [
+                            "people",
+                            "members"
+                          ]
+                        },
+                        {
+                          "id": "go-invoices",
+                          "label": "Invoices",
+                          "icon": "file",
+                          "href": "#invoices",
+                          "keywords": [
+                            "billing",
+                            "payments"
+                          ]
+                        },
+                        {
+                          "id": "go-settings",
+                          "label": "Settings",
+                          "icon": "settings",
+                          "href": "#settings",
+                          "keywords": [
+                            "preferences",
+                            "account"
+                          ]
+                        }
+                      ]
+                    },
+                    {
+                      "label": "Actions",
+                      "items": [
+                        {
+                          "id": "new-project",
+                          "label": "New project",
+                          "icon": "plus",
+                          "shortcut": [
+                            "N"
+                          ]
+                        },
+                        {
+                          "id": "invite",
+                          "label": "Invite people",
+                          "icon": "users",
+                          "description": "Add someone to kaayo studio"
+                        },
+                        {
+                          "id": "ask-ai",
+                          "label": "Ask AI",
+                          "icon": "dna"
+                        }
+                      ]
+                    }
+                  ]
+                },
+                "slots": {
+                  "trigger": [
+                    {
+                      "type": "SearchBar",
+                      "props": {
+                        "label": "Quick search",
+                        "placeholder": "Quick search..."
+                      }
+                    }
+                  ]
+                }
+              }
+            ],
+            "footer": [
+              {
+                "type": "StatusDot",
+                "props": {
+                  "label": "All systems normal",
+                  "tone": "success"
+                }
+              },
+              {
+                "type": "Button",
+                "props": {
+                  "label": "New project",
+                  "hideLabel": true,
+                  "iconStart": "plus",
+                  "variant": "tertiary"
+                }
+              }
+            ]
+          }
+        }
+      ],
+      "default": [
+        {
+          "type": "Stack",
+          "props": {
+            "gap": "xl"
+          },
+          "slots": {
+            "default": [
+              {
+                "type": "PageHeader",
+                "props": {
+                  "title": "Dashboard",
+                  "description": "kaayo studio, last 30 days."
+                },
+                "slots": {
+                  "actions": [
+                    {
+                      "type": "Button",
+                      "props": {
+                        "label": "Export",
+                        "iconStart": "download"
+                      }
+                    },
+                    {
+                      "type": "Button",
+                      "props": {
+                        "label": "New project",
+                        "variant": "primary",
+                        "iconStart": "plus"
+                      }
+                    }
+                  ]
+                }
+              },
+              {
+                "type": "Grid",
+                "props": {
+                  "columns": 4,
+                  "gap": "md",
+                  "compactColumns": 2
+                },
+                "slots": {
+                  "default": [
+                    {
+                      "type": "Metric",
+                      "props": {
+                        "label": "Revenue",
+                        "value": "€48,200",
+                        "change": {
+                          "label": "+12% vs last month",
+                          "direction": "up",
+                          "sentiment": "positive"
+                        }
+                      }
+                    },
+                    {
+                      "type": "Metric",
+                      "props": {
+                        "label": "Active projects",
+                        "value": "14",
+                        "change": {
+                          "label": "+2",
+                          "direction": "up",
+                          "sentiment": "neutral"
+                        }
+                      }
+                    },
+                    {
+                      "type": "Metric",
+                      "props": {
+                        "label": "Overdue invoices",
+                        "value": "3",
+                        "change": {
+                          "label": "+1",
+                          "direction": "up",
+                          "sentiment": "negative"
+                        }
+                      }
+                    },
+                    {
+                      "type": "Metric",
+                      "props": {
+                        "label": "Cloud costs",
+                        "value": "€3,120",
+                        "change": {
+                          "label": "−8%",
+                          "direction": "down",
+                          "sentiment": "positive"
+                        }
+                      }
+                    }
+                  ]
+                }
+              },
+              {
+                "type": "AgentRuns",
+                "props": {
+                  "runs": [
+                    {
+                      "id": "invoices",
+                      "title": "Chase the overdue invoices",
+                      "status": "waiting",
+                      "detail": "Waiting for you to approve 3 reminder emails",
+                      "updated": "5m ago"
+                    },
+                    {
+                      "id": "costs",
+                      "title": "Find where cloud costs dropped",
+                      "status": "running",
+                      "detail": "Reading March billing",
+                      "progress": {
+                        "done": 2,
+                        "total": 4
+                      },
+                      "updated": "now"
+                    },
+                    {
+                      "id": "brief",
+                      "title": "Write the Monday client brief",
+                      "status": "done",
+                      "detail": "Ready to read",
+                      "updated": "1h ago"
+                    }
+                  ]
+                }
+              },
+              {
+                "type": "Grid",
+                "props": {
+                  "columns": 2,
+                  "gap": "xl"
+                },
+                "slots": {
+                  "default": [
+                    {
+                      "type": "Section",
+                      "props": {
+                        "title": "Projects",
+                        "description": "Most recently updated first."
+                      },
+                      "slots": {
+                        "actions": [
+                          {
+                            "type": "Link",
+                            "props": {
+                              "label": "View all",
+                              "href": "#projects",
+                              "style": "label.md"
+                            }
+                          }
+                        ],
+                        "default": [
+                          {
+                            "type": "List",
+                            "props": {
+                              "label": "Projects"
+                            },
+                            "slots": {
+                              "default": [
+                                {
+                                  "type": "ListItem",
+                                  "props": {
+                                    "icon": "folder",
+                                    "title": "kaayo redesign",
+                                    "description": "Checkout and account pages",
+                                    "meta": "Today",
+                                    "href": "#p-kaayo"
+                                  }
+                                },
+                                {
+                                  "type": "ListItem",
+                                  "props": {
+                                    "icon": "folder",
+                                    "title": "Atlas onboarding",
+                                    "description": "Five-step setup flow",
+                                    "meta": "Yesterday",
+                                    "href": "#p-atlas"
+                                  }
+                                },
+                                {
+                                  "type": "ListItem",
+                                  "props": {
+                                    "icon": "folder",
+                                    "title": "Harbor brand",
+                                    "description": "Logo, type and colour",
+                                    "meta": "Mon",
+                                    "href": "#p-harbor"
+                                  }
+                                }
+                              ]
+                            }
+                          }
+                        ]
+                      }
+                    },
+                    {
+                      "type": "Section",
+                      "props": {
+                        "title": "Invoices",
+                        "description": "Awaiting payment."
+                      },
+                      "slots": {
+                        "actions": [
+                          {
+                            "type": "Link",
+                            "props": {
+                              "label": "View all",
+                              "href": "#invoices",
+                              "style": "label.md"
+                            }
+                          }
+                        ],
+                        "default": [
+                          {
+                            "type": "Table",
+                            "props": {
+                              "label": "Invoices awaiting payment",
+                              "density": "compact",
+                              "columns": [
+                                {
+                                  "id": "client",
+                                  "header": "Client",
+                                  "isRowHeader": true,
+                                  "width": "fill"
+                                },
+                                {
+                                  "id": "status",
+                                  "header": "Status",
+                                  "kind": "badge"
+                                },
+                                {
+                                  "id": "amount",
+                                  "header": "Amount (€)",
+                                  "kind": "number"
+                                }
+                              ],
+                              "rows": [
+                                {
+                                  "id": "i1",
+                                  "cells": {
+                                    "client": "Atlas",
+                                    "status": {
+                                      "label": "Overdue",
+                                      "tone": "danger"
+                                    },
+                                    "amount": 4200
+                                  }
+                                },
+                                {
+                                  "id": "i2",
+                                  "cells": {
+                                    "client": "Harbor",
+                                    "status": {
+                                      "label": "Due soon",
+                                      "tone": "warning"
+                                    },
+                                    "amount": 1850
+                                  }
+                                },
+                                {
+                                  "id": "i3",
+                                  "cells": {
+                                    "client": "kaayo",
+                                    "status": {
+                                      "label": "Sent",
+                                      "tone": "neutral"
+                                    },
+                                    "amount": 9600
+                                  }
+                                }
+                              ]
+                            }
+                          }
+                        ]
+                      }
+                    }
+                  ]
+                }
+              },
+              {
+                "type": "Section",
+                "props": {
+                  "title": "Team"
+                },
+                "slots": {
+                  "default": [
+                    {
+                      "type": "Grid",
+                      "props": {
+                        "columns": 3,
+                        "gap": "md"
+                      },
+                      "slots": {
+                        "default": [
+                          {
+                            "type": "Card",
+                            "props": {
+                              "title": "Vinna Garciano",
+                              "description": "Design lead · 3 projects",
+                              "level": 3
+                            },
+                            "slots": {
+                              "meta": [
+                                {
+                                  "type": "StatusDot",
+                                  "props": {
+                                    "tone": "success",
+                                    "label": "Online"
+                                  }
+                                }
+                              ]
+                            }
+                          },
+                          {
+                            "type": "Card",
+                            "props": {
+                              "title": "Catalin Sendresc",
+                              "description": "Engineer · 5 projects",
+                              "level": 3
+                            },
+                            "slots": {
+                              "meta": [
+                                {
+                                  "type": "StatusDot",
+                                  "props": {
+                                    "tone": "neutral",
+                                    "label": "Away"
+                                  }
+                                }
+                              ]
+                            }
+                          },
+                          {
+                            "type": "Card",
+                            "props": {
+                              "title": "Miguel Ferreira",
+                              "description": "Founder · 14 projects",
+                              "level": 3
+                            },
+                            "slots": {
+                              "meta": [
+                                {
+                                  "type": "StatusDot",
+                                  "props": {
+                                    "tone": "success",
+                                    "label": "Online"
+                                  }
+                                }
+                              ]
+                            }
+                          }
+                        ]
+                      }
+                    }
+                  ]
+                }
+              }
+            ]
+          }
+        }
+      ],
+      "assistant": [
+        {
+          "type": "AssistantPanel",
+          "props": {
+            "title": "Ask DNA"
+          },
+          "slots": {
+            "actions": [
+              {
+                "type": "Button",
+                "props": {
+                  "label": "New chat",
+                  "hideLabel": true,
+                  "iconStart": "plus",
+                  "variant": "tertiary"
+                }
+              }
+            ],
+            "default": [
+              {
+                "type": "Conversation",
+                "props": {
+                  "label": "Chat with DNA"
+                },
+                "slots": {
+                  "default": [
+                    {
+                      "type": "Message",
+                      "props": {
+                        "role": "user",
+                        "text": "Which projects need attention this week?"
+                      }
+                    },
+                    {
+                      "type": "Message",
+                      "props": {
+                        "role": "assistant",
+                        "author": "DNA",
+                        "text": "Two of them:\n\n- **Atlas** has three reviews waiting on you.\n- **kaayo** misses its milestone on Friday unless the API work starts now."
+                      }
+                    }
+                  ],
+                  "composer": [
+                    {
+                      "type": "PromptInput",
+                      "props": {
+                        "placeholder": "Ask about this workspace"
+                      }
+                    }
+                  ]
+                }
+              }
+            ]
+          }
+        }
+      ]
+    }
+  }
+}

@@ -1,0 +1,320 @@
+{
+  "date": "2026-10-15",
+  "base": "663f415",
+  "branch": "codex/expressive-vocabulary",
+  "scope": "Implementation verification and one fresh-context instruction-only consumer smoke test, migrated after user visual review; no measured success rate or real device test",
+  "tests": {
+    "tasksPassed": 11,
+    "cachedTasks": 6,
+    "web": 486,
+    "native": 430
+  },
+  "typecheck": {
+    "tasksPassed": 10,
+    "cachedTasks": 2
+  },
+  "lint": "passed",
+  "validScreens": {
+    "existing": 6,
+    "new": 5
+  },
+  "report": {
+    "imagesLoaded": 30,
+    "linksLoaded": 90,
+    "errors": []
+  },
+  "browserChecks": [
+    {
+      "theme": "zero",
+      "screen": "onboarding",
+      "mode": "light",
+      "rowHeight": null,
+      "coverMargin": null,
+      "violations": [],
+      "browserErrors": []
+    },
+    {
+      "theme": "zero",
+      "screen": "files",
+      "mode": "light",
+      "rowHeight": 51.34375,
+      "coverMargin": "0px",
+      "violations": [],
+      "browserErrors": []
+    },
+    {
+      "theme": "zero",
+      "screen": "empty",
+      "mode": "light",
+      "rowHeight": null,
+      "coverMargin": null,
+      "violations": [],
+      "browserErrors": []
+    },
+    {
+      "theme": "zero",
+      "screen": "research",
+      "mode": "light",
+      "rowHeight": 51.84375,
+      "coverMargin": "0px",
+      "violations": [],
+      "browserErrors": []
+    },
+    {
+      "theme": "zero",
+      "screen": "consumer-research",
+      "mode": "light",
+      "rowHeight": 51.84375,
+      "coverMargin": "0px",
+      "violations": [],
+      "browserErrors": []
+    },
+    {
+      "theme": "zero",
+      "screen": "onboarding",
+      "mode": "dark",
+      "rowHeight": null,
+      "coverMargin": null,
+      "violations": [],
+      "browserErrors": []
+    },
+    {
+      "theme": "zero",
+      "screen": "files",
+      "mode": "dark",
+      "rowHeight": 51.34375,
+      "coverMargin": "0px",
+      "violations": [],
+      "browserErrors": []
+    },
+    {
+      "theme": "zero",
+      "screen": "empty",
+      "mode": "dark",
+      "rowHeight": null,
+      "coverMargin": null,
+      "violations": [],
+      "browserErrors": []
+    },
+    {
+      "theme": "zero",
+      "screen": "research",
+      "mode": "dark",
+      "rowHeight": 51.84375,
+      "coverMargin": "0px",
+      "violations": [],
+      "browserErrors": []
+    },
+    {
+      "theme": "zero",
+      "screen": "consumer-research",
+      "mode": "dark",
+      "rowHeight": 51.84375,
+      "coverMargin": "0px",
+      "violations": [],
+      "browserErrors": []
+    },
+    {
+      "theme": "punch",
+      "screen": "onboarding",
+      "mode": "light",
+      "rowHeight": null,
+      "coverMargin": null,
+      "violations": [],
+      "browserErrors": []
+    },
+    {
+      "theme": "punch",
+      "screen": "files",
+      "mode": "light",
+      "rowHeight": 49.640625,
+      "coverMargin": "0px",
+      "violations": [],
+      "browserErrors": []
+    },
+    {
+      "theme": "punch",
+      "screen": "empty",
+      "mode": "light",
+      "rowHeight": null,
+      "coverMargin": null,
+      "violations": [],
+      "browserErrors": []
+    },
+    {
+      "theme": "punch",
+      "screen": "research",
+      "mode": "light",
+      "rowHeight": 51.140625,
+      "coverMargin": "0px",
+      "violations": [],
+      "browserErrors": []
+    },
+    {
+      "theme": "punch",
+      "screen": "consumer-research",
+      "mode": "light",
+      "rowHeight": 51.140625,
+      "coverMargin": "0px",
+      "violations": [],
+      "browserErrors": []
+    },
+    {
+      "theme": "punch",
+      "screen": "onboarding",
+      "mode": "dark",
+      "rowHeight": null,
+      "coverMargin": null,
+      "violations": [],
+      "browserErrors": []
+    },
+    {
+      "theme": "punch",
+      "screen": "files",
+      "mode": "dark",
+      "rowHeight": 49.640625,
+      "coverMargin": "0px",
+      "violations": [],
+      "browserErrors": []
+    },
+    {
+      "theme": "punch",
+      "screen": "empty",
+      "mode": "dark",
+      "rowHeight": null,
+      "coverMargin": null,
+      "violations": [],
+      "browserErrors": []
+    },
+    {
+      "theme": "punch",
+      "screen": "research",
+      "mode": "dark",
+      "rowHeight": 51.140625,
+      "coverMargin": "0px",
+      "violations": [],
+      "browserErrors": []
+    },
+    {
+      "theme": "punch",
+      "screen": "consumer-research",
+      "mode": "dark",
+      "rowHeight": 51.140625,
+      "coverMargin": "0px",
+      "violations": [],
+      "browserErrors": []
+    },
+    {
+      "theme": "orbit",
+      "screen": "onboarding",
+      "mode": "light",
+      "rowHeight": null,
+      "coverMargin": null,
+      "violations": [],
+      "browserErrors": []
+    },
+    {
+      "theme": "orbit",
+      "screen": "files",
+      "mode": "light",
+      "rowHeight": 50,
+      "coverMargin": "0px",
+      "violations": [],
+      "browserErrors": []
+    },
+    {
+      "theme": "orbit",
+      "screen": "empty",
+      "mode": "light",
+      "rowHeight": null,
+      "coverMargin": null,
+      "violations": [],
+      "browserErrors": []
+    },
+    {
+      "theme": "orbit",
+      "screen": "research",
+      "mode": "light",
+      "rowHeight": 50.5,
+      "coverMargin": "0px",
+      "violations": [],
+      "browserErrors": []
+    },
+    {
+      "theme": "orbit",
+      "screen": "consumer-research",
+      "mode": "light",
+      "rowHeight": 50.5,
+      "coverMargin": "0px",
+      "violations": [],
+      "browserErrors": []
+    },
+    {
+      "theme": "orbit",
+      "screen": "onboarding",
+      "mode": "dark",
+      "rowHeight": null,
+      "coverMargin": null,
+      "violations": [],
+      "browserErrors": []
+    },
+    {
+      "theme": "orbit",
+      "screen": "files",
+      "mode": "dark",
+      "rowHeight": 50,
+      "coverMargin": "0px",
+      "violations": [],
+      "browserErrors": []
+    },
+    {
+      "theme": "orbit",
+      "screen": "empty",
+      "mode": "dark",
+      "rowHeight": null,
+      "coverMargin": null,
+      "violations": [],
+      "browserErrors": []
+    },
+    {
+      "theme": "orbit",
+      "screen": "research",
+      "mode": "dark",
+      "rowHeight": 50.5,
+      "coverMargin": "0px",
+      "violations": [],
+      "browserErrors": []
+    },
+    {
+      "theme": "orbit",
+      "screen": "consumer-research",
+      "mode": "dark",
+      "rowHeight": 50.5,
+      "coverMargin": "0px",
+      "violations": [],
+      "browserErrors": []
+    },
+    {
+      "check": "long-cover-web-and-native",
+      "overflow": [
+        {
+          "width": 192,
+          "scroll": 192
+        },
+        {
+          "width": 286,
+          "scroll": 286
+        }
+      ]
+    }
+  ],
+  "visualDirection": "Typography, backgrounds, UI/document/chart sketches. Removed Motif, Illustration.motif, Avatar.decoration and orbit/blocks cover art; meaningful icons/status retained.",
+  "consumerSmokeTest": {
+    "cases": 1,
+    "inputs": "text brief and generated catalog/code references; no screenshots or existing examples",
+    "firstValidationIssues": 0,
+    "originalContractRevision": "4a13105",
+    "subsequentMigration": "Implementing agent removed motif/decoration props and changed cover variant to wireframe after user feedback. Current example is not an unmodified agent output.",
+    "originalSpecSha256": "8117d90e914f862ba94af27a9153950448cd55d12dce20cf7137dc743920571a"
+  }
+}

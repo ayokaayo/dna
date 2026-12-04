@@ -1,0 +1,27 @@
+{
+  "name": "@dna/prototype",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "description": "A disposable pilot built with @dna/web: kaayo's release assistant. Hand-written JSX, local state, fake data, a scripted agent.",
+  "scripts": {
+    "dev": "pnpm --filter @dna/web build && vite",
+    "build": "vite build",
+    "preview": "vite preview",
+    "typecheck": "tsc -p tsconfig.json",
+    "test": "vitest run"
+  },
+  "dependencies": {
+    "@dna/web": "workspace:*",
+    "react": "19.2.3",
+    "react-dom": "19.2.3",
+    "@dna/contracts": "workspace:*"
+  },
+  "devDependencies": {
+    "@types/react": "19.2.18",
+    "@types/react-dom": "19.2.7",
+    "@vitejs/plugin-react": "6.1.1",
+    "vite": "8.3.1",
+    "vitest": "5.0.4"
+  }
+}

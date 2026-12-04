@@ -1,0 +1,405 @@
+{
+  "density": [
+    {
+      "key": "density-0.75-dashboard-light",
+      "density": 0.75,
+      "screen": "dashboard",
+      "mode": "light",
+      "contrastChecks": 46,
+      "web": {
+        "contentHeight": 572,
+        "gap": "24px",
+        "minButtonHeight": 27,
+        "firstButtonHeight": 27,
+        "headingFontSize": "24px",
+        "fullyVisibleListItems": 3,
+        "totalListItems": 3,
+        "horizontalOverflow": false
+      },
+      "native": {
+        "contentHeight": 1249,
+        "gap": "24px",
+        "minButtonHeight": 27,
+        "firstButtonHeight": 27,
+        "headingFontSize": "24px",
+        "fullyVisibleListItems": 3,
+        "totalListItems": 3,
+        "horizontalOverflow": false
+      },
+      "violations": [],
+      "browserErrors": []
+    },
+    {
+      "key": "density-0.75-dashboard-dark",
+      "density": 0.75,
+      "screen": "dashboard",
+      "mode": "dark",
+      "contrastChecks": 46,
+      "web": {
+        "contentHeight": 572,
+        "gap": "24px",
+        "minButtonHeight": 27,
+        "firstButtonHeight": 27,
+        "headingFontSize": "24px",
+        "fullyVisibleListItems": 3,
+        "totalListItems": 3,
+        "horizontalOverflow": false
+      },
+      "native": {
+        "contentHeight": 1249,
+        "gap": "24px",
+        "minButtonHeight": 27,
+        "firstButtonHeight": 27,
+        "headingFontSize": "24px",
+        "fullyVisibleListItems": 3,
+        "totalListItems": 3,
+        "horizontalOverflow": false
+      },
+      "violations": [],
+      "browserErrors": []
+    },
+    {
+      "key": "density-0.75-form-light",
+      "density": 0.75,
+      "screen": "form",
+      "mode": "light",
+      "contrastChecks": 46,
+      "web": {
+        "contentHeight": 504,
+        "gap": "18px",
+        "minButtonHeight": 27,
+        "firstButtonHeight": 27,
+        "headingFontSize": "24px",
+        "fullyVisibleListItems": 0,
+        "totalListItems": 0,
+        "horizontalOverflow": false
+      },
+      "native": {
+        "contentHeight": 898,
+        "gap": "18px",
+        "minButtonHeight": 27,
+        "firstButtonHeight": 27,
+        "headingFontSize": "24px",
+        "fullyVisibleListItems": 0,
+        "totalListItems": 0,
+        "horizontalOverflow": false
+      },
+      "violations": [],
+      "browserErrors": []
+    },
+    {
+      "key": "density-0.75-form-dark",
+      "density": 0.75,
+      "screen": "form",
+      "mode": "dark",
+      "contrastChecks": 46,
+      "web": {
+        "contentHeight": 504,
+        "gap": "18px",
+        "minButtonHeight": 27,
+        "firstButtonHeight": 27,
+        "headingFontSize": "24px",
+        "fullyVisibleListItems": 0,
+        "totalListItems": 0,
+        "horizontalOverflow": false
+      },
+      "native": {
+        "contentHeight": 898,
+        "gap": "18px",
+        "minButtonHeight": 27,
+        "firstButtonHeight": 27,
+        "headingFontSize": "24px",
+        "fullyVisibleListItems": 0,
+        "totalListItems": 0,
+        "horizontalOverflow": false
+      },
+      "violations": [],
+      "browserErrors": []
+    },
+    {
+      "key": "density-1-dashboard-light",
+      "density": 1,
+      "screen": "dashboard",
+      "mode": "light",
+      "contrastChecks": 46,
+      "web": {
+        "contentHeight": 652,
+        "gap": "32px",
+        "minButtonHeight": 36,
+        "firstButtonHeight": 36,
+        "headingFontSize": "24px",
+        "fullyVisibleListItems": 3,
+        "totalListItems": 3,
+        "horizontalOverflow": false
+      },
+      "native": {
+        "contentHeight": 1440,
+        "gap": "32px",
+        "minButtonHeight": 36,
+        "firstButtonHeight": 36,
+        "headingFontSize": "24px",
+        "fullyVisibleListItems": 3,
+        "totalListItems": 3,
+        "horizontalOverflow": false
+      },
+      "violations": [],
+      "browserErrors": []
+    },
+    {
+      "key": "density-1-dashboard-dark",
+      "density": 1,
+      "screen": "dashboard",
+      "mode": "dark",
+      "contrastChecks": 46,
+      "web": {
+        "contentHeight": 652,
+        "gap": "32px",
+        "minButtonHeight": 36,
+        "firstButtonHeight": 36,
+        "headingFontSize": "24px",
+        "fullyVisibleListItems": 3,
+        "totalListItems": 3,
+        "horizontalOverflow": false
+      },
+      "native": {
+        "contentHeight": 1440,
+        "gap": "32px",
+        "minButtonHeight": 36,
+        "firstButtonHeight": 36,
+        "headingFontSize": "24px",
+        "fullyVisibleListItems": 3,
+        "totalListItems": 3,
+        "horizontalOverflow": false
+      },
+      "violations": [],
+      "browserErrors": []
+    },
+    {
+      "key": "density-1-form-light",
+      "density": 1,
+      "screen": "form",
+      "mode": "light",
+      "contrastChecks": 46,
+      "web": {
+        "contentHeight": 603,
+        "gap": "24px",
+        "minButtonHeight": 36,
+        "firstButtonHeight": 36,
+        "headingFontSize": "24px",
+        "fullyVisibleListItems": 0,
+        "totalListItems": 0,
+        "horizontalOverflow": false
+      },
+      "native": {
+        "contentHeight": 1077,
+        "gap": "24px",
+        "minButtonHeight": 36,
+        "firstButtonHeight": 36,
+        "headingFontSize": "24px",
+        "fullyVisibleListItems": 0,
+        "totalListItems": 0,
+        "horizontalOverflow": false
+      },
+      "violations": [],
+      "browserErrors": []
+    },
+    {
+      "key": "density-1-form-dark",
+      "density": 1,
+      "screen": "form",
+      "mode": "dark",
+      "contrastChecks": 46,
+      "web": {
+        "contentHeight": 603,
+        "gap": "24px",
+        "minButtonHeight": 36,
+        "firstButtonHeight": 36,
+        "headingFontSize": "24px",
+        "fullyVisibleListItems": 0,
+        "totalListItems": 0,
+        "horizontalOverflow": false
+      },
+      "native": {
+        "contentHeight": 1077,
+        "gap": "24px",
+        "minButtonHeight": 36,
+        "firstButtonHeight": 36,
+        "headingFontSize": "24px",
+        "fullyVisibleListItems": 0,
+        "totalListItems": 0,
+        "horizontalOverflow": false
+      },
+      "violations": [],
+      "browserErrors": []
+    },
+    {
+      "key": "density-1.25-dashboard-light",
+      "density": 1.25,
+      "screen": "dashboard",
+      "mode": "light",
+      "contrastChecks": 46,
+      "web": {
+        "contentHeight": 748,
+        "gap": "40px",
+        "minButtonHeight": 45,
+        "firstButtonHeight": 45,
+        "headingFontSize": "24px",
+        "fullyVisibleListItems": 3,
+        "totalListItems": 3,
+        "horizontalOverflow": false
+      },
+      "native": {
+        "contentHeight": 1654,
+        "gap": "40px",
+        "minButtonHeight": 45,
+        "firstButtonHeight": 45,
+        "headingFontSize": "24px",
+        "fullyVisibleListItems": 3,
+        "totalListItems": 3,
+        "horizontalOverflow": false
+      },
+      "violations": [],
+      "browserErrors": []
+    },
+    {
+      "key": "density-1.25-dashboard-dark",
+      "density": 1.25,
+      "screen": "dashboard",
+      "mode": "dark",
+      "contrastChecks": 46,
+      "web": {
+        "contentHeight": 748,
+        "gap": "40px",
+        "minButtonHeight": 45,
+        "firstButtonHeight": 45,
+        "headingFontSize": "24px",
+        "fullyVisibleListItems": 3,
+        "totalListItems": 3,
+        "horizontalOverflow": false
+      },
+      "native": {
+        "contentHeight": 1654,
+        "gap": "40px",
+        "minButtonHeight": 45,
+        "firstButtonHeight": 45,
+        "headingFontSize": "24px",
+        "fullyVisibleListItems": 3,
+        "totalListItems": 3,
+        "horizontalOverflow": false
+      },
+      "violations": [],
+      "browserErrors": []
+    },
+    {
+      "key": "density-1.25-form-light",
+      "density": 1.25,
+      "screen": "form",
+      "mode": "light",
+      "contrastChecks": 46,
+      "web": {
+        "contentHeight": 702,
+        "gap": "30px",
+        "minButtonHeight": 45,
+        "firstButtonHeight": 45,
+        "headingFontSize": "24px",
+        "fullyVisibleListItems": 0,
+        "totalListItems": 0,
+        "horizontalOverflow": false
+      },
+      "native": {
+        "contentHeight": 1239,
+        "gap": "30px",
+        "minButtonHeight": 45,
+        "firstButtonHeight": 45,
+        "headingFontSize": "24px",
+        "fullyVisibleListItems": 0,
+        "totalListItems": 0,
+        "horizontalOverflow": false
+      },
+      "violations": [],
+      "browserErrors": []
+    },
+    {
+      "key": "density-1.25-form-dark",
+      "density": 1.25,
+      "screen": "form",
+      "mode": "dark",
+      "contrastChecks": 46,
+      "web": {
+        "contentHeight": 702,
+        "gap": "30px",
+        "minButtonHeight": 45,
+        "firstButtonHeight": 45,
+        "headingFontSize": "24px",
+        "fullyVisibleListItems": 0,
+        "totalListItems": 0,
+        "horizontalOverflow": false
+      },
+      "native": {
+        "contentHeight": 1239,
+        "gap": "30px",
+        "minButtonHeight": 45,
+        "firstButtonHeight": 45,
+        "headingFontSize": "24px",
+        "fullyVisibleListItems": 0,
+        "totalListItems": 0,
+        "horizontalOverflow": false
+      },
+      "violations": [],
+      "browserErrors": []
+    }
+  ],
+  "consumer": [
+    {
+      "mode": "light",
+      "expected": {
+        "color": "rgb(76, 79, 190)",
+        "height": 36
+      },
+      "web": {
+        "color": "rgb(76, 79, 190)",
+        "height": 36
+      },
+      "native": {
+        "color": "rgb(76, 79, 190)",
+        "height": 36
+      }
+    },
+    {
+      "mode": "dark",
+      "expected": {
+        "color": "rgb(135, 146, 255)",
+        "height": 36
+      },
+      "web": {
+        "color": "rgb(135, 146, 255)",
+        "height": 36
+      },
+      "native": {
+        "color": "rgb(135, 146, 255)",
+        "height": 36
+      }
+    }
+  ],
+  "consumerBrowserErrors": [],
+  "consumerInteraction": "Edit display name; open/cancel dialog; switch light/dark",
+  "verification": {
+    "date": "2026-10-15",
+    "testTasks": 11,
+    "cachedTestTasks": 0,
+    "webTests": 487,
+    "nativeTests": 431,
+    "previewTests": 11,
+    "typecheckTasks": 10,
+    "cachedTypecheckTasks": 2,
+    "lint": "passed",
+    "scope": "Chromium; axe only on density web panes; native-web screenshots and unit tests, no device or SSR certification",
+    "claudeReviewRange": "c294a23..c810987"
+  },
+  "report": {
+    "resourcesChecked": 50,
+    "httpFailures": 0,
+    "walkthroughSeconds": 59.68,
+    "video": "H.264, 1440x900, silent"
+  }
+}

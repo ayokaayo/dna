@@ -1,0 +1,331 @@
+{
+  "version": 1,
+  "title": "Dashboard",
+  "root": {
+    "type": "Stack",
+    "props": {
+      "gap": "xl"
+    },
+    "slots": {
+      "default": [
+        {
+          "type": "PageHeader",
+          "props": {
+            "title": "Dashboard",
+            "description": "kaayo studio, last 30 days."
+          },
+          "slots": {
+            "actions": [
+              {
+                "type": "Button",
+                "props": {
+                  "label": "Export",
+                  "iconStart": "download"
+                }
+              },
+              {
+                "type": "Button",
+                "props": {
+                  "label": "New project",
+                  "variant": "primary",
+                  "iconStart": "plus"
+                }
+              }
+            ]
+          }
+        },
+        {
+          "type": "Grid",
+          "props": {
+            "columns": 4,
+            "gap": "md",
+            "compactColumns": 2
+          },
+          "slots": {
+            "default": [
+              {
+                "type": "Metric",
+                "props": {
+                  "label": "Revenue",
+                  "value": "\u20ac48,200",
+                  "change": {
+                    "label": "+12% vs last month",
+                    "direction": "up",
+                    "sentiment": "positive"
+                  }
+                }
+              },
+              {
+                "type": "Metric",
+                "props": {
+                  "label": "Active projects",
+                  "value": "14",
+                  "change": {
+                    "label": "+2",
+                    "direction": "up",
+                    "sentiment": "neutral"
+                  }
+                }
+              },
+              {
+                "type": "Metric",
+                "props": {
+                  "label": "Overdue invoices",
+                  "value": "3",
+                  "change": {
+                    "label": "+1",
+                    "direction": "up",
+                    "sentiment": "negative"
+                  }
+                }
+              },
+              {
+                "type": "Metric",
+                "props": {
+                  "label": "Cloud costs",
+                  "value": "\u20ac3,120",
+                  "change": {
+                    "label": "\u22128%",
+                    "direction": "down",
+                    "sentiment": "positive"
+                  }
+                }
+              }
+            ]
+          }
+        },
+        {
+          "type": "Grid",
+          "props": {
+            "columns": 2,
+            "gap": "xl"
+          },
+          "slots": {
+            "default": [
+              {
+                "type": "Section",
+                "props": {
+                  "title": "Projects",
+                  "description": "Most recently updated first."
+                },
+                "slots": {
+                  "actions": [
+                    {
+                      "type": "Link",
+                      "props": {
+                        "label": "View all",
+                        "href": "#projects",
+                        "style": "label.md"
+                      }
+                    }
+                  ],
+                  "default": [
+                    {
+                      "type": "List",
+                      "props": {
+                        "label": "Projects"
+                      },
+                      "slots": {
+                        "default": [
+                          {
+                            "type": "ListItem",
+                            "props": {
+                              "icon": "folder",
+                              "title": "kaayo redesign",
+                              "description": "Checkout and account pages",
+                              "meta": "Today",
+                              "href": "#p-kaayo"
+                            }
+                          },
+                          {
+                            "type": "ListItem",
+                            "props": {
+                              "icon": "folder",
+                              "title": "Atlas onboarding",
+                              "description": "Five-step setup flow",
+                              "meta": "Yesterday",
+                              "href": "#p-atlas"
+                            }
+                          },
+                          {
+                            "type": "ListItem",
+                            "props": {
+                              "icon": "folder",
+                              "title": "Harbor brand",
+                              "description": "Logo, type and colour",
+                              "meta": "Mon",
+                              "href": "#p-harbor"
+                            }
+                          }
+                        ]
+                      }
+                    }
+                  ]
+                }
+              },
+              {
+                "type": "Section",
+                "props": {
+                  "title": "Invoices",
+                  "description": "Awaiting payment."
+                },
+                "slots": {
+                  "actions": [
+                    {
+                      "type": "Link",
+                      "props": {
+                        "label": "View all",
+                        "href": "#invoices",
+                        "style": "label.md"
+                      }
+                    }
+                  ],
+                  "default": [
+                    {
+                      "type": "Table",
+                      "props": {
+                        "label": "Invoices awaiting payment",
+                        "density": "compact",
+                        "columns": [
+                          {
+                            "id": "client",
+                            "header": "Client",
+                            "isRowHeader": true,
+                            "width": "fill"
+                          },
+                          {
+                            "id": "status",
+                            "header": "Status",
+                            "kind": "badge"
+                          },
+                          {
+                            "id": "amount",
+                            "header": "Amount (\u20ac)",
+                            "kind": "number"
+                          }
+                        ],
+                        "rows": [
+                          {
+                            "id": "i1",
+                            "cells": {
+                              "client": "Atlas",
+                              "status": {
+                                "label": "Overdue",
+                                "tone": "danger"
+                              },
+                              "amount": 4200
+                            }
+                          },
+                          {
+                            "id": "i2",
+                            "cells": {
+                              "client": "Harbor",
+                              "status": {
+                                "label": "Due soon",
+                                "tone": "warning"
+                              },
+                              "amount": 1850
+                            }
+                          },
+                          {
+                            "id": "i3",
+                            "cells": {
+                              "client": "kaayo",
+                              "status": {
+                                "label": "Sent",
+                                "tone": "neutral"
+                              },
+                              "amount": 9600
+                            }
+                          }
+                        ]
+                      }
+                    }
+                  ]
+                }
+              }
+            ]
+          }
+        },
+        {
+          "type": "Section",
+          "props": {
+            "title": "Team"
+          },
+          "slots": {
+            "default": [
+              {
+                "type": "Grid",
+                "props": {
+                  "columns": 3,
+                  "gap": "md"
+                },
+                "slots": {
+                  "default": [
+                    {
+                      "type": "Card",
+                      "props": {
+                        "title": "Vinna Garciano",
+                        "description": "Design lead \u00b7 3 projects",
+                        "level": 3
+                      },
+                      "slots": {
+                        "meta": [
+                          {
+                            "type": "StatusDot",
+                            "props": {
+                              "tone": "success",
+                              "label": "Online"
+                            }
+                          }
+                        ]
+                      }
+                    },
+                    {
+                      "type": "Card",
+                      "props": {
+                        "title": "Catalin Sendresc",
+                        "description": "Engineer \u00b7 5 projects",
+                        "level": 3
+                      },
+                      "slots": {
+                        "meta": [
+                          {
+                            "type": "StatusDot",
+                            "props": {
+                              "tone": "neutral",
+                              "label": "Away"
+                            }
+                          }
+                        ]
+                      }
+                    },
+                    {
+                      "type": "Card",
+                      "props": {
+                        "title": "Miguel Ferreira",
+                        "description": "Founder \u00b7 14 projects",
+                        "level": 3
+                      },
+                      "slots": {
+                        "meta": [
+                          {
+                            "type": "StatusDot",
+                            "props": {
+                              "tone": "success",
+                              "label": "Online"
+                            }
+                          }
+                        ]
+                      }
+                    }
+                  ]
+                }
+              }
+            ]
+          }
+        }
+      ]
+    }
+  }
+}
