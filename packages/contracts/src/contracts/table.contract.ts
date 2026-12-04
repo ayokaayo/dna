@@ -1,12 +1,12 @@
 import { z } from "zod"
 import { defineContract } from "../define.ts"
-import { Tone } from "../tokens.ts"
+import { IconName, Tone } from "../tokens.ts"
 
 /** Cells are data, including rich records. A rich column requires the matching discriminant. */
 export const TableCell = z.union([
   z.string().max(120),
   z.number(),
-  z.object({ label: z.string().min(1).max(32), tone: Tone.default("neutral") }).strict(),
+  z.object({ label: z.string().min(1).max(32), tone: Tone.default("neutral"), icon: IconName.optional().describe("Decorative icon before the badge text") }).strict(),
   z.object({ kind: z.literal("person"), label: z.string().trim().min(1).max(80), src: z.string().trim().min(1).optional(), description: z.string().trim().min(1).max(120).optional() }).strict(),
   z.object({ kind: z.literal("file"), label: z.string().trim().min(1).max(120), description: z.string().trim().min(1).max(120).optional(), src: z.string().trim().min(1).optional() }).strict(),
 ])
@@ -16,6 +16,7 @@ const Column = z
   .object({
     id: z.string().min(1).max(40),
     header: z.string().min(1).max(40),
+    icon: IconName.optional().describe("Decorative icon before the header text, naming what the column holds"),
     kind: z.enum(["text", "number", "badge", "person", "file"]).default("text").describe("number sorts by value; badge draws a Badge; person/file require typed cells and sort by label"),
     isRowHeader: z.boolean().default(false).describe("The column that names each row for screen readers; the first column when none is marked"),
     allowsSorting: z.boolean().default(false),
@@ -112,6 +113,22 @@ export const TableContract = defineContract({
         label: "Project files",
         columns: [{ id: "file", header: "File", kind: "file", width: "fill", allowsSorting: true }, { id: "owner", header: "Owner", kind: "person" }],
         rows: [{ id: "guide", cells: { file: { kind: "file", label: "Brand guidelines.pdf", description: "PDF · 2 MB" }, owner: { kind: "person", label: "Vinna Garciano", description: "Designer" } } }],
+      },
+    },
+    {
+      name: "Staff with column icons",
+      props: {
+        label: "Nurses",
+        columns: [
+          { id: "name", header: "Nurse", icon: "user", kind: "person", isRowHeader: true, allowsSorting: true },
+          { id: "role", header: "Role", icon: "graduation-cap", kind: "badge" },
+          { id: "years", header: "Experience", icon: "briefcase", kind: "number", allowsSorting: true },
+          { id: "pattern", header: "Shifts", icon: "clock", kind: "badge" },
+        ],
+        rows: [
+          { id: "n01", cells: { name: { kind: "person", label: "Maite Etxeberria Goñi" }, role: { label: "Senior" }, years: 14, pattern: { label: "Rotating", icon: "sun" } } },
+          { id: "n29", cells: { name: { kind: "person", label: "Jasmine Dela Cruz" }, role: { label: "New graduate", tone: "info" }, years: 1, pattern: { label: "Nights", icon: "moon" } } },
+        ],
       },
     },
     {

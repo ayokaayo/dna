@@ -5,6 +5,7 @@ import {
   Envelope, Eye, Moon, Sun, EyeSlash, File, Folder, Funnel, Gear, Globe, Heart, House, Image, Info, Link, List, Lock, LockOpen,
   MagnifyingGlass, MapPin, Minus, PencilSimple, Phone, DeviceMobile, Monitor, Plus, Question, ShareNetwork, SignOut, SlidersHorizontal,
   PaperPlaneRight, Stop, Paperclip, Microphone, ThumbsUp, ThumbsDown, Robot, Brain, Wrench, Terminal, Code, Play, Pause, Quotes, BookOpen, ListChecks, Hand, ShieldCheck, Lightbulb, ChatCircle,
+  GraduationCap, Briefcase, Hourglass, Baby,
   SortAscending, SquaresFour, Star, Trash, UploadSimple, User, Users, Warning, WarningCircle, X, XCircle,
   type IconProps as PhosphorProps,
 } from "phosphor-react-native"
@@ -76,6 +77,8 @@ const GLYPHS: Record<IconNameValue, ComponentType<PhosphorProps>> = {
   send: PaperPlaneRight, stop: Stop, paperclip: Paperclip, mic: Microphone, "thumbs-up": ThumbsUp, "thumbs-down": ThumbsDown,
   bot: Robot, brain: Brain, wrench: Wrench, terminal: Terminal, code: Code, play: Play, pause: Pause, quote: Quotes,
   book: BookOpen, "list-checks": ListChecks, hand: Hand, shield: ShieldCheck, lightbulb: Lightbulb, chat: ChatCircle,
+  // Staff and rosters.
+  "graduation-cap": GraduationCap, briefcase: Briefcase, hourglass: Hourglass, baby: Baby,
 }
 
 export const ICONS = Object.fromEntries(Object.entries(GLYPHS).map(([k, g]) => [k, styled(g, k)])) as Record<IconNameValue, ComponentType<PhosphorProps>>
