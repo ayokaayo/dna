@@ -36,7 +36,7 @@ export type FgColorToken = (typeof fgColorTokens)[number]
 export const borderColorTokens = ["mark-neutral","mark-accent","mark-danger","mark-success","mark-warning","mark-info","default","pattern","strong","control","control-hover","focus","danger","accent"] as const
 export type BorderColorToken = (typeof borderColorTokens)[number]
 
-export const themeTokens = ["zero"] as const
+export const themeTokens = ["harbor","orbit","punch","zero"] as const
 export type ThemeName = (typeof themeTokens)[number]
 
 export const defaultTheme: ThemeName = "zero"
@@ -44,7 +44,7 @@ export const defaultTheme: ThemeName = "zero"
 export const iconWeightTokens = ["thin","light","regular","bold","fill","duotone"] as const
 export type IconWeightToken = (typeof iconWeightTokens)[number]
 /** Each theme's icon style. */
-export const iconWeights: Record<ThemeName, IconWeightToken> = {"zero":"regular"}
+export const iconWeights: Record<ThemeName, IconWeightToken> = {"harbor":"duotone","orbit":"regular","punch":"bold","zero":"regular"}
 export const defaultIconWeight: IconWeightToken = iconWeights[defaultTheme]
 
 /** CSS custom property for a token path, e.g. cssVar("space.md") -> "var(--dna-space-md)". */

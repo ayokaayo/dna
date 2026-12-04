@@ -1,0 +1,16 @@
+{
+  "name": "orbit",
+  "description": "Conventional SaaS: indigo actions, cool neutral surfaces, soft elevation, rounded corners and restrained Geist typography.",
+  "color": { "neutralHue": 265, "neutralChroma": 0.008, "master": "#6366f1", "harmony": 0.25, "vividness": 0.9, "accent": "brand", "text": "crisp", "strokes": "soft" },
+  "type": {
+    "text": ["Geist", "Inter", "system-ui", "sans-serif"],
+    "heading": ["Geist", "Inter", "system-ui", "sans-serif"],
+    "code": ["Geist Mono", "ui-monospace", "monospace"],
+    "baseSize": 14, "ratio": 1.2, "tracking": -0.02,
+    "weights": { "regular": 400, "medium": 500, "semibold": 600, "bold": 700 }
+  },
+  "space": { "base": 4, "density": 1 },
+  "shape": { "radius": 12, "depth": 0.6, "stroke": 1 },
+  "motion": { "speed": 1, "intensity": 0.75 },
+  "icons": { "weight": "regular" }
+}
