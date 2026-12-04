@@ -38,7 +38,7 @@ function compare(a: TableCellValue | undefined, b: TableCellValue | undefined): 
 
 function CellValue({ value, kind }: { value: TableCellValue | undefined; kind: Col["kind"] }) {
   if (value === undefined) return null
-  if (typeof value === "object") return "kind" in value ? <RichCell value={value} /> : <Badge label={value.label} tone={value.tone} />
+  if (typeof value === "object") return "kind" in value ? <RichCell value={value} /> : <Badge label={value.label} tone={value.tone} {...(value.icon ? { iconStart: value.icon } : {})} />
   if (typeof value === "number" && kind === "number") return <>{value.toLocaleString(undefined, { maximumFractionDigits: 2 })}</>
   return <>{value}</>
 }
@@ -129,6 +129,10 @@ export function Table(props: TableProps) {
                   const Arrow = sortDirection === "descending" ? ICONS["arrow-down"] : ICONS["arrow-up"]
                   return (
                     <span className={`inline-flex items-center gap-2xs align-middle ${c.kind === "number" ? "flex-row-reverse" : ""}`}>
+                      {c.icon && (() => {
+                        const Glyph = ICONS[c.icon]
+                        return <Glyph aria-hidden className="size-icon-sm shrink-0" size="1em" />
+                      })()}
                       {c.header}
                       {c.allowsSorting && (
                         <Arrow aria-hidden className={`size-icon-sm shrink-0 ${sortDirection ? "text-fg-default" : "table-sort-hint text-fg-subtle"}`} size="1em" />

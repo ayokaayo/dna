@@ -99,9 +99,15 @@ export function Table(props: TableProps) {
                 const v = r.cells[c.id]
                 return (
                   <View key={c.id} style={{ flexDirection: "row", alignItems: "center", justifyContent: "space-between", gap: tokens.space.sm }}>
-                    <Text style={{ ...t("label.sm"), color: muted }}>{c.header}</Text>
+                    <View style={{ flexDirection: "row", alignItems: "center", gap: tokens.space["2xs"] }}>
+                      {c.icon && (() => {
+                        const Glyph = ICONS[c.icon]
+                        return <Glyph size={tokens.iconSize.sm} color={muted} />
+                      })()}
+                      <Text style={{ ...t("label.sm"), color: muted }}>{c.header}</Text>
+                    </View>
                     {v !== undefined && typeof v === "object" ? (
-                      "kind" in v ? <RichCell value={v} disabled={r.isDisabled} /> : <Badge label={v.label} tone={v.tone} />
+                      "kind" in v ? <RichCell value={v} disabled={r.isDisabled} /> : <Badge label={v.label} tone={v.tone} {...(v.icon ? { iconStart: v.icon } : {})} />
                     ) : (
                       <Text style={{ ...t("body.sm"), color: fg, ...(c.kind === "number" && { fontVariant: ["tabular-nums" as const] }) }}>
                         {typeof v === "number" && c.kind === "number" ? v.toLocaleString(undefined, { maximumFractionDigits: 2 }) : (v ?? "")}

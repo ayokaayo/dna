@@ -38,6 +38,8 @@ export const ICON_NAMES = [
   // Working with agents.
   "send", "stop", "paperclip", "mic", "thumbs-up", "thumbs-down", "bot", "brain", "wrench", "terminal",
   "code", "play", "pause", "quote", "book", "list-checks", "hand", "shield", "lightbulb", "chat",
+  // Staff and rosters.
+  "graduation-cap", "briefcase", "hourglass", "baby",
 ] as const
 export const IconName = z.enum(ICON_NAMES).describe("Icon name from the DNA icon set")
 export type IconNameValue = (typeof ICON_NAMES)[number]
