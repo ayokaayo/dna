@@ -39,12 +39,22 @@ import { TextArea } from "./components/TextArea.tsx"
 import { TextField } from "./components/TextField.tsx"
 import { Toast } from "./components/Toast.tsx"
 import { Tooltip } from "./components/Tooltip.tsx"
+import { AppNav } from "./components/AppNav.tsx"
+import { BarChart } from "./components/BarChart.tsx"
+import { Calendar } from "./components/Calendar.tsx"
+import { CanvasNode } from "./components/CanvasNode.tsx"
+import { DatePicker } from "./components/DatePicker.tsx"
+import { Drawer } from "./components/Drawer.tsx"
+import { Popover } from "./components/Popover.tsx"
+import { RosterGrid } from "./components/RosterGrid.tsx"
+import { Sparkline } from "./components/Sparkline.tsx"
 
 export type CatalogName = keyof typeof catalog
 
 /** Every catalog entry must have a web component; the Record type enforces it. */
 export const components: Record<CatalogName, ComponentType<never>> = {
   Stack, Grid, Surface, Text, Icon, Divider, Link, Spinner, Skeleton, Avatar, Kbd, Badge, Counter, StatusDot, Button, TextField, TextArea, Checkbox, RadioGroup, Select, Switch, ListItem, Card, Dialog, DialogTrigger, Menu, Tabs, Tooltip, Toast, List, Table, EmptyState, PageHeader,
+  Sparkline, BarChart, Calendar, DatePicker, Popover, Drawer, RosterGrid, CanvasNode, AppNav,
 }
 
 export type SpecNode = ExampleNode

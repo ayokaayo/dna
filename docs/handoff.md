@@ -2,7 +2,7 @@
 
 Read this first in a new session. Project memory is off, so this file and the rest of `docs/` are the memory. Keep it current: update it whenever a decision is made or a piece lands.
 
-Last updated 2026-10-13.
+Last updated 2026-12-04.
 
 ## What DNA is
 
@@ -51,9 +51,16 @@ See `deploy.md`. Every push to `prototype/milestone-1` deploys to https://dna.mi
 
 - PageHeader (2026-10-13) is an organism: back link, eyebrow, title (h1 by default) with up to two status marks, description, up to three actions (one primary), then optional sections. Sections are line tabs under the header that switch the page body in place; the default slot holds one panel per section. Below 36rem (container width) the actions drop under the title, on web and native. Tabs over jump links was the recommended option on a decision card; if Miguel picks jump links or both, that is a follow-up.
 
+- Bloc components (2026-12-04), plan and review in `bloc-components.md`: RosterGrid, Calendar, DatePicker, Drawer, Popover, AppNav, BarChart, Sparkline, CanvasNode, plus canvas helpers (`canvas.md`). All web-only for now: `platforms: ["web"]` and listed in `WEB_ONLY` in `catalog.ts`, which the native renderer and its tests skip.
+  - RosterGrid is a hand-built ARIA grid (cell selection, which React Aria's Table lacks). Coverage rows live inside it so counts line up with the days.
+  - xyflow stays in Bloc. DNA themes it through xyflow's `--xy-*` variables on `canvas-pane`, and class names Bloc passes to edges and handles.
+  - Dates in contracts are ISO strings (`IsoDate` in `date.ts`); web turns them into `@internationalized/date` values.
+
 ## Open list
 
 1. Full organism screens composed from what exists, starting with a detail page built on PageHeader.
 2. Native Table has no sort control.
 3. Library redesign later, per `library-vision.md`.
 4. Native device check; promote saved themes into the repo.
+5. Native renderers for the Bloc components (everything in `WEB_ONLY`).
+6. Visual pass on the Bloc components with Miguel: roster cell states, selected vs focused ring, night cells.

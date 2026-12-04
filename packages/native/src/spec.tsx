@@ -2,7 +2,7 @@
  * Renders a DNA screen spec (JSON) with the native components: the same
  * input @dna/web's renderSpec takes, so one spec shows on both platforms.
  */
-import { catalog, type Contract, type ExampleNode } from "@dna/contracts"
+import { catalog, type Contract, type ExampleNode, type WebOnlyName } from "@dna/contracts"
 import { View } from "react-native"
 import { GhostView } from "./lib/ghost.tsx"
 import { createElement, type ComponentType, type ReactNode } from "react"
@@ -40,9 +40,10 @@ import { TextField } from "./components/TextField.tsx"
 import { Toast } from "./components/Toast.tsx"
 import { Tooltip } from "./components/Tooltip.tsx"
 
-export type CatalogName = keyof typeof catalog
+/** Catalog names with a native renderer: every contract but the web-only ones. */
+export type CatalogName = Exclude<keyof typeof catalog, WebOnlyName>
 
-/** Every catalog entry must have a native component; the Record type enforces it. */
+/** Every native catalog entry must have a native component; the Record type enforces it. */
 export const components: Record<CatalogName, ComponentType<never>> = {
   Stack, Grid, Surface, Text, Icon, Divider, Link, Spinner, Skeleton, Avatar, Kbd, Badge, Counter, StatusDot, Button, TextField, TextArea, Checkbox, RadioGroup, Select, Switch, ListItem, Card, Dialog, DialogTrigger, Menu, Tabs, Tooltip, Toast, List, Table, EmptyState, PageHeader,
 }

@@ -22,6 +22,7 @@
   "dependencies": {
     "@dna/contracts": "workspace:*",
     "@dna/tokens": "workspace:*",
+    "@internationalized/date": "3.12.4",
     "@phosphor-icons/react": "2.1.10",
     "react-aria-components": "1.21.1",
     "tailwind-variants": "3.3.1",

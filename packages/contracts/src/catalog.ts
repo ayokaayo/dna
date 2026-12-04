@@ -1,3 +1,12 @@
+import { AppNavContract } from "./contracts/app-nav.contract.ts"
+import { BarChartContract } from "./contracts/bar-chart.contract.ts"
+import { CalendarContract } from "./contracts/calendar.contract.ts"
+import { CanvasNodeContract } from "./contracts/canvas-node.contract.ts"
+import { DatePickerContract } from "./contracts/date-picker.contract.ts"
+import { DrawerContract } from "./contracts/drawer.contract.ts"
+import { PopoverContract } from "./contracts/popover.contract.ts"
+import { RosterGridContract } from "./contracts/roster-grid.contract.ts"
+import { SparklineContract } from "./contracts/sparkline.contract.ts"
 import { AvatarContract } from "./contracts/avatar.contract.ts"
 import { BadgeContract } from "./contracts/badge.contract.ts"
 import { ButtonContract } from "./contracts/button.contract.ts"
@@ -67,4 +76,20 @@ export const catalog = {
   EmptyState: EmptyStateContract,
   Card: CardContract,
   PageHeader: PageHeaderContract,
+  Sparkline: SparklineContract,
+  BarChart: BarChartContract,
+  Calendar: CalendarContract,
+  DatePicker: DatePickerContract,
+  Popover: PopoverContract,
+  Drawer: DrawerContract,
+  RosterGrid: RosterGridContract,
+  CanvasNode: CanvasNodeContract,
+  AppNav: AppNavContract,
 } as const
+
+/**
+ * Contracts with only a web renderer so far. The native renderer and its tests skip these names;
+ * catalog.test.ts checks this list against each contract's platforms.
+ */
+export const WEB_ONLY = ["Sparkline", "BarChart", "Calendar", "DatePicker", "Popover", "Drawer", "RosterGrid", "CanvasNode", "AppNav"] as const satisfies ReadonlyArray<keyof typeof catalog>
+export type WebOnlyName = (typeof WEB_ONLY)[number]

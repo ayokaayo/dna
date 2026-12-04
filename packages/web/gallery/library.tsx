@@ -254,6 +254,8 @@ export function exampleNode(name: string, ex: Contract["examples"][number]): Exa
       slots: { default: vertical ? [label("12 files"), node, label("3 commits")] : [label("Profile"), node, label("Security")] },
     }
   }
+  // Overlays that open on first render (the conformance cases) start closed here, so the page stays usable.
+  if ((name === "Drawer" || name === "Popover") && ex.props.defaultOpen) node.props = { ...node.props, defaultOpen: false }
   // Dialogs open from a button here, so the page stays usable.
   if (name !== "Dialog") return node
   return { type: "DialogTrigger", props: {}, slots: { default: [{ type: "Button", props: { label: `Open "${ex.name}"` } }, node] } }

@@ -4,7 +4,10 @@
  * native equivalents; a dialog is found by its heading, since React Native has
  * no dialog role.
  */
-import { catalog, type Contract, type ExampleNode } from "@dna/contracts"
+import { catalog, WEB_ONLY, type Contract, type ExampleNode } from "@dna/contracts"
+
+/** Web-only contracts have no native renderer yet. */
+const nativeCatalog = Object.fromEntries(Object.entries(catalog).filter(([name]) => !(WEB_ONLY as readonly string[]).includes(name)))
 import { fireEvent, render, screen } from "@testing-library/react-native"
 import { nativeTheme } from "@dna/tokens/native"
 import { act } from "react"
@@ -64,12 +67,12 @@ function findByContract(role: string, name: string) {
 }
 
 describe("every catalog entry has a native component", () => {
-  it.each(Object.keys(catalog))("%s", (name) => {
+  it.each(Object.keys(nativeCatalog))("%s", (name) => {
     expect(typeof components[name as keyof typeof components]).toBe("function")
   })
 })
 
-for (const [name, contract] of Object.entries(catalog) as Array<[string, Contract]>) {
+for (const [name, contract] of Object.entries(nativeCatalog) as Array<[string, Contract]>) {
   describe(`${name} conformance`, () => {
     for (const ex of contract.examples) {
       it(`example "${ex.name}" renders and meets its a11y contract`, async () => {
@@ -443,7 +446,7 @@ describe("loading ghosts", () => {
     expect(style.height).toBe(nativeTheme.controlSize.md)
   })
 
-  for (const [name, contract] of Object.entries(catalog) as Array<[string, Contract]>) {
+  for (const [name, contract] of Object.entries(nativeCatalog) as Array<[string, Contract]>) {
     it(`${name} examples render as ghosts`, async () => {
       for (const ex of contract.examples) {
         await render(<>{renderSpec(caseNode(name, ex), { loading: true })}</>)
