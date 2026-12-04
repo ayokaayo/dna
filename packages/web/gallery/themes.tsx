@@ -7,7 +7,7 @@ import { compileLive, ICON_WEIGHTS, type IconWeight, type LiveTheme, type ThemeP
 import zeroParams from "../../tokens/src/themes/zero.theme.json"
 import { useEffect, useMemo, useRef, useState, type ReactNode } from "react"
 import accountSettings from "../../../examples/screens/account-settings.json"
-import type { ExampleNode } from "@dna/contracts"
+import { catalog, type ExampleNode } from "@dna/contracts"
 import {
   Badge, Button, Checkbox, Icon, IconStyle, Link, RadioGroup, Select, Stack, Surface, Switch, Text, TextField, renderSpec,
 } from "../src/index.ts"
@@ -374,6 +374,30 @@ function Preview() {
         <Switch label="Auto-publish" defaultSelected />
       </Stack>
       {renderSpec(accountSettings.root as ExampleNode)}
+      <BlocPreview />
+    </Stack>
+  )
+}
+
+/** The roster and planning pieces, from their own first examples, so they are judged under the draft theme too. */
+function BlocPreview() {
+  const ex = (name: "RosterGrid" | "BarChart" | "Sparkline" | "Calendar" | "CanvasNode", i = 0): ExampleNode => ({
+    type: name,
+    props: catalog[name].examples[i]!.props as Record<string, unknown>,
+  })
+  return (
+    <Stack gap="md">
+      <Text style="heading.md" level={3}>Roster and planning</Text>
+      {renderSpec(ex("RosterGrid"))}
+      <Stack direction="row" gap="lg" wrap align="end">
+        {renderSpec(ex("BarChart"))}
+        {renderSpec(ex("Sparkline"))}
+      </Stack>
+      <Stack direction="row" gap="lg" wrap align="start">
+        {renderSpec(ex("Calendar"))}
+        {renderSpec(ex("CanvasNode"))}
+        {renderSpec(ex("CanvasNode", 2))}
+      </Stack>
     </Stack>
   )
 }

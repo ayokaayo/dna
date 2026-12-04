@@ -2,7 +2,17 @@
 
 Read this first in a new session. Project memory is off, so this file and the rest of `docs/` are the memory. Keep it current: update it whenever a decision is made or a piece lands.
 
-Last updated 2026-10-16.
+Last updated 2026-12-04.
+
+## Bloc components (2026-12-04)
+
+For Bloc, the nurse roster re-planning prototype (repo `ayokaayo/bloc`, which uses DNA as a submodule). Plan and review: `bloc-components.md`; React Flow wiring: `canvas.md`. New web-only contracts: RosterGrid, Calendar, DatePicker (single or range), Drawer (inline or overlay), BarChart, Sparkline, CanvasNode, plus `canvasClass` and `CanvasEdgeLabel`. They declare `platforms: ["web"]` and sit in `WEB_ONLY` in `catalog.ts`, which the native renderer and its tests skip.
+
+- RosterGrid is a hand-built ARIA grid (cell selection, which React Aria's Table lacks); coverage rows live inside it so counts line up with the days.
+- xyflow stays in Bloc: DNA themes it through xyflow's `--xy-*` variables on `canvas-pane` and class names Bloc passes in.
+- Dates in contracts are ISO strings (`IsoDate` in `date.ts`), turned into `@internationalized/date` values on web.
+- Navigation and popovers use the existing Sidebar, AppShell and Popover; the planned AppNav and a second Popover were dropped as duplicates.
+- Open: native renderers for `WEB_ONLY`; a visual pass on roster cell states and the selected ring; Popover cannot yet open next to an arbitrary element (a roster cell) on press; promote saved themes into the repo.
 
 ## Latest refinement — Home pitch, stable navigation and opening panels
 

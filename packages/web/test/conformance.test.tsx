@@ -14,6 +14,7 @@ import { readFileSync, readdirSync } from "node:fs"
 import { join } from "node:path"
 import { afterEach, describe, expect, it, vi } from "vitest"
 import { AppShell, AssistantPanel, Avatar, Button, CommandPalette, Popover, SearchBar, Sidebar, Surface, TopNav, Card, Table, Checkbox, EmptyState, List, ListItem, Dialog, DialogTrigger, Divider, Ghost, Grid, Icon, IconStyle, Counter, Kbd, Menu, Metric, PageHeader, RadioGroup, Section, Select, Tabs, Toast, ToastRegion, Tooltip, showToast, useAssistant, Banner, Switch, Text, TextArea, TextField, components, renderSpec } from "../src/index.ts"
+import { RosterGrid, BarChart, Sparkline, Drawer, DatePicker, CanvasNode } from "../src/index.ts"
 
 afterEach(cleanup)
 
@@ -70,7 +71,10 @@ for (const [name, contract] of Object.entries(catalog) as Array<[string, Contrac
         render(<>{renderSpec(caseNode(name, ex))}</>)
         // DialogTrigger renders no element of its own; its Button is its visible part.
         // DialogTrigger and Tooltip render no element of their own until opened; their Button is their visible part.
-        const root = name === "DialogTrigger" || name === "Tooltip" ? "Button" : name === "Menu" ? "Button" : name
+        // A closed overlay Drawer shows only its trigger Button.
+        const parsedProps = contract.props.parse(ex.props) as Record<string, unknown>
+        const closed = name === "Drawer" && parsedProps.mode === "overlay" && !parsedProps.defaultOpen
+        const root = name === "DialogTrigger" || name === "Tooltip" || name === "Menu" || closed ? "Button" : name
         expect(document.querySelector(`[data-dna="${root}"]`), "renders its root").not.toBeNull()
         expect(await axeViolations()).toEqual([])
         expect(missingClasses(), "classes missing from dist/styles.css").toEqual([])
@@ -79,22 +83,26 @@ for (const [name, contract] of Object.entries(catalog) as Array<[string, Contrac
         // Parsed, so defaults such as a Spinner's "Loading" label count.
         const exampleProps = contract.props.parse(ex.props) as Record<string, unknown>
         const labelled = accessibleName === "required" || (accessibleName === "optional" && exampleProps.label)
-        if (role && labelled) {
+        if (role && labelled && !closed) {
           const expected = String(exampleProps.label ?? exampleProps.title ?? exampleProps.name)
           // Password inputs have no ARIA role, so they are found by their label instead.
           // Search inputs take searchbox, the ARIA subclass of textbox.
-          const actual = role === "textbox" && exampleProps.type === "search" ? "searchbox" : role
+          // An overlay Drawer is a modal dialog; inline it is a complementary aside.
+          const actual = role === "textbox" && exampleProps.type === "search" ? "searchbox" : name === "Drawer" && exampleProps.mode === "overlay" ? "dialog" : role
           // External links add "(opens in a new tab)" to their name.
           // External links add "(opens in a new tab)"; a Select's trigger reads its value, then its label.
           const nameMatch = exampleProps.external
             ? `${expected} (opens in a new tab)`
             : name === "Select"
               ? (n: string) => n.endsWith(` ${expected}`)
-              : expected
+              : name === "Calendar"
+                ? (n: string) => n.startsWith(expected)
+                : expected
           const el = exampleProps.type === "password" ? screen.getByLabelText(expected) : screen.getByRole(actual, { name: nameMatch })
           expect(el).toBeTruthy()
         }
-      })
+        // axe over a full-month roster (about 1,100 cells) takes several seconds on CI.
+      }, 30_000)
     }
   })
 }
@@ -1334,5 +1342,116 @@ describe("class conflicts", () => {
         }
       }
     }
+  })
+})
+
+describe("RosterGrid", () => {
+  const props = {
+    label: "Roster",
+    startDate: "2026-12-01",
+    days: 10,
+    rows: [
+      { id: "a", name: "Ana", cells: [{ code: "M" }, { code: "N", kind: "night" as const, state: "conflict" as const, note: "Short rest" }] },
+      { id: "b", name: "Jordi", cells: [{ code: "B", kind: "leave" as const }] },
+    ],
+    coverage: [{ id: "m", label: "Morning", required: [2, 2], assigned: [1, 2] }],
+    legend: [{ code: "M", label: "Morning" }],
+  }
+
+  it("is one tab stop and moves by arrow, Home/End and Page Down", async () => {
+    render(<RosterGrid {...props} />)
+    const cells = screen.getAllByRole("gridcell")
+    expect(cells.filter((c) => c.tabIndex === 0)).toHaveLength(1)
+    const user = userEvent.setup()
+    await user.tab()
+    expect(document.activeElement).toBe(cells[0])
+    await user.keyboard("{ArrowRight}")
+    expect(document.activeElement?.textContent).toContain("Night, Conflict, Short rest")
+    await user.keyboard("{ArrowDown}")
+    expect(document.activeElement).toBe(cells[11])
+    await user.keyboard("{End}")
+    expect(document.activeElement).toBe(cells[19])
+    await user.keyboard("{Control>}{Home}{/Control}")
+    expect(document.activeElement).toBe(cells[0])
+    await user.keyboard("{PageDown}")
+    expect(document.activeElement).toBe(cells[7])
+    expect(cells.filter((c) => c.tabIndex === 0)).toHaveLength(1)
+  })
+
+  it("selects with Space and press, opens with Enter, and reports dates", async () => {
+    const onSelectionChange = vi.fn()
+    const onCellAction = vi.fn()
+    render(<RosterGrid {...props} selectionMode="multiple" onSelectionChange={onSelectionChange} onCellAction={onCellAction} />)
+    const user = userEvent.setup()
+    await user.tab()
+    await user.keyboard(" ")
+    expect(onSelectionChange).toHaveBeenLastCalledWith([{ rowId: "a", date: "2026-12-01" }])
+    await user.click(screen.getAllByRole("gridcell")[11]!)
+    expect(onSelectionChange).toHaveBeenLastCalledWith([{ rowId: "a", date: "2026-12-01" }, { rowId: "b", date: "2026-12-02" }])
+    expect(screen.getAllByRole("gridcell").filter((c) => c.getAttribute("aria-selected") === "true")).toHaveLength(2)
+    await user.keyboard("{Enter}")
+    expect(onCellAction).toHaveBeenCalledWith({ rowId: "b", date: "2026-12-02" })
+  })
+
+  it("reads coverage as assigned of required, marks the short day, and explains codes and states", () => {
+    render(<RosterGrid {...props} />)
+    const short = screen.getByText("1 of 2, 1 short").closest("td")!
+    expect(short.dataset.state).toBe("gap")
+    expect(short.getAttribute("aria-readonly")).toBe("true")
+    const legend = screen.getByRole("list", { name: "Legend" })
+    expect(legend.textContent).toContain("Morning")
+    expect(legend.textContent).toContain("Gap")
+    expect(legend.textContent).toContain("Conflict")
+  })
+})
+
+describe("charts", () => {
+  it("BarChart reads a table and marks short bars", () => {
+    render(<BarChart label="Nights" unit="nurses" target={3} bars={[{ label: "1", value: 3 }, { label: "2", value: 1 }]} />)
+    expect(screen.getByRole("figure", { name: "Nights" })).toBeTruthy()
+    expect(screen.getByText("1 nurses, 2 short")).toBeTruthy()
+    expect(document.querySelectorAll(".bar-chart-bar[data-short]")).toHaveLength(1)
+  })
+
+  it("Sparkline is an image named by its label and described by its range", () => {
+    render(<Sparkline label="Coverage" values={[90, 100, 80]} target={95} />)
+    const img = screen.getByRole("img", { name: "Coverage" })
+    expect(document.getElementById(img.getAttribute("aria-describedby")!)?.textContent).toBe("From 90 to 80, lowest 80, highest 100, target 95")
+  })
+})
+
+describe("overlays", () => {
+  it("Drawer inline closes from its button; overlay opens from its trigger", async () => {
+    const onClose = vi.fn()
+    const user = userEvent.setup()
+    render(<Drawer title="Incident" onClose={onClose}>Body</Drawer>)
+    expect(screen.getByRole("complementary", { name: "Incident" })).toBeTruthy()
+    await user.click(screen.getByRole("button", { name: "Close" }))
+    expect(onClose).toHaveBeenCalledTimes(1)
+    cleanup()
+    render(<Drawer title="Filters" mode="overlay" trigger={<Button label="Filters" />}>Body</Drawer>)
+    expect(screen.queryByRole("dialog")).toBeNull()
+    await user.click(screen.getByRole("button", { name: "Filters" }))
+    expect(screen.getByRole("dialog", { name: "Filters" })).toBeTruthy()
+  })
+
+  it("DatePicker opens a calendar and reports the picked day", async () => {
+    const onChange = vi.fn()
+    const user = userEvent.setup()
+    render(<DatePicker label="Start" defaultValue="2026-12-03" onChange={onChange} />)
+    await user.click(screen.getByRole("button", { name: /Calendar|Open calendar/ }))
+    const dialog = await screen.findByRole("dialog")
+    await user.click(within(dialog).getByRole("button", { name: /December 9, 2026|9 December 2026/ }))
+    expect(onChange).toHaveBeenCalledWith("2026-12-09")
+  })
+})
+
+describe("CanvasNode", () => {
+  it("is an article named by its title with links that open in a new tab", () => {
+    render(<CanvasNode title="Report an absence" eyebrow="Moment 1" links={[{ label: "Open", href: "/p" }]} isSelected />)
+    const node = screen.getByRole("article", { name: "Report an absence" })
+    expect(node.dataset.selected).toBe("")
+    expect(screen.getByRole("link", { name: "Open (opens in a new tab)" }).getAttribute("target")).toBe("_blank")
+    expect(node.textContent).toContain("Screen: Moment 1")
   })
 })

@@ -71,6 +71,13 @@ import { TextField } from "./components/TextField.tsx"
 import { Toast } from "./components/Toast.tsx"
 import { Banner } from "./components/Banner.tsx"
 import { Tooltip } from "./components/Tooltip.tsx"
+import { BarChart } from "./components/BarChart.tsx"
+import { Calendar } from "./components/Calendar.tsx"
+import { CanvasNode } from "./components/CanvasNode.tsx"
+import { DatePicker } from "./components/DatePicker.tsx"
+import { Drawer } from "./components/Drawer.tsx"
+import { RosterGrid } from "./components/RosterGrid.tsx"
+import { Sparkline } from "./components/Sparkline.tsx"
 
 export type CatalogName = keyof typeof catalog
 
@@ -80,6 +87,7 @@ export const components: Record<CatalogName, ComponentType<never>> = {
   Stack, Grid, Surface, Text, Icon, Divider, Link, Spinner, Skeleton, Avatar, Kbd, Badge, Counter, StatusDot, Button, TextField, TextArea, Checkbox, RadioGroup, Select, Switch, ListItem, Card, Dialog, DialogTrigger, Menu, Tabs, Tooltip, Toast, Banner, List, Table, EmptyState, PageHeader, Section, Metric, Sidebar, SearchBar, Popover, CommandPalette, TopNav, AppShell,
   AiMark, Citation, Markdown, ThinkingIndicator, CodeBlock, Suggestions, Message, PromptInput, Conversation, AssistantPanel,
   ApprovalRequest, DiffReview, ContextMeter, AgentRuns, AgentQuestion, Plan, ToolCall, Reasoning, Sources, Attachment,
+  Sparkline, BarChart, Calendar, DatePicker, Drawer, RosterGrid, CanvasNode,
 }
 
 export type SpecNode = ExampleNode

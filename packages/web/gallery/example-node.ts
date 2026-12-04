@@ -21,6 +21,8 @@ export function exampleNode(name: string, ex: Contract["examples"][number]): Exa
       slots: { default: vertical ? [label("12 files"), node, label("3 commits")] : [label("Profile"), node, label("Security")] },
     }
   }
+  // An overlay drawer that opens on first render (its conformance case) starts closed here, so the page stays usable.
+  if (name === "Drawer" && ex.props.defaultOpen) node.props = { ...node.props, defaultOpen: false }
   // Dialogs open from a button here, so the page stays usable.
   if (name !== "Dialog") return node
   return { type: "DialogTrigger", props: {}, slots: { default: [{ type: "Button", props: { label: `Open "${ex.name}"` } }, node] } }

@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest"
 import { z } from "zod"
-import { catalog, defineContract, initialsOf, LAYER_RANK, type Contract, type Ghost } from "../src/index.ts"
+import { catalog, defineContract, initialsOf, LAYER_RANK, WEB_ONLY, type Contract, type Ghost } from "../src/index.ts"
 
 describe("catalog", () => {
   it("loads every contract with unique ids and names matching their keys", () => {
@@ -62,7 +62,8 @@ describe("catalog", () => {
       }
     }
     expect(checked).toBeGreaterThan(50)
-  })
+    // Every string in every example is changed twice and re-parsed; the full-month roster alone has about 2,000.
+  }, 30_000)
 
   it("rejects an example that breaks its own props", () => {
     expect(() =>
@@ -101,5 +102,12 @@ describe("initialsOf", () => {
     expect(initialsOf("kaayo Design Team")).toBe("KT")
     expect(initialsOf("miguel")).toBe("M")
     expect(initialsOf("  vinna   garciano ")).toBe("VG")
+  })
+})
+
+describe("WEB_ONLY", () => {
+  it("lists exactly the contracts without a native renderer", () => {
+    const webOnly = Object.values(catalog).filter((c) => !c.platforms.includes("native")).map((c) => c.name).sort()
+    expect([...WEB_ONLY].sort()).toEqual(webOnly)
   })
 })
