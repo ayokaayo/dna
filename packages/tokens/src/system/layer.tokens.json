@@ -1,0 +1,24 @@
+{
+  "layer": {
+    "$type": "number",
+    "$description": "Stacking order. Never use raw z-index values.",
+    "base": {
+      "$value": 0
+    },
+    "raised": {
+      "$value": 10
+    },
+    "dropdown": {
+      "$value": 100
+    },
+    "overlay": {
+      "$value": 200
+    },
+    "modal": {
+      "$value": 300
+    },
+    "toast": {
+      "$value": 400
+    }
+  }
+}

@@ -1,0 +1,1092 @@
+/*
+ * The one stylesheet apps import. Tokens set the values; Tailwind is used
+ * only inside DNA to turn token names into utilities, with its own defaults
+ * removed, so nothing here can produce a value that is not a token.
+ */
+@layer theme, base, components, utilities;
+@import "../../tokens/generated/tokens.css" layer(theme);
+@import "../../tokens/generated/theme.css" layer(theme);
+@import "tailwindcss/utilities.css" layer(utilities) source(none);
+@source "./";
+
+/*
+ * Motion. Every animation in DNA comes from these utilities, and every value
+ * in them is a token, so a theme's speed and intensity params retune all of
+ * it at once. Components opt in by class; nothing else animates.
+ */
+@utility motion-colors {
+  transition-property: color, background-color, border-color, outline-color, box-shadow, text-decoration-color;
+  transition-duration: var(--dna-duration-fast);
+  transition-timing-function: var(--dna-easing-standard);
+}
+
+/* Controls: colours ease on hover, and the control shrinks slightly while pressed. */
+@utility motion-press {
+  transition-property: color, background-color, border-color, outline-color, box-shadow, transform;
+  transition-duration: var(--dna-duration-fast);
+  transition-timing-function: var(--dna-easing-standard);
+  &[data-pressed] { transform: scale(var(--dna-motion-press-scale)); }
+}
+
+/* Scrims fade. React Aria sets data-entering and data-exiting and waits for the animation. */
+@utility motion-fade {
+  &[data-entering] { animation: dna-fade-in var(--dna-duration-normal) var(--dna-easing-enter); }
+  &[data-exiting] { animation: dna-fade-out var(--dna-duration-fast) var(--dna-easing-exit) forwards; }
+}
+
+/* Panels fade, rise and grow into place, and leave the same way, faster. */
+@utility motion-pop {
+  &[data-entering] { animation: dna-pop-in var(--dna-duration-normal) var(--dna-easing-enter); }
+  &[data-exiting] { animation: dna-pop-out var(--dna-duration-fast) var(--dna-easing-exit) forwards; }
+}
+
+/* Spinners turn once per motion.spin.period. With reduced motion they pulse in place instead of turning. */
+@utility motion-spin {
+  animation: dna-spin var(--dna-motion-spin-period) linear infinite;
+  @media (prefers-reduced-motion: reduce) {
+    animation: dna-pulse calc(var(--dna-motion-spin-period) * 2) var(--dna-easing-standard) infinite alternate;
+  }
+}
+
+/* Ghosts pulse gently and slowly; a pulse is a fade, so it stays under reduced motion, and speed 0 stops it. */
+@utility motion-ghost {
+  animation: dna-pulse calc(var(--dna-motion-spin-period) * 2) var(--dna-easing-standard) infinite alternate;
+}
+
+/*
+ * An agent at work: three dots brighten in turn, once per spin period. Opacity only, so it stays a fade under
+ * reduced motion; there the dots fade together instead of in turn.
+ */
+@utility motion-thinking {
+  & > * { animation: dna-thinking var(--dna-motion-spin-period) var(--dna-easing-standard) infinite; }
+  & > :nth-child(2) { animation-delay: calc(var(--dna-motion-spin-period) / 6); }
+  & > :nth-child(3) { animation-delay: calc(var(--dna-motion-spin-period) / 3); }
+  @media (prefers-reduced-motion: reduce) {
+    & > :nth-child(n) { animation-delay: 0s; }
+  }
+}
+
+/* The caret at the end of streaming text blinks; with reduced motion it stays lit. */
+@utility motion-caret {
+  animation: dna-caret calc(var(--dna-motion-spin-period) * 1.5) steps(1) infinite;
+  @media (prefers-reduced-motion: reduce) {
+    animation-play-state: paused;
+  }
+}
+
+@keyframes dna-thinking { 0%, 70%, 100% { opacity: 0.3; } 35% { opacity: 1; } }
+@keyframes dna-caret { 50% { opacity: 0; } }
+@keyframes dna-spin { to { transform: rotate(1turn); } }
+@keyframes dna-pulse { to { opacity: 0.4; } }
+@keyframes dna-fade-in { from { opacity: 0; } }
+@keyframes dna-fade-out { to { opacity: 0; } }
+@keyframes dna-pop-in {
+  from { opacity: 0; transform: translateY(var(--dna-motion-enter-offset)) scale(var(--dna-motion-enter-scale)); }
+}
+@keyframes dna-pop-out {
+  to { opacity: 0; transform: translateY(var(--dna-motion-enter-offset)) scale(var(--dna-motion-enter-scale)); }
+}
+
+/*
+ * Plain borders (panels, menus, keycaps) at the theme's stroke width. Use this, never Tailwind's border,
+ * which is a fixed 1px.
+ */
+@utility stroke {
+  border-style: solid;
+  border-width: var(--dna-border-width-default);
+}
+
+/*
+ * Strokes. One utility owns a stroked control's edge in every state, in a fixed
+ * order, so states never fight: idle, hover, pressed, focus, invalid, disabled.
+ * Focus thickens the same stroke by 1px (border.width.focus) with an inset shadow (no outer ring,
+ * no layout shift), so a stroked control never shows two lines.
+ * Unstroked controls (solid and boxless buttons) use focus-edge, which does the same to their edge.
+ */
+@utility stroke-control {
+  outline: none;
+  border-width: var(--dna-border-width-default);
+  border-style: solid;
+  border-color: var(--dna-color-border-control);
+  &[data-hovered] { border-color: var(--dna-color-border-control-hover); }
+  &[data-pressed] { border-color: var(--dna-color-border-control-hover); }
+  &[data-focus-visible], &[data-focus-within] {
+    border-color: var(--dna-color-border-focus);
+    box-shadow: inset 0 0 0 var(--dna-stroke-focus-extra) var(--dna-color-border-focus);
+  }
+  &[data-invalid] { border-color: var(--dna-color-border-danger); }
+  &[data-invalid][data-focus-within] { box-shadow: inset 0 0 0 var(--dna-stroke-focus-extra) var(--dna-color-border-danger); }
+  &[data-disabled] { border-color: var(--dna-color-border-default); box-shadow: none; }
+}
+
+/*
+ * A field's fill. At rest a field is light grey (bg.field), so a form has rhythm without heavy edges; while it
+ * has focus, or its list is open, it comes up to the surface colour. Disabled takes the neutral fill. Pair it with
+ * stroke-control, which owns the edge.
+ */
+@utility field {
+  background-color: var(--dna-color-bg-field);
+  &[data-focus-visible], &[data-focus-within], &[aria-expanded="true"], &[data-open] { background-color: var(--dna-color-bg-surface); }
+  &[data-disabled] { background-color: var(--dna-color-bg-neutral); }
+}
+
+/*
+ * Check boxes and radio dots. Unchecked, the box is a stroked control and goes
+ * through the same states as a field. Checked, it takes the darkest accent
+ * fill in every state. Disabled looks the same checked or not,
+ * apart from the mark. The states are data attributes the component copies
+ * onto the box from its label, so hovering the label lights the box.
+ */
+@utility check-control {
+  outline: none;
+  border-width: var(--dna-border-width-default);
+  border-style: solid;
+  /* A box this small is identified by its edge alone, so it rests at the 3:1 hover stroke and darkens from there. */
+  border-color: var(--dna-color-border-control-hover);
+  background-color: var(--dna-color-bg-field);
+  color: var(--dna-color-fg-on-accent);
+  &[data-hovered], &[data-pressed] { border-color: var(--dna-color-fg-muted); }
+  &[data-focus-visible] {
+    border-color: var(--dna-color-border-focus);
+    background-color: var(--dna-color-bg-surface);
+    box-shadow: inset 0 0 0 var(--dna-stroke-focus-extra) var(--dna-color-border-focus);
+  }
+  &[data-invalid] { border-color: var(--dna-color-border-danger); }
+  /* Checked is always the darkest fill (bg.accent-focus): a small mark needs the most contrast. It does not change on
+     hover or press; keyboard focus adds one outline around the box, since a dark edge on a dark fill would not show. */
+  &[data-checked] { background-color: var(--dna-color-bg-accent-focus); border-color: var(--dna-color-bg-accent-focus); box-shadow: none; }
+  &[data-checked][data-focus-visible] { outline: var(--dna-border-width-focus) solid var(--dna-color-border-focus); outline-offset: 1px; }
+  /* Checkboxes and switches mean yes/on, so their checked fill is success green. Radios keep the darkest accent. */
+  &[data-checked][data-tone="success"]:not([data-disabled]) {
+    background-color: var(--dna-color-bg-success);
+    border-color: var(--dna-color-bg-success);
+    color: var(--dna-color-fg-on-success);
+  }
+  &[data-checked][data-invalid] { border-color: var(--dna-color-border-danger); }
+  &[data-disabled] { border-color: var(--dna-color-border-default); background-color: var(--dna-color-bg-neutral); color: var(--dna-color-fg-disabled); box-shadow: none; }
+}
+
+/*
+ * Switch track: a check-control two thumbs wide. The thumb takes the track's
+ * text colour: subtle grey when off (darker on hover), on-accent when on. It keeps 3:1 even when the
+ * theme's resting strokes are a hairline.
+ */
+@utility switch-track {
+  &:not([data-checked]) { color: var(--dna-color-fg-subtle); }
+  &:not([data-checked])[data-hovered], &:not([data-checked])[data-pressed] { color: var(--dna-color-fg-muted); }
+  &[data-disabled] { color: var(--dna-color-fg-disabled); }
+}
+
+/* The switch thumb slides by changing its start margin, so reduced motion (instant transitions) still moves it. */
+@utility motion-slide {
+  transition-property: margin-inline-start, background-color;
+  transition-duration: var(--dna-duration-fast);
+  transition-timing-function: var(--dna-easing-standard);
+}
+
+/* Focus for unstroked controls: the control's own edge turns the focus colour, 2px, inward. One line, never two. */
+/* The solid primary: one fill per state, darkest on keyboard focus, with no separate focus line. */
+@utility fill-accent {
+  outline: none;
+  background-color: var(--dna-color-bg-accent);
+  border-color: var(--dna-color-border-accent);
+  &[data-hovered] { background-color: var(--dna-color-bg-accent-hover); border-color: var(--dna-color-bg-accent-hover); }
+  &[data-pressed] { background-color: var(--dna-color-bg-accent-active); border-color: var(--dna-color-bg-accent-active); }
+  &[data-focus-visible] { background-color: var(--dna-color-bg-accent-focus); border-color: var(--dna-color-bg-accent-focus); }
+}
+
+@utility focus-edge {
+  outline: none;
+  &[data-focus-visible] {
+    border-color: var(--dna-color-border-focus);
+    box-shadow: inset 0 0 0 var(--dna-stroke-focus-extra) var(--dna-color-border-focus);
+  }
+}
+
+/*
+ * Links. The label is always underlined, so a link never relies on colour.
+ * The underline is a quiet grey at rest and takes the text colour on hover
+ * and press. Focus is one outline around the whole link, never a second line.
+ */
+@utility link {
+  outline: none;
+  /* The anchor's own underline would sit under the icons too; only the label carries one. */
+  text-decoration-line: none;
+  & > [data-link-label] {
+    text-decoration-line: underline;
+    text-decoration-thickness: 1px;
+    text-underline-offset: 0.25em;
+    text-decoration-color: var(--dna-color-border-control);
+  }
+  &[data-hovered] > [data-link-label], &[data-pressed] > [data-link-label] { text-decoration-color: currentColor; }
+  &[data-focus-visible] { outline: var(--dna-border-width-focus) solid var(--dna-color-border-focus); outline-offset: 2px; }
+}
+
+/*
+ * Tabs. The list draws one quiet line along its bottom; the selected tab covers it with a thicker line in the
+ * text colour, so the selected spot shows one line, never two. Focus is one inset outline around the tab.
+ */
+@utility tab-list {
+  box-shadow: inset 0 calc(-1 * var(--dna-border-width-default)) 0 var(--dna-color-border-default);
+}
+@utility tab {
+  outline: none;
+  color: var(--dna-color-fg-muted);
+  &[data-hovered], &[data-pressed] { color: var(--dna-color-fg-default); }
+  &[data-selected] {
+    color: var(--dna-color-fg-default);
+    box-shadow: inset 0 calc(-1 * var(--dna-border-width-focus)) 0 var(--dna-color-fg-default);
+  }
+  &[data-focus-visible] {
+    outline: var(--dna-border-width-focus) solid var(--dna-color-border-focus);
+    outline-offset: calc(-1 * var(--dna-border-width-focus));
+  }
+  &[data-disabled] { color: var(--dna-color-fg-disabled); box-shadow: none; }
+}
+/*
+ * Progress steps. Each step is an arrow (its end points right, its start is notched), and steps overlap by
+ * the arrow's depth less a hairline, so they interlock and read as a sequence. Fills, never strokes: upcoming
+ * and done steps are grey, the selected step solid. Clipping hides outlines, so keyboard focus darkens the
+ * fill and underlines the label instead.
+ */
+@utility step {
+  --dna-step-arrow: var(--dna-space-sm);
+  outline: none;
+  padding-inline: calc(var(--dna-step-arrow) + var(--dna-space-sm));
+  background-color: var(--dna-color-bg-neutral);
+  color: var(--dna-color-fg-muted);
+  clip-path: polygon(0 0, calc(100% - var(--dna-step-arrow)) 0, 100% 50%, calc(100% - var(--dna-step-arrow)) 100%, 0 100%, var(--dna-step-arrow) 50%);
+  &:first-child {
+    padding-inline-start: var(--dna-space-md);
+    clip-path: polygon(0 0, calc(100% - var(--dna-step-arrow)) 0, 100% 50%, calc(100% - var(--dna-step-arrow)) 100%, 0 100%);
+  }
+  &:not(:first-child) { margin-inline-start: calc(var(--dna-space-3xs) - var(--dna-step-arrow)); }
+  &[data-complete] { color: var(--dna-color-fg-default); }
+  &[data-hovered], &[data-pressed] { background-color: var(--dna-color-bg-neutral-hover); color: var(--dna-color-fg-default); }
+  &[data-selected] { background-color: var(--dna-color-bg-accent); color: var(--dna-color-fg-on-accent); }
+  &[data-focus-visible] { background-color: var(--dna-color-bg-neutral-hover); }
+  &[data-selected][data-focus-visible] { background-color: var(--dna-color-bg-accent-focus); }
+  &[data-focus-visible] .step-label { text-decoration: underline var(--dna-border-width-focus); text-underline-offset: 0.3em; }
+  &[data-disabled] { background-color: var(--dna-color-bg-neutral); color: var(--dna-color-fg-disabled); }
+  /* A step too narrow for its label shows only its marker; the label stays for screen readers. The current step always keeps its label. */
+  container: dna-step / inline-size;
+  @container dna-step (max-width: 4.5rem) {
+    &:not([data-selected]) .step-label { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+  }
+}
+/* On a narrow row the current step takes the room the others give up, so its label still reads. */
+@utility step-list {
+  container: dna-steps / inline-size;
+  @container dna-steps (max-width: 30rem) {
+    & > [data-selected] { flex-grow: 3.5; }
+  }
+}
+
+/* Index tabs: unboxed in their tray, except the selected one, which sits on the surface with a stroke. */
+@utility index-tab {
+  outline: none;
+  border: var(--dna-border-width-default) solid transparent;
+  color: var(--dna-color-fg-muted);
+  &[data-hovered], &[data-pressed] { color: var(--dna-color-fg-default); }
+  &[data-selected] { background-color: var(--dna-color-bg-surface); border-color: var(--dna-color-border-default); color: var(--dna-color-fg-default); }
+  &[data-focus-visible] { border-color: var(--dna-color-border-focus); box-shadow: inset 0 0 0 var(--dna-stroke-focus-extra) var(--dna-color-border-focus); }
+  &[data-disabled] { color: var(--dna-color-fg-disabled); }
+}
+
+/*
+ * A card's edge. A linked card's title link stretches over the whole card, so hovering anywhere hovers
+ * the link; the card's one stroke darkens on hover and thickens on keyboard focus, never a second line.
+ */
+@utility card {
+  border-style: solid;
+  border-width: var(--dna-border-width-default);
+  border-color: var(--dna-color-border-default);
+  &:has([data-card-link][data-hovered]) { border-color: var(--dna-color-border-control-hover); }
+  &:has([data-card-link][data-focus-visible]) {
+    border-color: var(--dna-color-border-focus);
+    box-shadow: inset 0 0 0 var(--dna-stroke-focus-extra) var(--dna-color-border-focus);
+  }
+}
+@utility card-link {
+  outline: none;
+  color: inherit;
+  text-decoration: none;
+  &::after { content: ""; position: absolute; inset: 0; }
+  &[data-hovered] { text-decoration: underline; text-decoration-thickness: var(--dna-border-width-default); text-underline-offset: 0.2em; }
+}
+
+/* List rows: a linked row fills on hover and press; keyboard focus is one inset outline. Disabled greys the text and stops the fill. */
+@utility list-row {
+  outline: none;
+  color: inherit;
+  text-decoration: none;
+  &[data-hovered] { background-color: var(--dna-color-bg-neutral); }
+  &[data-pressed] { background-color: var(--dna-color-bg-neutral-hover); }
+  &[data-focus-visible] { outline: var(--dna-border-width-focus) solid var(--dna-color-border-focus); outline-offset: calc(-1 * var(--dna-border-width-focus)); }
+  &[data-disabled], &[aria-disabled="true"] { color: var(--dna-color-fg-disabled); background-color: transparent; cursor: default; }
+}
+
+/*
+ * Divider patterns. The line is a filled box in the stroke colour, cut by a mask tile measured in stroke
+ * widths, so every pattern follows the theme's stroke width and colour. Dotted and dashed stay one stroke
+ * thick; wave and zigzag swing across six.
+ */
+@utility divider-pattern {
+  &[data-pattern="dotted"][data-orientation="horizontal"] { mask: url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 2 1%22%3E%3Crect width=%221%22 height=%221%22/%3E%3C/svg%3E") 0 0 / calc(2 * var(--dna-border-width-default)) calc(1 * var(--dna-border-width-default)) repeat-x; height: calc(1 * var(--dna-border-width-default)); }
+  &[data-pattern="dashed"][data-orientation="horizontal"] { mask: url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 6 1%22%3E%3Crect width=%224%22 height=%221%22/%3E%3C/svg%3E") 0 0 / calc(6 * var(--dna-border-width-default)) calc(1 * var(--dna-border-width-default)) repeat-x; height: calc(1 * var(--dna-border-width-default)); }
+  &[data-pattern="zigzag"][data-orientation="horizontal"] { mask: url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 8 6%22%3E%3Cpath d=%22M0 5.25L4 0.75L8 5.25%22 fill=%22none%22 stroke=%22black%22 stroke-width=%221%22/%3E%3C/svg%3E") 0 0 / calc(8 * var(--dna-border-width-default)) calc(6 * var(--dna-border-width-default)) repeat-x; height: calc(6 * var(--dna-border-width-default)); }
+  &[data-pattern="wave"][data-orientation="horizontal"] { mask: url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 12 6%22%3E%3Cpath d=%22M0 3C2 0.5 4 0.5 6 3S10 5.5 12 3%22 fill=%22none%22 stroke=%22black%22 stroke-width=%221%22/%3E%3C/svg%3E") 0 0 / calc(12 * var(--dna-border-width-default)) calc(6 * var(--dna-border-width-default)) repeat-x; height: calc(6 * var(--dna-border-width-default)); }
+  &[data-pattern="dotted"][data-orientation="vertical"] { mask: url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 1 2%22%3E%3Crect width=%221%22 height=%221%22/%3E%3C/svg%3E") 0 0 / calc(1 * var(--dna-border-width-default)) calc(2 * var(--dna-border-width-default)) repeat-y; width: calc(1 * var(--dna-border-width-default)); }
+  &[data-pattern="dashed"][data-orientation="vertical"] { mask: url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 1 6%22%3E%3Crect width=%221%22 height=%224%22/%3E%3C/svg%3E") 0 0 / calc(1 * var(--dna-border-width-default)) calc(6 * var(--dna-border-width-default)) repeat-y; width: calc(1 * var(--dna-border-width-default)); }
+  &[data-pattern="zigzag"][data-orientation="vertical"] { mask: url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 6 8%22%3E%3Cpath d=%22M5.25 0L0.75 4L5.25 8%22 fill=%22none%22 stroke=%22black%22 stroke-width=%221%22/%3E%3C/svg%3E") 0 0 / calc(6 * var(--dna-border-width-default)) calc(8 * var(--dna-border-width-default)) repeat-y; width: calc(6 * var(--dna-border-width-default)); }
+  &[data-pattern="wave"][data-orientation="vertical"] { mask: url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 6 12%22%3E%3Cpath d=%22M3 0C0.5 2 0.5 4 3 6S5.5 10 3 12%22 fill=%22none%22 stroke=%22black%22 stroke-width=%221%22/%3E%3C/svg%3E") 0 0 / calc(6 * var(--dna-border-width-default)) calc(12 * var(--dna-border-width-default)) repeat-y; width: calc(6 * var(--dna-border-width-default)); }
+}
+
+/*
+ * Table. The header sits on one stroke; rows-lines put one stroke between rows, grid adds one between
+ * columns, never on the outer edge, which the box owns. Interactive rows fill on hover; selected rows
+ * stay filled; keyboard focus is one inset outline on the row or cell. Disabled greys the text.
+ */
+@utility table-head {
+  & th { border-bottom: var(--dna-border-width-default) solid var(--dna-color-border-default); }
+}
+@utility table-header {
+  outline: none;
+  &[data-allows-sorting] { cursor: default; }
+  & .table-sort-hint { opacity: 0; }
+  &[data-hovered] .table-sort-hint, &[data-focus-visible] .table-sort-hint { opacity: 1; }
+  &[data-hovered] { color: var(--dna-color-fg-default); }
+  &[data-focus-visible] { outline: var(--dna-border-width-focus) solid var(--dna-color-border-focus); outline-offset: calc(-1 * var(--dna-border-width-focus)); }
+}
+@utility table-body {
+  & > tr > td { vertical-align: middle; }
+}
+@utility table-row {
+  outline: none;
+  &[data-interactive][data-hovered] { background-color: var(--dna-color-bg-neutral); }
+  &[data-selected] { background-color: var(--dna-color-bg-neutral-hover); }
+  &[data-focus-visible] { outline: var(--dna-border-width-focus) solid var(--dna-color-border-focus); outline-offset: calc(-1 * var(--dna-border-width-focus)); }
+  &[data-disabled] { color: var(--dna-color-fg-disabled); background-color: transparent; }
+  &[data-disabled] [data-rich-description] { color: var(--dna-color-fg-disabled); }
+}
+@utility table-row-line {
+  & + & { border-top: var(--dna-border-width-default) solid var(--dna-color-border-default); }
+}
+@utility table-col-line {
+  & + & { border-inline-start: var(--dna-border-width-default) solid var(--dna-color-border-default); }
+}
+/* A docked assistant owns the end of the screen, so toasts move beside it instead of covering its composer. */
+@utility toast-region {
+  body:has([data-dna="AppShellAssistant"]) & { inset-inline-end: calc(var(--dna-size-panel-md) + var(--dna-space-md)); }
+}
+
+/* Secondary columns leave below the medium size class, measured on the table, so it fits a phone without scrolling. */
+@utility table-frame { container: dna-table / inline-size; }
+@utility table-secondary {
+  @container dna-table (width < 600px) { display: none; }
+}
+@utility table-cell {
+  outline: none;
+  &[data-focus-visible] { outline: var(--dna-border-width-focus) solid var(--dna-color-border-focus); outline-offset: calc(-1 * var(--dna-border-width-focus)); }
+}
+
+/* One stroke on one side, for bars and panels that meet the page along an edge. */
+@utility rule-top { border-top: var(--dna-border-width-default) solid var(--dna-color-border-default); }
+@utility rule-bottom { border-bottom: var(--dna-border-width-default) solid var(--dna-color-border-default); }
+@utility rule-start { border-inline-start: var(--dna-border-width-default) solid var(--dna-color-border-default); }
+@utility rule-end { border-inline-end: var(--dna-border-width-default) solid var(--dna-color-border-default); }
+
+/*
+ * Navigation, after Cloudflare's dashboard (its open-source Kumo library). A sidebar row fills on hover and
+ * stays filled when it is the current page; its icon is muted. A top bar link is a line tab: the current page is
+ * underlined. Focus is one inset outline; disabled greys the text.
+ */
+@utility nav-link {
+  outline: none;
+  text-decoration: none;
+  color: var(--dna-color-fg-default);
+  & [data-nav-icon] { color: var(--dna-color-fg-muted); }
+  &:hover, &[aria-current="page"] { background-color: var(--dna-color-bg-neutral); }
+  &:focus-visible { outline: var(--dna-border-width-focus) solid var(--dna-color-border-focus); outline-offset: calc(-1 * var(--dna-border-width-focus)); }
+  &[aria-disabled="true"] { color: var(--dna-color-fg-disabled); background-color: transparent; }
+  &[aria-disabled="true"] [data-nav-icon] { color: var(--dna-color-fg-disabled); }
+  /* On the grey fill a count's circle turns white, so it still shows. */
+  &:hover [data-counter], &[aria-current="page"] [data-counter] { background-color: var(--dna-color-bg-surface); }
+  /* A section's chevron is faint until its row is hovered, and turns a quarter when open. */
+  & [data-nav-chevron] { opacity: 0.4; transition: transform var(--dna-duration-normal) var(--dna-easing-standard), opacity var(--dna-duration-normal) var(--dna-easing-standard); }
+  &:hover [data-nav-chevron] { opacity: 1; }
+  &[aria-expanded="true"] [data-nav-chevron] { transform: rotate(90deg); }
+}
+/* A tag after a label, such as New or Beta: a pill with a dashed edge. */
+@utility nav-badge {
+  border: var(--dna-border-width-default) dashed var(--dna-color-border-default);
+  border-radius: var(--dna-radius-full);
+  padding: 0 var(--dna-space-2xs);
+  color: var(--dna-color-fg-default);
+  white-space: nowrap;
+}
+
+/*
+ * The sidebar. Its width moves between sidebar.md and the rail over duration.layout on the layout easing; the
+ * rows keep their icons where they are, so collapsing only clips the labels. Collapsed, group labels become
+ * dividers, tags, counts and chevrons hide, and sections close. Peeking, the panel opens over the page while the
+ * sidebar keeps the rail's room, so nothing beside it moves.
+ */
+@utility sidebar {
+  --sidebar-pad: calc((var(--dna-size-sidebar-rail) - var(--dna-border-width-default) - var(--dna-size-nav-md)) / 2);
+  --sidebar-row-pad: calc((var(--dna-size-nav-md) - var(--dna-size-icon-md)) / 2);
+  position: relative;
+  flex-shrink: 0;
+  height: 100%;
+  width: var(--dna-size-sidebar-md);
+  transition: width var(--dna-duration-layout) var(--dna-easing-layout);
+  &[data-collapsed] { width: var(--dna-size-sidebar-rail); }
+  /* The panel stays in the flow; peeking, it grows wider than the sidebar and spills over the page. */
+  & .sidebar-panel {
+    position: relative;
+    height: 100%;
+    width: 100%;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    background-color: var(--dna-color-bg-surface);
+    border-inline-end: var(--dna-border-width-default) solid var(--dna-color-border-default);
+    transition: width var(--dna-duration-layout) var(--dna-easing-layout), box-shadow var(--dna-duration-layout) var(--dna-easing-layout);
+  }
+  &[data-peeking] .sidebar-panel { width: var(--dna-size-sidebar-md); z-index: var(--dna-layer-overlay); box-shadow: var(--dna-shadow-overlay); }
+  & .sidebar-scroll { padding-inline: var(--sidebar-pad); }
+  /* The collapse button sits centred in the rail. */
+  & .sidebar-foot { padding-inline: calc((var(--dna-size-sidebar-rail) - var(--dna-border-width-default) - var(--dna-size-control-md)) / 2); }
+  & .sidebar-row { padding-inline: var(--sidebar-row-pad) var(--dna-space-sm); }
+  & .sidebar-label {
+    display: grid;
+    grid-template-rows: 1fr;
+    margin-block: var(--dna-space-md) var(--dna-space-xs);
+    padding-inline: var(--sidebar-row-pad);
+    border-bottom: var(--dna-border-width-default) solid transparent;
+    transition: grid-template-rows var(--dna-duration-layout) var(--dna-easing-layout), margin var(--dna-duration-layout) var(--dna-easing-layout), border-color var(--dna-duration-layout) var(--dna-easing-layout);
+  }
+  & .sidebar-sub { display: grid; grid-template-rows: 0fr; transition: grid-template-rows var(--dna-duration-layout) var(--dna-easing-layout); }
+  & .sidebar-sub[data-open] { grid-template-rows: 1fr; }
+  /* The guide line runs under the section's icon. */
+  & .sidebar-sub-list { position: relative; padding-inline-start: calc(var(--dna-size-icon-md) + var(--dna-space-sm)); }
+  & .sidebar-sub-list::before {
+    content: "";
+    position: absolute;
+    inset-block: 1px;
+    inset-inline-start: calc(var(--sidebar-row-pad) + var(--dna-size-icon-md) / 2);
+    width: var(--dna-border-width-default);
+    background-color: var(--dna-color-border-default);
+  }
+  & .sidebar-extra { transition: opacity var(--dna-duration-fast) var(--dna-easing-standard); }
+  &[data-collapsed]:not([data-peeking]) {
+    & .sidebar-label { grid-template-rows: 0fr; margin-block: var(--dna-space-sm); border-bottom-color: var(--dna-color-border-default); }
+    & .sidebar-group:first-child .sidebar-label { border-bottom-color: transparent; margin-block: 0; }
+    & .sidebar-extra { opacity: 0; pointer-events: none; }
+    & .sidebar-sub { grid-template-rows: 0fr; }
+    & .sidebar-scroll { scrollbar-width: none; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    &, & .sidebar-panel, & .sidebar-label, & .sidebar-sub { transition: none; }
+  }
+}
+
+@utility top-nav-link {
+  outline: none;
+  text-decoration: none;
+  color: var(--dna-color-fg-muted);
+  &:hover { color: var(--dna-color-fg-default); }
+  &[aria-current="page"] { color: var(--dna-color-fg-default); box-shadow: inset 0 calc(-1 * var(--dna-border-width-focus)) 0 var(--dna-color-fg-default); }
+  &:focus-visible { outline: var(--dna-border-width-focus) solid var(--dna-color-border-focus); outline-offset: calc(-1 * var(--dna-border-width-focus)); }
+  &[aria-disabled="true"] { color: var(--dna-color-fg-disabled); box-shadow: none; }
+}
+
+@utility top-nav-brand {
+  outline: none;
+  color: var(--dna-color-fg-default);
+  text-decoration: none;
+  &:focus-visible { outline: var(--dna-border-width-focus) solid var(--dna-color-border-focus); outline-offset: 2px; }
+}
+
+/* A popover's arrow: the panel's fill with its edge, turned to point at the trigger. */
+@utility popover-arrow {
+  & svg { display: block; fill: var(--dna-color-bg-raised); stroke: var(--dna-color-border-default); stroke-width: var(--dna-border-width-default); }
+  &[data-placement="bottom"] svg { transform: rotate(180deg); }
+  &[data-placement="left"] svg { transform: rotate(-90deg); }
+  &[data-placement="right"] svg { transform: rotate(90deg); }
+}
+
+/* A trigger that is not a Button (an avatar, a name) shows focus as one outline. */
+@utility popover-trigger {
+  outline: none;
+  &[data-focus-visible] { outline: var(--dna-border-width-focus) solid var(--dna-color-border-focus); outline-offset: 2px; }
+}
+
+/* The drawer slides in from the start edge; reduced motion turns it into a fade, like every entrance. */
+@utility motion-drawer {
+  &[data-entering] { animation: dna-drawer-in var(--dna-duration-normal) var(--dna-easing-enter); }
+  &[data-exiting] { animation: dna-drawer-in var(--dna-duration-fast) var(--dna-easing-exit) reverse; }
+}
+@keyframes dna-drawer-in { from { transform: translateX(-100%); } }
+@utility motion-drawer-end {
+  &[data-entering] { animation: dna-drawer-end-in var(--dna-duration-normal) var(--dna-easing-enter); }
+  &[data-exiting] { animation: dna-drawer-end-in var(--dna-duration-fast) var(--dna-easing-exit) reverse; }
+}
+@keyframes dna-drawer-end-in { from { transform: translateX(100%); } }
+
+/* Code that scrolls sideways can be focused to scroll it from the keyboard; focus is one outline inside its box. */
+@utility code-scroll {
+  outline: none;
+  &:focus-visible { outline: var(--dna-border-width-focus) solid var(--dna-color-border-focus); outline-offset: calc(-1 * var(--dna-border-width-focus)); }
+}
+
+/*
+ * A disclosure line (a tool call, reasoning): quiet text that darkens on hover; its chevron turns a quarter when
+ * open. Focus is one outline around the line.
+ */
+@utility disclosure {
+  outline: none;
+  &[data-hovered], &[data-pressed], &[aria-expanded="true"] { color: var(--dna-color-fg-default); }
+  &[data-focus-visible] { outline: var(--dna-border-width-focus) solid var(--dna-color-border-focus); outline-offset: 2px; }
+  &[data-disabled] { color: var(--dna-color-fg-muted); }
+  & [data-chevron] { transition: transform var(--dna-duration-normal) var(--dna-easing-standard); }
+  &[aria-expanded="true"] [data-chevron] { transform: rotate(90deg); }
+}
+
+/*
+ * An icon action in an agent's toolbar (copy, retry, rate): the glyph rests muted and darkens on hover, press,
+ * focus or while on, so a row of them stays quiet under the answer.
+ */
+@utility icon-action {
+  & svg { color: var(--dna-color-fg-muted); transition: color var(--dna-duration-fast) var(--dna-easing-standard); }
+  &[data-hovered] svg, &[data-pressed] svg, &[data-selected] svg, &[data-focus-visible] svg { color: var(--dna-color-fg-default); }
+}
+
+/*
+ * The halo, for the few objects that matter most on a screen (the chat composer first), after Cloudflare's big
+ * search box: the object's own light stroke and lift, then a gap filled with the canvas colour and a second, outer
+ * stroke. The rings are drawn with box-shadow, so they take no layout space: leave halo-gap plus a stroke around
+ * the object. Focus inside darkens the object's own stroke, as on any field.
+ */
+@utility halo {
+  outline: none;
+  border-style: solid;
+  border-width: var(--dna-border-width-default);
+  border-color: var(--dna-color-border-default);
+  background-color: var(--dna-color-bg-surface);
+  box-shadow:
+    var(--dna-shadow-halo),
+    0 0 0 var(--dna-size-halo-gap) var(--dna-color-bg-canvas),
+    0 0 0 calc(var(--dna-size-halo-gap) + var(--dna-border-width-default)) var(--dna-color-border-default);
+  &[data-hovered] { border-color: var(--dna-color-border-control); }
+  &[data-focus-within], &[data-focus-visible] {
+    border-color: var(--dna-color-border-focus);
+    box-shadow:
+      inset 0 0 0 var(--dna-stroke-focus-extra) var(--dna-color-border-focus),
+      var(--dna-shadow-halo),
+      0 0 0 var(--dna-size-halo-gap) var(--dna-color-bg-canvas),
+      0 0 0 calc(var(--dna-size-halo-gap) + var(--dna-border-width-default)) var(--dna-color-border-default);
+  }
+  &[data-disabled] { border-color: var(--dna-color-border-default); background-color: var(--dna-color-bg-sunken); }
+}
+
+/*
+ * Markdown an agent wrote: strong words take the theme's bold weight, headings after other blocks get a little
+ * more room above, and inline code sits on the sunken fill.
+ */
+@utility markdown {
+  & strong { font-weight: var(--dna-font-weight-bold); }
+  & em { font-style: italic; }
+  & > [data-md-heading]:not(:first-child) { margin-block-start: var(--dna-space-xs); }
+  /* The smallest heading is body-sized, so weight is what marks it as one. */
+  & > h5[data-md-heading] { font-weight: var(--dna-font-weight-semibold); }
+  & li::marker { color: var(--dna-color-fg-muted); }
+}
+
+/* A citation mark: a small number on the neutral fill, darker on hover; focus is one outline. */
+@utility citation {
+  outline: none;
+  text-decoration: none;
+  &[data-hovered], &[data-pressed] { background-color: var(--dna-color-bg-neutral-hover); color: var(--dna-color-fg-default); }
+  &[data-focus-visible] { outline: var(--dna-border-width-focus) solid var(--dna-color-border-focus); outline-offset: 1px; }
+}
+
+@utility tab-panel {
+  outline: none;
+  &[data-focus-visible] { outline: var(--dna-border-width-focus) solid var(--dna-color-border-focus); outline-offset: 2px; }
+}
+
+@layer base {
+  /* The browser's own search clear button is coloured and off-system; search fields clear with Escape. */
+  input[type="search"]::-webkit-search-cancel-button { -webkit-appearance: none; appearance: none; }
+  /* How much focus thickens a stroke: border.width.focus minus the resting width, drawn inward. */
+  :root, [data-dna-theme] { --dna-stroke-focus-extra: calc(var(--dna-border-width-focus) - var(--dna-border-width-default)); }
+  *, *::before, *::after { box-sizing: border-box; }
+  [data-dna-root], body {
+    margin: 0;
+    background: var(--dna-color-bg-canvas);
+    color: var(--dna-color-fg-default);
+    font-family: var(--dna-text-body-md-font-family);
+    font-size: var(--dna-text-body-md-font-size);
+    line-height: var(--dna-text-body-md-line-height);
+  }
+  h1, h2, h3, h4, h5, h6, p { margin: 0; }
+  ul { margin: 0; padding: 0; }
+  /* No browser chrome on controls: every visible style comes from a component's tokens. */
+  button, input { margin: 0; font: inherit; color: inherit; }
+  button { padding: 0; border: 0; background: none; appearance: none; }
+  /* Reduced motion stops animated movement, preserving static SVG geometry and layout transforms. */
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after { transition-duration: var(--dna-duration-instant) !important; }
+    .motion-press { transform: none !important; }
+    [data-entering] { animation-name: dna-fade-in !important; animation-duration: var(--dna-duration-fast) !important; }
+    [data-exiting] { animation-name: dna-fade-out !important; animation-duration: var(--dna-duration-fast) !important; }
+  }
+}
+
+/*
+ * Size classes. Container queries can't read variables, so the breakpoint tokens are written out here:
+ * medium is 600px and expanded 840px (tokens/src/system/breakpoint.tokens.json); a test keeps them in step.
+ */
+
+/* A page header's actions sit beside the title, and drop under it below the medium size class. */
+@utility page-header {
+  container: dna-page-header / inline-size;
+  @container dna-page-header (width < 600px) {
+    & .page-header-row { flex-direction: column; }
+  }
+}
+
+/* A reflowing grid measures its container: at most two columns below expanded, one below medium (two for small cells). */
+@utility grid-reflow {
+  container: dna-grid / inline-size;
+  @container dna-grid (width < 840px) {
+    & > [data-reflow="wide"] { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    /* An odd last cell takes the whole row, so three metrics read as two and one wide, not two and a hole. */
+    & > [data-reflow="wide"] > :last-child:nth-child(odd) { grid-column: 1 / -1; }
+  }
+  @container dna-grid (width < 600px) {
+    & > [data-reflow]:not([data-compact="two"]) { grid-template-columns: minmax(0, 1fr); }
+    & > [data-reflow="wide"][data-compact="two"] > :last-child:nth-child(odd) { grid-column: 1 / -1; }
+  }
+}
+
+/* An agent inbox's row keeps its time and action at the end, and drops them under the run below the medium size class. */
+@utility agent-runs {
+  container: dna-agent-runs / inline-size;
+  @container dna-agent-runs (width < 600px) {
+    & .agent-run { grid-template-columns: auto minmax(0, 1fr); }
+    & .agent-run-end { grid-column: 2; margin-top: var(--dna-space-2xs); }
+  }
+}
+
+/*
+ * A metric in a narrow cell (two to a phone row) steps its value down to heading.md, so a long figure still fits.
+ * The cut-off is in ems of display.md, which the container takes as its font size (every line inside sets its own),
+ * so a theme with larger type steps down sooner: 5.75 of theme zero's 28 px is its original 10rem.
+ */
+@utility metric {
+  container: dna-metric / inline-size;
+  font-size: var(--dna-text-display-md-font-size);
+  @container dna-metric (width < 5.75em) {
+    & .metric-value {
+      font-size: var(--dna-text-heading-md-font-size);
+      line-height: var(--dna-text-heading-md-line-height);
+      letter-spacing: var(--dna-text-heading-md-letter-spacing);
+    }
+  }
+}
+
+/*
+ * A top bar keeps its links beside the name, and moves them to a second row that scrolls sideways below the
+ * medium size class.
+ */
+@utility top-nav {
+  container: dna-top-nav / inline-size;
+  /* The bar is size.bar.md tall with its line included, like the sidebar header, so the two lines meet. */
+  & .top-nav-row { height: calc(var(--dna-size-bar-md) - var(--dna-border-width-default)); }
+  @container dna-top-nav (width < 600px) {
+    & .top-nav-items { order: 1; flex-basis: 100%; overflow-x: auto; margin-inline: calc(-1 * var(--dna-space-md)); padding-inline: var(--dna-space-xs); }
+    & .top-nav-items:empty { display: none; }
+    /* The name or title gives way first, so the actions stay on the first row. */
+    & .top-nav-lead { flex: 1 1 0; }
+    /* The Assistant toggle keeps only its sparkle, like an icon button. */
+    & .top-nav-assistant { padding-inline: 0; width: var(--dna-size-control-md); }
+    & .top-nav-assistant-label { display: none; }
+  }
+}
+
+/*
+ * An app shell. Below the expanded size class the sidebar leaves the page and the top bar's Menu button, which
+ * shows only then, opens it as a drawer.
+ */
+@utility app-shell {
+  container: dna-shell / inline-size;
+  & .app-shell-menu { display: none; }
+  @container dna-shell (width < 840px) {
+    & .app-shell-sidebar { display: none; }
+    & .app-shell-menu { display: contents; }
+  }
+}
+
+/*
+ * Surface backdrop patterns, drawn in border.pattern over the surface's own fill. Tiles follow the space scale
+ * and the stroke width, so a theme's spacing and strokes carry into them: dots every space.md, a grid every
+ * space.lg, 45° lines (rising left to right, as on native) every space.sm.
+ */
+@utility surface-pattern {
+  --pattern-ink: var(--dna-color-border-pattern);
+  --pattern-w: var(--dna-border-width-default);
+  &[data-pattern="dots"] {
+    background-image: radial-gradient(circle at center, var(--pattern-ink) var(--pattern-w), transparent calc(var(--pattern-w) + 0.5px));
+    background-size: var(--dna-space-md) var(--dna-space-md);
+    background-position: calc(var(--dna-space-md) / -2) calc(var(--dna-space-md) / -2);
+  }
+  &[data-pattern="grid"] {
+    background-image:
+      linear-gradient(to right, var(--pattern-ink) var(--pattern-w), transparent var(--pattern-w)),
+      linear-gradient(to bottom, var(--pattern-ink) var(--pattern-w), transparent var(--pattern-w));
+    background-size: var(--dna-space-lg) var(--dna-space-lg);
+    background-position: -1px -1px;
+  }
+  &[data-pattern="diagonal"] {
+    background-image: repeating-linear-gradient(135deg, var(--pattern-ink) 0 var(--pattern-w), transparent var(--pattern-w) var(--dna-space-sm));
+  }
+}
+
+/* The autocomplete keeps virtual focus in its input; its scroll region also supports Tab. */
+@utility palette-results {
+  outline: none;
+  &:focus-visible { outline: var(--dna-border-width-focus) solid var(--dna-color-border-focus); outline-offset: calc(-1 * var(--dna-border-width-focus)); }
+}
+/*
+ * Roster grid. Cells are control-md squares on a hairline grid; the header row and name column stick while it
+ * scrolls. Kinds: night is solid, off is quiet, leave is hatched, training is outlined with a dashed line. States
+ * each have their own shape: a gap is a dashed danger edge on a faint danger fill, a conflict a warning corner,
+ * a change a dot. Selected is a two-tone inset ring that reads on light and solid cells; keyboard focus is one outline.
+ */
+@utility roster {
+  border-collapse: separate;
+  border-spacing: 0;
+  & th, & td { padding-block: 0; }
+}
+@utility roster-name {
+  min-width: calc(var(--dna-size-control-lg) * 4);
+  max-width: calc(var(--dna-size-control-lg) * 5);
+  height: var(--dna-size-control-md);
+  border-inline-end: var(--dna-border-width-default) solid var(--dna-color-border-default);
+  border-bottom: var(--dna-border-width-default) solid var(--dna-color-border-default);
+}
+@utility roster-sticky {
+  position: sticky;
+  inset-inline-start: 0;
+  z-index: var(--dna-layer-raised);
+  background-color: var(--dna-color-bg-surface);
+  font-weight: inherit;
+}
+@utility roster-corner {
+  position: sticky;
+  top: 0;
+  inset-inline-start: 0;
+  z-index: var(--dna-layer-dropdown);
+  background-color: var(--dna-color-bg-surface);
+}
+@utility roster-day {
+  position: sticky;
+  top: 0;
+  z-index: var(--dna-layer-raised);
+  min-width: var(--dna-size-control-md);
+  height: calc(var(--dna-size-control-md) + var(--dna-space-xs));
+  padding-inline: 0;
+  font-weight: inherit;
+  color: var(--dna-color-fg-default);
+  background-color: var(--dna-color-bg-surface);
+  border-inline-end: var(--dna-border-width-default) solid var(--dna-color-border-default);
+  border-bottom: var(--dna-border-width-default) solid var(--dna-color-border-default);
+  &[data-weekend] { background-color: var(--dna-color-bg-sunken); }
+  &[data-today] { box-shadow: inset 0 calc(-1 * var(--dna-border-width-focus)) 0 var(--dna-color-fg-default); }
+}
+@utility roster-coverage {
+  & > tr:first-child > * { border-top: var(--dna-border-width-default) solid var(--dna-color-border-strong); }
+}
+@utility roster-cell {
+  position: relative;
+  outline: none;
+  width: var(--dna-size-control-md);
+  min-width: var(--dna-size-control-md);
+  height: var(--dna-size-control-md);
+  padding: 0;
+  text-align: center;
+  vertical-align: middle;
+  cursor: default;
+  color: var(--dna-color-fg-default);
+  background-color: var(--dna-color-bg-surface);
+  border-inline-end: var(--dna-border-width-default) solid var(--dna-color-border-default);
+  border-bottom: var(--dna-border-width-default) solid var(--dna-color-border-default);
+  &[data-weekend] { background-color: var(--dna-color-bg-sunken); }
+  &[data-interactive]:hover { background-color: var(--dna-color-bg-neutral); }
+  &[data-kind="night"] { background-color: var(--dna-color-bg-accent); color: var(--dna-color-fg-on-accent); }
+  &[data-kind="off"] { color: var(--dna-color-fg-subtle); }
+  &[data-kind="leave"] {
+    color: var(--dna-color-fg-muted);
+    background-image: repeating-linear-gradient(135deg, var(--dna-color-border-default) 0 var(--dna-border-width-default), transparent var(--dna-border-width-default) var(--dna-space-2xs));
+  }
+  &[data-kind="training"] { outline: var(--dna-border-width-default) dashed var(--dna-color-border-strong); outline-offset: calc(-1 * var(--dna-space-3xs) - var(--dna-border-width-default)); }
+  &[data-state="gap"] {
+    background-color: var(--dna-color-bg-danger-subtle);
+    background-image: none;
+    color: var(--dna-color-fg-danger);
+    outline: var(--dna-border-width-default) dashed var(--dna-color-border-danger);
+    outline-offset: calc(-1 * var(--dna-space-3xs) - var(--dna-border-width-default));
+  }
+  &[data-state="conflict"]::after {
+    content: "";
+    position: absolute;
+    top: 0;
+    inset-inline-end: 0;
+    width: var(--dna-space-xs);
+    height: var(--dna-space-xs);
+    background-color: var(--dna-color-fg-warning);
+    clip-path: polygon(0 0, 100% 0, 100% 100%);
+  }
+  &[data-state="changed"]::before {
+    content: "";
+    position: absolute;
+    top: var(--dna-space-3xs);
+    inset-inline-start: var(--dna-space-3xs);
+    width: var(--dna-space-2xs);
+    height: var(--dna-space-2xs);
+    border-radius: var(--dna-radius-full);
+    background-color: currentColor;
+  }
+  &[data-selected] {
+    box-shadow: inset 0 0 0 var(--dna-border-width-focus) var(--dna-color-border-focus), inset 0 0 0 calc(2 * var(--dna-border-width-focus)) var(--dna-color-bg-surface);
+  }
+  &:focus-visible { outline: var(--dna-border-width-focus) solid var(--dna-color-border-focus); outline-offset: calc(-1 * var(--dna-border-width-focus)); }
+}
+/* A legend swatch: a roster cell at a small control's size, with its own edge. */
+@utility roster-swatch {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: var(--dna-size-control-sm);
+  min-width: var(--dna-size-control-sm);
+  height: var(--dna-size-control-sm);
+  border: var(--dna-border-width-default) solid var(--dna-color-border-default);
+}
+
+/*
+ * Calendar. Days are control-md squares. Selected days take the solid accent; a range's inner days the neutral
+ * fill between its solid ends. Today is underlined; days outside the month are hidden; marks are a dot under
+ * the number. Focus is one inset outline.
+ */
+@utility calendar-grid {
+  border-collapse: collapse;
+  & td { padding: 0; }
+}
+@utility calendar-cell {
+  position: relative;
+  outline: none;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  width: var(--dna-size-control-md);
+  height: var(--dna-size-control-md);
+  cursor: default;
+  color: var(--dna-color-fg-default);
+  &[data-outside-month] { visibility: hidden; }
+  &[data-hovered] { background-color: var(--dna-color-bg-neutral); }
+  &[data-pressed] { background-color: var(--dna-color-bg-neutral-hover); }
+  &[data-today] > span:first-child { text-decoration: underline; text-decoration-thickness: var(--dna-border-width-focus); text-underline-offset: 0.3em; }
+  &[data-selected] { background-color: var(--dna-color-bg-neutral-hover); }
+  &[data-selection-start], &[data-selection-end] { background-color: var(--dna-color-bg-accent); color: var(--dna-color-fg-on-accent); }
+  /* On a solid day the mark takes the day's text colour, so it still shows. */
+  &[data-selection-start] .calendar-mark, &[data-selection-end] .calendar-mark { background-color: currentColor; }
+  &[data-unavailable], &[data-disabled] { color: var(--dna-color-fg-disabled); background-color: transparent; }
+  &[data-focus-visible] { outline: var(--dna-border-width-focus) solid var(--dna-color-border-focus); outline-offset: calc(-1 * var(--dna-border-width-focus)); }
+}
+/* A single-day calendar's selected day is solid too. */
+@utility calendar-single {
+  & .calendar-cell[data-selected] { background-color: var(--dna-color-bg-accent); color: var(--dna-color-fg-on-accent); }
+  & .calendar-cell[data-selected] .calendar-mark { background-color: currentColor; }
+}
+@utility calendar-mark {
+  position: absolute;
+  bottom: var(--dna-space-3xs);
+  width: var(--dna-space-2xs);
+  height: var(--dna-space-2xs);
+  border-radius: var(--dna-radius-full);
+}
+
+/* A drawer's actions sit on one stroke above them. */
+@utility drawer-foot {
+  border-top: var(--dna-border-width-default) solid var(--dna-color-border-default);
+}
+/* An overlay drawer slides in from the end and leaves the same way, faster. Reduced motion fades it instead. */
+@utility motion-drawer {
+  &[data-entering] { animation: dna-drawer-in var(--dna-duration-normal) var(--dna-easing-enter); }
+  &[data-exiting] { animation: dna-drawer-out var(--dna-duration-fast) var(--dna-easing-exit) forwards; }
+}
+@keyframes dna-drawer-in { from { transform: translateX(100%); } }
+@keyframes dna-drawer-out { to { transform: translateX(100%); } }
+
+/*
+ * App navigation. The rail draws one stroke on its end edge. Items fill on hover; the current item is solid, so
+ * it reads without colour. Keyboard focus is one inset outline. Collapsed, the rail is an item's width.
+ */
+@utility app-nav {
+  border-inline-end: var(--dna-border-width-default) solid var(--dna-color-border-default);
+}
+@utility app-nav-wide { width: calc(var(--dna-size-control-lg) * 5); }
+@utility app-nav-collapsed { width: calc(var(--dna-size-control-md) + 2 * var(--dna-space-sm)); }
+@utility app-nav-item {
+  position: relative;
+  outline: none;
+  cursor: default;
+  color: var(--dna-color-fg-muted);
+  text-decoration: none;
+  &[data-hovered] { background-color: var(--dna-color-bg-neutral); color: var(--dna-color-fg-default); }
+  &[data-pressed] { background-color: var(--dna-color-bg-neutral-hover); }
+  &[data-current] { background-color: var(--dna-color-bg-accent); color: var(--dna-color-fg-on-accent); }
+  &[data-focus-visible] { outline: var(--dna-border-width-focus) solid var(--dna-color-border-focus); outline-offset: calc(-1 * var(--dna-border-width-focus)); }
+  &[data-current][data-focus-visible] { outline-offset: var(--dna-border-width-default); }
+  &[data-disabled] { color: var(--dna-color-fg-disabled); background-color: transparent; }
+}
+/* Collapsed, a count shrinks to a dot on the icon's corner. */
+@utility app-nav-dot {
+  position: absolute;
+  top: var(--dna-space-2xs);
+  inset-inline-end: var(--dna-space-2xs);
+  width: var(--dna-space-2xs);
+  height: var(--dna-space-2xs);
+  border-radius: var(--dna-radius-full);
+  background-color: currentColor;
+}
+@utility app-nav-foot {
+  border-top: var(--dna-border-width-default) solid var(--dna-color-border-default);
+}
+
+/*
+ * Bar chart. Bars are the solid accent; a short bar is hatched in the danger colour and gets a mark under its
+ * label, so a shortfall never relies on colour. The target is a dashed line across; a per-bar target a short tick.
+ */
+@utility bar-chart {
+  border-bottom: var(--dna-border-width-default) solid var(--dna-color-border-strong);
+}
+@utility bar-chart-sm { height: calc(var(--dna-size-control-lg) * 2); }
+@utility bar-chart-md { height: calc(var(--dna-size-control-lg) * 3); }
+@utility bar-chart-lg { height: calc(var(--dna-size-control-lg) * 5); }
+@utility bar-chart-bar {
+  display: block;
+  min-height: var(--dna-border-width-default);
+  background-color: var(--dna-color-bg-accent);
+  &[data-short] {
+    background-color: var(--dna-color-bg-danger-subtle);
+    background-image: repeating-linear-gradient(135deg, var(--dna-color-fg-danger) 0 var(--dna-border-width-default), transparent var(--dna-border-width-default) var(--dna-space-2xs));
+    box-shadow: inset 0 0 0 var(--dna-border-width-default) var(--dna-color-border-danger);
+  }
+}
+@utility bar-chart-target {
+  position: absolute;
+  inset-inline: 0;
+  z-index: var(--dna-layer-raised);
+  border-top: var(--dna-border-width-default) dashed var(--dna-color-fg-default);
+}
+@utility bar-chart-tick {
+  position: absolute;
+  inset-inline: calc(-1 * var(--dna-space-3xs));
+  border-top: var(--dna-border-width-focus) solid var(--dna-color-fg-default);
+}
+@utility bar-chart-short-mark {
+  width: var(--dna-space-2xs);
+  height: var(--dna-space-2xs);
+  margin-top: var(--dna-space-3xs);
+  background-color: var(--dna-color-fg-danger);
+  clip-path: polygon(50% 0, 100% 100%, 0 100%);
+}
+
+/* Sparkline: one stroke in the text colour, a dashed target, and a dot on the last point. */
+@utility sparkline { color: var(--dna-color-fg-default); }
+@utility sparkline-sm { width: calc(var(--dna-size-control-sm) * 3); height: 1lh; }
+@utility sparkline-md { width: calc(var(--dna-size-control-md) * 3); height: var(--dna-size-control-md); }
+@utility sparkline-line { fill: none; stroke: currentColor; stroke-width: var(--dna-border-width-focus); stroke-linejoin: round; stroke-linecap: round; }
+@utility sparkline-target { stroke: var(--dna-color-border-strong); stroke-width: var(--dna-border-width-default); stroke-dasharray: var(--dna-space-2xs) var(--dna-space-2xs); }
+@utility sparkline-dot {
+  position: absolute;
+  inset-inline-end: 0;
+  width: var(--dna-space-2xs);
+  height: var(--dna-space-2xs);
+  border-radius: var(--dna-radius-full);
+  background-color: currentColor;
+  transform: translate(50%, -50%);
+}
+
+/*
+ * Canvas. A node is a surface with one stroke; decision nodes take the strong stroke, alternatives a dashed one,
+ * states a neutral fill. Selected thickens the stroke inward, as focus does on controls.
+ */
+@utility canvas-node {
+  border: var(--dna-border-width-default) solid var(--dna-color-border-default);
+  &[data-kind="decision"] { border-color: var(--dna-color-border-strong); }
+  &[data-kind="alternative"] { border-style: dashed; border-color: var(--dna-color-border-strong); }
+  &[data-kind="state"] { background-color: var(--dna-color-bg-neutral); }
+  &[data-selected] { border-color: var(--dna-color-border-focus); box-shadow: inset 0 0 0 var(--dna-stroke-focus-extra) var(--dna-color-border-focus); }
+}
+@utility canvas-node-sm { width: calc(var(--dna-size-dialog-sm) / 2); }
+@utility canvas-node-uniform {
+  height: calc(var(--dna-size-dialog-sm) / 2);
+  overflow: auto;
+}
+@utility canvas-node-thumb {
+  aspect-ratio: 16 / 10;
+  object-fit: cover;
+  object-position: top;
+  border-bottom: var(--dna-border-width-default) solid var(--dna-color-border-default);
+}
+/*
+ * The pane: a quiet dotted ground, and xyflow's theming variables pointed at DNA tokens, so
+ * its edges, handles, selection box and minimap follow the theme. Import @xyflow/react/dist/base.css, not style.css.
+ */
+@utility canvas-pane {
+  background-color: var(--dna-color-bg-canvas);
+  /* Keep the ground quieter than edges, and independent of a theme's control stroke weight.
+   * Screen-space spacing stays steady as the graph zooms, avoiding dense dots at overview scale. */
+  background-image: radial-gradient(color-mix(in srgb, var(--dna-color-border-strong) 25%, transparent) calc(var(--dna-space-3xs) / 2), transparent calc(var(--dna-space-3xs) / 2));
+  background-size: var(--dna-space-xl) var(--dna-space-xl);
+  --xy-background-color: transparent;
+  --xy-edge-stroke: var(--dna-color-border-strong);
+  --xy-edge-stroke-width: var(--dna-border-width-default);
+  --xy-edge-stroke-selected: var(--dna-color-border-focus);
+  --xy-connectionline-stroke: var(--dna-color-border-focus);
+  --xy-connectionline-stroke-width: var(--dna-border-width-focus);
+  --xy-handle-background-color: var(--dna-color-bg-surface);
+  --xy-node-border: none;
+  --xy-node-border-selected: none;
+  --xy-node-color: var(--dna-color-fg-default);
+  --xy-selection-background-color: var(--dna-color-bg-neutral);
+  --xy-selection-border: var(--dna-border-width-default) dashed var(--dna-color-border-strong);
+  --xy-minimap-background-color: var(--dna-color-bg-surface);
+  --xy-minimap-mask-background-color: var(--dna-color-overlay-scrim);
+  --xy-minimap-node-background-color: var(--dna-color-bg-neutral-hover);
+  --xy-attribution-background-color: var(--dna-color-bg-surface);
+}
+@utility canvas-edge-strong {
+  --xy-edge-stroke: var(--dna-color-fg-default);
+  --xy-edge-stroke-width: var(--dna-border-width-focus);
+}
+@utility canvas-edge-alternative {
+  stroke-dasharray: var(--dna-space-2xs) var(--dna-space-2xs);
+}
+@utility canvas-handle {
+  width: var(--dna-space-xs);
+  height: var(--dna-space-xs);
+  border: var(--dna-border-width-default) solid var(--dna-color-border-strong);
+  border-radius: 0;
+}
+@utility canvas-no-drag { cursor: auto; }
+@utility canvas-edge-label {
+  background-color: var(--dna-color-bg-surface);
+  border: var(--dna-border-width-default) solid var(--dna-color-border-default);
+  pointer-events: all;
+}

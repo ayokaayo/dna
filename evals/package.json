@@ -1,0 +1,31 @@
+{
+  "name": "@dna/evals",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "description": "The eval: agents build the same screens as plain React, as React with @dna/web, and as DNA specs; each run is scored on completion, validity, accessibility, raw values and repair effort.",
+  "scripts": {
+    "run": "tsx src/run.ts",
+    "score": "tsx src/score.ts",
+    "report": "tsx src/report.ts",
+    "test": "node --import tsx --test src/*.test.ts",
+    "typecheck": "tsc -p tsconfig.json"
+  },
+  "dependencies": {
+    "@dna/contracts": "workspace:*",
+    "@dna/preview": "workspace:*",
+    "@dna/web": "workspace:*",
+    "axe-core": "4.13.0",
+    "esbuild": "0.28.2",
+    "playwright-core": "1.63.0",
+    "react": "19.2.3",
+    "react-dom": "19.2.3",
+    "tsx": "4.23.15",
+    "typescript": "6.0.3"
+  },
+  "devDependencies": {
+    "@types/node": "24.19.2",
+    "@types/react": "19.2.18",
+    "@types/react-dom": "19.2.7"
+  }
+}

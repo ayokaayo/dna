@@ -1,0 +1,288 @@
+{
+  "version": 1,
+  "title": "Agent run",
+  "root": {
+    "type": "Conversation",
+    "props": {
+      "label": "Release agent"
+    },
+    "slots": {
+      "default": [
+        {
+          "type": "Message",
+          "props": {
+            "role": "user",
+            "author": "Miguel Ferreira",
+            "time": "09:02",
+            "text": "Ship the March release to staging, then tell the team."
+          },
+          "slots": {
+            "default": [
+              {
+                "type": "Attachment",
+                "props": {
+                  "name": "release-notes.md",
+                  "kind": "code",
+                  "size": "4 KB"
+                }
+              }
+            ]
+          }
+        },
+        {
+          "type": "Message",
+          "props": {
+            "role": "assistant",
+            "author": "Release agent",
+            "time": "09:02",
+            "text": "Here is how I'll do it. Nothing runs until you say so."
+          },
+          "slots": {
+            "work": [
+              {
+                "type": "Reasoning",
+                "props": {
+                  "duration": "5s",
+                  "text": "Staging is three migrations behind main, so it needs a rebuild before the deploy.\n\nThe team list comes from the kaayo workspace."
+                }
+              }
+            ],
+            "default": [
+              {
+                "type": "Plan",
+                "props": {
+                  "title": "Ship March to staging",
+                  "isDraft": true,
+                  "runLabel": "Run plan",
+                  "steps": [
+                    {
+                      "id": "build",
+                      "label": "Build and test main"
+                    },
+                    {
+                      "id": "rebuild",
+                      "label": "Rebuild kaayo-staging",
+                      "description": "Needs your approval: it drops the database."
+                    },
+                    {
+                      "id": "deploy",
+                      "label": "Deploy to staging"
+                    },
+                    {
+                      "id": "notify",
+                      "label": "Email the team the release notes"
+                    }
+                  ]
+                }
+              }
+            ]
+          }
+        },
+        {
+          "type": "Message",
+          "props": {
+            "role": "user",
+            "author": "Miguel Ferreira",
+            "time": "09:04",
+            "text": "Go."
+          }
+        },
+        {
+          "type": "Message",
+          "props": {
+            "role": "assistant",
+            "author": "Release agent",
+            "time": "09:06",
+            "text": "Build and tests passed. Rebuilding staging drops its data, so I need your go-ahead."
+          },
+          "slots": {
+            "work": [
+              {
+                "type": "ToolCall",
+                "props": {
+                  "name": "run_ci",
+                  "title": "Built and tested main",
+                  "duration": "1m 48s",
+                  "input": "{ \"branch\": \"main\" }",
+                  "output": "412 passed"
+                }
+              },
+              {
+                "type": "ToolCall",
+                "props": {
+                  "name": "query_db",
+                  "title": "Checked the staging schema",
+                  "duration": "0.4s"
+                }
+              }
+            ],
+            "default": [
+              {
+                "type": "ApprovalRequest",
+                "props": {
+                  "title": "Drop and rebuild kaayo-staging",
+                  "description": "Staging is three migrations behind; rebuilding from the seed takes about two minutes.",
+                  "risk": "high",
+                  "approveLabel": "Rebuild",
+                  "details": [
+                    {
+                      "label": "Tool",
+                      "value": "rebuild_database"
+                    },
+                    {
+                      "label": "Target",
+                      "value": "kaayo-staging"
+                    }
+                  ]
+                },
+                "slots": {
+                  "default": [
+                    {
+                      "type": "CodeBlock",
+                      "props": {
+                        "language": "bash",
+                        "code": "dna db rebuild kaayo-staging --seed"
+                      }
+                    }
+                  ]
+                }
+              }
+            ]
+          }
+        },
+        {
+          "type": "Message",
+          "props": {
+            "role": "system",
+            "text": "Miguel Ferreira approved the rebuild",
+            "time": "09:07"
+          }
+        },
+        {
+          "type": "Message",
+          "props": {
+            "role": "assistant",
+            "author": "DNA",
+            "text": "The release notes still said February. I fixed them. Keep the changes you want."
+          },
+          "slots": {
+            "default": [
+              {
+                "type": "DiffReview",
+                "props": {
+                  "title": "Update the release notes",
+                  "files": [
+                    {
+                      "path": "CHANGELOG.md",
+                      "hunks": [
+                        {
+                          "id": "heading",
+                          "lines": [
+                            {
+                              "kind": "remove",
+                              "text": "## February release"
+                            },
+                            {
+                              "kind": "add",
+                              "text": "## March release"
+                            }
+                          ]
+                        },
+                        {
+                          "id": "grid",
+                          "header": "Dashboard",
+                          "lines": [
+                            {
+                              "kind": "context",
+                              "text": "- Metrics sit in a grid."
+                            },
+                            {
+                              "kind": "add",
+                              "text": "- The grid reflows to two columns on phones."
+                            }
+                          ]
+                        }
+                      ]
+                    }
+                  ]
+                }
+              }
+            ]
+          }
+        },
+        {
+          "type": "Message",
+          "props": {
+            "role": "assistant",
+            "author": "Release agent",
+            "time": "09:12",
+            "text": "Staging is live with the March release. One thing before I email the team:"
+          },
+          "slots": {
+            "default": [
+              {
+                "type": "AgentQuestion",
+                "props": {
+                  "title": "Who should get the release email?",
+                  "options": [
+                    {
+                      "id": "studio",
+                      "label": "kaayo studio",
+                      "description": "All 14 members.",
+                      "recommended": true
+                    },
+                    {
+                      "id": "leads",
+                      "label": "Leads only",
+                      "description": "Vinna Garciano, Catalin Sendresc and Norma Torres."
+                    }
+                  ]
+                }
+              },
+              {
+                "type": "Sources",
+                "props": {
+                  "label": "Used",
+                  "items": [
+                    {
+                      "id": "1",
+                      "title": "release-notes.md",
+                      "href": "#release-notes",
+                      "site": "Attached by Miguel"
+                    },
+                    {
+                      "id": "2",
+                      "title": "Staging deploy log",
+                      "href": "#deploy-log",
+                      "site": "CI"
+                    }
+                  ]
+                }
+              }
+            ]
+          }
+        }
+      ],
+      "composer": [
+        {
+          "type": "PromptInput",
+          "props": {
+            "allowAttachments": true,
+            "placeholder": "Reply to the release agent"
+          },
+          "slots": {
+            "tools": [
+              {
+                "type": "ContextMeter",
+                "props": {
+                  "used": 132000,
+                  "limit": 200000
+                }
+              }
+            ]
+          }
+        }
+      ]
+    }
+  }
+}

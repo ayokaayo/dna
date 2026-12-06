@@ -1,0 +1,27 @@
+{
+  "name": "@dna/tokens",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "DNA design tokens. Authored as W3C DTCG 2025.10 JSON in src/, compiled to CSS, Tailwind theme, TS and React Native outputs in generated/.",
+  "exports": {
+    ".": "./generated/index.ts",
+    "./native": "./generated/native.ts",
+    "./tokens.css": "./generated/tokens.css",
+    "./theme.css": "./generated/theme.css",
+    "./resolved.json": "./generated/resolved.json",
+    "./studio": "./build/studio.ts"
+  },
+  "scripts": {
+    "build": "tsx build/compile.ts",
+    "test": "vitest run",
+    "typecheck": "tsc -p tsconfig.json"
+  },
+  "dependencies": {
+    "zod": "4.6.6"
+  },
+  "devDependencies": {
+    "esbuild": "0.28.2",
+    "vitest": "5.0.4"
+  }
+}

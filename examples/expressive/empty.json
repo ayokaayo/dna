@@ -1,0 +1,103 @@
+{
+  "version": 1,
+  "title": "empty",
+  "root": {
+    "type": "Stack",
+    "props": {
+      "gap": "lg"
+    },
+    "slots": {
+      "default": [
+        {
+          "type": "PageHeader",
+          "props": {
+            "title": "A place for your ideas",
+            "description": "Your first project is one good idea away."
+          }
+        },
+        {
+          "type": "Card",
+          "props": {
+            "title": "Workspace members",
+            "description": "A shared space starts with the people in it."
+          },
+          "slots": {
+            "default": [
+              {
+                "type": "Stack",
+                "props": {
+                  "direction": "row",
+                  "gap": "sm",
+                  "align": "center",
+                  "wrap": true
+                },
+                "slots": {
+                  "default": [
+                    {
+                      "type": "Avatar",
+                      "props": {
+                        "name": "Miguel Ferreira",
+                        "size": "lg",
+                        "ring": true,
+                        "tone": "accent",
+                        "initialsStyle": "heading"
+                      }
+                    },
+                    {
+                      "type": "Avatar",
+                      "props": {
+                        "name": "Vinna Garciano",
+                        "size": "lg",
+                        "status": {
+                          "label": "Available",
+                          "tone": "success"
+                        }
+                      }
+                    },
+                    {
+                      "type": "Avatar",
+                      "props": {
+                        "name": "Catalin Sendresc",
+                        "size": "lg",
+                        "ring": true,
+                        "tone": "info"
+                      }
+                    }
+                  ]
+                }
+              }
+            ]
+          }
+        },
+        {
+          "type": "EmptyState",
+          "props": {
+            "title": "Bring your next idea to life",
+            "description": "Collect notes, share files and build something together."
+          },
+          "slots": {
+            "visual": [
+              {
+                "type": "Illustration",
+                "props": {
+                  "recipe": "growth",
+                  "size": "sm"
+                }
+              }
+            ],
+            "actions": [
+              {
+                "type": "Button",
+                "props": {
+                  "label": "Create a project",
+                  "variant": "primary",
+                  "iconStart": "plus"
+                }
+              }
+            ]
+          }
+        }
+      ]
+    }
+  }
+}
