@@ -73,7 +73,11 @@ export function Navigation({ studio: s }: { studio: Studio }) {
     <CommandPalette label="Search DNA" placeholder="Search pages and components…" onNavigate={id => navigate(id, true)} groups={[
       { label: "Workspace", items: destinations.slice(0, 3) },
       { label: "Library", items: destinations.slice(3, 7).map(item => ({ ...item, keywords: ["library"] })) },
-      ...layers.map(layer => ({ label: layer.label, items: components.filter(([, contract]) => contract.layer === layer.id).map(([name]) => ({ id: `library/${name}`, label: name, href: `#/library/${name}`, keywords: [layer.label] })) })),
+      // A palette group holds twenty commands; split a larger layer across groups rather than overflow the contract.
+      ...layers.flatMap(layer => {
+        const items = components.filter(([, contract]) => contract.layer === layer.id).map(([name]) => ({ id: `library/${name}`, label: name, href: `#/library/${name}`, keywords: [layer.label] }))
+        return Array.from({ length: Math.ceil(items.length / 20) }, (_, i) => ({ label: i === 0 ? layer.label : `${layer.label} ${i + 1}`, items: items.slice(i * 20, (i + 1) * 20) }))
+      }),
     ]} />
   </>
 }
